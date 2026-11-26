@@ -9,19 +9,19 @@ Codeg 内置了一个精选的**科学研究技能**库，能把它的任意编�
 
 [Office 技能包](/zh/guide/office)产出研究*成果物*——演示文稿、论文、工作簿——而 Science 技能包提供的是*方法*：如何界定一个问题、设计研究、跑统计，以及评估结果。两者可以很好地组合；本页讲的是思考的那一半。
 
-这些技能是逐字节从开源项目 [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills)（MIT 许可）原样引入的，烘焙进 Codeg，并像任何技能包一样按智能体启用。
+这些技能是逐字节从开源项目 [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills)（MIT 许可）原样引入的——自 Codeg **0.44.0** 起为 **2.72.0** 版——烘焙进 Codeg，并像任何技能包一样按智能体启用。
 
 ## 启用研究技能 {#enable-the-research-skills}
 
-Science 技能包位于**设置 → 技能包 → 科学研究** 下。它与其他技能包共享同一套[中央存储和启用模型](/zh/guide/skills#enable-a-curated-skill-pack)：一个**技能与智能体矩阵**，你在其中勾选你的每个智能体获得哪些技能，Codeg 便会把它们链接进该智能体自己的技能目录。这里没有任何针对特定智能体的魔法——一个已链接的科学技能，只不过是该智能体 `/` 菜单中的一个技能而已。
+Science 技能包位于[驾驭工程](/zh/guide/harness) → **技能包** → **科学研究** 下（**0.46.0** 之前是*设置 → 技能包 → 科学研究*）。它与其他技能包共享同一套[中央存储和启用模型](/zh/guide/skills#enable-a-curated-skill-pack)：一个**技能与智能体矩阵**，你在其中为你的每个智能体打开它该获得的技能，Codeg 便会把它们链接进该智能体自己的技能目录。这里没有任何针对特定智能体的魔法——一个已链接的科学技能，只不过是该智能体能使用的一个技能而已，在智能体[把技能列进 `/` 菜单](/zh/guide/skills#invoke-a-skill-in-a-conversation)的地方，它就在那个菜单里。
 
 Science 矩阵上会出现两个 Experts 技能包所没有的徽标——它们标示某个技能的*自身工作流*在运行前需要某些东西：
 
-- **可能需要设置**——该技能附带一些辅助脚本，它们期望一个 **Python**（通常是 `uv`）环境。它仍然能正常链接；只是由脚本支撑的步骤需要该环境存在。该技能自己的 `SKILL.md` 列出了需要安装什么。
-- **需要 API 密钥**——该技能的主工作流会调用一个需要密钥的外部服务。只有一个技能带有此标记（Scientific Schematics——见下文）；它像其他技能一样链接，但绘图步骤需要先设置好密钥。
+- **可能需环境**——该技能附带一些辅助脚本，它们期望一个 **Python**（通常是 `uv`）环境。它仍然能正常链接；只是由脚本支撑的步骤需要该环境存在。该技能自己的 `SKILL.md` 列出了需要安装什么。
+- **需要密钥**——该技能的主工作流会调用一个需要密钥的外部服务。只有一个技能带有此标记（Scientific Schematics——见下文）；它像其他技能一样链接，但绘图步骤需要先设置好密钥。
 
 ::: tip 启用总是有效的——设置关乎技能本身，而非链接
-**可能需要设置**或**需要 API 密钥**徽标从不会阻止启用。它只是提醒你该技能的*工具*有一项前置条件。密钥存放在智能体其他凭据所在的地方——一个智能体运行时所用的环境变量。→ [凭据存放在哪里](/zh/guide/authentication#where-credentials-are-stored)
+**可能需环境**或**需要密钥**徽标从不会阻止启用。它只是提醒你该技能的*工具*有一项前置条件。密钥存放在智能体其他凭据所在的地方——一个智能体运行时所用的环境变量。→ [凭据存放在哪里](/zh/guide/authentication#where-credentials-are-stored)
 :::
 
 ## 研究技能 {#the-research-skills}
@@ -30,21 +30,21 @@ Science 矩阵上会出现两个 Experts 技能包所没有的徽标——它们
 
 | 阶段 | 技能 | 作用 | 设置 |
 | ----- | ----- | ------------ | ----- |
-| **构思** | **Scientific Brainstorming** | 探索跨学科联系、挑战假设、揭示研究空白 | — |
+| **构思** | **Scientific Brainstorming** | 探索跨学科联系、挑战假设、揭示研究空白 | —（可选辅助脚本需要 Python） |
 | | **Hypothesis Generation** | 把观察转化为带有预测和机制的可检验假设 | Python |
 | **研究设计** | **Experimental Design** | 随机化、区组、对照，以及析因/DOE 布局——*在*你收集数据*之前* | Python |
 | | **Statistical Power** | 样本量与功效分析、最小可检测效应、功效曲线 | Python |
 | **分析** | **Statistical Analysis** | 检验选择、假设检查、效应量、APA 风格报告 | Python |
-| | **Exploratory Data Analysis** | 对 200+ 种格式的数据文件进行自动化探索，并附质量报告 | Python |
-| **可视化** | **Scientific Visualization** | 可供发表的图表——多面板布局、显著性标注、期刊格式 | Python |
-| | **Scientific Schematics** | AI 生成的示意图——通路、架构、流程图 | API 密钥 |
+| | **Exploratory Data Analysis** | 对科学数据文件做有边界的本地剖析——结构、缺失值和离群值——并附 EDA 报告 | Python |
+| **可视化** | **Scientific Visualization** | 真实、无障碍的发表级图表——多面板布局、不确定性展示、色彩与对比度检查、期刊格式导出 | Python |
+| | **Scientific Schematics** | AI 生成的示意图——通路、架构、流程图 | 装有 `requests` 的 Python 3.10+、一个 OpenRouter API 密钥 |
 | **评估** | **Critical Thinking** | 评判论断与证据——偏倚、混杂因素、GRADE 和偏倚风险 | — |
 | | **Peer Review** | 基于清单的稿件与基金评审、CONSORT/STROBE 合规性 | Python |
-| | **Scholar Evaluation** | 用 ScholarEval 框架为研究工作打分——从选题到写作 | Python |
-| **文献** | **Paper Lookup** | 检索 10 个学术 API（PubMed、arXiv、OpenAlex、Crossref……）以获取论文和全文 | — |
+| | **Scholar Evaluation** | 对学术工作做定性、证据可追溯的发展性评审——绝不用于给人排名或高风险决策 | Python |
+| **文献** | **Paper Lookup** | 检索 18 个学术 API（PubMed、arXiv、OpenAlex、Crossref……）以获取论文、引用和开放获取全文 | Python（CORE 全文需要密钥） |
 | | **Citation Management** | 核验元数据并生成准确的 BibTeX——DOI 转 BibTeX、参考文献校验 | Python |
 
-有两个值得特别提及。**Paper Lookup** 可访问十个开放的学术 API，且**不需要密钥**——这是一个无需密钥的文献检索，你可以立即启用并使用。**Scientific Schematics** 是唯一需要 API 密钥的技能：它通过一个 AI 图像模型来渲染图示，并需要一个 **OpenRouter** 密钥。
+有两个值得特别提及。**Paper Lookup** 可访问十八个开放的学术 API，且检索时**不需要密钥**——这是一个无需密钥的文献检索，不过 CORE 的全文需要 `CORE_API_KEY`，可选的密钥能提高其他 API 的速率限制，而且自 2.72.0 起，它和那些由脚本支撑的技能一样带有**可能需环境**。**Scientific Schematics** 是唯一没有 API 密钥就无法运行的技能：它通过一个 AI 图像模型来渲染图示，需要一个 **OpenRouter** 密钥，外加装有 `requests` 的 Python。
 
 你只需启用某个特定智能体会用到的那些——一个做数据分析的智能体想要的是统计和 EDA 技能，而不是同行评审那一套。
 
@@ -58,9 +58,9 @@ interdisciplinary connections, challenge assumptions, and surface promising
 gaps. The area I'm exploring: circadian regulation of gut microbiota
 ```
 
-如果某个技能未为当前智能体启用，它的卡片会显示一把**锁**——点击它，Codeg 会指引你前往设置将其开启。更喜欢打字？在 composer 中键入 `/` 会列出每一个已启用的技能，因此 `/paper-lookup` 或 `/statistical-analysis` 无需碰卡片即可使用。*（Codex 使用 `$` 而非 `/`。）*
+如果某个技能未为当前智能体启用，它的卡片会显示一把**锁**——点击它，弹出的 toast 里的**去启用**会打开驾驭工程 → 技能包并定位到科学研究标签页，你在那里把它打开。更喜欢打字？对于在 composer 的 `/` 菜单中列出技能的智能体，`/paper-lookup` 或 `/statistical-analysis` 无需碰卡片即可使用。*（Codex 使用 `$` 而非 `/`。）* → [调用技能](/zh/guide/skills#invoke-a-skill-in-a-conversation)
 
-那四个未被推荐的技能——**Peer Review**、**Citation Management**、**Scholar Evaluation**、**Scientific Schematics**——没有欢迎卡片，但一经启用，它们就在 `/` 菜单和设置矩阵中。
+那四个未被推荐的技能——**Peer Review**、**Citation Management**、**Scholar Evaluation**、**Scientific Schematics**——没有欢迎卡片，但它们就在技能包矩阵里，对于在 `/` 菜单中列出技能的智能体，一经启用也会出现在菜单中。
 
 ## 一次端到端的研究会话 {#a-research-session-end-to-end}
 
@@ -76,11 +76,11 @@ gaps. The area I'm exploring: circadian regulation of gut microbiota
 
 ## 须知 {#good-to-know}
 
-- **“可能需要设置”关乎技能的脚本，而非 Codeg。** 统计、EDA、可视化，以及大多数评估/文献技能都附带 Python 辅助脚本；启用会立即链接它们，但这些步骤只有在智能体所工作的机器上具备 Python/`uv` 环境后才会运行。每个技能的 `SKILL.md` 都详细说明了它的依赖。
-- **一个密钥，一个技能。** 只有 Scientific Schematics 需要 API 密钥（OpenRouter，用于 AI 渲染的图示）。其余一切——包括接入十个 API 的 Paper Lookup——都无需密钥即可运行。
-- **它们会自行保持最新。** 因为该技能包被内置进 Codeg，并在每次升级时被重新提取到中央存储，已启用的技能会跟随所引入的上游，无需你操作。就地编辑其中一个，Codeg 会将它标记为**用户已修改**并保留你的版本。
-- **按智能体启用，像任何技能一样调用。** 同一个矩阵、同样的 `/id`（Codex 为 `$id`）、对已经打开的会话同样使用**重新连接以应用**。→ [技能](/zh/guide/skills) · [配置智能体](/zh/guide/agents#configure-an-agent)
-- **在服务器上运作方式相同。** 技能包界面在浏览器版本中；技能位于 Codeg 运行所在的机器上。
+- **“可能需环境”关乎技能的脚本，而非 Codeg。** 统计、EDA、可视化，以及大多数评估/文献技能都附带 Python 辅助脚本；启用会立即链接它们，但这些步骤只有在智能体所工作的机器上具备 Python/`uv` 环境后才会运行。每个技能的 `SKILL.md` 都详细说明了它的依赖。
+- **一个密钥，一个技能。** 只有 Scientific Schematics 需要 API 密钥才能运行（OpenRouter，用于 AI 渲染的图示）。其余一切都无需密钥即可运行——包括 Paper Lookup 的检索，不过它的 CORE 全文需要 `CORE_API_KEY`。
+- **它们会自行保持最新。** 因为该技能包被内置进 Codeg，并在每次升级时被重新提取到中央存储，已启用的技能会跟随所引入的上游，无需你操作。技能包里的技能在 Codeg 中是只读的——要修改其中一个，请用**复制为自定义技能…**。如果磁盘上的技能文件夹还是被改了，它会在下一次更新时被留存到该技能的**备份**里，并标记为**用户修改过**。→ [启用究竟是如何运作的](/zh/guide/skills#how-enabling-actually-works)
+- **按智能体启用，像任何技能一样调用。** 同一个矩阵、同样的 `/id`（Codex 为 `$id`）、对已经打开的会话同样使用**重连以应用**。→ [技能](/zh/guide/skills) · [配置智能体](/zh/guide/agents#configure-an-agent)
+- **在服务器上运作方式相同。** 技能包分区在浏览器和远程工作区窗口里都能用；技能位于 Codeg 运行所在的机器上。
 
 ## 后续步骤 {#next-steps}
 

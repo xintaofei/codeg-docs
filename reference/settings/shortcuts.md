@@ -48,6 +48,19 @@ Click a row's shortcut button — it switches to **Press shortcut…** — then 
 | **Jump to tab 1–9** | ⌘1 … ⌘9 | Go straight to that tab by position |
 | **Reopen Closed Tab** | ⌘⇧T | Bring back the tab you just closed |
 
+### Assistants page
+
+New in **0.49.0**, for [personal assistants](/guide/assistants). These twelve act **only on the assistants page**, and while it's the current page they win over the tab keys on the same chords, which stand down there — so the conflict check lets the two sets share ⌘1–⌘9 and ⌘Tab on purpose.
+
+| Action | Shortcut | What it does |
+| ------ | -------- | ------------ |
+| **Switch to Assistant 1–9** | ⌘1 … ⌘9 | Open the assistant at that position on the roster — 1 is the primary assistant; hidden ones are skipped |
+| **Previous Assistant** | ⌥↑ | Open the one above, wrapping round at the top |
+| **Next Assistant** | ⌥↓ | Open the one below, wrapping round at the bottom |
+| **Cycle Assistants** | Ctrl+Tab | Go back through the assistants in the order you last opened them. Press once for the previous one; keep Ctrl held and press Tab again to go further back |
+
+*Cycle Assistants* is stored as the same chord as *Next Tab*, ⌘Tab, which also answers to Ctrl — and on macOS ⌘Tab belongs to the system, so Ctrl+Tab is the one to press there. ⌥↑ and ⌥↓ leave text alone: in a field that has text in it they move the caret instead. A Ctrl chord pressed while a terminal has focus is left to the terminal. In a [browser session](/getting-started/deployment), Codeg only sees the keys the browser passes on, and browsers keep some for themselves — Ctrl+Tab and the numbered ⌘ or Ctrl chords switch the browser's own tabs — so if one doesn't reach the page, [rebind](#rebinding-a-shortcut) it.
+
 ### Composer
 
 | Action | Shortcut | What it does |
@@ -73,10 +86,10 @@ The three zoom keys move through the same discrete rungs the Appearance screen o
 - **Some bindings are shared on purpose.** ⌘T and ⌘W each drive two actions — a *terminal* one and a *conversation/file-tab* one — and Codeg picks the right one from what's focused. That's why the default set has apparent duplicates the conflict check still allows: **⌘T** opens a new terminal when the terminal is focused, otherwise a new conversation; **⌘W** closes the focused terminal or the current tab.
 - **Only the composer keys can be modifier-free.** *Send Message* and *Newline in Message* are the two actions you can bind to a plain key — swap them (say, <kbd>⇧Enter</kbd> to send, <kbd>Enter</kbd> for a newline) if you prefer.
 - **The custom-style shortcut is an escape hatch, and is built like one.** Custom CSS can leave you with an interface you can't click, so this binding is deliberately a three-modifier combination that collides with nothing, and Codeg listens for it ahead of everything else — it still fires when the rest of the UI has been styled into uselessness. Rebind it if you like, but keep it something you can reach blind.
-- **Two keys aren't listed here, because they're fixed.** **Tab** in an empty message box fills in the prompt Claude Code or Codex [suggests](/guide/conversations#let-claude-code-suggest-the-next-prompt) — ahead of any binding, so it wins even if you've bound *Send Message* to Tab — and **Alt+↑ / Alt+↓** move a focused tab up or down the [side panel's](/guide/side-panel#the-tab-rail) rail. Neither can be rebound.
-- **Shortcuts are saved on the device.** They live in the app's local storage, per device — not part of a synced profile. Set them once on each machine, the same as [Appearance](/reference/settings/appearance).
+- **Two keys aren't listed here, because they're fixed.** **Tab** in an empty message box fills in the prompt Claude Code or Codex [suggests](/guide/conversations#let-claude-code-suggest-the-next-prompt) — ahead of any binding, so it wins even if you've bound *Send Message* to Tab — and **Alt+↑ / Alt+↓** move a focused tab up or down the [side panel's](/guide/side-panel#the-tab-rail) rail. Neither can be rebound. (On the assistants page the same Alt+↑ / Alt+↓ are the rebindable defaults of *Previous* and *Next Assistant*.)
+- **Shortcuts are saved on the device.** They live in the app's local storage, per device, and [configuration sync](/reference/settings/system#configuration-sync) doesn't carry them — unlike most of [Appearance](/reference/settings/appearance), which it has carried since **0.45.0**. Set them once on each machine.
 
 ## Related
 
 - [The Workspace](/guide/workspace) — the sidebar, terminal, and panels these shortcuts toggle.
-- [Reference overview](/reference/) — the full 17-screen Settings map.
+- [Reference overview](/reference/) — the full 14-screen Settings map.

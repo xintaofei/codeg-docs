@@ -19,9 +19,9 @@ description: 把工作在空间里铺开的无限画板 —— 想建多少个�
 
 ## 打开它 {#open-it}
 
-**无限画布**是左侧边栏导航块里的最后一行，位于仓库面板下方，同时也在状态栏[快捷操作](/zh/guide/workspace#the-layout)的*导航*分组里。它会打开你的[画布列表](#your-canvases) —— 如果自 Codeg 启动以来你进过某个画布，则直接回到那个画布。身在某个画布里时再点一次这一行，就会回到列表。
+**无限画布**在左侧边栏的导航块里，位于仓库面板下方，同时也在状态栏左下角的[账号菜单](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)里。它会打开你的[画布列表](#your-canvases) —— 如果自 Codeg 启动以来你进过某个画布，则直接回到那个画布。身在某个画布里时再点一次这一行，就会回到列表。
 
-如果你不想要这一行，在侧边栏的[导航项](/zh/guide/workspace#choose-which-navigation-rows-you-see)里关掉它 —— 快捷操作仍然能进去。
+如果你不想要这一行，在侧边栏的[导航项](/zh/guide/workspace#choose-which-navigation-rows-you-see)里关掉它 —— 状态栏的账号菜单仍然能进去。
 
 ## 你的画布 {#your-canvases}
 

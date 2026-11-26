@@ -90,4 +90,4 @@ The line under it says where it stands: *Active*; *Takes effect while computer u
 - [Collaboration](/reference/settings/collaboration#in-conversation-tools) — the same switch, among the other in-conversation tools.
 - [Browser Use](/reference/settings/browser) — the built-in browser's own screen.
 - [Privacy & Security](/reference/privacy#computer-use) — what an agent can and can't reach.
-- [Reference overview](/reference/) — the full 17-screen Settings map.
+- [Reference overview](/reference/) — the full 14-screen Settings map.

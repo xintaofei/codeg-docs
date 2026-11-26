@@ -146,7 +146,8 @@ export default defineConfig({
               text: 'Collaboration',
               items: [
                 { text: 'Multi-Agent Collaboration', link: '/guide/multi-agent' },
-                { text: 'Assistants', link: '/guide/assistants' }
+                { text: 'Personal Assistants', link: '/guide/assistants' },
+                { text: 'Assistant Preferences', link: '/guide/assistant-preferences' }
               ]
             },
             {
@@ -154,6 +155,7 @@ export default defineConfig({
               items: [
                 { text: 'Built-in Browser', link: '/guide/browser' },
                 { text: 'Computer Use', link: '/guide/computer-use' },
+                { text: 'Harness Engineering', link: '/guide/harness' },
                 { text: 'MCP Servers', link: '/guide/mcp' },
                 { text: 'Skills', link: '/guide/skills' }
               ]
@@ -274,7 +276,8 @@ export default defineConfig({
               text: '协作',
               items: [
                 { text: '多智能体协作', link: '/zh/guide/multi-agent' },
-                { text: '助手', link: '/zh/guide/assistants' }
+                { text: '个人助手', link: '/zh/guide/assistants' },
+                { text: '助手偏好设置', link: '/zh/guide/assistant-preferences' }
               ]
             },
             {
@@ -282,6 +285,7 @@ export default defineConfig({
               items: [
                 { text: '内置浏览器', link: '/zh/guide/browser' },
                 { text: '电脑操作', link: '/zh/guide/computer-use' },
+                { text: '驾驭工程', link: '/zh/guide/harness' },
                 { text: 'MCP 服务器', link: '/zh/guide/mcp' },
                 { text: '技能', link: '/zh/guide/skills' }
               ]

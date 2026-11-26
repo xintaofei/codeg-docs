@@ -1,6 +1,6 @@
 ---
 title: 命令行
-description: 使用 codeg-cli 从终端运行智能体和助手：安装命令、连接 Codeg、通过管道传入上下文、并行运行、收集 JSON 结果，以及在 CI 中使用。
+description: 使用 codeg-cli 从终端运行智能体：安装命令、连接 Codeg、通过管道传入上下文、并行运行、收集 JSON 结果，以及在 CI 中使用。
 ---
 
 # 命令行
@@ -10,7 +10,7 @@ description: 使用 codeg-cli 从终端运行智能体和助手：安装命令�
 ```bash
 git diff main | codeg-cli -a codex -p "Review this diff" -o review.md
 codeg-cli -a claude_code --permissions reads -p "Explain this repository"
-codeg-cli --assistant code-reviewer "Review the latest commit" --permissions reads
+codeg-cli -a gemini -p "Summarize the open TODOs" --permissions reads
 ```
 
 ## 获取命令 {#get-the-command}
@@ -79,7 +79,11 @@ if (($userPath -split ";") -notcontains $cliBin) {
 
 当前目录就是工作目录。用 **`-w DIR`**（也可写 `--workspace`、`--cd` 或 `-C`）指定其他目录。需要时，该文件夹会登记到 Codeg 中，但不会自动在侧边栏打开。`--open` 会在本机桌面应用中将对话带到前台。
 
-**`-a SLUG` 选择智能体**，名称来自 `codeg-cli agents`，例如 `claude_code` 或 `codex`。**`-A NAME|ID`**（`--assistant`）使用已保存的[助手](/zh/guide/assistants)，包括其智能体、选项和常驻指令；`codeg-cli assistants` 可列出它们。两者都不指定时，工作目录必须已设有默认智能体。
+**`-a SLUG` 选择智能体**，名称来自 `codeg-cli agents`，例如 `claude_code` 或 `codex`。**`-A NAME|ID`**（`--assistant`）使用已保存的助手，包括其智能体、选项和常驻指令；`codeg-cli assistants` 可列出它们。两者都不指定时，工作目录必须已设有默认智能体。
+
+::: warning `--assistant` 读取的仍是 0.49.0 之前的预设
+在 **0.49.0** 中，`codeg-cli assistants` 和 `-A` 读取的是 0.49.0 之前**设置 → 协作**里保存的委派预设，并保持你升级时的样子：那些没有被删除、且处于开启状态的预设，带着它们原来的 id、智能体、选项和常驻指令。应用里已经没有任何地方会编辑这份列表——升级时每个预设都变成了一个[个人助手](/zh/guide/assistants#upgrading-from-0-48-or-earlier)，应用使用的是这些个人助手。因此，你在 0.49.0 中新建的个人助手不会被列出，也无法用 `-A` 运行；你在转换过来的个人助手页面上对它做的修改、隐藏或删除，都不会传到 `codeg-cli`；而如果之前没有任何预设——全新安装，或临时的 CI 服务器——列表就是空的，它的提示会指向已不存在的 *Codeg → Settings → Assistants*。
+:::
 
 ## 选择连接哪个 Codeg {#choose-which-codeg-to-use}
 
@@ -118,7 +122,7 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 | `run [PROMPT]` | 启动智能体回合，并等待结果。 |
 | `agents [--json]` | 列出智能体、可用状态及安装方式。 |
 | `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | 在运行 Codeg 的机器上安装智能体，未指定版本时使用 Codeg 推荐的版本。Kiro 等由厂商安装的智能体需要使用其自己的安装器。 |
-| `assistants [--json]` | 列出已保存的助手。 |
+| `assistants [--json]` | 列出 `-A` 可以选择的 0.49.0 之前的预设——见[首次运行](#first-run)。 |
 | `status [--json]` | 显示发现的实例，以及运行时会选中哪一个。 |
 | `open [--wait DUR] [--json]` | 启动或找到本机桌面应用。 |
 | `result RUN [--wait DUR] [--output-format FORMAT] [-o FILE]` | 收集已分离或断开连接的运行结果。 |
@@ -278,7 +282,7 @@ Schema 根必须声明 `"type": "object"`，大小最多 **64 KiB**；数组或�
 重复指定 `-a` 或 `-A`，让每个目标接收相同的提示词和 stdin。**`--max-parallel`** 默认为 4。每个目标各有一段对话。
 
 ```bash
-git diff main | codeg-cli -a claude_code -a codex -A code-reviewer \
+git diff main | codeg-cli -a claude_code -a codex -a gemini \
   -p "Review this diff" -o review.md
 ```
 

@@ -78,7 +78,7 @@ pnpm server:build          # release binary → src-tauri/target/release/codeg-s
 pnpm tauri:prepare-sidecars   # output: src-tauri/binaries/<bin>-<triple>
 ```
 
-`tauri:prepare-sidecars` 会用各自的特性构建 `codeg-mcp`、`codeg-computer-helper` 和 `codeg-cli`，并把它们分别复制到 `src-tauri/binaries/`，桌面打包器会从那里取用。针对 macOS 目标时，它还会把 helper 包装成一个独立的应用 `codeg-computer-helper.app`，由应用包放在 `Contents/Helpers/` 之下 —— macOS 会把一个可执行文件的权限算在它所在的那个应用头上，放在 `codeg` 旁边的 helper 持有的就会是 Codeg 的权限。
+`tauri:prepare-sidecars` 会用各自的特性构建 `codeg-mcp`、`codeg-computer-helper` 和 `codeg-cli`，并把它们分别复制到 `src-tauri/binaries/`，桌面打包器会从那里取用。上面注释里的路径假定使用 Cargo 默认的输出目录：设置了 `CARGO_TARGET_DIR` 或 `build.target-dir` 时，服务器二进制会落在那个目录下；自 **0.46.0** 起，`tauri:prepare-sidecars` 会先通过 `cargo metadata` 询问输出目录在哪里，而不是假定为 `src-tauri/target/`，然后再把 sidecar 复制到同一个 `src-tauri/binaries/`。如果 `cargo metadata` 给不出答案，它会以 *cannot determine Cargo output directory* 报错停止。针对 macOS 目标时，它还会把 helper 包装成一个独立的应用 `codeg-computer-helper.app`，由应用包放在 `Contents/Helpers/` 之下 —— macOS 会把一个可执行文件的权限算在它所在的那个应用头上，放在 `codeg` 旁边的 helper 持有的就会是 Codeg 的权限。
 
 当你在迭代前端、且不需要委派、电脑操作或随附 CLI 时，跳过 sidecar 步骤可以节省时间：
 

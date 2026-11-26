@@ -37,6 +37,8 @@ The variables you're most likely to set on a server:
 | `CODEG_BRIDGE_PUBLIC_HOST` | *(unset)* | Hostname the workbench should use for the bridge ports instead of the one it was loaded from — for a reverse proxy that names them differently. |
 | `CODEG_BRIDGE_HOST_PATTERN` | *(unset)* | Reach dev servers by **hostname** on Codeg's own port instead of binding a port range: `auto` (the port in front of the workbench's host — `3000.codeg.example.com`) or a template with `{port}` in it once, such as `{port}.preview.example.com`. Needs a wildcard DNS record, and a wildcard virtual host on any proxy in front. A value that doesn't parse turns the bridge off. → [By hostname](/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | What a desktop app attached to this server as a [remote workspace](/guide/browser#in-a-remote-workspace-window) may reach through its built-in browser: `all`, `private` (loopback, private and link-local addresses), or `off`, in any case. Unset or blank means `all`; any other value turns it off. |
+| `CODEG_HARNESS` | *(on)* | `off`, `0`, `false` or `no`, in any case, switches off the [SRN Harness](/guide/harness) catalog for a deployment that shouldn't reach the internet: the **Discover** section disappears, installing or updating from the catalog is refused, and the daily update check doesn't run, so nothing goes to the catalog at all. The MCP, Skills, Plugins and Skill Packs sections keep working on what's installed. Anything else, a typo included, leaves it on. Read by the desktop app as well as the server. |
+| `CODEG_PUBLIC_URL`, `CODEG_SRN_CLIENT_ID`, `CODEG_SRN_CLIENT_SECRET_FILE` | *(unset)* | Together, turn on signing in with an SRN account in a browser. → [SRN sign-in in a browser](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *(off)* | `1`, `true`, `yes` or `on` offers [computer use](/guide/computer-use#on-a-server) on the server machine's own desktop, through the `codeg-computer-helper` installed beside the server. On Linux it warns when there's no `DISPLAY` or `WAYLAND_DISPLAY`. The desktop app doesn't read it. |
 
 See [Deployment](/getting-started/deployment#access-it-securely) for the networking and TLS implications of `CODEG_HOST` and `CODEG_TOKEN`.
@@ -93,6 +95,68 @@ Setting the Access application's cookie to `SameSite=Lax` keeps it off requests 
 
 This mode applies to the standalone `codeg-server`. The desktop app's web service stays token-only.
 
+## SRN sign-in in a browser {#srn-sign-in-in-a-browser}
+
+Since **0.46.0** the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it) can sign in with an **SRN**, the [SpaceRing](https://spacering.net) account. On the desktop that works out of the box. In a browser it stays **off until the instance is registered** with SpaceRing and given three settings, because the server runs the sign-in on the browser's behalf and needs a client of its own to do it.
+
+An SRN sign-in says *which SRN user a browser is*. It doesn't let anyone into the server: a browser still needs the token, or the [proxy sign-in](#sign-in-through-an-identity-aware-proxy), to use the workspace, and the workspace stays one, shared by everyone who has access. Each browser's SRN identity is its own, and none of them touches the desktop app's account.
+
+### 1. Register the instance {#register-the-instance}
+
+Every Codeg Web instance needs its own SpaceRing client, and SpaceRing's operators create it. Ask them, giving your SRN and the address of your instance. You get back a client ID, `codeg-web-…`, and a `client-secret` file readable only by its owner. Keep that file out of images, backups, logs, command lines and anywhere an agent can read.
+
+The address has rules. Codeg checks its shape at startup — not the certificate, and not that the host name is the instance's alone, which the registration has to ensure:
+
+- **`https://`**, with a certificate browsers trust. Plain `http://` is never accepted, so local development needs a locally trusted certificate on a host name (`mkcert`, for instance) or a tunnel that provides one.
+- **A full host name of its own** — one with a dot in it, not an IP address — and **one Codeg instance per host name**. Sharing a host name across ports or paths isn't supported.
+- **The root path on the standard port**: no port other than 443, no path, query or fragment, no user name or password.
+
+A private host name is fine as long as the browsers can reach it: SpaceRing never connects to your instance.
+
+### 2. Set three variables {#set-three-variables}
+
+| Variable | Value |
+| -------- | ----- |
+| `CODEG_PUBLIC_URL` | The registered address, such as `https://codeg.example.com`. A browser's `Origin` must equal it, and the address SpaceRing returns the browser to, `<it>/auth/srn/callback`, is built from it alone — never from `Host` or `X-Forwarded-*`. |
+| `CODEG_SRN_CLIENT_ID` | The client ID, `codeg-web-` followed by 16–128 letters, digits, `_` or `-`. Never the desktop app's client. |
+| `CODEG_SRN_CLIENT_SECRET_FILE` | The path of the `client-secret` file. The secret is read from the file; it's never accepted as a variable or an argument. |
+
+```bash
+export CODEG_PUBLIC_URL=https://codeg.example.com
+export CODEG_SRN_CLIENT_ID=codeg-web-REPLACE_WITH_YOUR_ID
+export CODEG_SRN_CLIENT_SECRET_FILE=/run/secrets/codeg-srn-client-secret
+```
+
+Set them in the environment `codeg-server` starts in — exported in its shell, as here, or in its service unit or container environment.
+
+They're read once, at startup, and **all three** have to be present and well-formed: the address's shape, the client ID's format, and a readable secret file in the right format. Getting one wrong never stops the server and never changes who can reach it: it only leaves SRN sign-in off, and the log says why, once. Look for:
+
+- `[srn-web] SRN sign-in is on for https://codeg.example.com` — the settings passed those checks. Whether SpaceRing accepts the client ID and secret shows only at the first sign-in: a well-formed but wrong pair fails there.
+- `[srn-web] SRN sign-in is off: not configured (…)` — none of the three is set.
+- `[srn-web] SRN sign-in is off: <reason>. Instance access is not affected.` — something is set but wrong, and the reason names it.
+- A warning that the secret file is readable by other accounts — restrict it with `chmod 600`.
+
+Codeg removes all three from the environment of every agent, terminal and MCP server it starts.
+
+**The desktop app's [Web Service](/reference/settings/web-service)** reads the same three variables, from the desktop app's environment, when the service first starts. It needs **a registration of its own**, with its own host name, and it leaves the desktop app's own SRN sign-in alone.
+
+### 3. Let the callback through {#let-the-callback-through}
+
+SpaceRing sends the browser back to `https://<your host>/auth/srn/callback` with a one-time code in the query. Codeg answers that one address without the access token — a browser returning from another site carries none — and only completes a sign-in that a signed-in page in the same browser started.
+
+- **Pass `/auth/srn/callback` through to Codeg unchanged.** A proxy that demands its own login there can lose the query; the person then has to start the sign-in again.
+- **Don't log that address's query string**, only its path. The code is single-use and expires within a minute, but it doesn't belong in an access log.
+
+### What the server keeps {#what-the-server-keeps}
+
+- **In `codeg.db`**: sign-ins under way, for ten minutes, and the signed-in browsers. Cookies and sign-in states are kept only as SHA-256 hashes, and the SRN tokens encrypted (AES-256-GCM); the SRN number, display name and avatar path are kept in clear. All of it is **included in Codeg's backup**.
+- **The encryption key**: `srn-web.key` in the data directory on `codeg-server`, created on first use and readable only by its owner; on the desktop's Web Service, a keychain entry, `srn-web-key`. The key is **not** in the backup, so a backup restored on another machine signs those browsers out, and they sign in again. On `codeg-server`, a snapshot of the whole data volume holds both; the desktop's key stays in the keychain.
+- **Sessions** end after **30 days without use**, as SpaceRing's connection does; an hourly job removes the expired ones and tries to end their connections on SpaceRing. Sessions survive restarts and upgrades. One server process per data directory is supported.
+
+::: warning This is not a separation between users
+The server holds each signed-in browser's SRN token, with read-only access to the profile, on that browser's behalf. Whoever operates the instance, or can run code on it — **agents included** — can reach those tokens. SpaceRing's authorization page names the instance a person is connecting. → [Privacy & Security](/reference/privacy#your-srn-account)
+:::
+
 ## Where Codeg stores its data
 
 Before an update that changes the database, stop Codeg and copy this entire directory. See [Upgrade Codeg](/getting-started/upgrading#before-you-update) for the backup and downgrade steps.
@@ -112,7 +176,10 @@ The desktop app stores the same kind of data in the same place, under an `app.co
 - **`pets/`** — desktop-pet assets.
 - **`logs/`** — rotating daily log files (see [Logging](#logging)).
 - **`acp-transcripts/`** — the history Codeg records itself, for [custom agents](/guide/custom-agents#where-its-history-lives) and for ZCode, TRAE CLI and Command Code, one folder per agent.
-- **`mcp/`** — Codeg's own record of the [MCP servers](/guide/mcp) it hands ZCode.
+- **`mcp/`** — Codeg's own record of the [MCP servers](/guide/mcp) it hands ZCode and MiniMax Code.
+- **`cache/harness/`** — since **0.46.0**, what the [SRN Harness](/guide/harness) catalog sent, kept for display and for the update check. Not in the backup.
+- **`personal-agent/`** and **`personal-agent-bots/`** — since **0.49.0**, the working directories of your [personal assistants](/guide/assistants): persona, rules and memory, under git — the primary assistant's first, one folder per work assistant in the second, unless you moved one.
+- **`srn-web.key`** — on `codeg-server` with [SRN sign-in in a browser](#srn-sign-in-in-a-browser) set up, created on first use: the key the stored sign-ins are encrypted with. Not in the backup.
 - **`cli/`** — private endpoint files for [command-line access](/guide/command-line), created by each running instance; these are discovery credentials, not configuration files to edit.
 - **`tokens.json`** — the server's encrypted secret store (git credentials and the like). On the desktop these live in your OS keyring instead, so this file is server-only.
 
@@ -120,6 +187,8 @@ To back up or migrate a deployment, copy this directory. (The in-app **backup** 
 
 ::: warning Skills live outside the data directory
 Installed skills are kept under `~/.codeg/skills/`, which follows `CODEG_HOME` (default `~/.codeg`), **not** `CODEG_DATA_DIR`. If you relocate the data directory on a server, set `CODEG_HOME` too if you want skills to move with it. `CODEG_HOME` also takes precedence over `CODEG_DATA_DIR` for `uploads/`, `pets/`, `logs/`, `acp-transcripts/` and `mcp/` when both are set.
+
+Since **0.46.0** a few files of the [Harness Engineering](/guide/harness) page follow neither: the installed plugins under `~/.codeg/plugins/`, the install records under `~/.codeg/harness/`, and the backups of agents' MCP configs under `~/.codeg/mcp/backups/` always use the `.codeg` folder in the home directory of the account Codeg runs as.
 :::
 
 ## Command-line environment {#command-line-environment}
@@ -173,7 +242,7 @@ You'll rarely touch these — the defaults are chosen to be right for almost eve
 | -------- | ------- | ----------- |
 | `CODEG_ACP_IDLE_TIMEOUT_SECS` | `180` | Reap an agent connection after this many seconds idle. `0` disables the sweep. |
 | `CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS` | `60` | How long to wait for an agent to launch and finish its handshake before giving up. |
-| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | How long a connection with unfinished background work stays exempt from the idle sweep. `0` disables the exemption. |
+| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | How long a connection with unfinished background work stays exempt from the idle sweep — and, since **0.45.0**, the longest a [to-do](/guide/tasks#when-the-agent-leaves-work-running) or [automation](/guide/automations#what-a-run-actually-does) run waits before it settles: for native background work from Claude Code or Grok, and since **0.48.0** the native Antigravity CLI — other agents' own background work, such as Codex's background terminals, doesn't hold a run — or for an unanswered permission request or a Codeg delegation still running, with any agent. `0` disables both: the exemption, and the wait, so runs settle when the agent's turn ends. |
 | `CODEG_OFFICE_WATCH_IDLE_TIMEOUT_SECS` | `300` | Reap an idle [Office live-preview](/guide/office) server after this many seconds. `0` disables. |
 | `CODEG_ACP_HOST_TOOLS` | *(unset)* | Set to `agent` and Codeg stops serving file access and terminal commands, so the agent runs them itself, under its own sandbox — and loses the delegation tools with them. There's a per-agent switch for this beside each agent's environment editor; setting the variable on Codeg's own process makes it the default for agents that don't set it themselves. → [Working with Agents](/guide/agents#let-the-agent-handle-its-own-files-and-commands) |
 

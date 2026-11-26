@@ -11,11 +11,12 @@ The whole thing rides on a document engine called **OfficeCLI** and a matching s
 
 ## Set up OfficeCLI
 
-The office skills are a curated [skill pack](/guide/skills#enable-a-curated-skill-pack), so they live under **Settings → Skill Packs → Office Tools**. Unlike the other packs, they depend on an external binary — **OfficeCLI** (the open-source [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI)) — that Codeg installs and drives for you. Three steps, all on that one screen:
+The office skills are a curated [skill pack](/guide/skills#enable-a-curated-skill-pack), so they live under [Harness Engineering](/guide/harness) → **Skill Packs** → **Office** (until **0.46.0**, *Settings → Skill Packs → Office Tools*). Unlike the other packs, they depend on an external binary — **OfficeCLI** (the open-source [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI)) — that Codeg installs and drives for you, from the **OfficeCLI** card at the top of that tab. Two steps:
 
-1. **Install** — one click. Codeg runs OfficeCLI's official installer and streams the log so you can watch it land (`~/.local/bin/officecli` on macOS/Linux, `%LOCALAPPDATA%\OfficeCLI` on Windows). The detection line then reads **Installed**, **Not installed**, or **Installed but not runnable**.
-2. **Sync Skills** — pulls OfficeCLI's document skills into Codeg's shared skill store, so they become enableable.
-3. **Enable them per agent** — tick the skills you want for the agents you want, in the same skill-and-agent matrix the other packs use. → [Enable a skill pack](/guide/skills#enable-a-curated-skill-pack)
+1. **Install** — one click. Codeg runs OfficeCLI's official installer and shows its output so you can watch it land (`~/.local/bin/officecli` on macOS/Linux, `%LOCALAPPDATA%\OfficeCLI` on Windows), then writes OfficeCLI's document skills into Codeg's shared skill store by itself — *OfficeCLI is installed, and its skills are written.* If some can't be written, the card says how many were and lists what failed; **Sync Skills** tries again. The install keeps going if you switch tabs, sections or conversations meanwhile. The card then reads **Installed**, **Not installed**, or **Installed but not runnable**, with the version and path.
+2. **Enable them per agent** — switch on the skills you want for the agents you want, in the same skill-and-agent matrix the other packs use. → [Enable a skill pack](/guide/skills#enable-a-curated-skill-pack)
+
+**Sync Skills** on the card writes the skills again — run it after OfficeCLI updates outside Codeg; nothing re-syncs them by itself. Until they're written, a skill reads **Not synced** and its cells can't be switched on.
 
 ::: tip It's ready the moment it's installed
 Right after a fresh install, `officecli` may not be on your shell's `PATH` yet — so Codeg makes sure the agents it launches can find the binary anyway, and stops once the system `PATH` catches up. You don't have to restart anything.
@@ -23,7 +24,7 @@ Right after a fresh install, `officecli` may not be on your shell's `PATH` yet �
 
 ## The document skills
 
-Syncing loads nine skills across three families. Each has its own `/`-invocation and knows the conventions of the document type it builds:
+Installing tries to write nine skills across three families. Each has its own `/`-invocation and knows the conventions of the document type it builds:
 
 | Family | Skill | Good for |
 | ------ | ----- | -------- |
@@ -66,7 +67,7 @@ Since **0.35.2** a file tab's preview **stays live while you look elsewhere**. S
 
 A large document, or a busy machine, can take a while before its first preview appears, because OfficeCLI renders the whole file before it answers. Codeg now waits up to **two minutes** for that, where it used to give up after eight seconds — and quitting Codeg while a preview is still starting no longer locks that file out of previews for the next five minutes.
 
-You usually don't have to open it at all. **Auto-open preview** — the switch at the top of **Settings → Skill Packs → Office Tools**, **on by default** — opens the live preview by itself when an agent's tools create or edit a Word, Excel or PowerPoint file, so the document appears as it's written rather than after you go looking for it.
+You usually don't have to open it at all. **Auto-open preview** — the switch at the bottom of the **OfficeCLI** card, on the Office tab of [Harness Engineering](/guide/harness) → **Skill Packs**; **on by default**, and kept per device or browser — opens the live preview by itself when an agent's tools create or edit a Word, Excel or PowerPoint file, so the document appears as it's written rather than after you go looking for it.
 
 Since **0.42.1** it follows what the agent's own tool calls point at. A document qualifies when a tool call **in the current turn** names it — a script, a command, an edit — and the file was written after that turn started. A file the agent merely read, a template it only pointed at, or a document no tool call named doesn't open, so changes from a sync client, a branch switch or another program stay closed. It's attribution by name and time, not by who wrote the file: a named document that something else modifies during the turn can still open. The file also has to sit in the folder you're looking at; hidden paths and Office's `~$` lock files are skipped. When Codeg can't tell for sure which file a command wrote, it leaves the preview closed rather than guess.
 
@@ -75,10 +76,10 @@ It opens a document **once** per window. A preview you close stays closed, acros
 ## Good to know
 
 - **The files are real and yours.** They're standard Office documents in your folder — open them in Word, Excel, or PowerPoint, email them, commit them. Nothing about them is Codeg-specific.
-- **On a server, install OfficeCLI on the server host.** The Office tab installs it there just the same, and the preview is streamed back to your browser through the server. If a preview reports OfficeCLI missing, the screen shows the exact one-line install command to run on that host.
+- **On a server, install OfficeCLI on the server host.** The Office tab installs it there just the same, and the preview is streamed back to your browser through the server. If a preview there reports OfficeCLI missing, it shows a one-line `curl … | bash` install command to run on a macOS or Linux host; for a Windows host, use **Install** on the Office tab instead. In the desktop app, the same state offers **Open Harness Engineering** instead, to install it from the Office tab.
 - **A desktop window bound to a remote server can't show the preview inline** — for that setup, open the file in the server's own web UI instead (the preview panel says so when it applies).
 - **Minimal Linux images may be missing a system library** OfficeCLI needs (for example ICU/`libicu` on slim server images). If the engine won't start, the detection line and the preview surface an actionable hint naming what to add.
-- **Manage it from the same place.** The Office tab also **uninstalls** OfficeCLI and re-syncs skills when a new version ships.
+- **Manage it from the same place.** The OfficeCLI card's **Sync Skills** re-writes the skills after an update, and **Uninstall** removes the OfficeCLI binary at the official installer's location, however it got there (one installed elsewhere, through Homebrew say, stays), then turns the Office skills off for every agent and deletes them from Codeg's store. Copies changed on an agent's side are left where they are, and if that cleanup hits an error the card says so and some skills may remain.
 
 ## Next steps
 

@@ -53,7 +53,7 @@ Codeg scaffolds from the offline **blank** example via `hyperframes@latest init`
 There's also an optional, collapsed-by-default **Agent Skills** card. Composing and rendering video is easier when the agent knows HyperFrames, so this step **globally installs the HyperFrames authoring skills** (symlinked) for the agents that support them — **Claude Code, Codex, OpenCode, Gemini, OpenClaw, and Cline**. Each agent shows an **Installed** badge, with a **Re-check** and an **Install / update** button; re-running is idempotent, so it doubles as an updater. (The scaffold step itself doesn't install these — that's why it's a separate, deliberate action here.)
 
 ::: tip These skills come from the project, not the curated packs
-The HyperFrames skills are the video toolkit's *own* agent skills, installed here into your agents' shared skill store. That's different from the curated [Skill Packs](/guide/skills#enable-a-curated-skill-pack) (Experts, Science, Office) you manage in Settings — same idea, different source.
+The HyperFrames skills are the video toolkit's *own* agent skills, installed here into your agents' shared skill store. That's different from the curated [Skill Packs](/guide/skills#enable-a-curated-skill-pack) (Experts, Science, Office) you manage on the [Harness Engineering](/guide/harness) page — same idea, different source.
 :::
 
 ## From scaffold to workspace

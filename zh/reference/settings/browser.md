@@ -96,4 +96,4 @@ Codeg 终端里起的服务打印出地址时做什么：**通知我**（默认 
 - [电脑操作](/zh/reference/settings/computer-use) —— 紧挨着本界面的那一屏，面向桌面窗口而不是网页。
 - [隐私与安全](/zh/reference/privacy#the-built-in-browser) —— 浏览器留下了什么，以及智能体能看到和看不到什么。
 - [系统](/zh/reference/settings/system) —— 本界面所报告的那个网络代理。
-- [参考概览](/zh/reference/) —— 完整的 17 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。

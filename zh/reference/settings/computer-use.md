@@ -90,4 +90,4 @@ Codeg 只运行一个版本 —— 自 **0.37.0** 起是 **0.36.0**，之前是 
 - [协作](/zh/reference/settings/collaboration#in-conversation-tools) —— 同一个开关，和其他会话内工具在一起。
 - [浏览器操作](/zh/reference/settings/browser) —— 内置浏览器自己的界面。
 - [隐私与安全](/zh/reference/privacy#computer-use) —— 智能体能碰到什么、碰不到什么。
-- [参考概览](/zh/reference/) —— 完整的 17 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。

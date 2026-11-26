@@ -78,7 +78,7 @@ pnpm server:build          # release binary → src-tauri/target/release/codeg-s
 pnpm tauri:prepare-sidecars   # output: src-tauri/binaries/<bin>-<triple>
 ```
 
-`tauri:prepare-sidecars` builds `codeg-mcp`, `codeg-computer-helper` and `codeg-cli` with their own features and copies each into `src-tauri/binaries/`, where the desktop bundler picks them up. For a macOS target it also wraps the helper in an app of its own, `codeg-computer-helper.app`, which the bundle carries under `Contents/Helpers/` — macOS charges an executable's permissions to the app it sits in, and a helper beside `codeg` would hold Codeg's.
+`tauri:prepare-sidecars` builds `codeg-mcp`, `codeg-computer-helper` and `codeg-cli` with their own features and copies each into `src-tauri/binaries/`, where the desktop bundler picks them up. The paths in the comments above assume Cargo's default output directory: with `CARGO_TARGET_DIR` or `build.target-dir` set, the server binary lands under that directory instead, and since **0.46.0** `tauri:prepare-sidecars` asks `cargo metadata` where it is, rather than assuming `src-tauri/target/`, before copying the sidecars into the same `src-tauri/binaries/`. If `cargo metadata` can't answer, it stops with *cannot determine Cargo output directory*. For a macOS target it also wraps the helper in an app of its own, `codeg-computer-helper.app`, which the bundle carries under `Contents/Helpers/` — macOS charges an executable's permissions to the app it sits in, and a helper beside `codeg` would hold Codeg's.
 
 When you're iterating on the frontend and don't need delegation, computer use or the bundled CLI, skip the sidecar step to save time:
 

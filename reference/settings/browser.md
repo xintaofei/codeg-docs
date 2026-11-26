@@ -96,4 +96,4 @@ Each **profile** keeps its own cookies, site storage and sign-ins. Add one by na
 - [Computer Use](/reference/settings/computer-use) — the screen beside this one, for desktop windows rather than web pages.
 - [Privacy & Security](/reference/privacy#the-built-in-browser) — what the browser keeps, and what an agent can and cannot see.
 - [System](/reference/settings/system) — the network proxy this screen reports.
-- [Reference overview](/reference/) — the full 17-screen Settings map.
+- [Reference overview](/reference/) — the full 14-screen Settings map.

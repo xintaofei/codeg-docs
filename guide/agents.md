@@ -37,7 +37,7 @@ What it checks depends on how the agent is delivered:
 
 - **npx agents** — that **Node.js** and **npm** are installed and new enough (each agent sets a minimum Node version).
 - **OpenCode** and **Cursor** — that the platform is supported and the binary is downloaded. OpenCode must be **2.0 or later**; it installs its declared plugins when a session starts.
-- **Kiro CLI** and **TRAE CLI** — one row: that the CLI is on your `PATH` or in `~/.local/bin`. The version row then reads *Local: … Installed with the official installer; Upgrade runs its own updater.*, or *Not found on this machine* with an **Install guide** link.
+- **Kiro CLI** and **TRAE CLI** — one row: that the CLI is on your `PATH` or in `~/.local/bin`. The version row then reads *Local: …. Official install; Upgrade runs its own updater.*, or *Not found on this machine* with an **Install guide** link.
 - **MiniMax Code** — that `mcode` is on the backend's `PATH` or in its official installer directory. Missing installations link to the **Install guide**; updates stay with MiniMax's installer.
 - **ZCode** — that its bridge is installed, and an **Official ZCode runtime** row that finds your ZCode and a Node.js 22 or later able to load `node:sqlite`, in place of the usual Node rows.
 
@@ -68,6 +68,8 @@ Most agents work the moment they're installed, but each one's detail pane has pl
 - **System Instructions.** The agent's global instructions file, editable in place — see [below](#system-instructions).
 - **Config Management.** Where the agent has one, edit its own native config file (its *Native JSON Config*) directly from Codeg, for the settings the visual controls don't reach.
 - **Drag to reorder.** The order of the Agent List doubles as a preference — the first enabled agent is the one Codeg reaches for when nothing else is specified (more on that below).
+
+Since **0.49.0** the pane is a stack of option cards: each option sits on a card of its own, and clicking a switch's label flips it. Where a card groups several controls — Claude Code's **Cache mode**, say — the card's heading flips none of them; use each switch's own label. In a long configuration section — **Config Management**, or an agent's own configuration card — the section's **Save** button stays pinned to the bottom of the pane while you scroll through that section, so you don't have to scroll back down to save. **Save environment variables**, **Save System Instructions** and the Save buttons inside list editors stay where they are.
 
 Change a setting while a session is open and that session keeps running on its old configuration — Codeg won't interrupt you mid-task. Instead, a bar appears at the **top of the conversation** noting it's still on the previous config; click **Reconnect to apply** and the session reloads with the new settings while **keeping its full history**. No need to close and reopen anything.
 
@@ -113,7 +115,7 @@ Codeg normally serves an agent's file reads, file writes and terminal commands i
 
 A switch beside the environment editor on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules.
 
-It's **off by default**, and the reason is on the switch: *Codeg adds no sandbox itself, so turn this on only if the agent has one configured.* Most agents ship none, so for most of them this trades a working file channel for nothing.
+It's **off by default**, and the reason is on the switch: *File and terminal operations use the agent's own permissions. codeg adds no sandbox and disables delegation. Enable only with an agent sandbox configured.* Most agents ship none, so for most of them this trades a working file channel for nothing.
 
 ::: warning It also withholds delegation
 Turning it on drops the **delegation** tools for that agent, because `delegate_to_agent` is a third door into the same room — it has Codeg spawn a second agent under Codeg's policy and relay the output back, which is exactly the containment leak the switch exists to close. The [Multi-Agent Collaboration](/guide/multi-agent) panel **names the agents this applies to** rather than reading "enabled" while the tools quietly aren't there. Setting `CODEG_ACP_HOST_TOOLS=agent` in the agent's environment does the same thing. → [Configuration](/getting-started/configuration)
@@ -136,7 +138,7 @@ The first time you use an agent in a session, you'll see **Connecting…** while
 
 While you work, the **connection heart** below the composer shows the agent's state — connected, connecting, error, or disconnected — with *Responding…* told apart from a resting *Connected* in its popover. Click it for the details and a **Reconnect** that tries to resume the session. Where the agent can't load one, or the load fails, Codeg usually starts a new agent session on the same conversation instead: the transcript stays, but the agent no longer has the earlier context. A few known causes — the session open in another client, a different model provider on Codex — get a banner instead, and the conversation is left as it was. → [When the connection looks wrong](/guide/conversations#when-the-connection-looks-wrong)
 
-Sessions you're not looking at may disconnect after a few idle minutes to free up resources — not while background work or a delegated sub-agent is still running, and not a Claude Code session with [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) on. Since **0.42.1** the same holds when you close a conversation's tab, switch panes or refresh the web page: that work keeps going. **Reconnect** stops it, and its popover warns you first. The tab you're actively in stays connected, and Codeg **reconnects automatically** when you come back to a session.
+Sessions you're not looking at may disconnect after a few idle minutes to free up resources — not while a delegated sub-agent is still running, nor while background work is, up to an hour after its last activity by default (`CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` changes that, [Configuration](/getting-started/configuration#advanced-tuning)), and not a Claude Code session where you've turned [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) on with `/remote-control` (Remote Control that Claude Code starts by itself with the session doesn't hold it up). Since **0.42.1** the same holds when you close a conversation's tab, switch panes or refresh the web page: that work keeps going. **Reconnect** on the connection that runs the work stops it, and its popover warns you first; reconnecting a window that only attached as a viewer, such as a [canvas](/guide/canvas) card for a conversation open in a tab, just re-attaches and leaves the work running. The tab you're actively in stays connected, and Codeg **reconnects automatically** when you come back to a session.
 
 ## Next steps
 

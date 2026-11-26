@@ -1,17 +1,53 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.43.0 and the releases since 0.41.1, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.49.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-**Codeg 0.43.0**, released on **November 12, 2026**, lets you move conversations between folders, counts background work above the composer, puts the Web Service in the status bar, shows CI status on pull requests, and lets the agent draft the comment that goes back to an issue. It follows seven smaller releases since 0.41.1, which added CNB support, system instructions, several issues per task, and native mid-turn steering for Codex. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
+**Codeg 0.49.0** introduces personal assistants (Beta), lets you edit and resend a message in Claude Code and Codex, lets you ask about a passage in a conversation of its own, marks the sessions waiting on you, and redesigns Session Details and the agent settings panes. It follows six releases since 0.43.0, which moved MCP servers, skills and skill packs to the new Harness Engineering page, added plugins and the SRN account, gave each conversation its own model and mode, and made to-dos wait for background work. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
 
-::: warning Back up before upgrading from 0.42.3 or earlier
-This release adds a to-do database migration, and **0.42.1** added another. **0.42.3 and earlier cannot start on data opened by 0.43.0**, and **0.42.0 and earlier cannot start on data opened by 0.42.1 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. Earlier migrations also prevent returning from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
+::: warning Back up before upgrading from 0.48.1 or earlier
+**0.49.0** adds three database migrations for personal assistants, and **0.48.0** and **0.46.0** added one each. **0.48.1 and earlier cannot start on data opened by 0.49.0**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
 :::
 
-## What's new in 0.43.0 {#whats-new-in-0-43-0}
+## What's new in 0.49.0 {#whats-new-in-0-49-0}
+
+- **Personal assistants (Beta).** A primary assistant and work assistants of your own, in an **Assistants** section at the top of the sidebar. Each has an agent to think and one to work, a face and a persona; chat with one, @-mention it anywhere (unless it's hidden or its work agent is turned off), and let it hand work out, follow it up, check it and keep you briefed. Once the primary is set up, assistants act on their own by default — including trying to merge pull requests your to-dos delivered once they're green — so read what they do before you start. → [Personal Assistants](/guide/assistants)
+- **Your old assistants became work assistants.** The delegation presets that lived under **Settings → Collaboration** before 0.49.0 were converted, and the Assistants tab there is gone. → [Upgrading from 0.48 or earlier](/guide/assistants#upgrading-from-0-48-or-earlier)
+- **Edit and resend a message** in Claude Code and Codex: the conversation picks up again from that point. → [Edit and resend](/guide/conversations#edit-and-resend)
+- **Ask about a passage on the side.** Select text and choose **Ask** to write a question about it; sending it opens a drawer beside the conversation, filed under it in the sidebar. → [Ask about a passage](/guide/conversations#ask-conversations)
+- **See which sessions wait on you.** A violet hand marks a conversation waiting for your permission, answer or plan approval, its sub-agents included. → [The sidebar](/guide/workspace#folders-and-the-sidebar)
+- **A flatter Session Details**, with a properties tile, message rows that open without jumping, and lists of the Ask and check conversations. → [Session details](/guide/side-panel#session-details)
+- **Agent settings panes** are a stack of option cards with a Save that stays in view, and Codex can hide its under-development warning. → [Per-Agent Setup](/guide/agent-setup)
+
+See the [full 0.49.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.49.0).
+
+### Coming from 0.43.0 {#coming-from-0-43-0}
+
+- **Harness Engineering** (0.46.0) replaces the **MCP**, **Skills** and **Skill Packs** screens of Settings with a page in the workspace: every agent's MCP servers in one list, your skills and the curated packs, and **Discover**, the SRN Harness catalog to install from. Since 0.48.0 it installs **plugins** such as superpowers into Claude Code, Codex and OpenCode. Settings is down to fourteen screens on the desktop (thirteen in a browser, which has no Web Service), and the old addresses don't redirect. → [Harness Engineering](/guide/harness)
+- **The SRN account** (0.46.0) sits at the bottom-left of the status bar, and its menu now holds the quick actions. Signing in is optional. → [Your SRN account](/guide/workspace#your-srn-account-and-the-menu-beside-it)
+- **Each conversation keeps its own model, reasoning effort and mode** (0.48.0), and to-dos keep the agent and settings they were created with, rerunning in the same conversation. → [Start a session](/guide/conversations#start-a-session-—-the-composer)
+- **To-dos wait for background work** (0.45.0): a run stays open, with **Stop waiting** and up to an hour by default, while Claude Code, Grok or native Antigravity still has commands or sub-agents going, or any agent has a permission request or Codeg delegation outstanding. → [When the agent leaves work running](/guide/tasks#when-the-agent-leaves-work-running)
+- **Deliver uncommitted changes with the pull request** (0.44.0), from a file list and an editable commit message. → [To-dos](/guide/tasks)
+- **Configuration sync carries Appearance** (0.45.0) and no longer replaces a snapshot it doesn't recognise, such as a newer one from another machine. → [Configuration sync](/reference/settings/system#configuration-sync)
+- **Recent is grouped by time** (0.48.1), to-dos can be filtered by when they were last updated (0.46.0), and Token Usage opens on the last 24 hours, with hourly charts (0.46.0). → [The Workspace](/guide/workspace), [Token Usage](/guide/token-usage)
+- **A lightbulb next to Send** fills in the agent's suggested reply (0.46.0), for touch screens. → [Let the agent suggest the next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt)
+
+Also: Claude Code's one-hour prompt-cache switches, DeepSeek Harness on its Anthropic-compatible endpoint with pi-ai provider routes, Codex's GPT-6.2 models, Antigravity's background commands, and less memory held after you close conversations, across several releases. See the release notes for [0.44.0](https://github.com/spacering-net/codeg/releases/tag/v0.44.0) through [0.48.1](https://github.com/spacering-net/codeg/releases/tag/v0.48.1).
+
+### Compatibility checks {#compatibility-checks}
+
+- **Claude Code starts new sessions in Auto** since 0.42.1, unless you've picked another mode or set `permissions.defaultMode`. Behind an API gateway that can't answer Auto's checks, the commands Auto would review are refused without a permission card; switch to **Manual**. Command-line reviews that shouldn't edit files need `--mode default`. → [Claude Code](/guide/agent-setup#claude-code)
+- **OpenCode requires 2.0 or later**; Codeg recommends **2.4.1**. OpenCode 2 cannot use **SSE** MCP servers — switch a server to streamable HTTP or leave OpenCode out of its assignments. Its `/goal`, `/init` and `/review` commands still show no progress. → [OpenCode](/guide/agent-setup#opencode)
+- **Hermes 0.23** can't connect the MCP servers in its own `config.yaml` while Codeg's are attached, and on some systems disconnecting one Hermes conversation can interrupt the others. → [Hermes](/guide/agent-setup#hermes)
+- **ZCode 3.18 and later** store encrypted credentials, which only bridge 0.84.2 or later (Codeg 0.43.0 and later) can read; on an older bridge, turns that rely on those migrated credentials fail. → [ZCode](/guide/agent-setup#zcode)
+- **DeepSeek Harness speaks the Anthropic Messages API** since 0.45.0, so a custom `DEEPSEEK_BASE_URL` gateway that serves only OpenAI-style chat completions stops working. Point it at an endpoint that serves DeepSeek's Anthropic-compatible API, or clear the field in the settings pane to use the official one; if `DEEPSEEK_BASE_URL` is also set in the environment Codeg starts with, unset it there too (a variable set to an empty value doesn't fall back). A key saved with `deepseek-acp --setup` now takes precedence over the key in the settings pane. → [Endpoint and key](/guide/agent-setup#deepseek-harness-endpoint-and-key)
+- **Qoder's sub-agents run in the foreground** since 0.49.0, so they report back within the turn that started them; `/subtask` and background forks are off unless you set `QODER_ENABLE_AGENT_SESSIONS=1` in Qoder's Environment Variables. → [Qoder](/guide/agent-setup#qoder)
+
+### Coming from 0.42 or earlier {#whats-new-in-0-43-0}
+
+**0.43.0** brought:
 
 - **Move conversations between folders.** Right-click a conversation and choose **Move to**, or move several from **Manage conversations**. History, tags and open tabs come along; a conversation that belongs to a to-do, or that an agent is busy with, stays put. → [Move a conversation](/guide/workspace#move-a-conversation-to-another-folder)
 - **See what's still running.** The row above the composer counts background tasks, sub-agents and delegations, including work that outlives the reply; click it to open, follow or stop them. It replaces the strip above the transcript. → [Background work](/guide/conversations#activity-timeline)
@@ -23,7 +59,7 @@ This release adds a to-do database migration, and **0.42.1** added another. **0.
 
 Codex's sub-agent steps open as timeline rows with a link to the child conversation, Codex MCP screenshots preview in chat, and question cards show full question text and option descriptions. File search keeps open projects' results current with less memory, and long sessions retain less memory overall. See the [full 0.43.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.43.0).
 
-### Coming from 0.41.1 {#coming-from-0-41-1}
+### Coming from 0.41 or earlier {#coming-from-0-41-1}
 
 - **CNB joins the forges** (0.42.0): issues, merge requests, auto-processing on a schedule, and delivery as a merge request, through a new **CNB accounts** card. → [Repository Panel](/guide/repository)
 - **Handle several issues as one task** (0.42.1), delivered as one pull request that closes the issues you choose. → [Several issues](/guide/repository#handle-several-issues-as-one-task)
@@ -34,13 +70,6 @@ Codex's sub-agent steps open as timeline rows with a link to the child conversat
 - **Background work survives closing a tab** (0.42.1): closing or switching panes, or refreshing the web page, no longer stops background commands, Remote Control or running sub-agents.
 
 Also: Claude Code's thinking-summary switch and Fable 5.2, inline `$…$` math, pasting copied files by path on the desktop, ZCode's Coding Plan API keys and `/rename`, OpenCode's percentage compaction reserve, workspace backgrounds up to 64 MB, and PowerShell terminals that load your profile. See the release notes for [0.41.2](https://github.com/spacering-net/codeg/releases/tag/v0.41.2) through [0.42.3](https://github.com/spacering-net/codeg/releases/tag/v0.42.3).
-
-### Compatibility checks {#compatibility-checks}
-
-- **Claude Code starts new sessions in Auto** since 0.42.1, unless you've picked another mode or set `permissions.defaultMode`. Behind an API gateway that can't answer Auto's checks, the commands Auto would review are refused without a permission card; switch to **Manual**. Command-line reviews that shouldn't edit files need `--mode default`. → [Claude Code](/guide/agent-setup#claude-code)
-- **OpenCode requires 2.0 or later**; Codeg recommends **2.2.7**. OpenCode 2 cannot use **SSE** MCP servers — switch a server to streamable HTTP or leave OpenCode out of its assignments. Its `/goal`, `/init` and `/review` commands still show no progress. → [OpenCode](/guide/agent-setup#opencode)
-- **Hermes 0.23** can't connect the MCP servers in its own `config.yaml` while Codeg's are attached, and on some systems disconnecting one Hermes conversation can interrupt the others. → [Hermes](/guide/agent-setup#hermes)
-- **ZCode 3.18 and later** store encrypted credentials, which only the bridge Codeg pins in 0.43.0 can read; on an older bridge every turn fails. → [ZCode](/guide/agent-setup#zcode)
 
 ### Coming from 0.40 or earlier {#whats-new-in-0-41-1}
 
@@ -81,7 +110,7 @@ These are the default platform paths; custom OS data locations and `CODEG_DATA_D
 | Desktop app | Open **Settings → System → Software Update**, download the update, then choose **Restart to update**. You can also install the matching package from [Downloads](/getting-started/installation). |
 | Standalone server on Linux/macOS | With your backup ready, start your existing server and use **Settings → Software Update**, or replace the installation with the matching [server archive](/getting-started/deployment#prebuilt-binaries). Keep the same data directory and environment settings. |
 | Standalone server on Windows | Stop the server, replace the binaries and bundled web files from the Windows server archive, then start it with the same data directory and environment settings. In-place self-update is unavailable on Windows. |
-| Docker | Stop the old container, back up its persistent data, pull or build the 0.43.0 image, and recreate the container with the same mounts and environment. An in-place update alone is lost when a container is recreated. → [Docker](/getting-started/deployment#docker) |
+| Docker | Stop the old container, back up its persistent data, pull or build the new image, and recreate the container with the same mounts and environment. An in-place update alone is lost when a container is recreated. → [Docker](/getting-started/deployment#docker) |
 
 Since **0.39.0**, Windows also waits for **Restart to update** after downloading. An update **from 0.38.0** still closes the app and installs immediately after the download, because the installed version controls that step.
 

@@ -53,7 +53,7 @@ Codeg 会通过 `hyperframes@latest init` 从离线的 **blank** 示例进行脚
 还有一个可选的、默认折叠的**智能体技能**卡片。当智能体了解 HyperFrames 时，编写和渲染视频会更容易，因此这一步会为支持它们的智能体——**Claude Code、Codex、OpenCode、Gemini、OpenClaw 和 Cline**——**全局安装 HyperFrames 创作技能**（以符号链接方式）。每个智能体都会显示一个**已安装**徽标，并带有一个**重新检查**按钮和一个**安装 / 更新**按钮；重新运行是幂等的，因此它兼作更新器。（脚手架步骤本身并不安装这些——这正是为什么它在这里是一个单独的、需刻意执行的操作。）
 
 ::: tip 这些技能来自项目本身，而非精选技能包
-HyperFrames 技能是这个视频工具包*自己*的智能体技能，在此被安装到你智能体的共享技能存储中。这与你在设置中管理的精选[技能包](/zh/guide/skills#enable-a-curated-skill-pack)（Experts、Science、Office）不同——理念相同，来源不同。
+HyperFrames 技能是这个视频工具包*自己*的智能体技能，在此被安装到你智能体的共享技能存储中。这与你在[驾驭工程](/zh/guide/harness)页面上管理的精选[技能包](/zh/guide/skills#enable-a-curated-skill-pack)（Experts、Science、Office）不同——理念相同，来源不同。
 :::
 
 ## 从脚手架到工作区 {#from-scaffold-to-workspace}

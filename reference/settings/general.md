@@ -54,7 +54,7 @@ New in **0.35.2**: which tabs the composer's **@** panel shows, and in what orde
 | Tab | Default |
 | --- | ------- |
 | **Agents** | Shown, first |
-| **Assistants** | Shown, second — new in **0.36.0**, listing your [assistants](/guide/assistants) |
+| **Assistants** | Shown, second — new in **0.36.0**; since **0.49.0** it lists your [personal assistants](/guide/assistants#use-one), with **Manage assistants…** at its foot |
 | **Files** | Always shown — its switch is locked on |
 | **Sessions** | Shown |
 | **Commits** | Shown |
@@ -164,4 +164,4 @@ Four parts of this screen are kept in the browser or app you set them in, not in
 - [Browser Use](/reference/settings/browser) — the built-in browser's own screen, likewise.
 - [The Workspace](/guide/workspace) — the terminal the default-shell setting feeds.
 - [Chat Channels](/guide/chat-channels) — the five events the notification sounds mirror.
-- [Reference overview](/reference/) — the full 17-screen Settings map.
+- [Reference overview](/reference/) — the full 14-screen Settings map.

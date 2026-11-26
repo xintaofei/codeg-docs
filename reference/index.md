@@ -7,7 +7,7 @@ description: The reference desk — a screen-by-screen map of Codeg's Settings, 
 
 The [Guide](/guide/) is the *how* — how to run an agent, wire up a channel, build a document. This section is the *what*: a screen-by-screen tour of Codeg's **Settings**, how the app is **built**, how it treats your **data**, and how to build it **from source**. Reach for it when you're staring at a specific toggle and want to know exactly what it does.
 
-Some of Codeg's settings screens are big enough to have their own how-to in the Guide — MCP, Skills, Agents. The rest are configuration you set once and forget. The map below covers **all** of them, so you can always find where a screen is documented, then jump to it.
+Some of Codeg's settings screens are big enough to have their own how-to in the Guide — Agents, Model Providers, Chat Channels. The rest are configuration you set once and forget. The map below covers **all** of them, so you can always find where a screen is documented, then jump to it. MCP servers, skills, plugins and skill packs aren't in Settings: since **0.46.0** they live on the workspace's [Harness Engineering](/guide/harness) page.
 
 ## The Settings surface
 
@@ -15,12 +15,9 @@ Codeg gathers every preference into one **Settings** window (its sidebar is head
 
 | Settings screen | What it controls | Documented in |
 | --------------- | ---------------- | ------------- |
-| **Appearance** | Theme mode & color, window zoom, fonts, chat animations & width, desktop pet | [Appearance](/reference/settings/appearance) |
+| **Appearance** | Theme mode & color, the assistant accent colour, custom style, window zoom, fonts, background, chat animations & width, desktop pet | [Appearance](/reference/settings/appearance) |
 | **General** | Default terminal, command-output colour, rendering, the @ mention panel, what the close button does, desktop notifications, taskbar & Dock alerts, and sounds | [General](/reference/settings/general) |
-| **Collaboration** | Delegation between agents, the assistants you can @-mention, and the in-conversation tools each agent is given | [Collaboration](/reference/settings/collaboration) |
-| **MCP** | Model Context Protocol servers — add, scan, enable per agent | [Guide → MCP Servers](/guide/mcp) |
-| **Skills** | Write and edit your own agent skills | [Guide → Skills](/guide/skills) |
-| **Skill Packs** | Curated bundles — Experts, Science, Office Tools — plus the UI Render skill and your own | [Guide → Skills](/guide/skills#enable-a-curated-skill-pack) |
+| **Collaboration** | Delegation between agents — its general switches and per-agent defaults — and the in-conversation tools each agent is given | [Collaboration](/reference/settings/collaboration) |
 | **Agents** | The agent CLIs — connect, configure, run preflight, and [register your own](/guide/custom-agents) | [Guide → Working with Agents](/guide/agents), [Per-Agent Setup](/guide/agent-setup) |
 | **Model Providers** | API provider credentials for agents | [Guide → Authentication & Models](/guide/authentication) |
 | **Quick Messages** | Reusable message snippets for the composer | [Quick Messages](/reference/settings/quick-messages) |
@@ -35,12 +32,14 @@ Codeg gathers every preference into one **Settings** window (its sidebar is head
 
 Opening Settings lands you on **Appearance**. Every screen is there whether you run the desktop app or reach Codeg through a browser — with one exception, dropped from the nav in a browser session: **Web Service**, because it's the screen that *turns on* browser access in the first place. Two more are there but narrower. **Browser Use** keeps only the rows that still decide something in a browser — site rules (to block), what a server started in a terminal does, and the terminal's link menu. **Computer Use** acts on the server machine's own desktop, and only when that server was started with `CODEG_COMPUTER_USE=1`.
 
-::: tip Six screens have a full how-to in the Guide
-MCP, Skills, Skill Packs, Agents, Model Providers, and Chat Channels are features you *use*, not just settings you tweak — so they're written up as task guides. The eleven remaining screens are covered here, in reference form.
+That's **fourteen** screens — **thirteen** in a browser.
+
+::: tip Three screens have a full how-to in the Guide
+Agents, Model Providers, and Chat Channels are features you *use*, not just settings you tweak — so they're written up as task guides. The eleven remaining screens are covered here, in reference form. Two things that look like settings live elsewhere: MCP servers, skills, plugins and skill packs on [Harness Engineering](/guide/harness), and your [personal assistants](/guide/assistants) in the sidebar's **Assistants** section, with their own preferences.
 :::
 
 ::: info The map moves when the app does
-**0.33.0** added **Computer Use**, renamed **Browser** to **Browser Use** to sit beside it, and regrouped the list: **Collaboration** now follows **General**, and **Quick Messages** comes ahead of the two *Use* screens. Collaboration and the browser's screen are themselves recent, split out of General in **0.31.2**. The browser's page in these docs kept its address through the rename, so an older link still lands on it.
+**0.46.0** took **MCP**, **Skills** and **Skill Packs** out of Settings — they sat between Collaboration and Agents — and moved them, with the office tools, to the new [Harness Engineering](/guide/harness) page in the workspace sidebar, where they sit beside **Discover** and **Plugins**. Their old Settings addresses no longer lead anywhere. In **0.49.0** Collaboration's Multi-Agent Collaboration panel lost its **Assistants** tab, when those assistants became [personal assistants](/guide/assistants). Earlier, **0.33.0** added **Computer Use**, renamed **Browser** to **Browser Use** to sit beside it, and regrouped the list: **Collaboration** now follows **General**, and **Quick Messages** comes ahead of the two *Use* screens. Collaboration and the browser's screen are themselves recent, split out of General in **0.31.2**. The browser's page in these docs kept its address through the rename, so an older link still lands on it.
 :::
 
 ## Architecture & Security

@@ -1,6 +1,6 @@
 ---
 title: Command Line
-description: Run agents and assistants from a terminal with codeg-cli. Install the command, connect to Codeg, pipe context, run agents in parallel, collect JSON results, and use it in CI.
+description: Run agents from a terminal with codeg-cli. Install the command, connect to Codeg, pipe context, run agents in parallel, collect JSON results, and use it in CI.
 ---
 
 # Command Line
@@ -10,7 +10,7 @@ Since **0.38.0**, **`codeg-cli`** lets a script or terminal run prompts through 
 ```bash
 git diff main | codeg-cli -a codex -p "Review this diff" -o review.md
 codeg-cli -a claude_code --permissions reads -p "Explain this repository"
-codeg-cli --assistant code-reviewer "Review the latest commit" --permissions reads
+codeg-cli -a gemini -p "Summarize the open TODOs" --permissions reads
 ```
 
 ## Get the command {#get-the-command}
@@ -79,7 +79,11 @@ An in-place update **from 0.37.0** does not install `codeg-cli`: that release's 
 
 The current directory is the workspace. Pass **`-w DIR`** (also `--workspace`, `--cd`, or `-C`) to choose another. The folder is registered in Codeg if needed, without opening it in the sidebar. `--open` brings the conversation to the front in the local desktop app.
 
-**Choose an agent with `-a SLUG`**, using a slug from `codeg-cli agents`, such as `claude_code` or `codex`. **`-A NAME|ID`** (`--assistant`) uses a saved [assistant](/guide/assistants), including its agent, options, and standing instructions; `codeg-cli assistants` lists them. With neither, the workspace must have a default agent.
+**Choose an agent with `-a SLUG`**, using a slug from `codeg-cli agents`, such as `claude_code` or `codex`. **`-A NAME|ID`** (`--assistant`) uses a saved assistant, including its agent, options, and standing instructions; `codeg-cli assistants` lists them. With neither, the workspace must have a default agent.
+
+::: warning `--assistant` still reads the pre-0.49.0 presets
+In **0.49.0**, `codeg-cli assistants` and `-A` read the delegation presets that **Settings → Collaboration** held before 0.49.0, as they were when you upgraded: the ones that weren't deleted and were switched on, with their old ids, agents, options and standing instructions. Nothing in the app edits that list any more — upgrading turned each preset into a [personal assistant](/guide/assistants#upgrading-from-0-48-or-earlier), and the app works with those. So a personal assistant you create in 0.49.0 isn't listed and can't be run with `-A`; changes you make to a converted one on its page, hiding it or deleting it, don't reach `codeg-cli`; and with no presets from before — a new install, or a temporary CI server — the list is empty, and its message points to *Codeg → Settings → Assistants*, which no longer exists.
+:::
 
 ## Choose which Codeg to use {#choose-which-codeg-to-use}
 
@@ -118,7 +122,7 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 | `run [PROMPT]` | Start an agent turn and wait for its result. |
 | `agents [--json]` | List agents, their availability, and how to install them. |
 | `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | Install on the machine running Codeg, at its recommended version unless specified. Vendor-installed agents such as Kiro need their own installer. |
-| `assistants [--json]` | List saved assistants. |
+| `assistants [--json]` | List the pre-0.49.0 presets `-A` can select — see [First run](#first-run). |
 | `status [--json]` | Show discovered runtimes and which a run would use. |
 | `open [--wait DUR] [--json]` | Start or find the local desktop app. |
 | `result RUN [--wait DUR] [--output-format FORMAT] [-o FILE]` | Collect a detached or disconnected run's result. |
@@ -278,7 +282,7 @@ The schema must be at most **64 KiB**, with a root that declares `"type": "objec
 Repeat `-a` or `-A` to give each target the same prompt and stdin. **`--max-parallel`** defaults to 4. Each is its own conversation.
 
 ```bash
-git diff main | codeg-cli -a claude_code -a codex -A code-reviewer \
+git diff main | codeg-cli -a claude_code -a codex -a gemini \
   -p "Review this diff" -o review.md
 ```
 

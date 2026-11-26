@@ -19,6 +19,15 @@ The accent palette used for buttons, accents, and highlights. Twelve presets —
 
 The choice recolors the whole app instantly. The first five — **Neutral** *(default)*, Zinc, Slate, Stone, and Gray — keep every surface gray; the seven **accent** colors (Red, Rose, Orange, Green, Blue, Yellow, Violet) go further, tinting panels, the sidebar, the canvas, and even the code-editor background with that hue. It's automatic — there's no separate toggle.
 
+## Assistant accent colour {#assistant-accent-colour}
+
+New in **0.49.0**, for [personal assistants](/guide/assistants): *"The colour of the card edges and card buttons in an assistant's conversation; your own bubbles always take the assistant's colour."* One picker:
+
+- **Default** *(default)* — cards keep the app's own accent, the [theme color](#theme-color).
+- **Follow the assistant's colour** — cards take the colour of the assistant you're talking to.
+
+It's kept per browser profile and site address — the desktop app's windows share one copy, and follow a change in another — and it's one of the few Appearance settings [configuration sync](/reference/settings/system#configuration-sync) doesn't carry.
+
 ## Custom Style
 
 The twelve presets are a starting point, not a ceiling. **Custom Style** — collapsed by default, with a one-line summary of what it's currently doing (*Preset defaults*, *3 overrides*, *Custom CSS*, or *Suspended*) — lets you change any color in the app, round every corner, and, if you insist, write raw CSS.
@@ -75,7 +84,7 @@ The top four rungs arrived in **0.28.2**, taking the ceiling from 150% to **300%
 
 You don't have to come here to change it: **⌘=** and **⌘−** step the same rungs, and **⌘0** returns to 100%. The one place they're declined is **inside the terminal on Windows and Linux**, where `Ctrl+−` and `Ctrl+=` carry shell meaning and belong to whatever you're running; macOS uses Cmd there, which doesn't clash, so the terminal keeps zooming. → [Shortcuts](/reference/settings/shortcuts)
 
-Zoom is stored **per device**, so a large external monitor and a laptop screen can each keep their own comfortable size.
+Zoom is stored **per device** — per browser profile and site address, shared by the windows on it, which follow a change — so a large external monitor and a laptop screen can each keep their own comfortable size. [Configuration sync](/reference/settings/system#configuration-sync) carries it, along with the other Appearance settings it supports, when you import or restore on another machine.
 
 ## Fonts
 
@@ -112,7 +121,7 @@ The controls, top to bottom:
 | **Panel opacity** | How solid the sidebar, panels, and tab bars are — lower lets more image through, all the way to fully transparent | 30% |
 
 ::: tip It travels to the browser too
-The image is saved on disk with Codeg's data, so a background you set on the desktop also shows when you open the same install as a [server](/getting-started/deployment) in a browser. The display settings (opacity, blur, fill) are stored per device, like zoom.
+The image is saved on disk with Codeg's data, so a background you set on the desktop also shows when you open the same install as a [server](/getting-started/deployment) in a browser. The display settings (opacity, blur, fill) are stored per device, like zoom, and [configuration sync](/reference/settings/system#configuration-sync) carries them; the image file itself it leaves on each machine.
 :::
 
 ## Mode selection area
@@ -159,13 +168,13 @@ Summoning the on-screen companion needs the native desktop window, so **Summon**
 
 ## Good to know
 
-- **Appearance is local.** These are per-machine preferences — zoom explicitly so — not part of any synced profile. Set them once on each device.
+- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, the mode selection area, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, the [assistant accent colour](#assistant-accent-colour), [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
 - **App language isn't here.** Interface language lives on the [System](/reference/settings/system) screen, not Appearance.
 - **Almost everything is instant.** No control here needs a reconnect or a restart; the only thing that waits on a button is the custom-CSS editor, which previews live and saves on **Apply**.
-- **Custom style travels with the device, not the profile.** Your color overrides and CSS live in the browser or app you set them in — like zoom, and unlike the background image, whose file is stored with Codeg's data.
+- **Custom style travels with configuration sync.** Your color overrides and CSS live in the browser or app you set them in, like zoom, and since **0.45.0** an import or restore on another machine brings them along — re-checked there, as when they were saved. The suspend switch from [the escape hatches](#custom-style) doesn't travel: a safety catch belongs to the machine you pressed it on.
 
 ## Related
 
 - [The Workspace](/guide/workspace) — the editor and terminal the font settings style.
 - [System](/reference/settings/system) — updates, network proxy, language, and backup.
-- [Reference overview](/reference/) — the full 17-screen Settings map.
+- [Reference overview](/reference/) — the full 14-screen Settings map.

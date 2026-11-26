@@ -22,7 +22,7 @@ You don't need a server for that — turn on [Web Service](/reference/settings/w
 
 Every method installs `codeg-server` and its `codeg-mcp` companion, so multi-agent delegation works on the server exactly as it does on the desktop. Since **0.33.0** the install scripts and the release archives also carry `codeg-computer-helper`, for a server that should offer [computer use](/guide/computer-use) on its own desktop; the Docker image doesn't.
 
-Since **0.38.0**, the packages and Docker image also include **`codeg-cli`**, for running agents and assistants from a terminal or CI job. → [Command Line](/guide/command-line)
+Since **0.38.0**, the packages and Docker image also include **`codeg-cli`**, for running agents from a terminal or CI job. → [Command Line](/guide/command-line)
 
 ## Docker
 
@@ -169,6 +169,10 @@ The full toolchain and platform prerequisites are in the [Development](/referenc
 | `CODEG_BRIDGE_HOST_PATTERN` | *(unset — bridge by port)* | Show dev servers by **hostname** on Codeg's own port instead of a port range: `auto`, or a template like `{port}.preview.example.com`. Needs wildcard DNS → [By hostname](/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | What a desktop app attached as a remote workspace may reach through this server in its built-in browser: `all`, `private`, or `off` → [Remote workspace windows](/guide/browser#in-a-remote-workspace-window) |
 | `CODEG_COMPUTER_USE` | *(off)* | `1` offers [computer use](/guide/computer-use#on-a-server) on the server machine's own desktop |
+| `CODEG_HARNESS` | *(on)* | `off` switches off the [SRN Harness](/guide/harness) catalog, so nothing goes to it — for a host that shouldn't reach the internet |
+| `CODEG_PUBLIC_URL` | *(unset)* | The registered `https://` address of this instance, for SRN sign-in in a browser → [SRN sign-in in a browser](/getting-started/configuration#srn-sign-in-in-a-browser) |
+| `CODEG_SRN_CLIENT_ID` | *(unset)* | The instance's SpaceRing client, `codeg-web-…` |
+| `CODEG_SRN_CLIENT_SECRET_FILE` | *(unset)* | Path to the client-secret file. SRN sign-in stays off until all three are set and valid |
 
 ::: tip Always set a token in production
 Left unset, `CODEG_TOKEN` is generated randomly and printed to the logs — fine for a quick trial, but set your own for anything durable. The complete list of tunables — upload quotas, ACP timeouts, logging — lives in [Configuration](/getting-started/configuration).
@@ -181,6 +185,7 @@ By default the server binds `0.0.0.0:3080`, so any device that can route to the 
 - **Put it behind HTTPS.** `codeg-server` speaks plain HTTP and has no built-in TLS. Front it with a reverse proxy — Caddy, nginx, or Traefik — that terminates TLS and forwards to `127.0.0.1:3080`. Set `CODEG_HOST=127.0.0.1` so only the proxy, not the whole network, can reach the server directly.
 - **Keep the token secret.** In the default token mode, every API and WebSocket request must carry it, apart from a few that carry proof of their own — single-use download links, an Office live preview's per-document capability, and a forge's webhook deliveries, which are signed instead — and the app's own files and the login page's language lookup, which give nothing away. Rotate it by restarting with a new `CODEG_TOKEN`.
 - **Or let your sign-in proxy vouch for the browser.** Behind an identity-aware proxy such as Cloudflare Access, `CODEG_AUTH=proxy-jwt` admits a browser on the proxy's signed assertion instead of the token, so people sign in once. The token keeps working for `codeg-cli` and scripts. The proxy's policy then decides who gets in. → [Sign in through an identity-aware proxy](/getting-started/configuration#sign-in-through-an-identity-aware-proxy)
+- **SRN sign-in doesn't open the door.** Signing in with an SRN account in a browser, once you've [registered the instance](/getting-started/configuration#srn-sign-in-in-a-browser), only says who the browser is: the token or proxy sign-in still decides who gets in. Pass `/auth/srn/callback` through your proxy unchanged, and keep its query string out of access logs.
 - **Let the forge in, if you use webhooks.** The Repository panel's [webhook trigger](/guide/repository#set-up-the-webhook) is delivered to `/api/forge_webhook` on this server, and a forge can only deliver to an address it can reach. If a sign-in gateway stands in front — Cloudflare Access, say — exempt that path, or the deliveries never get to Codeg; each one is checked against a folder's secret on arrival. → [Webhooks](/reference/privacy#webhooks-for-auto-processing)
 - **Publish the bridge ports the same way.** The [port bridge](/guide/browser#in-a-browser-session-the-port-bridge) binds `CODEG_BRIDGE_PORTS` on `CODEG_HOST` too. Each of those ports only answers a browser that opened the page from a signed-in workbench, but behind a TLS proxy they need TLS as well (the workbench addresses them with its own scheme), and with `CODEG_HOST=127.0.0.1` they need forwarding like the main port. Set `CODEG_BRIDGE_PORTS=off` if you would rather not run it.
 - **Or skip the ports.** With `CODEG_BRIDGE_HOST_PATTERN`, dev servers are reached by name on the port the workbench already uses — `3000.codeg.example.com` — so there's nothing extra to publish, as long as a wildcard DNS record and a wildcard virtual host on your proxy send those names to the server.
@@ -218,8 +223,8 @@ Codeg has no switch for the browser cache; to remove the copy, clear the site's 
 
 ## Keep your server up to date
 
-::: warning Back up before upgrading from 0.42.3 or earlier
-Stop the server and back up its complete data directory before updating to 0.43.0. Its to-do migration prevents 0.42.3 and earlier from starting on the updated data, as 0.42.1's did for 0.42.0 and earlier. Neither **Roll back** nor the supervisor restores the old schema; a downgrade also requires restoring pre-upgrade data. → [Upgrade and recovery steps](/getting-started/upgrading)
+::: warning Back up before upgrading from 0.48.1 or earlier
+Stop the server and back up its complete data directory before updating to 0.49.0. Its personal-assistant migrations prevent 0.48.1 and earlier from starting on the updated data, as 0.48.0's did for 0.47.0 and earlier, and 0.46.0's for 0.45.0 and earlier. Neither **Roll back** nor the supervisor restores the old schema; a downgrade also requires restoring pre-upgrade data. → [Upgrade and recovery steps](/getting-started/upgrading)
 :::
 
 **macOS server permissions:** the 0.41.1 signing setup preserves Full Disk Access and other privacy grants across future updates. Updating from an older build requires granting them once more.

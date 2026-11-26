@@ -22,7 +22,7 @@ description: 使用 codeg-server 或 Docker 在 Linux 或 macOS 服务器上以�
 
 每种方式都会安装 `codeg-server` 及其 `codeg-mcp` 伴生程序，因此多智能体委派在服务器上的运作方式与桌面端完全一致。自 **0.33.0** 起，安装脚本和发布压缩包还会附带 `codeg-computer-helper`，供要在自己桌面上提供[电脑操作](/zh/guide/computer-use)的服务器使用；Docker 镜像则不带。
 
-从 **0.38.0** 起，安装包和 Docker 镜像还包含 **`codeg-cli`**，用于从终端或 CI 任务运行智能体和助手。→ [命令行](/zh/guide/command-line)
+从 **0.38.0** 起，安装包和 Docker 镜像还包含 **`codeg-cli`**，用于从终端或 CI 任务运行智能体。→ [命令行](/zh/guide/command-line)
 
 ## Docker {#docker}
 
@@ -169,6 +169,10 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server
 | `CODEG_BRIDGE_HOST_PATTERN` | *（未设置——按端口桥接）* | 在 Codeg 自己的端口上按**主机名**显示开发服务器，而不是占用一段端口：`auto`，或形如 `{port}.preview.example.com` 的模板。需要泛域名解析 → [按主机名](/zh/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为远端工作区连接到本服务器的桌面应用，其内置浏览器能经由本服务器访问哪些地址：`all`、`private` 或 `off` → [远端工作区窗口](/zh/guide/browser#in-a-remote-workspace-window) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1` 时，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server) |
+| `CODEG_HARNESS` | *（开启）* | 设为 `off` 会关闭 [SRN Harness](/zh/guide/harness) 目录，于是不会有任何东西发往它——用于不应访问互联网的主机 |
+| `CODEG_PUBLIC_URL` | *（未设置）* | 这个实例已登记的 `https://` 地址，用于在浏览器中登录 SRN → [在浏览器中登录 SRN](/zh/getting-started/configuration#srn-sign-in-in-a-browser) |
+| `CODEG_SRN_CLIENT_ID` | *（未设置）* | 这个实例的 SpaceRing 客户端，`codeg-web-…` |
+| `CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | client-secret 文件的路径。三者都设置且有效之前，SRN 登录保持关闭 |
 
 ::: tip 生产环境中务必设置令牌
 若不设置，`CODEG_TOKEN` 会被随机生成并打印到日志中——用于快速试用尚可，但对于任何长期部署都应设置你自己的令牌。可调项的完整列表——上传配额、ACP 超时、日志——见[配置](/zh/getting-started/configuration)。
@@ -181,6 +185,7 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server
 - **将其置于 HTTPS 之后。** `codeg-server` 使用纯 HTTP 通信，没有内置的 TLS。请在其前面架设一个反向代理——Caddy、nginx 或 Traefik——由它终止 TLS 并转发到 `127.0.0.1:3080`。设置 `CODEG_HOST=127.0.0.1`，使得只有代理（而非整个网络）能够直接访问服务器。
 - **对令牌保密。** 默认令牌模式下，每个 API 和 WebSocket 请求都必须携带它，只有少数几类除外：自带凭证的那几种——一次性下载链接、Office 实时预览的单文档能力凭证，以及 forge 的 webhook 推送（改为通过签名验证）——还有不泄露任何东西的应用自身文件和登录页的语言查询。通过以新的 `CODEG_TOKEN` 重启来轮换它。
 - **或者让登录代理为浏览器担保。** 在 Cloudflare Access 之类的身份感知代理之后，`CODEG_AUTH=proxy-jwt` 会凭代理的签名断言放行浏览器，不再需要令牌，用户只需登录一次。令牌对 `codeg-cli` 和脚本依然有效。此时由代理的策略决定谁能进入。→ [通过身份感知代理登录](/zh/getting-started/configuration#sign-in-through-an-identity-aware-proxy)
+- **SRN 登录不会打开大门。** 在[登记了实例](/zh/getting-started/configuration#srn-sign-in-in-a-browser)之后，用 SRN 账号在浏览器里登录，只说明这个浏览器是谁：谁能进入，仍由令牌或代理登录决定。让 `/auth/srn/callback` 原样穿过你的代理，并且别把它的查询字符串记进访问日志。
 - **如果你用 webhook，就要放 forge 进来。** 仓库面板的 [webhook 触发](/zh/guide/repository#set-up-the-webhook)会投递到这台服务器上的 `/api/forge_webhook`，而 forge 只能向它访问得到的地址投递。如果前面挡着一道登录网关——比如 Cloudflare Access——请为这条路径开个例外，否则推送永远到不了 Codeg；每一次推送到达时都会与某个文件夹的密钥比对。→ [Webhook](/zh/reference/privacy#webhooks-for-auto-processing)
 - **桥端口也照此发布。** [端口桥](/zh/guide/browser#in-a-browser-session-the-port-bridge)同样在 `CODEG_HOST` 上绑定 `CODEG_BRIDGE_PORTS`。这些端口只回应从已登录工作台打开过页面的浏览器，但放在 TLS 代理之后时它们同样需要 TLS（工作台用自己的 scheme 访问它们），而 `CODEG_HOST=127.0.0.1` 时它们和主端口一样需要转发。不想运行它就设置 `CODEG_BRIDGE_PORTS=off`。
 - **或者干脆不用这些端口。** 设置了 `CODEG_BRIDGE_HOST_PATTERN`，开发服务器就会在工作台已经在用的那个端口上按名字访问——`3000.codeg.example.com`——因此无需额外发布任何东西，只要有一条泛域名 DNS 记录、并在你的代理上配置一个泛域名虚拟主机，把这些名字送到服务器即可。
@@ -218,11 +223,11 @@ Codeg 没有为浏览器缓存提供开关；要移除这份副本，请在浏�
 
 ## 保持服务器更新 {#keep-your-server-up-to-date}
 
-::: warning 从 0.42.3 或更早版本升级前请先备份
-升级到 0.43.0 前请停止服务器并备份完整数据目录。它的待办迁移会使 0.42.3 及更早版本无法使用更新后的数据启动，正如 0.42.1 的迁移对 0.42.0 及更早版本那样。**回滚**按钮和监督进程都不会恢复旧的数据结构；降级时还必须恢复升级前的数据副本。→ [升级与恢复步骤](/zh/getting-started/upgrading)
+::: warning 从 0.48.1 或更早版本升级前请先备份
+升级到 0.49.0 前请停止服务器并备份完整数据目录。它的个人助手迁移会使 0.48.1 及更早版本无法使用更新后的数据启动，正如 0.48.0 的迁移对 0.47.0 及更早版本、0.46.0 的迁移对 0.45.0 及更早版本那样。**回滚**按钮和监督进程都不会恢复旧的数据结构；降级时还必须恢复升级前的数据副本。→ [升级与恢复步骤](/zh/getting-started/upgrading)
 :::
 
-**macOS 服务器权限：**0.41.1 的签名方式会在后续更新中保留「完全磁盘访问」等隐私授权。从旧构建首次升级时，需要重新授予一次。
+**macOS 服务器权限**：0.41.1 的签名方式会在后续更新中保留「完全磁盘访问」等隐私授权。从旧构建首次升级时，需要重新授予一次。
 
 与桌面应用一样，`codeg-server` 也可从**设置 → 软件更新**自我更新：它会下载适用于其平台的、经过签名的版本，验证签名（自 **0.36.0** 起，签名必须写明的恰好是所提供的那个版本，这样一个较旧的已签名压缩包就没法冒充成较新的版本），替换磁盘上的二进制文件和 Web 资源，然后重启——无需重新部署。上一个版本会被保留，因此同一界面上还提供了**回滚**。此功能仅限 Linux/macOS（Windows 上已禁用）。自 **0.32.1** 起，无法写入自身安装位置的服务器——比如二进制文件或 Web 文件夹不归它所有、磁盘已满——会在你尝试**之前**就在该界面上说明这一点，并改为提供发布页面，供你手动更新。
 

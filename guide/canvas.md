@@ -19,9 +19,9 @@ A canvas carries **root conversations only**. A sub-agent session — anything a
 
 ## Open it
 
-**Infinite Canvas** is the last row in the left sidebar's navigation block, beneath the Repository panel, and it's in the status bar's [quick actions](/guide/workspace#the-layout) under *Navigation*. It opens on your [canvases](#your-canvases) — or straight back into the one you had open, if you've been in one since Codeg started. Clicking the row again while you're inside a canvas takes you back up to the list.
+**Infinite Canvas** is in the left sidebar's navigation block, beneath the Repository panel, and it's in the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it), bottom left. It opens on your [canvases](#your-canvases) — or straight back into the one you had open, if you've been in one since Codeg started. Clicking the row again while you're inside a canvas takes you back up to the list.
 
-If you don't want the row, switch it off under the sidebar's [navigation items](/guide/workspace#choose-which-navigation-rows-you-see) — quick actions still reaches it.
+If you don't want the row, switch it off under the sidebar's [navigation items](/guide/workspace#choose-which-navigation-rows-you-see) — the status bar's account menu still reaches it.
 
 ## Your canvases
 

@@ -37,6 +37,8 @@ Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 
 | `CODEG_BRIDGE_PUBLIC_HOST` | *（未设置）* | 工作台访问桥端口时应使用的主机名（代替加载工作台所用的主机）——给把它们命名成别的名字的反向代理用。 |
 | `CODEG_BRIDGE_HOST_PATTERN` | *（未设置）* | 在 Codeg 自己的端口上按**主机名**访问开发服务器，而不是绑定一段端口：`auto`（把端口放在工作台主机名的前面——`3000.codeg.example.com`），或一个恰好含一次 `{port}` 的模板，例如 `{port}.preview.example.com`。需要一条泛域名 DNS 记录，前面若有代理，还要在代理上配置泛域名虚拟主机。解析不了的值会关闭端口桥。→ [按主机名](/zh/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为[远程工作区](/zh/guide/browser#in-a-remote-workspace-window)连接到本服务器的桌面应用，能通过其内置浏览器访问什么：`all`、`private`（回环、私有和链路本地地址）或 `off`，不区分大小写。未设置或为空即 `all`；其他任何值都会将其关闭。 |
+| `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，会为不应访问互联网的部署关闭 [SRN Harness](/zh/guide/harness) 目录：**发现**分区消失，从目录安装或更新会被拒绝，每日的更新检查也不再运行，于是不会有任何东西发往目录。**MCP**、**技能**、**插件**和**技能包**分区照常处理已安装的内容。其他任何值，包括拼错的，都会让它保持开启。桌面应用和服务器都会读取这个变量。 |
+| `CODEG_PUBLIC_URL`、`CODEG_SRN_CLIENT_ID`、`CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | 三者一起，开启在浏览器中用 SRN 账号登录。→ [在浏览器中登录 SRN](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1`、`true`、`yes` 或 `on` 时，通过安装在服务器旁边的 `codeg-computer-helper`，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server)。在 Linux 上，若没有 `DISPLAY` 或 `WAYLAND_DISPLAY`，它会发出警告。桌面应用不读取这个变量。 |
 
 关于 `CODEG_HOST` 和 `CODEG_TOKEN` 在网络和 TLS 方面的影响，参见[部署](/zh/getting-started/deployment#access-it-securely)。
@@ -93,6 +95,68 @@ Chrome 在 WebSocket 握手中不发送 `Sec-Fetch-Site`，因此对事件套接
 
 此模式适用于独立服务器 `codeg-server`。桌面应用的 Web 服务仍然只使用令牌。
 
+## 在浏览器中登录 SRN {#srn-sign-in-in-a-browser}
+
+自 **0.46.0** 起，状态栏的[账号菜单](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)可以用 **SRN**——也就是 [SpaceRing](https://spacering.net) 账号——登录。在桌面端，这开箱即用。在浏览器中，它会一直**保持关闭，直到实例在 SpaceRing 登记过**并配好三项设置，因为是服务器代替浏览器完成登录，它需要一个属于自己的客户端来做这件事。
+
+SRN 登录说明的是*这个浏览器是哪一位 SRN 用户*。它不会让任何人进入服务器：浏览器仍需要令牌或[代理登录](#sign-in-through-an-identity-aware-proxy)才能使用工作区，而工作区始终只有一个，由所有有权访问的人共享。每个浏览器的 SRN 身份各归各，也都不会碰到桌面应用的账号。
+
+### 1. 登记实例 {#register-the-instance}
+
+每个 Codeg Web 实例都需要一个自己的 SpaceRing 客户端，由 SpaceRing 的运营方创建。向他们提出申请，提供你的 SRN 和你的实例地址。你会拿到一个客户端 ID `codeg-web-…`，以及一个只有其所有者可读的 `client-secret` 文件。别让这个文件出现在镜像、备份、日志、命令行以及任何智能体能读到的地方。
+
+这个地址有几条规则。Codeg 会在启动时检查它的形式——但不检查证书，也不检查这个主机名是否由该实例独占，这一点要由登记来保证：
+
+- **`https://`**，并带有浏览器信任的证书。纯 `http://` 永远不被接受，所以本地开发需要在一个主机名上使用本地受信任的证书（比如用 `mkcert`），或者使用一个能提供证书的隧道。
+- **一个自己独占的完整主机名**——带点号的那种，不是 IP 地址——而且**每个主机名只放一个 Codeg 实例**。不支持在不同端口或路径上共用一个主机名。
+- **标准端口上的根路径**：除 443 外不能有别的端口，不能有路径、查询或片段，也不能有用户名或密码。
+
+私有主机名也没问题，只要浏览器能访问到它：SpaceRing 从不连接你的实例。
+
+### 2. 设置三个变量 {#set-three-variables}
+
+| 变量 | 取值 |
+| -------- | ----- |
+| `CODEG_PUBLIC_URL` | 登记的地址，例如 `https://codeg.example.com`。浏览器的 `Origin` 必须与它一致，而 SpaceRing 把浏览器送回的地址 `<它>/auth/srn/callback` 只由它构造——绝不取自 `Host` 或 `X-Forwarded-*`。 |
+| `CODEG_SRN_CLIENT_ID` | 客户端 ID，`codeg-web-` 后接 16–128 个字母、数字、`_` 或 `-`。绝不能是桌面应用的客户端。 |
+| `CODEG_SRN_CLIENT_SECRET_FILE` | `client-secret` 文件的路径。密钥从文件中读取；绝不接受以变量或参数形式提供。 |
+
+```bash
+export CODEG_PUBLIC_URL=https://codeg.example.com
+export CODEG_SRN_CLIENT_ID=codeg-web-REPLACE_WITH_YOUR_ID
+export CODEG_SRN_CLIENT_SECRET_FILE=/run/secrets/codeg-srn-client-secret
+```
+
+在 `codeg-server` 启动时所处的环境里设置它们——像这里这样在它的 shell 里 export，或者写进它的服务单元或容器环境。
+
+它们只在启动时读取一次，而且**三个**都必须存在且格式正确：地址的形式、客户端 ID 的格式，以及一个可读且格式正确的密钥文件。哪一个设错了，都不会让服务器停下，也不会改变谁能访问它：只会让 SRN 登录保持关闭，并在日志里说明一次原因。留意这些：
+
+- `[srn-web] SRN sign-in is on for https://codeg.example.com`——这些设置通过了上述检查。SpaceRing 是否接受这对客户端 ID 和密钥，要到第一次登录时才见分晓：格式正确但不对的一对会在那时失败。
+- `[srn-web] SRN sign-in is off: not configured (…)`——三个一个都没设。
+- `[srn-web] SRN sign-in is off: <reason>. Instance access is not affected.`——设了但不对，原因会点明是哪一项。
+- 一条警告说密钥文件能被其他账户读取——用 `chmod 600` 收紧它。
+
+Codeg 会把这三个变量从它启动的每一个智能体、终端和 MCP 服务器的环境中移除。
+
+**桌面应用的 [Web 服务](/zh/reference/settings/web-service)** 会在服务首次启动时，从桌面应用的环境里读取同样这三个变量。它需要**一份自己的登记**，配上它自己的主机名，而且不会动桌面应用自身的 SRN 登录。
+
+### 3. 放行回调 {#let-the-callback-through}
+
+SpaceRing 会把浏览器送回 `https://<你的主机>/auth/srn/callback`，查询参数里带着一个一次性代码。Codeg 对这一个地址的响应不要求访问令牌——从另一个站点回来的浏览器不会带着它——而且只会完成由同一浏览器里一个已登录页面发起的登录。
+
+- **把 `/auth/srn/callback` 原样转发给 Codeg。** 在那里要求自己登录的代理可能会弄丢查询参数；那样的话，用户只能重新发起登录。
+- **不要记录那个地址的查询字符串**，只记录路径。这个代码只能用一次、一分钟内就会过期，但它不该出现在访问日志里。
+
+### 服务器保存了什么 {#what-the-server-keeps}
+
+- **在 `codeg.db` 中**：进行中的登录（保留十分钟），以及已登录的浏览器。Cookie 和登录状态只以 SHA-256 哈希保存，SRN 令牌经过加密（AES-256-GCM）；SRN 号、显示名称和头像路径以明文保存。这些全部**包含在 Codeg 的备份里**。
+- **加密密钥**：在 `codeg-server` 上是数据目录里的 `srn-web.key`，首次使用时创建，只有其所有者可读；在桌面端的 Web 服务上，则是一条钥匙串条目 `srn-web-key`。这个密钥**不在**备份里，所以在另一台机器上恢复的备份会让那些浏览器退出登录，它们需要重新登录。在 `codeg-server` 上，对整个数据卷做的快照两者都有；桌面端的密钥则留在钥匙串里。
+- **会话**在 **30 天未使用**后结束，与 SpaceRing 那边的连接一样；一个每小时运行的任务会移除过期的会话，并尝试结束它们在 SpaceRing 上的连接。会话在重启和升级后依然保留。每个数据目录只支持一个服务器进程。
+
+::: warning 这不是用户之间的隔离
+服务器代表每个已登录的浏览器保管它的 SRN 令牌，令牌对个人资料只有只读权限。运营这个实例的人，或者能在上面运行代码的人——**包括智能体**——都能拿到这些令牌。SpaceRing 的授权页面会写明用户正在连接的是哪个实例。→ [隐私与安全](/zh/reference/privacy#your-srn-account)
+:::
+
 ## Codeg 将数据存储在何处 {#where-codeg-stores-its-data}
 
 遇到会修改数据库的更新，请先停止 Codeg，再复制整个数据目录。备份与降级步骤见[升级 Codeg](/zh/getting-started/upgrading#before-you-update)。
@@ -112,7 +176,10 @@ Chrome 在 WebSocket 握手中不发送 `Sec-Fetch-Site`，因此对事件套接
 - **`pets/`**——桌面宠物资源。
 - **`logs/`**——按天轮转的日志文件（参见[日志](#logging)）。
 - **`acp-transcripts/`**——Codeg 为[自定义智能体](/zh/guide/custom-agents#where-its-history-lives)以及 ZCode、TRAE CLI 和 Command Code 自行记录的历史，每个智能体一个文件夹。
-- **`mcp/`**——Codeg 自己记录的、它交给 ZCode 的那些 [MCP 服务器](/zh/guide/mcp)。
+- **`mcp/`**——Codeg 自己记录的、它交给 ZCode 和 MiniMax Code 的那些 [MCP 服务器](/zh/guide/mcp)。
+- **`cache/harness/`**——自 **0.46.0** 起，[SRN Harness](/zh/guide/harness) 目录发来的内容，留作显示和更新检查之用。不在备份中。
+- **`personal-agent/`** 和 **`personal-agent-bots/`**——自 **0.49.0** 起，你的[个人助手](/zh/guide/assistants)的工作目录：人设、规则和记忆，置于 git 管理之下——前者是主助手的，后者每个工作助手一个文件夹，除非你把某个挪走了。
+- **`srn-web.key`**——在设置了[在浏览器中登录 SRN](#srn-sign-in-in-a-browser) 的 `codeg-server` 上，首次使用时创建：用来加密已保存登录的密钥。不在备份中。
 - **`cli/`**——[命令行访问](/zh/guide/command-line)的私有发现文件，由各个运行中的实例创建；它们是发现凭据，不是供你编辑的配置文件。
 - **`tokens.json`**——服务器的加密密钥存储（git 凭据之类）。在桌面端，这些内容改为存放在你的系统密钥环中，因此该文件仅存在于服务器上。
 
@@ -120,6 +187,8 @@ Chrome 在 WebSocket 握手中不发送 `Sec-Fetch-Site`，因此对事件套接
 
 ::: warning 技能存放在数据目录之外
 已安装的技能保存在 `~/.codeg/skills/` 下，它遵循 `CODEG_HOME`（默认 `~/.codeg`），而**不是** `CODEG_DATA_DIR`。如果你在服务器上重新定位了数据目录，并希望技能随之迁移，也请设置 `CODEG_HOME`。当两者都设置时，对于 `uploads/`、`pets/`、`logs/`、`acp-transcripts/` 和 `mcp/`，`CODEG_HOME` 也优先于 `CODEG_DATA_DIR`。
+
+自 **0.46.0** 起，[驾驭工程](/zh/guide/harness)页面的少数几类文件两者都不遵循：`~/.codeg/plugins/` 下已安装的插件、`~/.codeg/harness/` 下的安装记录，以及 `~/.codeg/mcp/backups/` 下各智能体 MCP 配置的备份，始终使用运行 Codeg 的那个账户主目录下的 `.codeg` 文件夹。
 :::
 
 ## 命令行环境变量 {#command-line-environment}
@@ -173,7 +242,7 @@ Codeg 会将按天轮转的日志写入数据目录中的 `logs/`，并将它们
 | -------- | ------- | ----------- |
 | `CODEG_ACP_IDLE_TIMEOUT_SECS` | `180` | 空闲这么多秒后回收一个智能体连接。`0` 会禁用该清理。 |
 | `CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS` | `60` | 在放弃之前，等待智能体启动并完成其握手的时长。 |
-| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | 带有未完成后台工作的连接能豁免于空闲清理多长时间。`0` 会禁用该豁免。 |
+| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | 带有未完成后台工作的连接能豁免于空闲清理多长时间——并且自 **0.45.0** 起，也是一次[待办](/zh/guide/tasks#when-the-agent-leaves-work-running)或[自动化](/zh/guide/automations#what-a-run-actually-does)运行在落定之前等待的最长时间：等待的是 Claude Code 或 Grok 的原生后台工作，以及自 **0.48.0** 起原生 Antigravity CLI 的——其他智能体自己的后台工作，比如 Codex 的后台终端，不会拖住运行——或者是一个未回应的权限请求、一次仍在运行的 Codeg 委派，这两种对任何智能体都适用。`0` 会把两者都禁用：豁免和等待，于是运行会在智能体的回合结束时落定。 |
 | `CODEG_OFFICE_WATCH_IDLE_TIMEOUT_SECS` | `300` | 空闲这么多秒后回收一个空闲的 [Office 实时预览](/zh/guide/office)服务器。`0` 会禁用。 |
 | `CODEG_ACP_HOST_TOOLS` | *（未设置）* | 设为 `agent`，Codeg 就不再代为提供文件访问和终端命令，改由智能体自己执行、落在它自己的沙箱之内——同时也会连带失去委托工具。每个智能体的环境变量编辑器旁边都有一个对应的开关；把这个变量设在 Codeg 自己的进程上，则会成为那些自己没有设置它的智能体的默认值。→ [使用智能体](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands) |
 

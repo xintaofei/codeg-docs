@@ -9,11 +9,11 @@ Codeg bundles a curated library of **scientific-research skills** that turn any 
 
 Where the [Office pack](/guide/office) produces research *artifacts* — the deck, the paper, the workbook — the Science pack supplies the *method*: how to frame a question, design the study, run the stats, and appraise the result. The two compose well; this page is about the thinking half.
 
-The skills are vendored, byte-for-byte, from the open-source [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) project (MIT-licensed), baked into Codeg, and enabled per agent like any pack.
+The skills are vendored, byte-for-byte, from the open-source [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) project (MIT-licensed) — version **2.72.0** since Codeg **0.44.0** — baked into Codeg, and enabled per agent like any pack.
 
 ## Enable the research skills
 
-The Science pack lives under **Settings → Skill Packs → Science**. It shares the same [central store and enabling model](/guide/skills#enable-a-curated-skill-pack) as the other packs: a **skill-and-agent matrix** where you tick which skills each of your agents gets, and Codeg links them into that agent's own skills directory. Nothing here is agent-specific magic — a linked science skill is just a skill in that agent's `/` menu.
+The Science pack lives under [Harness Engineering](/guide/harness) → **Skill Packs** → **Science** (until **0.46.0**, *Settings → Skill Packs → Science*). It shares the same [central store and enabling model](/guide/skills#enable-a-curated-skill-pack) as the other packs: a **skill-and-agent matrix** where you switch on which skills each of your agents gets, and Codeg links them into that agent's own skills directory. Nothing here is agent-specific magic — a linked science skill is just a skill that agent can use, in its `/` menu wherever the agent [lists skills there](/guide/skills#invoke-a-skill-in-a-conversation).
 
 Two badges show up on the Science matrix that the Experts pack doesn't have — they flag a skill whose *own workflow* needs something before it runs:
 
@@ -30,21 +30,21 @@ Thirteen skills, grouped by the stage of research they serve. Each has its own `
 
 | Stage | Skill | What it does | Setup |
 | ----- | ----- | ------------ | ----- |
-| **Ideation** | **Scientific Brainstorming** | Explore interdisciplinary links, challenge assumptions, surface research gaps | — |
+| **Ideation** | **Scientific Brainstorming** | Explore interdisciplinary links, challenge assumptions, surface research gaps | — (Python for optional helpers) |
 | | **Hypothesis Generation** | Turn observations into testable hypotheses with predictions and mechanisms | Python |
 | **Study Design** | **Experimental Design** | Randomization, blocking, controls, and factorial/DOE layouts — *before* you collect data | Python |
 | | **Statistical Power** | Sample-size and power analysis, minimum detectable effects, power curves | Python |
 | **Analysis** | **Statistical Analysis** | Test selection, assumption checks, effect sizes, APA-style reporting | Python |
-| | **Exploratory Data Analysis** | Automated exploration of data files across 200+ formats, with quality reports | Python |
-| **Visualization** | **Scientific Visualization** | Publication-ready figures — multi-panel layouts, significance annotations, journal formats | Python |
-| | **Scientific Schematics** | AI-generated diagrams — pathways, architectures, flowcharts | API key |
+| | **Exploratory Data Analysis** | Bounded, local profiling of scientific data files — structure, missing values and outliers — with an EDA report | Python |
+| **Visualization** | **Scientific Visualization** | Truthful, accessible publication figures — multi-panel layouts, uncertainty displays, colour and contrast checks, journal export | Python |
+| | **Scientific Schematics** | AI-generated diagrams — pathways, architectures, flowcharts | Python 3.10+ with `requests`, an OpenRouter API key |
 | **Evaluation** | **Critical Thinking** | Appraise claims and evidence — biases, confounders, GRADE and risk-of-bias | — |
 | | **Peer Review** | Checklist-based manuscript and grant review, CONSORT/STROBE compliance | Python |
-| | **Scholar Evaluation** | Score work with the ScholarEval framework — formulation through writing | Python |
-| **Literature** | **Paper Lookup** | Search 10 scholarly APIs (PubMed, arXiv, OpenAlex, Crossref…) for papers and full text | — |
+| | **Scholar Evaluation** | Qualitative, evidence-traceable developmental review of scholarly work — never for ranking people or high-stakes decisions | Python |
+| **Literature** | **Paper Lookup** | Search 18 scholarly APIs (PubMed, arXiv, OpenAlex, Crossref…) for papers, citations and open-access full text | Python (a key for CORE full text) |
 | | **Citation Management** | Verify metadata and generate accurate BibTeX — DOI-to-BibTeX, reference validation | Python |
 
-Two are worth calling out. **Paper Lookup** reaches ten open scholarly APIs and needs **no key** — it's a keyless literature search you can enable and use immediately. **Scientific Schematics** is the one skill that needs an API key: it renders diagrams through an AI image model and expects an **OpenRouter** key.
+Two are worth calling out. **Paper Lookup** reaches eighteen open scholarly APIs and searches with **no key** — a keyless literature search, though CORE's full text needs a `CORE_API_KEY`, optional keys raise other APIs' rate limits, and since 2.72.0 it carries **May need setup** like the script-backed skills. **Scientific Schematics** is the one skill that can't run without an API key: it renders diagrams through an AI image model and expects an **OpenRouter** key, plus Python with `requests`.
 
 You only enable the ones a given agent will use — a data-analysis agent wants the stats and EDA skills, not the pitch for peer review.
 
@@ -58,9 +58,9 @@ interdisciplinary connections, challenge assumptions, and surface promising
 gaps. The area I'm exploring: circadian regulation of gut microbiota
 ```
 
-If a skill isn't enabled for the current agent, its card shows a **lock** — click it and Codeg points you to Settings to switch it on. Prefer to type? `/` in the composer lists every enabled skill, so `/paper-lookup` or `/statistical-analysis` works without touching the cards. *(Codex uses `$` instead of `/`.)*
+If a skill isn't enabled for the current agent, its card shows a **lock** — click it and a toast's **Enable** opens Harness Engineering → Skill Packs on the Science tab, where you switch it on. Prefer to type? For agents that list skills in the composer's `/` menu, `/paper-lookup` or `/statistical-analysis` works without touching the cards. *(Codex uses `$` instead of `/`.)* → [Invoke a skill](/guide/skills#invoke-a-skill-in-a-conversation)
 
-The four skills that aren't featured — **Peer Review**, **Citation Management**, **Scholar Evaluation**, **Scientific Schematics** — don't get welcome cards, but they're right there in the `/` menu and the settings matrix once enabled.
+The four skills that aren't featured — **Peer Review**, **Citation Management**, **Scholar Evaluation**, **Scientific Schematics** — don't get welcome cards, but they're right there in the Skill Packs matrix, and in the `/` menu once enabled, for agents that list skills there.
 
 ## A research session, end to end
 
@@ -77,10 +77,10 @@ The script-backed skills (the **Python** ones) run their analysis and drop the o
 ## Good to know
 
 - **"May need setup" is about the skill's scripts, not Codeg.** The stats, EDA, visualization, and most evaluation/literature skills ship Python helpers; enabling links them instantly, but those steps run only once a Python/`uv` environment is available on the machine the agent works on. Each skill's `SKILL.md` spells out its dependencies.
-- **One key, one skill.** Only Scientific Schematics needs an API key (OpenRouter, for AI-rendered diagrams). Everything else — including the ten-API Paper Lookup — runs without one.
-- **They stay current on their own.** Because the pack is bundled into Codeg and re-extracted to the central store on each upgrade, enabled skills track the vendored upstream with no action from you. Edit one in place and Codeg marks it **User modified** and preserves your version.
+- **One key, one skill.** Only Scientific Schematics needs an API key to run (OpenRouter, for AI-rendered diagrams). Everything else runs without one — Paper Lookup's searches included, though its CORE full text needs a `CORE_API_KEY`.
+- **They stay current on their own.** Because the pack is bundled into Codeg and re-extracted to the central store on each upgrade, enabled skills track the vendored upstream with no action from you. Pack skills are read only in Codeg — **Copy as custom skill…** to change one. A skill folder changed on disk anyway is set aside into the skill's **Backups** at the next update and marked **User modified**. → [How enabling actually works](/guide/skills#how-enabling-actually-works)
 - **Enable per agent, invoke like any skill.** Same matrix, same `/id` (Codex `$id`), same **Reconnect to apply** for a session that's already open. → [Skills](/guide/skills) · [Configure an agent](/guide/agents#configure-an-agent)
-- **It works the same on a server.** The Skill Packs screen is in the browser build; the skills live on the machine Codeg runs on.
+- **It works the same on a server.** The Skill Packs section works in the browser and in a remote-workspace window; the skills live on the machine Codeg runs on.
 
 ## Next steps
 

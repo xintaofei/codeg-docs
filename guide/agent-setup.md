@@ -11,11 +11,11 @@ The roster itself — who builds each agent, what it runs on, where it keeps its
 
 ## Claude Code
 
-Anthropic's coding agent. What Codeg installs for it is the **`claude-agent-acp`** adapter rather than the `claude` CLI — [ACP adapters](/guide/supported-agents#acp-adapters) explains the difference — and the adapter reads the same `~/.claude` directory, so the login you already have carries over. The pane signs it in with **Official Subscription**, a **Custom Endpoint**, or a saved [Model Provider](/guide/authentication#save-and-reuse-a-model-provider).
+Anthropic's coding agent. What Codeg installs for it is the **`claude-agent-acp`** adapter rather than the `claude` CLI — [ACP adapters](/guide/supported-agents#acp-adapters) explains the difference — and the adapter reads the same `~/.claude` directory, so the login you already have carries over. The pane signs it in with **Official Subscription**, a **Custom Endpoint**, or a saved [Model Provider](/guide/authentication#save-and-reuse-a-model-provider). With either of the last two, a **Let Claude list the gateway's Claude models** switch has Claude Code ask that API URL for its models and keep the ones whose IDs contain *claude* or *anthropic*; it's off by default and works by setting `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`.
 
 Two things Claude Code's adapter does show up in Codeg since **0.37.0**: it [suggests your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt) — for one more request after most turns — and [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) lets you carry a session to your phone. Custom subagents you've defined for Claude Code appear as an **Agent** option on the composer's settings button.
 
-**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Manual** — unless the model can't run Auto, in which case it starts in Manual. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer is remembered for Claude Code and wins, then your `permissions.defaultMode`, then Auto. Behind an **API gateway** that can't answer the classifier's requests, Auto refuses those commands outright — you see a warning, never a card — so switch such a setup to **Manual**. Claude Code's `disableAutoMode` setting removes Auto from the list.
+**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Manual** — unless the model can't run Auto, in which case it starts in Manual. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer wins, then your `permissions.defaultMode`, then Auto. Since **0.48.0** a mode picked in a conversation stays with that conversation, across reconnects; new conversations start on the mode you last picked in a fresh Claude Code conversation, before sending its first message. Changing the mode in a conversation that has already started doesn't change that default. Behind an **API gateway** that can't answer the classifier's requests, Auto refuses those commands outright — you see a warning, never a card — so switch such a setup to **Manual**. Claude Code's `disableAutoMode` setting removes Auto from the list.
 
 **Show Claude's thinking summaries.** Since **0.41.3**, a switch under Claude Code's **Environment Variables** shows a summary of Claude's reasoning, where Claude Code otherwise shows only the notes it writes between tool calls. It costs no extra tokens and needs claude-agent-acp 0.99.0 or later. It's off by default and works by adding `CLAUDE_CODE_THINKING_DISPLAY=summarized` to the variables, so it's saved with **Save environment variables** and reaches sessions you open or reopen afterwards.
 
@@ -30,6 +30,15 @@ Claude Code's pane carries two switches that Codeg deliberately ships opposite t
 
 Codeg writes both explicitly rather than leaving them implied, so what the pane shows is what's applied. Flip either back if your setup needs it — a managed account that bills by attribution header, say. → [Privacy](/reference/privacy)
 
+### Prompt cache lifetime {#claude-code-cache-mode}
+
+Since **0.45.0** a **Cache mode** card, after those two switches in Claude Code's **Config Management** and shown whichever way you sign in, sets how long Claude Code's prompt cache lasts. Claude's default is five minutes; each switch moves one part of the work to an hour:
+
+- **1-hour cache for the main agent** — writes `"promptCacheTtl": "1h"`.
+- **1-hour cache for subagents** — writes `"subagentPromptCacheTtl": "1h"`, which covers Claude Code's subagents, workflows and background helpers.
+
+The trade-off is on the card: a one-hour cache survives long breaks, but writing to it costs more than writing to the five-minute one. Both are **off** by default. They're top-level keys in Claude Code's own `~/.claude/settings.json`, not environment variables, and turning a switch off deletes its key, back to Claude's default. The card always writes that default path: if you've moved Claude Code's home with `CLAUDE_CONFIG_DIR`, set the keys in that home's `settings.json` yourself. A switch reads on only when its key is exactly `"1h"`, and it follows the **Native JSON Config** below it, so an edit there moves it; while that JSON is invalid, both switches are disabled. Save with **Save Config Management**. → [Token Usage](/guide/token-usage)
+
 ## Codex
 
 OpenAI's coding agent, also driven through an adapter, **`codex-acp`** — see [ACP adapters](/guide/supported-agents#acp-adapters). It's the agent that signs in *inside* Codeg: choose **Official Subscription** and **Log in with ChatGPT** shows a code and a link to approve in your browser. → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription)
@@ -42,9 +51,9 @@ Choose which models Codex should expose and use the star to set a default. Custo
 
 Automatic provider refresh keeps the last working list if a request fails. The **In use by Codex** status shows the applied list and **Refresh now** retries it. Apply picker changes and save the settings before reconnecting a session.
 
-Since **0.41.3**, Codex's built-in catalog includes **GPT-6.1 Terra**; the default stays GPT-6.1 Sol. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: binding a provider or flipping the **WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
+Since **0.47.0** (Codex 0.170), Codex's built-in catalog defaults to **GPT-6.2 Sol** and adds **GPT-6.2 Astra**; GPT-6.1 Terra and GPT-6.1 Sol are still listed. Since **0.48.0** the composer's model list shows the reasoning-effort range beside each model that reports one, unless every model would show the same range — GPT-5.5 stops at *Xhigh*, the Luna models at *Max*, the rest go up to *Ultra*. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: binding a provider or flipping the **Enable WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
 
-**A conversation stays on its provider.** Codex binds each conversation to the model provider it started on. Switching between **Official Subscription** and a custom endpoint changes that provider, so since **0.42.2** reopening a conversation started on the other one shows a notice instead of quietly starting an empty session: switch back to that provider and reload, or start a new conversation.
+**A conversation stays on its provider.** Codex binds each conversation to the model provider it started on. Switching between **Official Subscription** and a custom endpoint changes that provider, so since **0.42.2** reopening a conversation started on the other one shows a notice instead of quietly starting an empty session: switch back to that provider and reload, or start a new conversation. The notice ends with Codex's own sentence naming both providers. Codex 0.170 changed that refusal's wording, and since **0.47.0** Codeg recognizes the new one too.
 
 ### Sandbox and approvals {#codex-sandbox-and-approvals}
 
@@ -90,9 +99,16 @@ Current Codex no longer accepts `approval_policy = "untrusted"`: it refuses to s
 Other options in the same pane:
 
 - **Allow questions in Default mode.** Codex will only call its `request_user_input` tool in *Plan* mode, so in an ordinary turn its question is refused outright and **no question card ever reaches you** — the agent asks, gets told the tool is unavailable, and carries on guessing. Turning this on lets it ask in ordinary turns too. It writes `[features].default_mode_request_user_input` into your `~/.codex/config.toml` — the same key Codex's own `codex features enable` would set, and the flag is still under development upstream. Feature flags resolve when a thread is created, so it **takes effect on your next session**, not the one you have open. The switch governs that blocking tool. Since **0.42.2** (Codex 0.166), GPT-6 models can also ask **without stopping**, in any mode: the question shows on the usual card while Codex keeps working, your answer is steered into the turn, and a question still open when the turn ends is closed.
+- **Suppress under-development warning.** While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. The switch edits only that key in the pane's copy of the file, but **Save Codex Config** saves the whole pane, so the save can still tidy keys Codeg manages, such as dropping an unused `[model_providers.codeg]` table that holds only Codeg's own keys. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
 - **Default model.** The default set in the model list or provider model field takes precedence. With neither configured and no session model selected, Codex uses its own default; choose a model explicitly if your provider does not serve it.
 
 Since **0.39.0**, the settings pane no longer offers the obsolete **Enable Skills** or **Enable Fast** switches; choose **Fast** in the composer instead. The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
+
+### When Codex stops a turn {#codex-when-it-stops-a-turn}
+
+- **A hook says why.** Since **0.46.0** (codex-acp 2.7.0), when one of your Codex hooks blocks a prompt or stops a turn before Codex has replied, the turn ends with a failure line in the hook's words — *UserPromptSubmit hook blocked the prompt: …* — and the notification reads *A hook stopped Codex before it replied.*, where Codeg used to report an empty reply. Codex doesn't record a blocked prompt, so that exchange is gone when you reopen the conversation, and the notice isn't shown again. A tool call blocked by a `PreToolUse` hook shows the notice live, and Codex answers on.
+- **A spend limit isn't retried.** Since **0.49.0** (Codex 0.172), a turn stopped by an API key, project or organization spend limit reads **Limit reached**, with no **Retry**, since Codex won't retry it. → [When a turn fails](/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
+- **Forking at a reply with memory citations works.** Since **0.48.0** it forks at that reply, where it used to fail.
 
 ## Gemini
 
@@ -100,11 +116,13 @@ Google's official Gemini CLI, run through `npx`. Choose **Google Login** and run
 
 ## OpenClaw
 
-A personal AI assistant you self-host, run through `npx`. It **refuses MCP servers**, so none of yours reach an OpenClaw session and it can't lead a [delegation](/guide/multi-agent) — though another agent can delegate *to* it. Its session store, `~/.openclaw/agents/`, can't be relocated.
+A personal AI assistant you self-host, run through `npx`. It **refuses MCP servers handed to it over ACP**, so none of yours reach an OpenClaw session and it can't lead a [delegation](/guide/multi-agent) — though another agent can delegate *to* it. Its session store, `~/.openclaw/agents/`, can't be relocated.
 
 ## OpenCode
 
-Codeg recommends **OpenCode 2.2.7** since **0.42.3** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
+Codeg recommends **OpenCode 2.4.1** since **0.48.1** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
+
+OpenCode 2 can turn a session away while its plugins are still activating. Since **0.47.0** Codeg waits and retries for up to about 20 seconds when that happens; if OpenCode still isn't ready, the connection fails and the conversation stays bound to its original session — **Reconnect** tries that session again once OpenCode is ready — rather than being replaced by an empty one.
 
 ### Providers and models {#opencode-providers-and-models}
 
@@ -129,14 +147,14 @@ Legacy 1.x `permission` and `tools` blocks are read, and the next visual edit co
 
 Use plugins built for **OpenCode 2**. The plugin manager accepts npm packages and local directories and writes the `plugins` list; OpenCode installs package plugins when the next session starts. Entries from the old `plugin` list are marked **OpenCode 1 list** and move to `plugins` on the next add or remove.
 
-The behavior and compaction controls also use OpenCode 2's settings. Since **0.41.4**, **Reserved tokens** — the room kept free before automatic compaction, `compaction.buffer` — takes a share of the context window, from `1%` to `99%` (such as `20%`), as well as a token count; left empty, OpenCode keeps 15% of the window free, at least 16,000 tokens. Legacy settings that OpenCode ignores are identified in the panel; **Sharing** is no longer effective. **SSE MCP servers are unsupported**: use streamable HTTP if the server offers it, or leave OpenCode out of that server's assignments. → [MCP Servers](/guide/mcp#choose-which-agents-get-a-server)
+The behavior and compaction controls also use OpenCode 2's settings. Since **0.41.4**, **Reserved tokens** — the room kept free before automatic compaction, `compaction.buffer` — takes a share of the context window, from `1%` to `99%` (such as `20%`), as well as a token count; left empty, OpenCode keeps 15% of the window free, at least 16,000 tokens. Since **0.46.0** (OpenCode 2.3.1 or later), **Background compaction** writes `compaction.background`. Left unset it's **on**, as in OpenCode itself: summaries are prepared in the background, and even the ones never used cost tokens, so turn it off to save them. Legacy settings that OpenCode ignores are identified in the panel — an old `experimental.background_compaction` among them — with **Remove** to clear them. A plain save keeps them: click **Remove**, or change **Background compaction**, which drops the old key, then **Save OpenCode Config**; **Sharing** is no longer effective. **SSE MCP servers are unsupported**: use streamable HTTP if the server offers it, or leave OpenCode out of that server's assignments. → [MCP Servers](/guide/mcp#choose-which-agents-get-a-server)
 
 Conversations show form questions, scripts and background sub-agent progress. Saved history reads OpenCode 2's compaction records, command exit codes, media attachments and delegation links, including parallel delegations; since **0.42.3** a command that timed out or was terminated no longer reads as successful.
 
 **Skills are back in the `/` menu** since **0.42.0**. OpenCode 2 doesn't announce its skills, so Codeg finds them where OpenCode loads them from — `.claude/skills`, `.agents/skills`, and the `skill` or `skills` folder of OpenCode's config directory and of each `.opencode` folder — in your home folder and in the session's folder and every folder above it. Skills set by a `skills` path in OpenCode's config, or registered by a plugin, aren't listed.
 
 ::: warning What OpenCode doesn't report yet
-`/goal`, `/init` and `/review` answer at once and then run with **no progress shown**. Stop doesn't halt a `/goal` — send `/goal pause` or `/goal clear` — and if one of their steps needs an approval, the session stops responding. Results of background commands and image generation appear only after you reopen the conversation.
+`/goal`, `/init` and `/review` answer at once and then run with **no progress shown**. Stop doesn't halt a `/goal` — send `/goal pause` or `/goal clear` — and if one of their steps needs an approval, the session stops responding. Results of background commands and of image or video generation don't render as they arrive: load them with **Load background activity** when that button appears at the bottom of the conversation, or reopen the conversation.
 :::
 
 ## Cline
@@ -149,7 +167,7 @@ macOS 27 kills Cline **3.0.65 and earlier** at launch, because those builds carr
 
 Three changes from 0.36 and 0.37 are worth knowing:
 
-- **No Codeg tools.** Cline never connects the MCP servers handed to it over ACP, so since **0.36.0** Codeg stops handing it its companion. That means no [delegation](/guide/multi-agent), live feedback, question card, browser or computer-use tools in a Cline session — and nothing in the app says so. The MCP servers in Cline's own settings, which Settings → MCP writes to, keep working.
+- **No Codeg tools.** Cline never connects the MCP servers handed to it over ACP, so since **0.36.0** Codeg stops handing it its companion. That means no [delegation](/guide/multi-agent), live feedback, question card, browser or computer-use tools in a Cline session — and nothing in the app says so. The MCP servers in Cline's own settings, which [Harness Engineering](/guide/harness) → **MCP** writes to, keep working.
 - **It stays on the version Codeg installed.** Since **0.37.0** Codeg launches it with `CLINE_NO_AUTO_UPDATE=1`, so Cline no longer updates itself to its newest release once a conversation closes.
 - **Switching the model mid-conversation works**, and so does the model Codeg reapplies when you reopen a Cline conversation: since **0.37.0** each session runs in the `cline --acp` process Codeg started, rather than on Cline's shared hub. **Plan** and **Act** still only take effect when Cline starts working on a conversation, so switching after the first message does nothing until Cline changes that.
 
@@ -176,7 +194,9 @@ For anything the pane doesn't cover, **Open Config Folder** reveals `~/.hermes`,
 In the conversation, Hermes now offers models grouped by provider and a mode selector, and since **0.42.0** a **reasoning effort** setting beside them — for a self-updated Hermes from the official installer too. Reopening a session restores those choices. Since **0.42.1** (Hermes 0.23) a model picked during a turn applies from the next message. With Codeg's own provider config, Hermes 0.23 names its models differently, so a model you'd saved under the old name isn't reapplied — the session starts on the configured model; pick it again.
 
 ::: warning Hermes 0.23: two known problems
-- **Its own MCP servers drop out.** In a session that also receives servers from Codeg — any session with [codeg-mcp](/guide/multi-agent) attached — the servers in Hermes' own `config.yaml` can't connect — including those you assign to Hermes in [Settings → MCP](/guide/mcp), which are written there.
+Both are still present on **0.23.4**, the version Codeg pins since **0.49.0**.
+
+- **Its own MCP servers drop out.** In a session that also receives servers from Codeg — any session with [codeg-mcp](/guide/multi-agent) attached — the servers in Hermes' own `config.yaml` can't connect — including those you assign to Hermes in [Harness Engineering → MCP](/guide/mcp), which are written there.
 - **One conversation can take others down.** Hermes conversations share one background service, started by the first of them. On Linux, Windows and some macOS setups, disconnecting that first conversation stops the service and interrupts turns running in the other Hermes conversations; a prompt sent a few seconds later works again.
 :::
 
@@ -184,7 +204,7 @@ In the conversation, Hermes now offers models grouped by provider and a mode sel
 
 Tencent Cloud's coding assistant, run through `npx`. Sign in by running `codebuddy` once in a terminal, and Codeg picks that login up.
 
-A conversation started in CodeBuddy's own terminal on **2.168.2** runs every step through a single REPL tool, so in Codeg it shows one **REPL** card per step; conversations you start in Codeg aren't affected. Since **0.36.0** a reopened conversation shows a slash command the way you typed it, not the prompt it expanded to. Since **0.41.2**, stopping CodeBuddy no longer loses the next queued message: Codeg holds it briefly, because CodeBuddy ignores a prompt that arrives right after a stop.
+A conversation started in CodeBuddy's own terminal on **2.168.2** runs every step through a single REPL tool, so in Codeg it shows one **REPL** card per step; conversations you start in Codeg aren't affected. Since **0.36.0** a reopened conversation shows a slash command the way you typed it, not the prompt it expanded to. Since **0.41.2**, stopping CodeBuddy no longer loses the next queued message: Codeg holds it briefly, because CodeBuddy ignores a prompt that arrives right after a stop. Since **0.44.0** (CodeBuddy 2.184.0) Codeg leaves out the line-range hint CodeBuddy adds to every file it reads, so previews and line numbers stay right, live and in history; and since **0.49.0**, on CodeBuddy 2.186.0 or later, its context compactions show as the usual compaction divider, live and in history. → [Activity timeline](/guide/conversations#activity-timeline)
 
 ## Kimi Code
 
@@ -219,7 +239,7 @@ If a Kimi Code conversation is active in another client, Codeg reports that it i
 
 A self-extensible coding agent, run through `npx`. It quietly drops the MCP servers handed to it, so it can't lead a [delegation](/guide/multi-agent) — another agent can still delegate to it.
 
-Since **0.39.0**, the model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. A project's **`.pi/mcp.json`** is also covered by the project-trust decision below before Pi starts its servers. This is Pi's own configuration; it does not make Pi accept the delegation tools supplied through ACP. Since **0.42.0** a Pi conversation you reopen shows its history where it could come back empty, and since **0.43.0** a Pi selection question offers only its listed choices, with no **Other**.
+Since **0.39.0**, the model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. A project's **`.pi/mcp.json`** is also covered by the project-trust decision below before Pi starts its servers. This is Pi's own configuration; it does not make Pi accept the delegation tools supplied through ACP. Since **0.42.0** a Pi conversation you reopen shows its history where it could come back empty, and since **0.43.0** a Pi selection question offers only its listed choices, with no **Other**. pi names a session after your first prompt by itself; since **0.48.0** (pi-acp 0.0.35) Codeg no longer takes that name as a title you chose, while `/name` and a rename from a pi extension still retitle the conversation.
 
 ### Project trust {#pi-project-trust}
 
@@ -254,7 +274,7 @@ Two requirements arrived with it:
 
 xAI's coding agent, run through `npx`. Its pane has an **Authentication method** picker — **Official Subscription** (`grok login`), **XAI API key**, or **Custom endpoint** → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription) — and, unlike most agents, a **reasoning effort** dropdown of its own, from low up to **Max**, written into Grok's own config.
 
-Since **0.39.0**, a **custom model** can declare its supported **reasoning-effort levels** on its model card, so those choices appear in the composer too. Codeg also detects a native Grok installation under `~/.grok/bin`, including on Windows. Since **0.42.1**, **Upgrade** really switches Grok to the new version — before, the old build kept running — and after **Uninstall** Grok no longer reads as installed; a copy that Codeg's own npm install left in `~/.grok/bin` isn't taken for a native one. Since **0.42.2** Grok's background sub-agents keep showing their progress after the turn that started them has ended.
+Since **0.39.0**, a **custom model** can declare its supported **reasoning-effort levels** on its model card, so those choices appear in the composer too. Codeg also detects a native Grok installation under `~/.grok/bin`, including on Windows. Since **0.42.1**, **Upgrade** really switches Grok to the new version — before, the old build kept running — and after **Uninstall** Grok no longer reads as installed; a copy that Codeg's own npm install left in `~/.grok/bin` isn't taken for a native one. Since **0.42.2** Grok's background sub-agents keep showing their progress after the turn that started them has ended, and since **0.46.0** (Grok 1.0.88 or later) a reopened conversation whose model you've since removed from Grok's config stays on it, and the composer shows that model rather than the first in the list.
 
 ## Cursor
 
@@ -278,24 +298,41 @@ Since **0.31.2** Codeg also answers Cursor's **own protocol extensions**. The CL
 
 On **Linux**, Cursor also simply works again as of **0.31.2**: the compatibility patch Codeg applies to Cursor's bundle was written against the macOS build and mis-targeted on Linux, so every prompt died with a `TypeError`. Installs already carrying the bad patch are repaired in place. A `cursor-agent` you installed yourself under `/opt` is neither patched nor repaired — it's outside what Codeg manages.
 
-**The MCP settings Cursor adds itself survive.** Since **0.37.0**, saving a Cursor server in Settings → MCP, or reinstalling it from the Marketplace, keeps fields such as `envFile`, `auth` and `tls`; an SSE server stays SSE; and those Cursor-only fields no longer leak into the configs Codeg writes for other agents. → [MCP Servers](/guide/mcp)
+**The MCP settings Cursor adds itself survive.** Since **0.37.0**, saving a Cursor server in [Harness Engineering](/guide/harness) → **MCP** keeps fields such as `envFile`, `auth` and `tls`; an SSE server stays SSE; and those Cursor-only fields no longer leak into the configs Codeg writes for other agents. → [MCP Servers](/guide/mcp)
 
 ## DeepSeek Harness
 
-DeepSeek's own coding harness, which Codeg drives through the community `deepseek-acp` bridge rather than DeepSeek's automation-only transport — [why](/guide/supported-agents#deepseek-harness). It needs Node.js **22** or later. Since **0.42.0**, history from DeepSeek Harness 0.2.x shows tool output, failures and cache-write usage, conversations migrated from earlier versions included, and since **0.43.0** its questions show their full text and each option's description.
+DeepSeek's own coding harness, which Codeg drives through the community `deepseek-acp` bridge rather than DeepSeek's automation-only transport — [why](/guide/supported-agents#deepseek-harness). Since **0.45.0** it needs Node.js **22.19.0** or later, and preflight's **Node.js version** row fails an earlier Node 22. Since **0.42.0**, history from DeepSeek Harness 0.2.x shows tool output, failures and cache-write usage, conversations migrated from earlier versions included, and since **0.43.0** its questions show their full text and each option's description. Since **0.48.0** an answer you type into one of its questions shows on the card, where it read *Not selected*; since **0.48.1** Codeg's tools that wait on you — the question card, a wait on a [delegation](/guide/multi-agent) — are no longer cut off after 60 seconds; and since **0.49.0** its `grep` and `glob` give up after 30 seconds, with a failed tool card.
 
 ### Endpoint and key {#deepseek-harness-endpoint-and-key}
 
-**DeepSeek Harness**'s pane is the short one, because the adapter takes both of its settings as plain environment variables:
+The pane's first card, **DeepSeek Harness Configuration**, holds the two settings the adapter takes as plain environment variables. Save them with **Save DeepSeek Config**; a save reaches sessions started after it, not the ones running.
 
-- **API endpoint** — leave it blank for DeepSeek's own `https://api.deepseek.com`. Fill it in for a proxy or a compatible endpoint; it wants a full `http(s)` URL with no query string.
+- **API endpoint** — leave it blank for DeepSeek's official endpoint, `https://api.deepseek.com/anthropic`, unless `DEEPSEEK_BASE_URL` is set in the environment Codeg itself starts with, which the agent then inherits. Since **0.45.0** the harness speaks DeepSeek's **Anthropic-compatible Messages API**, sending requests to `<endpoint>/v1/messages` with an `x-api-key` header, so a custom endpoint must serve that API; an OpenAI-style Chat Completions gateway you set up before 0.45.0 no longer works. It wants a full `http(s)` URL with no query string, and is passed as `DEEPSEEK_BASE_URL`.
 - **API key** — passed to the agent as `DEEPSEEK_API_KEY`.
 
-Model and reasoning effort are **not** here. The adapter advertises both as ordinary session options, so they live in the [composer](/guide/conversations#start-a-session-—-the-composer) and belong to a conversation rather than to the agent. The launch-default model is `DEEPSEEK_ACP_MODEL` in the agent's raw [Environment Variables](/guide/agents#configure-an-agent) — deliberately not in this pane, so a save here can never overwrite a model line you're editing there.
+Model and reasoning effort are **not** here. The adapter advertises both as ordinary session options, so they live in the [composer](/guide/conversations#start-a-session-—-the-composer) and belong to a conversation rather than to the agent. The launch-default model is `DEEPSEEK_ACP_MODEL` in the agent's raw [Environment Variables](/guide/agents#configure-an-agent) — deliberately not in this pane, so a save here can never overwrite a model line you're editing there. What the pane does decide is *which* models the composer offers — [below](#deepseek-harness-models).
 
-::: tip An environment variable outranks the credentials file
-DeepSeek Harness can also be signed in from a terminal, which stores the key in `~/.dsh/.credentials.yaml`. The environment takes precedence — so if that's how you signed in, **leave the API key field empty** rather than filling it with the same value and having two places to keep in step.
+::: tip A terminal sign-in outranks the API key field
+DeepSeek Harness can also be signed in from a terminal with `deepseek-acp --setup`, which stores the key in `~/.dsh/.credentials.yaml`. Since **0.45.0** that stored key takes precedence over the **API key** field — the reverse of earlier versions. So if that's how you signed in, **leave the API key field empty**; to change the key, sign in there again.
 :::
+
+### Choose the models it offers {#deepseek-harness-models}
+
+Two more cards below the first one shape the composer's model list. Both reach sessions started after you save, and their **Save** buttons sit inside the cards rather than pinning to the bottom of the pane. Both find `~/.dsh` through the `DSH_HOME` Codeg itself was started with: a `DSH_HOME` set only in DeepSeek's **Environment Variables** moves the harness, not the cards, so they'd edit a store the agent no longer reads.
+
+**Model list** edits the harness's own model catalog. Until you save one, an **Agent defaults** badge marks the harness's built-in models — `deepseek-flash` (*DeepSeek-V4.1-Flash*) and `deepseek-v4-pro`. Each row has a **Model id**, a **Display name** and a **Context window**, with a **Description**, **Max output tokens**, **Accepts images** and the image limits under **More**. Use **Add model** and **Remove model**, then **Save model list**; a saved list replaces the built-in models outright, and later harness versions no longer change it on their own. **Use agent defaults** goes back to the built-ins. The card warns when a single model would leave no model picker at all, and when the model new sessions start on isn't in the list — add it, or set `DEEPSEEK_ACP_MODEL`. It's stored in the harness's settings under `~/.dsh` (`$DSH_HOME`). The card was hidden in 0.45.0 to 0.48.0, while the pinned harness ignored its catalog, and is back since **0.48.1**.
+
+**Model providers**, since **0.47.0**, adds other providers a DeepSeek session can switch models from, through the harness's pi-ai routes:
+
+- **Add provider** appends a route. Its **Provider** is one of 28 — Anthropic, OpenAI, Google Gemini, OpenRouter, xAI, Groq, Mistral, Moonshot AI, MiniMax, Z.AI Coding Plan and OpenCode Zen among them. Providers that need more than one key, such as Azure, Bedrock and Vertex, aren't offered.
+- **API key reference** names the key: an environment-variable-style name resolved from the harness's credential store, `~/.dsh/.credentials.yaml`. Leave it empty to use the provider's own variable — `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY` — from the agent's environment, which you can set in DeepSeek's **Environment Variables**. A route whose key can't be resolved contributes no models.
+- **More** holds a **Display name** for the picker, the **Protocol** — **Catalog default**, or `openai-completions`, `openai-responses`, `anthropic-messages` or `google-generative-ai` — and an **Endpoint**.
+- **Save providers** writes the routes to `llm-pi-ai.providers` in `~/.dsh/deepseek-acp/settings.yaml`, keeping whatever the card doesn't show. **Remove all routes** clears them, without asking first.
+
+Until that file exists, the harness takes its routes from an older `~/.dsh/settings.yaml` (or `settings.yaml.imported`), and the card shows them as imported; the first save writes the new file and leaves the old one as it was. Routes the harness refuses are listed in amber, and sessions keep the routes they had until you fix them.
+
+In the composer, each route's models show as a group of their own in the model picker — since 0.48.1 in one grouped list with the Model list's models. A routed model with several reasoning levels and no default of its own can offer a first reasoning row, *Provider decides*, which sends no level.
 
 ## Qoder
 
@@ -311,7 +348,9 @@ Everything else Qoder reads lives in **one file**, `$QODER_CONFIG_DIR/settings.j
 
 Model and reasoning effort aren't here. Qoder reports them over ACP, so the composer's own selectors own them, per session — and since **0.35.2** a conversation's details show the model you switched to last, not the one it started on. → [Authentication & Models](/guide/authentication)
 
-Since **0.42.1** Codeg starts Qoder with its MCP **lazy loading** turned off — Qoder 1.1.84 turned it on by default, which hid MCP tools behind generic ones — so MCP tool cards, Codeg's own tools and history keep working. On **Windows**, since **0.42.2** Codeg starts the real Qoder program behind its `qoder.cmd` launcher, which broke Qoder's startup, and **Diagnose** shows which program that is. Since **0.41.3**, stopping Qoder while it waits for an approval also closes that tool call. One gap remains: when a background sub-agent finishes after Qoder has already answered, the reply it writes then appears only after you reopen the conversation.
+Since **0.42.1** Codeg starts Qoder with its MCP **lazy loading** turned off — Qoder 1.1.84 turned it on by default, which hid MCP tools behind generic ones — so MCP tool cards, Codeg's own tools and history keep working. On **Windows**, since **0.42.2** Codeg starts the real Qoder program behind its `qoder.cmd` launcher, which broke Qoder's startup, and **Diagnose** shows which program that is. Since **0.41.3**, stopping Qoder while it waits for an approval also closes that tool call.
+
+**Sub-agents run in the foreground.** Qoder 1.1.94 and later run the sub-agents the model starts in the background by default and send their replies outside the turn, where Codeg can't show them. So since **0.49.0** Codeg starts Qoder with `QODER_ENABLE_AGENT_SESSIONS=0`: every sub-agent runs in the foreground and reports within the prompt that started it. That also takes away what depends on background agents — the model is no longer offered background runs or named teammates, and `/subtask` and background forks go with them. To get them back, set `QODER_ENABLE_AGENT_SESSIONS=1` in Qoder's **Environment Variables**, which win over Codeg's; a background sub-agent that finishes after Qoder has answered then doesn't show its reply live — click **Load background activity** when it appears at the bottom of the conversation, or reopen the conversation.
 
 Since **0.35.2** Qoder can also ask you things with **its own question tool**, on the same question card the other agents use, where before it had to fall back to Codeg's. The answers you pick stay on the card afterwards — multi-select ones included — as they now do for Claude Code's own question tool too, instead of reading *No selection*.
 
@@ -320,7 +359,7 @@ Since **0.35.2** Qoder can also ask you things with **its own question tool**, o
 Google's agent-first coding tool, downloaded as a native binary. Its ACP server ships as a downloaded tree with no standalone command name, so it's the one agent Codeg can't pick up from a copy on your `PATH`.
 
 ::: info Antigravity runs on Intel Macs since 0.32.2
-Antigravity used to be the roster's one platform hole: Google published it for Apple Silicon, Linux and Windows only, and Codeg refused the install on an Intel Mac. **1.2.1** is its first release with an Intel build, and Codeg moved to it in **0.32.2** — so every agent on the roster now runs anywhere its runtime does. **1.4.5**, recommended since **0.41.4**, still ships one.
+Antigravity used to be the roster's one platform hole: Google published it for Apple Silicon, Linux and Windows only, and Codeg refused the install on an Intel Mac. **1.2.1** is its first release with an Intel build, and Codeg moved to it in **0.32.2** — so every agent on the roster now runs anywhere its runtime does. **1.5.2**, recommended since **0.48.0**, still ships one.
 :::
 
 ### One file decides how it signs in {#antigravity-one-file-decides-how-it-signs-in}
@@ -347,6 +386,10 @@ A few behaviours worth knowing:
 
 Model and session mode come over ACP, so they live in the composer rather than here. Since **0.34.0**, Antigravity **1.3.0** also reports how full its context window is, so the ring beside the composer follows an Antigravity session live. And since **0.35.2**, with **1.4.0**, the model picker lists **one model per family**, with the variant chosen in a separate **Thinking Level** option. A model you'd picked before the update carries over, and a switch takes effect from your next message.
 
+Since **0.48.1** a turn that fails on Antigravity's side — its quota ran out, its region isn't supported, an MCP server won't start — reads as a *Turn failed* line in Antigravity's own words when you reload the conversation, where it used to read like an ordinary reply. Skipping one of its questions also ends the turn, since Antigravity 1.5.1 and later wait to be told so. And since **0.49.0** **YOLO** mode stays on when a session reconnects or resumes; Antigravity 1.5.2 switches modes without reporting it, so the session used to fall back to the default mode while the composer still showed YOLO.
+
+Two live behaviours need Google's native Antigravity CLI, which reports itself as `Antigravity ACP Server` when it connects (1.5.13 does). The standalone **1.5.2** server Codeg installs by default reports `antigravity-acp` and gets neither. With the native CLI, since **0.48.0** commands Antigravity leaves running in the background keep going after its turn: their results come back into the conversation, and they're counted in the [row above the composer](/guide/conversations#activity-timeline). And since **0.48.1** a failed turn shows its *Turn failed* line live, not only after a reload.
+
 Since **0.30.3** Antigravity also takes a **custom version**, like the other downloaded agents — and asking for a version that was never published now **fails the download** instead of quietly filing the pinned build under the number you typed, which left Version Status confidently reporting a build you didn't have. Google renamed its downloads from **1.2.0** on, so a custom version has to be **1.2.0 or later** — **1.2.1 or later** on an Intel Mac, where 1.2.1 is the first build — and an earlier one fails to download.
 
 #### Signing in on a machine with no browser
@@ -361,7 +404,7 @@ Since **0.29.0** the Antigravity pane offers a browser-free sign-in. Codeg start
 
 Codeg is running on the machine where the port *is* listening, so it performs the redirect on your behalf and the sign-in completes.
 
-Antigravity advertises only a few commands of its own, so since **0.36.0** its `/` menu also lists your [skills](/guide/skills) — read from the folders Settings → Skills manages, after its own commands, leaving out any skill named like one of them. The automation and to-do editors list them too.
+Antigravity advertises only a few commands of its own, so since **0.36.0** its `/` menu also lists your [skills](/guide/skills) — read from its skill folders that [Harness Engineering](/guide/harness) → **Skills** manages, after its own commands, leaving out any skill named like one of them. The automation and to-do editors list them too.
 
 ## Kiro CLI
 
@@ -385,7 +428,7 @@ If you'd added Kiro CLI as a custom agent from the ACP registry, upgrading to 0.
 :::
 
 ::: warning `KIRO_HOME` set only on the agent
-A `KIRO_HOME` in Kiro's own Environment Variables moves where Codeg reads its history, but **Settings → MCP** and the skill screens follow only a `KIRO_HOME` in Codeg's own environment.
+A `KIRO_HOME` in Kiro's own Environment Variables moves where Codeg reads its history and, since **0.46.0**, the MCP file [Harness Engineering](/guide/harness) → **MCP** reads and writes; the **Skills** and **Skill Packs** sections follow only a `KIRO_HOME` in Codeg's own environment.
 :::
 
 ## ZCode
@@ -400,7 +443,7 @@ Z.ai's ZCode, new in **0.36.0**, through a community ACP bridge — [why it's bu
 
 **Images and PDFs** are supported since **0.39.0**, when the bridge advertises the corresponding capability. Paste, drop or upload images; PNG, JPEG, WebP, GIF, BMP and SVG are accepted, up to **10 MiB per image**. A prompt can contain up to **100 content blocks** and **50 MiB** of decoded content in total. Pause a native goal loop before sending binary attachments, because queued goal prompts accept only text. Completed replies also keep their per-turn token usage and time when reopened; older transcripts are not retroactively filled in.
 
-**Skills** you create or enable for ZCode go to `~/.zcode/skills`, which ZCode reads before the shared `~/.agents/skills`, and a folder's to its `.zcode/skills`; ZCode is a column in Skill Packs and a target in **Settings → Skills**. Settings → Skills also lists the folder skills ZCode loads from a folder's `.agents/skills` and, inside a Git repository, from both folders of each parent up to the repository root, and edits each where it lies. `ZCODE_HOME` moves none of them. The bridge's `$` menu leaves out a folder's `.zcode/skills` and its parents' — ZCode still loads them — and reads `$ZCODE_HOME/skills` in place of `~/.zcode/skills`; reconnect after changing skills to refresh it.
+**Skills** you create or enable for ZCode go to `~/.zcode/skills`, which ZCode reads before the shared `~/.agents/skills`, and a folder's to its `.zcode/skills`; ZCode is a column in Skill Packs and in the **Skills** section of [Harness Engineering](/guide/harness), whose **By agent** view also lists the folder skills ZCode loads from a folder's `.agents/skills` and, inside a Git repository, from both folders of each parent up to the repository root, and edits each where it lies. `ZCODE_HOME` moves none of them. The bridge's `$` menu leaves out a folder's `.zcode/skills` and its parents' — ZCode still loads them — and reads `$ZCODE_HOME/skills` in place of `~/.zcode/skills`; reconnect after changing skills to refresh it.
 
 **Current limits:** forking from a message, audio, HTTP and SSE MCP servers — ZCode takes **stdio** servers only, which Codeg keeps in a record of its own and hands over when a session starts — and importing ZCode's own history: Codeg records the conversations you run in it, and nothing else. So far it has been tested on Windows only; macOS and Linux aren't refused, just untested. A ZCode you set up earlier as a [custom agent](/guide/custom-agents) stays a separate agent, with its own history.
 
@@ -416,7 +459,7 @@ Its **Configuration** card:
 
 Save with **Save TRAE CLI Config**. Model, mode and reasoning effort aren't on the card: TRAE CLI reports them, so they're on the composer's settings button.
 
-TRAE CLI does its own file reads, writes and commands. Its **MCP servers** go to `~/.trae/traecli.toml`, under `[mcp_servers]` — no SSE — and its skills to `~/.trae/skills`, a folder the TRAE IDE shares. `TRAE_HOME` moves both, though Settings → MCP and the skill screens follow only a `TRAE_HOME` in Codeg's own environment. Codeg records its history itself, so only the conversations you run in Codeg are there, and sessions from TRAE CLI's own terminal can't be imported yet. So far it has been tested on macOS only, and the Docker image doesn't include `traecli`.
+TRAE CLI does its own file reads, writes and commands. Its **MCP servers** go to `~/.trae/traecli.toml`, under `[mcp_servers]` — no SSE — and its skills to `~/.trae/skills`, a folder the TRAE IDE shares. `TRAE_HOME` moves both. Set in TRAE CLI's own Environment Variables, it also moves the file [Harness Engineering](/guide/harness) → **MCP** reads and writes, since **0.46.0**; the **Skills** and **Skill Packs** sections follow only a `TRAE_HOME` in Codeg's own environment. Codeg records its history itself, so only the conversations you run in Codeg are there, and sessions from TRAE CLI's own terminal can't be imported yet. So far it has been tested on macOS only, and the Docker image doesn't include `traecli`.
 
 ## Command Code
 

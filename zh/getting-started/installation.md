@@ -11,7 +11,7 @@ Codeg 由两个互补部分组成。**桌面应用**在 macOS、Windows 或 Linu
 
 当你希望 Codeg 及其智能体在当前电脑上运行时，请安装桌面应用。若要改在专用机器上无头运行 Codeg，请参见[部署](/zh/getting-started/deployment)。
 
-已有安装准备升级？请先阅读[升级 Codeg](/zh/getting-started/upgrading)：从 0.40.0 或更早版本升级会迁移数据库，退回旧版需要升级前的数据目录副本。
+已有安装准备升级？请先阅读[升级 Codeg](/zh/getting-started/upgrading)：从 0.48.1 或更早版本升级会迁移数据库，退回旧版需要升级前的数据目录副本。
 
 <Download />
 
@@ -82,13 +82,13 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 
 ## 保持更新 {#staying-up-to-date}
 
-- **iPhone 与 iPad：**通过 App Store 获取更新。
-- **Android：**从 [Android 发布页](https://github.com/xintaofei/codeg-android/releases/latest)下载新的 APK 与 SHA-256 校验值。
+- **iPhone 与 iPad**：通过 App Store 获取更新。
+- **Android**：从 [Android 发布页](https://github.com/xintaofei/codeg-android/releases/latest)下载新的 APK 与 SHA-256 校验值。
 - **桌面端：** **设置 → 系统 → 软件更新**会下载经过签名的版本并重启 Codeg——在 Windows 上，则是先关闭它，再由安装程序重新打开它。自 **0.36.0** 起，只有当更新的签名写明的正是所提供的那个版本时，它才会被安装。参见[系统设置](/zh/reference/settings/system#software-update)。
 
 ## 其他连接方式 {#other-ways-to-connect}
 
-- **从终端或 CI 任务使用 Codeg**——自 **0.38.0** 起随附的 `codeg-cli` 可通过桌面应用或服务器运行智能体和助手，每次运行都会保存为对话。→ [命令行](/zh/guide/command-line)
+- **从终端或 CI 任务使用 Codeg**——自 **0.38.0** 起随附的 `codeg-cli` 可通过桌面应用或服务器运行智能体，每次运行都会保存为对话。→ [命令行](/zh/guide/command-line)
 - **从任意浏览器使用你的桌面应用**——启用 **设置 → Web 服务**，Codeg 便会通过网络提供其界面，并由访问令牌保护（并为手机提供二维码）。由于它监听所有网络接口，你可以从任何能连接到你机器的设备访问你的桌面会话——无需单独的服务器。→ [Web 服务](/zh/reference/settings/web-service)
 - **在专用服务器上运行**——对于无头或团队使用场景，部署 `codeg-server` 并从任意浏览器使用 Codeg。→ [部署](/zh/getting-started/deployment)
 - **从源码构建**——参见[开发](/zh/reference/development)指南。

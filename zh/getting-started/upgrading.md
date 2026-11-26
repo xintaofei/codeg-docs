@@ -1,17 +1,53 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.43.0 及 0.41.1 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.49.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-**Codeg 0.43.0** 发布于 **2026 年 11 月 12 日**，支持在文件夹之间移动对话，在 composer 上方统计后台工作，把 Web 服务放进状态栏，在拉取请求上显示 CI 状态，并可让智能体起草回帖到 Issue 的评论。在它之前，0.41.1 之后还发布了七个小版本，新增了 CNB 支持、系统指令、一个任务处理多个 Issue，以及 Codex 原生的回合中途插话。本页介绍新版变化和已有安装的升级步骤。首次安装请看[下载与安装](/zh/getting-started/installation)。
+**Codeg 0.49.0** 推出了个人助手（Beta），支持在 Claude Code 和 Codex 中编辑并重发消息，可以在一个单独的对话里就某段话提问，会标出等你处理的会话，并重新设计了会话详情和智能体设置面板。在它之前，0.43.0 之后还发布了六个版本，把 MCP 服务器、技能和技能包移到了新的驾驭工程页面，新增了插件和 SRN 账号，让每个对话拥有自己的模型和模式，并让待办等待后台工作完成。本页介绍新版变化和已有安装的升级步骤。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
-::: warning 从 0.42.3 或更早版本升级前请先备份
-本版新增待办相关的数据库迁移，**0.42.1** 也新增过一次。**0.42.3 及更早版本无法使用 0.43.0 打开过的数据启动**，**0.42.0 及更早版本也无法使用 0.42.1 或更高版本打开过的数据启动**。服务器的**回滚**按钮和重新安装旧版桌面应用只会恢复程序，不会撤销数据库迁移。如果之后可能需要降级，请在**新版首次启动前**保存完整数据目录的副本。此前从 0.41.1 退回 0.40.0、从 0.40.0 退回 0.39.0、从 0.39.0 退回 0.38.0 时，也需要恢复对应版本的数据。
+::: warning 从 0.48.1 或更早版本升级前请先备份
+**0.49.0** 为个人助手新增了三项数据库迁移，**0.48.0** 和 **0.46.0** 也各新增过一项。**0.48.1 及更早版本无法使用 0.49.0 打开过的数据启动**，**0.47.0 及更早版本无法使用 0.48.0 或更高版本打开过的数据启动**，**0.45.0 及更早版本也无法使用 0.46.0 或更高版本打开过的数据启动**。服务器的**回滚**按钮和重新安装旧版桌面应用只会恢复程序，不会撤销数据库迁移。如果之后可能需要降级，请在**新版首次启动前**保存完整数据目录的副本。由带有更新迁移的版本制作的 `.codegbak` 备份，旧版本同样无法恢复。此前从 0.43.0 退回 0.42.3、从 0.42.1 退回 0.42.0、从 0.41.1 退回 0.40.0、从 0.40.0 退回 0.39.0、从 0.39.0 退回 0.38.0 时，也需要恢复对应版本的数据。
 :::
 
-## 0.43.0 有哪些变化 {#whats-new-in-0-43-0}
+## 0.49.0 有哪些变化 {#whats-new-in-0-49-0}
+
+- **个人助手（Beta）。** 一个主助手和若干属于你自己的工作助手，位于侧边栏顶部的**助手**分区。每个助手都有一个负责思考的智能体和一个负责干活的智能体，还有头像和人设；你可以和它聊天，在任何地方 @ 提及它（除非它被隐藏，或者它干活的智能体被关闭），让它分派工作、跟进、核查，并随时向你汇报。主助手设置好之后，助手默认会自行行动——包括在你的待办交付的拉取请求检查通过后尝试将其合并——所以开始之前，请先了解它们会做哪些事。→ [个人助手](/zh/guide/assistants)
+- **原来的助手变成了工作助手。** 0.49.0 之前位于**设置 → 协作**下的委派预设已被转换，那里的**助手**标签页也已移除。→ [从 0.48 或更早版本升级](/zh/guide/assistants#upgrading-from-0-48-or-earlier)
+- **在 Claude Code 和 Codex 中编辑并重发消息**：对话会从那一点重新继续。→ [编辑并重发](/zh/guide/conversations#edit-and-resend)
+- **在旁边就某段话提问。** 选中文本并选择**提问**，就能就它写一个问题；发送之后会在对话旁边打开一个抽屉，并在侧边栏中归在该对话之下。→ [就某段话提问](/zh/guide/conversations#ask-conversations)
+- **看清哪些会话在等你。** 对话在等你授权、回答或确认计划时——包括它的子智能体在等你时——会显示一只紫色的手。→ [侧边栏](/zh/guide/workspace#folders-and-the-sidebar)
+- **更扁平的会话详情**：新增属性块，消息行展开时不再跳动，并列出提问会话和核查会话。→ [会话详情](/zh/guide/side-panel#session-details)
+- **智能体设置面板**改为一列选项卡片，**保存**按钮始终可见；Codex 还可以隐藏它的开发中功能警告。→ [各智能体配置](/zh/guide/agent-setup)
+
+完整变化见 [0.49.0 发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.49.0)。
+
+### 从 0.43.0 升级 {#coming-from-0-43-0}
+
+- **驾驭工程**（0.46.0）取代了设置中的 **MCP**、**技能**和**技能包**页面，成为工作区里的一个页面：所有智能体的 MCP 服务器集中在一个列表里，还有你的技能、精选技能包，以及用来安装扩展的 SRN Harness 目录**发现**。自 0.48.0 起，它还能把 superpowers 等**插件**安装到 Claude Code、Codex 和 OpenCode。设置在桌面端精简为十四个页面（浏览器中为十三个，因为没有 Web 服务），旧地址不会重定向。→ [驾驭工程](/zh/guide/harness)
+- **SRN 账号**（0.46.0）位于状态栏左下角，快捷操作现在都放在它的菜单里。登录是可选的。→ [你的 SRN 账号](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)
+- **每个对话保留自己的模型、推理强度和模式**（0.48.0），待办也会保留创建时的智能体和设置，并在同一个对话中重新运行。→ [开启会话](/zh/guide/conversations#start-a-session-—-the-composer)
+- **待办会等待后台工作**（0.45.0）：只要 Claude Code、Grok 或原生 Antigravity 仍有命令或子智能体在运行，或者任何智能体还有未了结的权限请求或 Codeg 委派，这次运行就会保持打开，期间可以选择**停止等待**，默认最多等一个小时。→ [当智能体留下了仍在运行的工作](/zh/guide/tasks#when-the-agent-leaves-work-running)
+- **随拉取请求一起交付未提交的改动**（0.44.0），可以从文件列表中挑选，并编辑提交信息。→ [待办任务](/zh/guide/tasks)
+- **配置同步包含外观设置**（0.45.0），也不再覆盖一份它不认得的快照，比如另一台机器上传的更新快照。→ [配置同步](/zh/reference/settings/system#configuration-sync)
+- **最近分区按时间分组**（0.48.1），待办可以按最后更新时间筛选（0.46.0），Token 用量默认显示最近 24 小时，并提供按小时的图表（0.46.0）。→ [工作区](/zh/guide/workspace)、[Token 用量](/zh/guide/token-usage)
+- **发送按钮旁的灯泡**会填入智能体建议的回复（0.46.0），方便在触屏上使用。→ [让智能体建议下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)
+
+此外还有分布在多个版本中的改动：Claude Code 的一小时提示缓存开关、DeepSeek Harness 改用 Anthropic 兼容端点并支持 pi-ai 供应商路由、Codex 的 GPT-6.2 模型、Antigravity 的后台命令，以及关闭对话后保留的内存更少。详见 [0.44.0](https://github.com/spacering-net/codeg/releases/tag/v0.44.0) 到 [0.48.1](https://github.com/spacering-net/codeg/releases/tag/v0.48.1) 的发布说明。
+
+### 兼容性检查 {#compatibility-checks}
+
+- **Claude Code 新会话默认以 Auto 模式启动**（自 0.42.1 起），除非你选过其他模式或设置了 `permissions.defaultMode`。如果 API 网关无法响应 Auto 的检查，本该由 Auto 审查的命令会在没有权限卡片的情况下被拒绝；请切换到 **Manual**。不应修改文件的命令行审查需要加上 `--mode default`。→ [Claude Code](/zh/guide/agent-setup#claude-code)
+- **OpenCode 要求 2.0 及以上版本**；Codeg 推荐 **2.4.1**。OpenCode 2 不支持 **SSE** MCP 服务器——请将服务器改用 streamable HTTP，或不要为它分配 OpenCode。它的 `/goal`、`/init` 和 `/review` 命令仍不显示进度。→ [OpenCode](/zh/guide/agent-setup#opencode)
+- **Hermes 0.23** 在挂载了 Codeg 的 MCP 服务器时，无法连接它自己 `config.yaml` 中的 MCP 服务器；在部分系统上，断开一个 Hermes 对话可能会中断其他对话。→ [Hermes](/zh/guide/agent-setup#hermes)
+- **ZCode 3.18 及以上版本**会加密存储凭据，只有 0.84.2 或更高版本的桥接器（Codeg 0.43.0 及以后）才能读取；使用旧版桥接器时，依赖这些迁移过来的凭据的回合会失败。→ [ZCode](/zh/guide/agent-setup#zcode)
+- **DeepSeek Harness 自 0.45.0 起使用 Anthropic Messages API**，因此只提供 OpenAI 风格 chat completions 的自定义 `DEEPSEEK_BASE_URL` 网关会停止工作。请把它指向一个提供 DeepSeek Anthropic 兼容 API 的端点，或者在设置面板里清空该字段以使用官方端点；如果 Codeg 启动时的环境里也设置了 `DEEPSEEK_BASE_URL`，还要在那里取消设置（设为空值的变量不会回退到官方端点）。用 `deepseek-acp --setup` 保存的密钥现在优先于设置面板里的密钥。→ [端点与密钥](/zh/guide/agent-setup#deepseek-harness-endpoint-and-key)
+- **Qoder 的子智能体自 0.49.0 起在前台运行**，因此它们会在启动它们的那一轮之内汇报；除非你在 Qoder 的**环境变量**里设置 `QODER_ENABLE_AGENT_SESSIONS=1`，否则 `/subtask` 和后台分叉都处于关闭状态。→ [Qoder](/zh/guide/agent-setup#qoder)
+
+### 从 0.42 或更早版本升级 {#whats-new-in-0-43-0}
+
+**0.43.0** 带来了：
 
 - **在文件夹之间移动对话。** 右键点击对话并选择**移动到**，或在**会话管理**中一次移动多个。历史、标签和已打开的标签页会一起迁移；属于某个待办、或智能体正在处理的对话会留在原处。→ [移动对话](/zh/guide/workspace#move-a-conversation-to-another-folder)
 - **看清还有哪些工作在运行。** composer 上方的一行会统计后台任务、子智能体和委派，包括回复结束后仍在继续的工作；点击即可打开、跟进或停止它们。它取代了原先位于对话记录上方的那一栏。→ [后台工作](/zh/guide/conversations#activity-timeline)
@@ -23,7 +59,7 @@ description: 了解 Codeg 0.43.0 及 0.41.1 以来各版本的新功能、兼容
 
 Codex 的子智能体步骤会以时间线行的形式展开，并链接到子对话；Codex MCP 截图可在聊天中预览；提问卡片会显示完整的问题文本和选项说明。文件搜索能以更少的内存让已打开项目的结果保持最新，长会话整体占用的内存也更少。完整变化见 [0.43.0 发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.43.0)。
 
-### 从 0.41.1 升级 {#coming-from-0-41-1}
+### 从 0.41 或更早版本升级 {#coming-from-0-41-1}
 
 - **CNB 加入代码托管平台**（0.42.0）：通过新的 **CNB 账号**卡片，支持 Issue、合并请求、按计划自动处理，以及交付为合并请求。→ [仓库面板](/zh/guide/repository)
 - **把多个 Issue 作为一个任务处理**（0.42.1），交付为一个拉取请求，并关闭你选中的 Issue。→ [多个 Issue](/zh/guide/repository#handle-several-issues-as-one-task)
@@ -34,13 +70,6 @@ Codex 的子智能体步骤会以时间线行的形式展开，并链接到子�
 - **关闭标签页后后台工作仍会继续**（0.42.1）：关闭或切换窗格、刷新网页，都不会再停止后台命令、Remote Control 或正在运行的子智能体。
 
 此外还有：Claude Code 的思考摘要开关和 Fable 5.2、行内 `$…$` 数学公式、桌面版按路径粘贴复制的文件、ZCode 的 Coding Plan API Key 与 `/rename`、OpenCode 按百分比设置的压缩预留、最大 64 MB 的工作区背景，以及会加载你的 profile 的 PowerShell 终端。详见 [0.41.2](https://github.com/spacering-net/codeg/releases/tag/v0.41.2) 到 [0.42.3](https://github.com/spacering-net/codeg/releases/tag/v0.42.3) 的发布说明。
-
-### 兼容性检查 {#compatibility-checks}
-
-- **Claude Code 新会话默认以 Auto 模式启动**（自 0.42.1 起），除非你选过其他模式或设置了 `permissions.defaultMode`。如果 API 网关无法响应 Auto 的检查，本该由 Auto 审查的命令会在没有权限卡片的情况下被拒绝；请切换到 **Manual**。不应修改文件的命令行审查需要加上 `--mode default`。→ [Claude Code](/zh/guide/agent-setup#claude-code)
-- **OpenCode 要求 2.0 及以上版本**；Codeg 推荐 **2.2.7**。OpenCode 2 不支持 **SSE** MCP 服务器——请将服务器改用 streamable HTTP，或不要为它分配 OpenCode。它的 `/goal`、`/init` 和 `/review` 命令仍不显示进度。→ [OpenCode](/zh/guide/agent-setup#opencode)
-- **Hermes 0.23** 在挂载了 Codeg 的 MCP 服务器时，无法连接它自己 `config.yaml` 中的 MCP 服务器；在部分系统上，断开一个 Hermes 对话可能会中断其他对话。→ [Hermes](/zh/guide/agent-setup#hermes)
-- **ZCode 3.18 及以上版本**会加密存储凭据，只有 Codeg 在 0.43.0 中固定的桥接器版本才能读取；使用旧版桥接器时，每一轮都会失败。→ [ZCode](/zh/guide/agent-setup#zcode)
 
 ### 从 0.40 或更早版本升级 {#whats-new-in-0-41-1}
 
@@ -81,7 +110,7 @@ Codex 的子智能体步骤会以时间线行的形式展开，并链接到子�
 | 桌面应用 | 打开**设置 → 系统 → 软件更新**，下载后选择**重启以更新**。也可以从[下载页](/zh/getting-started/installation)安装对应平台的新版本。 |
 | Linux/macOS 独立服务器 | 备份完成后，启动现有服务器，在**设置 → 软件更新**中升级，或用对应平台的[服务器压缩包](/zh/getting-started/deployment#prebuilt-binaries)替换程序。保留原来的数据目录和环境变量。 |
 | Windows 独立服务器 | 停止服务器，用 Windows 服务器压缩包替换二进制程序和随附的 Web 文件，再使用原来的数据目录和环境变量启动。Windows 不支持就地自更新。 |
-| Docker | 停止旧容器、备份持久数据，拉取或构建 0.43.0 镜像，再用相同的挂载和环境变量重建容器。只在容器内就地更新，重建后会丢失程序更新。→ [Docker](/zh/getting-started/deployment#docker) |
+| Docker | 停止旧容器、备份持久数据，拉取或构建新镜像，再用相同的挂载和环境变量重建容器。只在容器内就地更新，重建后会丢失程序更新。→ [Docker](/zh/getting-started/deployment#docker) |
 
 从 **0.39.0** 起，Windows 下载完成后也会等待你点击**重启以更新**。但**从 0.38.0 升级的这一次**仍会在下载完成后立即关闭应用并安装，因为这个步骤由更新前的版本决定。
 

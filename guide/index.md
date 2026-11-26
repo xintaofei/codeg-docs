@@ -18,7 +18,7 @@ Read **[The Workspace](/guide/workspace)** and **[Conversations](/guide/conversa
 The surface every Codeg session runs on — learn these first.
 
 - [**The Workspace**](/guide/workspace) — the window itself: the sidebar of folders and conversations, tags, tabs, splits and tiles, the terminal and the status bar — and [several folders at once](/guide/workspace#work-across-several-folders) when one project isn't the whole picture.
-- [**Conversations**](/guide/conversations) — the composer and the transcript: setting the agent's model, mode and options, following a reply, forking from it, talking to an agent mid-turn, and picking a Claude Code session up on your phone.
+- [**Conversations**](/guide/conversations) — the composer and the transcript: setting the agent's model, mode and options, following a reply, forking from it, editing and resending a message, asking about a passage on the side, talking to an agent mid-turn, and picking a Claude Code session up on your phone.
 - [**The Side Panel**](/guide/side-panel) — the tabs along the right: the session's details, plan and message navigation, the files and diffs, your git changes, and the project's automations, to-dos, issues and pull requests.
 - [**Git & Worktrees**](/guide/git) — review diffs, commit and push, branch and merge, and run work in parallel with built-in git worktrees.
 - [**Infinite Canvas**](/guide/canvas) — boards that lay your work out in space, as many as you like: regions bound to folders, Collections you curate, pinned files and terminals, and cards that expand into working conversations.
@@ -40,7 +40,7 @@ Codeg is agent-agnostic — one consistent interface over twenty coding CLIs, an
 Agents that work as a team.
 
 - [**Multi-Agent Collaboration**](/guide/multi-agent) — let the main agent delegate to sub-agents of other types within a single task, each running as its own session.
-- [**Assistants**](/guide/assistants) — save an agent, every one of its options and a set of standing instructions as a setup you can @-mention, or let the lead pick by its description.
+- [**Personal Assistants**](/guide/assistants) — *Beta.* A primary assistant and work assistants of your own, each with an agent to think and one to work: chat with them, @-mention them anywhere, and let them hand work out, follow it up, check it, and keep you briefed.
 
 ## Tools & Extensions
 
@@ -48,14 +48,15 @@ Give your agents more to work with.
 
 - [**Built-in Browser**](/guide/browser) — web pages open as tabs beside your files: links from conversations and the terminal, dev servers, a locked-down view for local HTML — and a page you can hand to the conversation, mark up, or share with an agent.
 - [**Computer Use**](/guide/computer-use) — share a desktop window, a whole app or the screen with your agents, read only or read and act, and stop it all with one click. A preview.
-- [**MCP Servers**](/guide/mcp) — add Model Context Protocol servers from a local scan or the built-in registry to expand what your agents can do.
+- [**Harness Engineering**](/guide/harness) — one page for what your agents are equipped with: browse the SRN Harness catalog, and install, update or remove MCP servers, skills and plugins for each agent.
+- [**MCP Servers**](/guide/mcp) — every agent's Model Context Protocol servers in one list: add, edit and assign them without losing each config file's own format.
 - [**Skills**](/guide/skills) — install reusable skill packs into a shared store and enable them for the agents you choose, at global or project scope.
 
 ## Channels & Automation
 
 Drive Codeg without sitting in front of it.
 
-- [**Command Line**](/guide/command-line) — run agents and assistants from a terminal with `codeg-cli`, pipe context, collect JSON results, and use Codeg in CI.
+- [**Command Line**](/guide/command-line) — run agents from a terminal with `codeg-cli`, pipe context, collect JSON results, and use Codeg in CI.
 - [**Chat Channels**](/guide/chat-channels) — connect Telegram, Lark (Feishu), and iLink (Weixin) to create tasks, approve permissions, and get live updates — all from your chat app.
 - [**Automations**](/guide/automations) — save a fully-configured composer as a reusable automation and run it headlessly, on a cron schedule or on demand.
 - [**To-dos**](/guide/tasks) — write down what needs doing and let agents work through the list, each in its own git worktree, waiting for your review before anything merges.

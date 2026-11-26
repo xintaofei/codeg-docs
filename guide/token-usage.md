@@ -43,16 +43,19 @@ One toolbar row sits above the report:
 
 | Control | What it offers |
 | ------- | -------------- |
-| **Time range** | **7 / 30 / 90 days** as segments, with **This month**, **This year**, **All time** and **Custom** folded behind **More** |
-| **Group by** | **Day**, **Week**, or **Month** — each range preset suggests its natural bucket until you pick one yourself |
+| **Time range** | **Today**, **24 hours**, **7 days** and **30 days** as segments, with **This month**, **This year**, **All time** and **Custom** folded behind **More** |
 | **Folders · Agents · Models** | Searchable pickers, all-inclusive by default; **Reset filters** clears them together. A folder reads *alias [ name ]*, so an alias leads its real directory name instead of replacing it |
 | **⋯** | **Refresh** (with the time it last ran), **Rebuild all**, and **Share** |
+
+The dashboard **opens on 24 hours** every time — since **0.46.0**, when **Today** and **24 hours** arrived; it used to open on 30 days, and the **90 days** preset is gone. **Today** runs from your local midnight; **24 hours** is the last 24 clock hours, the current one included, so usage that lands later in this hour still joins its bar. Both chart one bar per hour, which is why there's no **Group by** to choose there.
+
+The **Group by** buttons — **Day**, **Week** and **Month** — sit in the header of the **Usage over time** panel, not the toolbar. Each range preset suggests its natural bucket until you pick one yourself.
 
 The **Agents** filter includes custom agents and uses their current names, as does **Manage conversations**. You can find and compare their usage alongside built-ins.
 
 **Custom** opens a two-month calendar anchored a month back, so the second pane isn't all future and greyed out. Clicking into a range you've already finished starts a new one rather than dragging whichever end you didn't mean to touch.
 
-Both the range and the buckets speak **your local calendar days**, end to end — a day is a day where you are, not where the database is.
+The range you pick is in **your local calendar days** — a day is a day where you are, not where the database is — and the hourly ranges in your local clock hours. The buckets all use your current UTC offset, so for a stretch on the other side of a daylight-saving change, a turn near midnight can land on the adjacent day.
 
 ## Read the report
 
@@ -69,7 +72,7 @@ Under it, four tiles, each carrying an average as its subtitle:
 
 Then the panels:
 
-- **Usage over time** — a stacked bar per bucket, splitting **cache read** from **fresh compute**, with the turn and session counts on each bar's tooltip. Beside it, the busiest bucket in the range and your peak hour of the day.
+- **Usage over time** — a stacked bar per bucket, splitting **cache read** from **fresh compute**, with the turn and session counts on each bar's tooltip. Beside it, the busiest bucket in the range — an hour, on the hourly ranges — and your peak hour of the day.
 - **What the tokens were** — the same total broken four ways: **input** (what you sent), **output** (what the model wrote), **cache write**, and **cache read** (context you didn't pay full price for).
 - **When you build** — a weekday-by-hour heatmap of your own local time, which tends to be the panel people screenshot. It names the hour your work is densest around.
 - **Usage distribution** — the same range grouped **by folder**, **by agent**, or **by model**, ranked. **Click a row to filter the whole report by it**, which is how you get from *"Claude is most of my spend"* to *"…and almost all of it is this one repository"* in two clicks.

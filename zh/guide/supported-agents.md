@@ -27,7 +27,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 | **Pi** | 一个可自我扩展的编程智能体 | Node.js |
 | **Grok** | xAI 的编程智能体与 CLI | Node.js |
 | **Cursor** | Anysphere 的 Cursor 编程智能体 | 捆绑二进制文件 |
-| **DeepSeek Harness** | DeepSeek 自家的编程 harness | Node.js **22+** |
+| **DeepSeek Harness** | DeepSeek 自家的编程 harness | Node.js **22.19+** |
 | **Qoder** | 阿里巴巴的 Qoder 编程智能体 CLI | Node.js |
 | **Google Antigravity** | Google 的智能体优先编程工具 | 捆绑二进制文件 |
 | **Kiro CLI** | Amazon 的终端版 Kiro 智能体 | 你自己的 `kiro-cli`，来自 Kiro 的安装程序 |
@@ -38,7 +38,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 最后一列背后有三条交付路径：
 
-- **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。每个包都声明了自己的最低 Node 版本，预检会拿你的版本去比对——有几个要求 **Node 22**，DeepSeek Harness 和 Command Code 都在其中；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
+- **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。Codeg 为每个包记录了最低 Node 版本——取自包自己的声明，包没有声明时则用一个经过测试的下限，Codex 的适配器就是这样——预检会拿你的版本去比对——有几个要求 **Node 22**，Command Code 就在其中；Kimi Code 以及自 **0.45.0** 起的 DeepSeek Harness 要求 **22.19.0**；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
 - **捆绑二进制文件。** **OpenCode**、**Cursor** 和 **Google Antigravity** 是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。
 - **自行安装。** **Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找，**升级**运行各自的更新器；MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
 
@@ -92,16 +92,16 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 | 什么 | 在哪里 |
 | ---- | -------------- |
-| **登录** | 该智能体自己的设置面板：**API 端点**和 **API 密钥**。端点留空即使用适配器的默认值 `https://api.deepseek.com` |
-| **模型与思考强度** | 在 **composer** 里，而不是设置里——适配器把它们作为普通的会话选项通告出来，因此它们是按对话生效的 |
+| **登录** | 该智能体自己的设置面板：**API 端点**和 **API 密钥**。端点留空即使用适配器的默认值 `https://api.deepseek.com/anthropic`——自 **0.45.0** 起，这是 DeepSeek 兼容 Anthropic 的 Messages API |
+| **模型与思考强度** | 在 **composer** 里，而不是设置里——适配器把它们作为普通的会话选项通告出来，因此它们是按对话生效的。选择器里提供*哪些*模型，则在面板里设定：它的**模型列表**，以及自 **0.47.0** 起额外的**模型提供方** → [DeepSeek Harness 配置](/zh/guide/agent-setup#deepseek-harness-models) |
 | **技能** | 上游的技能链，包括 `$DSH_HOME/skills` → [技能](/zh/guide/skills) |
 | **MCP 服务器** | 通过协议本身投送 → [MCP 服务器](/zh/guide/mcp) |
 
-密钥以 `DEEPSEEK_API_KEY` 传入，而环境变量的优先级高于凭据文件——所以如果你更愿意在终端里登录，把这个字段留空就好。启动时的默认模型仍留在老手们预期的位置，即原始环境变量编辑器里的 `DEEPSEEK_ACP_MODEL`，正是为了让设置面板永远不会覆盖掉你正在那边编辑的那一行模型配置。
+密钥以 `DEEPSEEK_API_KEY` 传入。自 **0.45.0** 起，在终端里登录（`deepseek-acp --setup`）所保存的密钥优先于它——所以如果你更愿意那样登录，把这个字段留空就好；要更换密钥，就在那里重新登录。启动时的默认模型仍留在老手们预期的位置，即原始环境变量编辑器里的 `DEEPSEEK_ACP_MODEL`，正是为了让设置面板永远不会覆盖掉你正在那边编辑的那一行模型配置。
 
 ### ZCode 经由桥接器驱动官方应用 {#zcode}
 
-**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，在 0.43.0 中固定在 **0.84.2**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
+**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，在 0.49.0 中固定在 **0.94.0**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
 
 它的适配器那一行说的正是这些，而且只有在桥接器已安装**并且**找到了 ZCode 时才会通过；它的**了解详情**打开的是桥接器的仓库，而不是本页。如何找到 ZCode、找不到时如何为 Codeg 指明它，以及首次接入暂不支持哪些功能，见[各智能体配置](/zh/guide/agent-setup#zcode)。
 
@@ -138,7 +138,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 它们在那张表里隔着几行，含义却不同。**`GEMINI_CLI_HOME`**（Gemini CLI）指的是*父*目录，`.gemini` 会被拼接到它后面；**`GEMINI_HOME`**（Antigravity）指的就是 `.gemini` 目录**本身**，正如 **`KIRO_HOME`** 指的就是 `.kiro` 本身（按原样取值，不展开 `~`）。把想设的那一个按另一个的规则去设，会把存储挪到两个工具都不会去找的地方。
 :::
 
-被压缩的是 DeepSeek 那一份：它的 `session.jsonl.zstd` 并不是单个 Zstandard 归档，而是**一批一批追加上去的一串帧**，正是这一点让 harness 能一直往里写。Codeg 会按顺序解码这些帧，并保留到最后一个完整帧为止的全部内容——因此一个**还在被写入**的会话照样能列出、能打开，而不是读成一个损坏的文件。
+被压缩的是 DeepSeek 那一份：它的会话日志——当前版本是 `session.v4.jsonl.zstd`，更早几代的格式仍然能读——并不是单个 Zstandard 归档，而是**一批一批追加上去的一串帧**，正是这一点让 harness 能一直往里写。Codeg 会按顺序解码这些帧，并保留到最后一个完整帧为止的全部内容——因此一个**还在被写入**的会话照样能列出、能打开，而不是读成一个损坏的文件。
 
 ::: tip 移动过存储位置？Codeg 会跟随同一个变量。
 用上面某个环境变量把智能体指向一个非默认位置，Codeg 也会遵从它，因此重定位后的历史仍能打开，也仍能导入。自 **0.35.2** 起，无论这个变量是在 Codeg 自己的环境里，还是在设置 → 智能体中该智能体的**环境变量**里，都是如此——后者优先，而且在那里把值留空就是取消这个变量，回到该智能体的默认位置。在此之前，只设在智能体上的变量会让它的对话打开后一片空白。设在那里的 `HOME` 则不会被跟随。OpenClaw 是例外：它的存储无法重定位。
@@ -154,7 +154,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 - **模型和模式来自智能体，而非 Codeg。** composer 的[智能体设置按钮](/zh/guide/conversations#start-a-session-—-the-composer)里的模型、模式（计划优先、接受编辑等）以及其他选项，列出的都是所连接智能体通过 ACP 报告的内容。两个智能体会提供不同的模型和不同的模式——那是智能体在说话，而不是 Codeg 的某项设置。→ [认证与模型](/zh/guide/authentication)
 - **登录方式也不同。** 有些智能体用它们自己的订阅或 OAuth 登录，另一些则接受提供商 API 密钥或自定义端点。每个智能体的详情面板只显示适用于它的选项。→ [认证与模型](/zh/guide/authentication)
-- **OpenClaw 不参与 MCP。** 它是唯一一个不接受 Model Context Protocol 服务器的智能体，因此你添加的 MCP 服务器不会到达 OpenClaw 会话——Codeg 不会向它转发任何一个。大多数其他智能体会正常接收你的 MCP 服务器，只是传输方式上有两条限制：ZCode 只接受 **stdio** 服务器，而 OpenCode 2、Codex、DeepSeek Harness、Kiro CLI、TRAE CLI 和 Command Code 不接受 **SSE** 服务器。→ [MCP 服务器](/zh/guide/mcp)
+- **OpenClaw 不通过 ACP 接收 MCP。** 它拒绝通过 ACP 交给会话的 Model Context Protocol 服务器，因此你添加的 MCP 服务器不会到达 OpenClaw 会话——Codeg 不会向它转发任何一个。Pi 自己也没有 MCP——它文件里的服务器是给一个第三方 pi 扩展用的——所以[驾驭工程](/zh/guide/harness) → **MCP** 以只读方式列出 OpenClaw 和 Pi 的服务器，两边的文件都不改动，于是二十个智能体中有十八个可以分配服务器。它们会正常接收你的 MCP 服务器，只是传输方式上有两条限制：ZCode 只接受 **stdio** 服务器，而 OpenCode 2、Codex、DeepSeek Harness、Kiro CLI、TRAE CLI 和 Command Code 不接受 **SSE** 服务器。Hermes 是个例外：你可以给它分配服务器，Codeg 会把它们写进它的 `config.yaml`，但在 Hermes 0.23.4 上，只要会话里同时挂着 Codeg 自己的伴生程序，对这些服务器的每次调用都会失败，报 *MCP server '…' is not connected*——这是一个尚未修复的上游 bug。→ [MCP 服务器](/zh/guide/mcp)
 - **有三个智能体永远拿不到 Codeg 自己的工具。** 委派、实时反馈、提问卡片、浏览器和电脑操作工具，都是通过 Codeg 的伴随 MCP 服务器、经由 ACP 递给智能体的。**OpenClaw** 拒绝它，**Pi** 丢掉它，而 **Cline** 从不连接以这种方式递给它的 MCP 服务器——所以自 **0.36.0** 起，Codeg 不再把它提供给 Cline，而 Cline 自己设置里的服务器照常工作。→ [多智能体协作](/zh/guide/multi-agent#how-delegation-works)
 
 ## 内置名单之外 {#beyond-the-built-in-roster}

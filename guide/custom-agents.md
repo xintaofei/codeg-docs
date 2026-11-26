@@ -9,7 +9,7 @@ Codeg ships with [twenty agents](/guide/supported-agents) it has adapted by hand
 
 A custom agent isn't a second-class citizen. Once registered it appears in the agent list, the composer picker, the status bar, conversation search, and the delegation targets — everywhere a built-in appears. Codeg installs it, runs a preflight check on it, and, because such an agent usually keeps no history Codeg could read, **records the transcript itself** so its conversations show up in the workspace like everyone else's.
 
-Everything happens in one place: **Settings → Agents**, where a **+ Add custom agent** button sits in the top-right corner of the header. It opens a dialog with two tabs — *"Register any ACP-compatible agent. Pick one from the public ACP registry, or paste its registry information."*
+Everything happens in one place: **Settings → Agents**, where a **+ Add custom agent** button sits in the top-right corner of the header. It opens a dialog with two tabs — *"Register any ACP-compatible agent from the public ACP registry, or paste its registry entry."*
 
 ## Add one from the ACP registry
 
@@ -114,10 +114,10 @@ This is why a custom agent needs no adapter work: the transcript *is* the ACP tr
 
 Codeg can't detect where an arbitrary agent loads [skills](/guide/skills) from — so you tell it. A custom agent's detail pane has a skills card with two independent declarations:
 
-- **Shared `.agents/skills` store** — the cross-agent convention that OpenCode, Gemini, Cline, Codex, Pi, Cursor, TRAE CLI and Command Code already read (`~/.agents/skills` plus a project-local `.agents/skills`). Ticking it declares *"this agent reads the shared store"* and adds it to every skills matrix.
+- **Skills (shared .agents/skills)** — the cross-agent convention that OpenCode, Gemini, Cline, Codex, Pi, Cursor, TRAE CLI and Command Code already read (`~/.agents/skills` plus a project-local `.agents/skills`). Ticking it declares that the agent reads the shared store — *"skills linked there are visible to every agent that reads it"*.
 - **Dedicated skills directory** — an **absolute** path the agent loads skills from, its own store. `~` expands to your home directory; the field has its own **Save changes** button, so a half-typed path never round-trips.
 
-Either one alone puts the agent on the Experts, Science, Office Tools, UI and Custom matrices, and since **0.42.3** lists the skills found there in its `/` menu — in conversations, automations and to-dos alike. Set **both** and the dedicated directory is listed first, so linking a skill targets it and leaves the shared store untouched — the same ordering Pi and Cursor use.
+Either one alone puts the agent on the skill matrices in [Harness Engineering](/guide/harness) → **Skills** and **Skill Packs**, and since **0.42.3** lists the skills found there in its `/` menu — in conversations, automations and to-dos alike. Set **both** and the dedicated directory is listed first, so linking a skill targets it and leaves the shared store untouched — the same ordering Pi and Cursor use.
 
 ::: warning Registry-added agents start with neither
 Adding from the catalog leaves both declarations off, because the registry doesn't say where the agent reads skills from. Until you declare one, the agent simply doesn't appear as a column in the skills matrices — which is the honest answer, since a link there could only fail.
@@ -129,7 +129,7 @@ Adding from the catalog leaves both declarations off, because the registry doesn
 
 Whether it can *lead* a delegation is up to the agent: the delegate tool arrives as an MCP tool over ACP, so an agent that accepts MCP servers over the protocol can delegate, and one that doesn't can only be delegated to.
 
-**MCP servers are not assignable from Settings → MCP.** That screen writes into each agent's *native* config file, and Codeg deliberately knows nothing about a custom agent's — so custom agents aren't offered as targets there. What they do get is what rides the protocol itself: Codeg's own `codeg-mcp` companion, on exactly the same terms as a built-in agent. It's attached whenever at least one of its features is switched on in [Settings → Collaboration](/reference/settings/collaboration) — delegation, live feedback, ask-a-question, session lookup, or creating automations and to-dos — and each feature's tools appear only while that feature is on. So `delegate_to_agent` reaches a custom agent once you've [enabled delegation](/guide/multi-agent#turn-it-on), not before. → [MCP Servers](/guide/mcp)
+**MCP servers are not assignable from [Harness Engineering](/guide/harness) → MCP.** That section writes into each agent's *native* config file, and Codeg deliberately knows nothing about a custom agent's — so custom agents aren't offered as targets there. What they do get is what rides the protocol itself: Codeg's own `codeg-mcp` companion, on exactly the same terms as a built-in agent. It's attached when a connection starts with **MCP support** on (below) and at least one of its tool groups enabled for that connection — delegation, live feedback, ask-a-question, session lookup or creating automations and to-dos in [Settings → Collaboration](/reference/settings/collaboration), or the browser, computer-use and task-run tools. The groups are chosen at launch, so a switch you change reaches the agent's next connection, not the one in flight. So `delegate_to_agent` reaches a custom agent once you've [enabled delegation](/guide/multi-agent#turn-it-on) and it connects again — and only while [**Let the agent handle files and commands**](/guide/agents#let-the-agent-handle-its-own-files-and-commands) is off, since that switch withholds delegation. → [MCP Servers](/guide/mcp)
 
 ### When an agent refuses MCP entirely
 
@@ -143,9 +143,9 @@ You shouldn't have to guess when you need it. A `session/new` that fails on an a
 
 Two cards sit at the bottom of a custom agent's detail pane (a **Custom** badge in its header tells you which agents have them).
 
-**Edit agent** reopens the manual form, prefilled from the stored definition — *"Update the name, icon, distribution and skills declarations. The agent ID cannot be changed."* The id is locked because it *is* the identity: conversations reference `custom:<id>`, so changing it would create a new agent and orphan the old one's history.
+**Edit agent** reopens the manual form, prefilled from the stored definition — *"Edit name, icon, distribution and skills. The agent ID can't be changed."* The id is locked because it *is* the identity: conversations reference `custom:<id>`, so changing it would create a new agent and orphan the old one's history.
 
-**Remove agent** deletes the definition — *"Existing conversations keep their history; the agent just can no longer be launched."* The confirmation offers one extra choice: **Also delete its recorded conversation history**, which clears the JSONL transcripts too. Leave it unticked and the past work stays readable.
+**Remove agent** — *"Deletes the agent definition; existing conversations keep their history."* The agent can no longer be launched. The confirmation offers only **Cancel** and **Remove agent**, and removing never touches the recorded transcripts: past conversations stay readable, they just can't be resumed.
 
 ## Good to know
 

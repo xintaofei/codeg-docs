@@ -93,7 +93,7 @@ Within a single session, a main agent can delegate subtasks to sub-agents of *di
 
 Codeg treats agents as something you *run*, not just chat with:
 
-- **[Command Line](/guide/command-line)** — run agents and assistants from scripts or CI with `codeg-cli`, with parallel runs, structured results, and a conversation you can continue in Codeg.
+- **[Command Line](/guide/command-line)** — run agents from scripts or CI with `codeg-cli`, with parallel runs, structured results, and a conversation you can continue in Codeg.
 - **[Automations](/guide/automations)** — save a fully-configured setup and run it headlessly, on a cron schedule or on demand.
 - **[To-dos](/guide/tasks)** — write down what needs doing and let agents work through the list, each in its own copy of the code, each waiting for your review before it merges.
 - **[Repository panel](/guide/repository)** — list a project's GitHub, GitLab, Gitea or CNB issues and pull requests, hand one to an agent — or let the panel pick matching ones up by itself — and send the result back as a pull request.
