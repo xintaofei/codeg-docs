@@ -19,15 +19,6 @@ The accent palette used for buttons, accents, and highlights. Twelve presets —
 
 The choice recolors the whole app instantly. The first five — **Neutral** *(default)*, Zinc, Slate, Stone, and Gray — keep every surface gray; the seven **accent** colors (Red, Rose, Orange, Green, Blue, Yellow, Violet) go further, tinting panels, the sidebar, the canvas, and even the code-editor background with that hue. It's automatic — there's no separate toggle.
 
-## Assistant accent colour {#assistant-accent-colour}
-
-New in **0.49.0**, for [personal assistants](/guide/assistants): *"The colour of the card edges and card buttons in an assistant's conversation; your own bubbles always take the assistant's colour."* One picker:
-
-- **Default** *(default)* — cards keep the app's own accent, the [theme color](#theme-color).
-- **Follow the assistant's colour** — cards take the colour of the assistant you're talking to.
-
-It's kept per browser profile and site address — the desktop app's windows share one copy, and follow a change in another — and it's one of the few Appearance settings [configuration sync](/reference/settings/system#configuration-sync) doesn't carry.
-
 ## Custom Style
 
 The twelve presets are a starting point, not a ceiling. **Custom Style** — collapsed by default, with a one-line summary of what it's currently doing (*Preset defaults*, *3 overrides*, *Custom CSS*, or *Suspended*) — lets you change any color in the app, round every corner, and, if you insist, write raw CSS.
@@ -103,7 +94,7 @@ The editor and terminal these style are the ones in [the workspace](/guide/works
 
 ## Workspace background
 
-Put a picture behind the whole workspace. Turn on **Enable background image** and pick an image (**PNG, JPEG, WebP, or GIF**, up to **64 MB** and **100 megapixels** since 0.41.3); the sidebar, panels, and tab bars turn translucent and **frosted** so the image shows through, while a mask keeps text readable. One image is shared by light and dark mode.
+Put a picture behind the whole workspace. Turn on **Enable background image** and pick an image (**PNG, JPEG, WebP, or GIF**, up to **64 MB** and **100 megapixels** since 0.41.3); the sidebar, panels, and tab bars turn translucent and **frosted** so the image shows through, while a mask keeps text readable — and since **0.50.0** so do the cards in a [personal assistant](/guide/assistants)'s conversation. One image is shared by light and dark mode. (The **Assistant accent colour** setting that 0.49.0 added here, for those cards' edges and buttons, was removed in 0.50.0: card buttons now use neutral colours.)
 
 **GIF joined the list in 0.28**, and an animated one **plays** — through the blur and the frosted panels, not just as a still first frame.
 
@@ -168,7 +159,7 @@ Summoning the on-screen companion needs the native desktop window, so **Summon**
 
 ## Good to know
 
-- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, the mode selection area, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, the [assistant accent colour](#assistant-accent-colour), [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
+- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, the mode selection area, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
 - **App language isn't here.** Interface language lives on the [System](/reference/settings/system) screen, not Appearance.
 - **Almost everything is instant.** No control here needs a reconnect or a restart; the only thing that waits on a button is the custom-CSS editor, which previews live and saves on **Apply**.
 - **Custom style travels with configuration sync.** Your color overrides and CSS live in the browser or app you set them in, like zoom, and since **0.45.0** an import or restore on another machine brings them along — re-checked there, as when they were saved. The suspend switch from [the escape hatches](#custom-style) doesn't travel: a safety catch belongs to the machine you pressed it on.

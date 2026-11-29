@@ -11,7 +11,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 ## 名单 {#the-roster}
 
-其中十七个由 Codeg 管理安装，**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的版本。请在运行 Codeg 的机器上准备相应运行环境：
+其中十六个由 Codeg 管理安装，**Google Antigravity**、**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的版本。请在运行 Codeg 的机器上准备相应运行环境：
 
 | 智能体 | 是什么 | 运行环境 |
 | ----- | ---------- | ------- |
@@ -29,7 +29,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 | **Cursor** | Anysphere 的 Cursor 编程智能体 | 捆绑二进制文件 |
 | **DeepSeek Harness** | DeepSeek 自家的编程 harness | Node.js **22.19+** |
 | **Qoder** | 阿里巴巴的 Qoder 编程智能体 CLI | Node.js |
-| **Google Antigravity** | Google 的智能体优先编程工具 | 捆绑二进制文件 |
+| **Google Antigravity** | Google 的智能体优先编程工具 | 你自己的 `agy`，来自 Google 的安装程序 |
 | **Kiro CLI** | Amazon 的终端版 Kiro 智能体 | 你自己的 `kiro-cli`，来自 Kiro 的安装程序 |
 | **ZCode** | Z.ai 的 ZCode，经由社区 ACP 桥接器接入 | 能加载 `node:sqlite` 的 Node.js **22+**，外加已登录或配置了 Coding Plan 密钥的官方 ZCode |
 | **TRAE CLI** | 字节跳动的 TRAE CLI 2.0，面向 TRAE 企业版旗舰版套餐 | 你自己的 `traecli`，来自 TRAE 的安装程序 |
@@ -39,10 +39,10 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 最后一列背后有三条交付路径：
 
 - **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。Codeg 为每个包记录了最低 Node 版本——取自包自己的声明，包没有声明时则用一个经过测试的下限，Codex 的适配器就是这样——预检会拿你的版本去比对——有几个要求 **Node 22**，Command Code 就在其中；Kimi Code 以及自 **0.45.0** 起的 DeepSeek Harness 要求 **22.19.0**；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
-- **捆绑二进制文件。** **OpenCode**、**Cursor** 和 **Google Antigravity** 是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。
-- **自行安装。** **Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找，**升级**运行各自的更新器；MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
+- **捆绑二进制文件。** **OpenCode** 和 **Cursor** 是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。
+- **自行安装。** **Google Antigravity**、**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `agy acp`、`kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Antigravity、Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找——Antigravity 在 Windows 上还会找 Google 安装程序放它的位置——**升级**运行各自的更新器。Antigravity 是在 **0.50.0** 改走这条路的；以前 Codeg 会下载 Google 的独立 ACP 服务器。MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
 
-最新的几个还很年轻：到目前为止，ZCode 只在 Windows 上测试过，TRAE CLI 和 Command Code 只在 macOS 上测试过——不过 Codeg 在其他平台上并不会拒绝它们中的任何一个。每个智能体各自的特别之处——从 macOS 27 上的 Cline 到 Intel Mac 上的 Antigravity——见[各智能体配置](/zh/guide/agent-setup)。
+最新的几个还很年轻：到目前为止，ZCode 只在 Windows 上测试过，TRAE CLI 和 Command Code 只在 macOS 上测试过——不过 Codeg 在其他平台上并不会拒绝它们中的任何一个。每个智能体各自的特别之处——从 macOS 27 上的 Cline 到 Antigravity 的免浏览器登录——见[各智能体配置](/zh/guide/agent-setup)。
 
 ::: info 版本固定可以停在最新版之前，也可以再解开
 「Codeg 固定一个已知可用的版本」偶尔意味着*不是最新的那一个*。**Kimi Code** 曾被压在 0.36.1 上整整三个版本：从 0.37 到 0.38，它会拒绝任何带着 stdio MCP 服务器的 ACP 会话，而对 Kimi 来说那总是包含 Codeg 自己的伴生服务器 —— 于是[多智能体委派](/zh/guide/multi-agent)**以及**你添加的每一个 MCP 服务器都跟着一起倒下。0.39.0 恢复了对 stdio 的处理，所以这个固定**已经解开**，Kimi Code 重新跟上了当前版本。
@@ -52,7 +52,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 ## ACP 适配器 {#acp-adapters}
 
-Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个不需要为此付出什么，因为 Codeg 运行的就是厂商自己的 CLI——Gemini、OpenClaw、OpenCode、Cline、Hermes、CodeBuddy、Kimi Code、Pi、Grok、Cursor、Qoder、Google Antigravity、Kiro CLI、TRAE CLI、Command Code 和 MiniMax Code 都自带这个协议，所以你手动装过的那一份，Codeg 一般会直接认出来。对 Kiro CLI、TRAE CLI 和 MiniMax Code 而言，你装的那一份就是唯一的一份。这里有两条脚注：**Hermes** 是那个差一点的例外——自从上游不再发布到 PyPI，托管的那个包就成了一层固定版本的薄壳，它的 `hermes` 命令会 exec 它装下来的那个真正的上游程序，所以 `hermes acp` 仍然是厂商自己的适配器；而 **Antigravity** 则是 Codeg 根本没法从你机器上认出来的那一个——它的 ACP 服务器以一整棵下载下来的目录树的形式交付，没有独立的命令名，因此你的 `PATH` 上没有任何东西可供查找。
+Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个不需要为此付出什么，因为 Codeg 运行的就是厂商自己的 CLI——Gemini、OpenClaw、OpenCode、Cline、Hermes、CodeBuddy、Kimi Code、Pi、Grok、Cursor、Qoder、Google Antigravity、Kiro CLI、TRAE CLI、Command Code 和 MiniMax Code 都自带这个协议，所以你手动装过的那一份，Codeg 一般会直接认出来。对 Google Antigravity、Kiro CLI、TRAE CLI 和 MiniMax Code 而言，你装的那一份就是唯一的一份——自 **0.50.0** 起，Antigravity 以 CLI 自己的 `agy acp` 运行，而以前 Codeg 下载的是一个没有独立命令名的独立服务器。这里有一条脚注：**Hermes** 是那个差一点的例外——自从上游不再发布到 PyPI，托管的那个包就成了一层固定版本的薄壳，它的 `hermes` 命令会 exec 它装下来的那个真正的上游程序，所以 `hermes acp` 仍然是厂商自己的适配器。
 
 **Claude Code 和 Codex 是典型的例外。** Anthropic 的 `claude` CLI 和 OpenAI 的 `codex` CLI 并不会说 ACP。所以 Codeg 为这两个条目装的根本不是厂商 CLI，而是一个独立的 **ACP 适配器**：一个由 Agent Client Protocol 官方组织（该项目最初由 Zed 团队发起）维护的 npm 包，它把厂商的智能体包裹起来，翻译成这个协议。
 
@@ -77,7 +77,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 上面 Kimi 的故事有两面：一个经过审核的固定版本，既是把坏版本挡在外面的东西，也是横在你和今早刚上线的新模型之间的东西。从 **0.32.4** 起，这笔账变成了一个按钮，而不再是一项设置。当某个智能体的最新发布**领先于 Codeg 推荐的版本**时，它在**设置 → 智能体**里的**版本状态**会显示一个琥珀色的**升级到未经审查的最新版本 …**。它在安装任何东西之前都会先问你，对话框会讲明你要承担什么：这个版本未经 Codeg 审查，可能让这个智能体在 Codeg 里不可用——偶尔还有已知是坏的版本——而要回退，就得用**自定义安装**重装推荐版本，对话框会写出这个版本号。确认之后，Codeg 安装的恰好就是那个版本；如果安装失败，也不会回退到推荐版本。
 
-- **「最新」从哪里来。** 对 npx 类智能体，是这个包在 npm 上的 `latest` 标签。对下载的二进制文件——OpenCode、Cursor、Antigravity，或者从注册表添加的自定义智能体——是 ACP 注册表里当前适用于你平台的那份归档，前提是它仍然符合 Codeg 认得的下载模式。通过 `uvx` 安装的智能体不会出现这个提议，你手写出来的自定义智能体也不会，Kiro CLI 和 TRAE CLI 同样不会——它们自己的更新程序会让它们保持最新。
+- **「最新」从哪里来。** 对 npx 类智能体，是这个包在 npm 上的 `latest` 标签。对下载的二进制文件——OpenCode、Cursor，或者从注册表添加的自定义智能体——是 ACP 注册表里当前适用于你平台的那份归档，前提是它仍然符合 Codeg 认得的下载模式。通过 `uvx` 安装的智能体不会出现这个提议，你手写出来的自定义智能体也不会，Antigravity、Kiro CLI 和 TRAE CLI 同样不会——它们自己的更新程序会让它们保持最新。
 - **它什么时候去查。** 每次打开这个智能体的页面时查一次。后台不会轮询；查询进行中、或查询失败之后，都不会提供它。
 - **装了之后**，本地版本领先于推荐版本，这一行会显示*已是最新版本*，没有警告，也没有退回去的按钮。**安装**和**升级**始终指的是推荐版本，所以要回到它，就得用**自定义安装**填入那个版本号——正如对话框所说。
 - **它取代了一项设置。** 从 **0.30.3** 到 **0.32.4**，每个 npx 类智能体都有一个**适配器版本**下拉框——*固定版本*或*最新版（未经审查）*——在安装时读取。这个下拉框已经去掉了：你设成*最新版*的智能体恢复为安装和升级到推荐版本，而现在要够到最新发布，靠的就是这个按钮。
@@ -92,7 +92,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 | 什么 | 在哪里 |
 | ---- | -------------- |
-| **登录** | 该智能体自己的设置面板：**API 端点**和 **API 密钥**。端点留空即使用适配器的默认值 `https://api.deepseek.com/anthropic`——自 **0.45.0** 起，这是 DeepSeek 兼容 Anthropic 的 Messages API |
+| **登录** | 该智能体自己的设置面板：**API 端点**和 **API 密钥**，或自 **0.50.1** 起，一个带 Anthropic Messages 端点的已保存模型提供商。端点留空即使用适配器的默认值 `https://api.deepseek.com/anthropic`——自 **0.45.0** 起，这是 DeepSeek 兼容 Anthropic 的 Messages API |
 | **模型与思考强度** | 在 **composer** 里，而不是设置里——适配器把它们作为普通的会话选项通告出来，因此它们是按对话生效的。选择器里提供*哪些*模型，则在面板里设定：它的**模型列表**，以及自 **0.47.0** 起额外的**模型提供方** → [DeepSeek Harness 配置](/zh/guide/agent-setup#deepseek-harness-models) |
 | **技能** | 上游的技能链，包括 `$DSH_HOME/skills` → [技能](/zh/guide/skills) |
 | **MCP 服务器** | 通过协议本身投送 → [MCP 服务器](/zh/guide/mcp) |
@@ -101,7 +101,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 ### ZCode 经由桥接器驱动官方应用 {#zcode}
 
-**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，在 0.49.0 中固定在 **0.94.0**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
+**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，自 0.50.0 起固定在 **0.96.4**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
 
 它的适配器那一行说的正是这些，而且只有在桥接器已安装**并且**找到了 ZCode 时才会通过；它的**了解详情**打开的是桥接器的仓库，而不是本页。如何找到 ZCode、找不到时如何为 Codeg 指明它，以及首次接入暂不支持哪些功能，见[各智能体配置](/zh/guide/agent-setup#zcode)。
 
@@ -127,7 +127,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 | **Cursor** | `~/.cursor/chats/` | SQLite（blob 存储） | `CURSOR_CONFIG_DIR` |
 | **DeepSeek Harness** | `~/.dsh/sessions/` | 压缩的 JSONL | `DSH_HOME` |
 | **Qoder** | `~/.qoder/projects/` | JSONL | `QODER_CONFIG_DIR` |
-| **Google Antigravity** | `~/.gemini/antigravity-acp/conversations/` | SQLite（每个会话一个文件） | `GEMINI_HOME` |
+| **Google Antigravity** | `~/.gemini/antigravity-cli/conversations/`（0.50.0 之前为 `antigravity-acp/conversations/`） | SQLite（每个会话一个文件） | `GEMINI_HOME` |
 | **Kiro CLI** | `~/.kiro/sessions/cli/` | JSONL 事件日志，外加每个会话一个 JSON 元数据文件 | `KIRO_HOME` |
 
 **OpenCode 2** 还支持 `OPENCODE_DB`：绝对路径直接指定数据库，相对名称则基于其数据目录解析。`:memory:` 不会留下可导入的磁盘历史。Codeg 读取已保存会话时会使用同一设置。

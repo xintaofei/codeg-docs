@@ -120,7 +120,7 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAu
 
 ## OpenCode {#opencode}
 
-自 **0.48.1** 起 Codeg 推荐 **OpenCode 2.4.1**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
+自 **0.50.0** 起 Codeg 推荐 **OpenCode 2.4.2**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
 
 OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
 
@@ -154,8 +154,10 @@ OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**�
 自 **0.42.0** 起，**技能重新回到了 `/` 菜单**。OpenCode 2 不会通告它的技能，所以 Codeg 会到 OpenCode 加载技能的位置去找——`.claude/skills`、`.agents/skills`，以及 OpenCode 配置目录和每个 `.opencode` 文件夹里的 `skill` 或 `skills` 文件夹——范围包括你的主目录、会话所在文件夹及其上方的每一级文件夹。通过 OpenCode 配置中的 `skills` 路径设置的技能，或由插件注册的技能，不会列出。
 
 ::: warning OpenCode 暂未报告的内容
-`/goal`、`/init` 和 `/review` 会立即应答，随后在**不显示任何进度**的情况下运行。停止无法中止 `/goal`——请发送 `/goal pause` 或 `/goal clear`——而如果它们的某一步需要审批，会话就会停止响应。后台命令以及图像或视频生成的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
+`/goal`、`/init` 和 `/review` 会立即应答，随后在**不显示任何进度**的情况下运行。停止无法中止 `/goal`——请发送 `/goal pause` 或 `/goal clear`——而如果它们的某一步需要审批，会话就会停止响应。后台命令的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
 :::
+
+**图像与视频任务。** 从 OpenCode 2.4.2 起，图像和视频生成只在 **Code Mode** 中、由脚本发起。自 **0.50.0** 起，任务结束时它的结果会显示在那个脚本的卡片上，按脚本返回的 *Image job … started* 或 *Video job … started* 这一行来对应；没有返回这一行的脚本，它的任务就对应不上。
 
 ## Cline {#cline}
 
@@ -311,6 +313,8 @@ DeepSeek 自己的编程 harness。Codeg 通过社区的 `deepseek-acp` 桥接�
 - **API 端点**——留空即使用 DeepSeek 的官方端点 `https://api.deepseek.com/anthropic`，除非 Codeg 自身启动时的环境里设置了 `DEEPSEEK_BASE_URL`，此时智能体会继承它。自 **0.45.0** 起，harness 使用 DeepSeek 的 **Anthropic 兼容 Messages API**，把请求发往 `<endpoint>/v1/messages`，并带上 `x-api-key` 请求头，因此自定义端点必须提供这套 API；你在 0.45.0 之前配置的 OpenAI 风格 Chat Completions 网关已经无法使用。它要求一个完整的 `http(s)` URL，且不带查询串，并以 `DEEPSEEK_BASE_URL` 传入。
 - **API 密钥**——以 `DEEPSEEK_API_KEY` 传给智能体。
 
+自 **0.50.1** 起，只要你保存过[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，这张卡片的**连接方式**就会提供**自定义接口**——也就是上面这两个字段——或**模型供应商**：在**选择模型供应商**下挑一个带 **Anthropic Messages** 端点的供应商，改用它的 URL 和 key。
+
 模型和思考强度**不在**这里。适配器把两者都作为普通的会话选项通告出来，因此它们位于 [composer](/zh/guide/conversations#start-a-session-—-the-composer) 中，归属于一段对话而不是这个智能体。启动时的默认模型是该智能体原始[环境变量](/zh/guide/agents#configure-an-agent)里的 `DEEPSEEK_ACP_MODEL`——刻意不放进这个面板，这样这里的一次保存就永远不会覆盖掉你正在那边编辑的那一行模型配置。这个面板真正决定的，是 composer 提供*哪些*模型——见[下文](#deepseek-harness-models)。
 
 ::: tip 终端登录的优先级高于 API 密钥一栏
@@ -356,55 +360,54 @@ Qoder 读取的其他一切都在**同一个文件**里，`$QODER_CONFIG_DIR/set
 
 ## Google Antigravity {#google-antigravity}
 
-Google 的智能体优先编程工具，以原生二进制文件的形式下载。它的 ACP 服务器以一整棵下载下来的目录树交付，没有独立的命令名，所以它是唯一一个 Codeg 无法从你 `PATH` 上的副本里识别出来的智能体。
+Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 运行的是**你自己安装的 Antigravity CLI**——`agy`，以 `agy acp` 启动——而以前它会下载 Google 的独立 ACP 服务器。你之前的 Antigravity 对话仍然可以打开。
 
-::: info 自 0.32.2 起，Antigravity 可以在 Intel Mac 上运行
-Antigravity 曾是名单上唯一的平台缺口：Google 只为 Apple Silicon、Linux 和 Windows 发布它，Codeg 在 Intel Mac 上会拒绝安装。**1.2.1** 是它第一个带 Intel 构建的版本，Codeg 在 **0.32.2** 中换到了这个版本——所以现在名单上的每一个智能体，只要运行时能跑，它就能跑。自 **0.48.0** 起推荐的 **1.5.2** 依然提供 Intel 构建。
-:::
+### 安装 CLI {#antigravity-install-the-cli}
 
-### 由一个文件决定它如何登录 {#antigravity-one-file-decides-how-it-signs-in}
+- **用 Google 的安装程序安装。** 在 Codeg 找到 `agy` 之前，**版本状态**会显示*本机未找到*，**安装指南**会打开 [Google 的下载页面](https://antigravity.google/download)。Codeg 先在你的 `PATH` 上找，再找 `~/.local/bin`，在 Windows 上还会找 `%USERPROFILE%\AppData\Local\agy\bin`，也就是 Google 的 PowerShell 安装程序放它的位置。
+- **「升级」运行 CLI 自带的更新程序**，即 `agy update`。Codeg 不再钉住任何 Antigravity 版本，也无法再从 Codeg 安装自定义版本。
+- **它把东西放在哪里。** 对话每个存成一个 SQLite 文件，位于 `~/.gemini/antigravity-cli/conversations/`；MCP 服务器在 `~/.gemini/config/mcp_config.json`——由[驾驭工程](/zh/guide/harness)管理；全局指令在 `~/.gemini/AGENTS.md`。你设置的 `GEMINI_HOME` 会挪动 `.gemini` 文件夹（`AGENTS.md` 除外）；`agy` 本身不接受这个变量，所以 Codeg 改用 `--gemini-dir` 把文件夹传给它。
+- **0.50.0 之前的对话**仍在列表里，从 `antigravity-acp/conversations` 读取。打开其中一个时，Codeg 会把它复制到 CLI 的文件夹里，好让 CLI 能接着恢复它；原件留在原处。开启**包含会话内容**时，[备份](/zh/reference/settings/system#backup)会带上这两个文件夹，但不包括 Antigravity 共用的 `conversation_summaries.db`——恢复后的对话会从它自己的记录里找到所属的项目文件夹。
 
-Antigravity 的 ACP 服务器只从一个地方读取它的认证意图——`$GEMINI_HOME/antigravity-acp/settings.json` 中的 `auth.type`——没有它，**每一个新会话都会直接失败**，报*需要认证*。Codeg 会在启动时替你写这个文件，所以你不会撞上这堵墙：当文件和这个面板都没有指定方式时，它写入**使用 Google 账号登录**，而这只不过让服务器打开一个浏览器而已。文件中已有的方式绝不会被覆盖。这个面板，是你换成别的方式的地方。
+### 登录 {#antigravity-sign-in}
 
-四种方式，各自只要它真正需要的东西：
+登录由 CLI 自己管理，缓存在你的系统钥匙串或它自己的文件里。面板上的**认证方式**只决定 `agy acp` 如何认证——Codeg 不再写入 Antigravity 的设置文件，而是把 CLI 自己的 `settings.json` 作为只读参考显示出来：
 
 | 方式 | 需要什么 |
 | ------ | ------------- |
-| **使用 Google 账号登录** | 你的 Google 账户，适用于包括免费档在内的任何 Antigravity 套餐。第一个新会话会打开浏览器完成登录，之后令牌被缓存复用 |
-| **Gemini Enterprise** | 一个 GCP **项目和区域**，外加第一个会话时的浏览器登录 |
+| **使用 Google 账号登录** | 你的 Google 账号，任意 Antigravity 套餐（含免费版）均可。CLI 会复用它缓存的登录 |
+| **Gemini Enterprise** | 一个 GCP **项目和区域**。会话启动时，CLI 会在运行 Codeg 的那台机器上用浏览器登录 |
 | **Gemini API Key** | 一个 Gemini Developer API 密钥，以 `GEMINI_API_KEY` 传入 |
-| **Gemini Enterprise Agent Platform** | 即原先的 Vertex AI。要么单独用一个 API 密钥，要么用项目和区域配合应用默认凭据（`gcloud auth application-default login`） |
+| **Gemini Enterprise Agent Platform** | 即原先的 Vertex AI。要么填一个 **Google API Key**，要么用项目和区域配合应用默认凭据（`gcloud auth application-default login`） |
 
-如果某种方式所需的条件没填齐就保存，面板会点名缺了什么并拒绝保存，而不是放任会话在之后以一个你只能靠猜的理由失败。
+如果某种方式所需的条件没填齐就保存，面板会说明缺了什么。你所选方式用不到的凭据会在启动时被清除，所以留在你 shell 里的 `GEMINI_API_KEY` 无法接管一个设为 Google 登录的会话。
 
-有几点行为值得知道：
+- **本机没有浏览器？** 在**在没有浏览器的机器上登录**下，**获取登录链接**会运行 CLI 自己的登录流程，并显示它打印出的 Google 链接。在任意设备上打开它——手机、笔记本都行——授权后把**授权码**（或跳转后的完整地址）粘回来，再点**完成登录**；你有五分钟时间。请先保存面板：登录用的是已保存的设置。它只支持个人 Google 账号。
+- **登录了错误的账号？** Antigravity 会静默复用它缓存的账号，所以重新登录换不了账号。**退出登录**会先结束正在运行的 Antigravity 会话，再清除凭据；重新登录即可选择其他账号。
 
-- **你所选方式之外的凭据会在启动时被清除。** 留在你 shell 里的 `GEMINI_API_KEY`，无法悄悄接管一个你按 Google 登录配置好的会话。
-- **大文件整份读取。** 自 **0.41.3**（Antigravity 1.4.4）起，它通过 Codeg 读取文件时最大可以读到 16 MiB，而大多数其他智能体每次读取的上限是 2 MiB。
-- **它的提问只接受列出的选项。** 自 **0.43.0** 起，Antigravity 自己的提问卡片不再提供**其他**，因为以前手动输入的回答会被当成取消。
-- **如果 Codeg 写不了那个设置文件**——比如你把它设成了只读——它会明说，而不是假装保存成功了。你的选择在 Codeg 这一侧存下了，但 Antigravity 仍会按那个文件所写的方式认证，所以要么你自己去设 `auth.type`，要么把文件挪开再保存一次。
+### 使用模型供应商 {#antigravity-model-provider}
 
-模型和会话模式通过 ACP 传来，因此它们在 composer 里而不在这里。自 **0.34.0** 起，Antigravity **1.3.0** 还会汇报它的上下文窗口用了多少，所以 composer 旁边的那个圆环会实时跟着 Antigravity 会话走。而自 **0.35.2** 起，随着 **1.4.0**，模型选择器**每个族系只列一个模型**，具体变体改在单独的 **Thinking Level** 选项里选。更新前你选过的模型会被沿用，而切换会从你的下一条消息开始生效。
+自 **0.50.1** 起，Antigravity 可以使用[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，不必再登录 Google 账号。保存过供应商之后，面板的**模型来源**会提供 **Google 登录或 Google API key** 和**模型供应商**两项；在**选择模型供应商**下挑一个即可。它需要一个 **OpenAI Chat Completions** 或 **Gemini** 端点；供应商两者都有时，用**消息格式**选其一，默认是 OpenAI Chat Completions——Gemini 格式下 Antigravity 会带上 Vertex 风格的 `labels` 字段，多数 Gemini 兼容网关会拒绝。之后会话的模型列表和每个回合都发到那个端点，供应商的 key 以 Bearer 令牌发送，不会传任何 Google 凭据。你的 Google 设置会保留，切回来时重新生效。
 
-自 **0.48.1** 起，在 Antigravity 一侧失败的回合——配额用完、所在地区不受支持、某个 MCP 服务器无法启动——在你重新加载对话时，会显示为一条用 Antigravity 原话写成的*本轮失败*信息，而以前它读起来就像一条普通回复。跳过它的某个提问也会结束这个回合，因为 Antigravity 1.5.1 及以后的版本会等待这个通知。自 **0.49.0** 起，会话重新连接或恢复时，**YOLO** 模式会保持开启；Antigravity 1.5.2 切换模式时不会报告，所以以前会话会退回默认模式，而 composer 仍显示 YOLO。
+**推理级别。** 网关列出的都是不带级别的模型 id，而 Antigravity 只对以级别变体列出的模型提供推理级别。所以**推理级别**卡片会列出供应商的模型（用**添加**补充任意模型），让你为每个模型勾选它支持的级别——**低**、**中**、**高**、**超高**、**最高**——以及它的**默认**级别。只要有一个模型勾了级别，会话就用这里的列表替换网关返回的列表，输入框也会提供这些级别。对于 Codeg 没有验证过的模型，卡片会提醒：Antigravity 可能把它发成 *id-high* 这样带级别的 id，而不是 id 加级别，网关可能不认。
 
-有两项实时行为需要 Google 原生的 Antigravity CLI，它在连接时报告自己为 `Antigravity ACP Server`（1.5.13 就是如此）。Codeg 默认安装的独立 **1.5.2** 服务器报告的是 `antigravity-acp`，两项都享受不到。使用原生 CLI 时，自 **0.48.0** 起，Antigravity 留在后台运行的命令在它的回合结束后仍会继续：它们的结果会回到对话里，并计入 [composer 上方那一行](/zh/guide/conversations#activity-timeline)。而自 **0.48.1** 起，失败的回合会实时显示它的*本轮失败*信息，而不只在重新加载之后。
+### 权限、沙箱与遥测 {#antigravity-permissions-sandbox-and-telemetry}
 
-从 **0.30.3** 起，Antigravity 也和其他下载安装的智能体一样接受**自定义版本** —— 而填一个从未发布过的版本号，现在会**直接下载失败**，不再把钉住的那份安装包悄悄记成你填的号，让「版本状态」信心十足地报出一个你根本没有的构建。Google 从 **1.2.0** 起更改了下载文件的命名，所以自定义版本必须是 **1.2.0 或更高**——在 Intel Mac 上则是 **1.2.1 或更高**，因为那里的第一个构建就是 1.2.1——更早的版本会下载失败。
+三项启动设置，都对新会话生效：
 
-#### 在没有浏览器的机器上登录 {#signing-in-on-a-machine-with-no-browser}
+- **权限模式**——**遵循会话模式（默认）**把审批交给输入框的会话模式（CLI 上报的 *default*、*accept-edits*、*auto*、*plan*）和你的权限规则。**Turbo** 以 `agy acp --dangerously-skip-permissions` 启动：所有工具权限请求都自动批准、不再询问，但显式 deny 规则与系统黑名单仍然生效。
+- **终端沙箱**（默认关）——以 `--sandbox` 启动，智能体执行的终端命令受 CLI 沙箱限制。
+- **禁用遥测**（默认关）——以 `--disable-telemetry` 启动，CLI 不再上报使用遥测。
 
-Antigravity 的 Google 登录是**它自己**跑的：它在 `127.0.0.1` 上开一个端口，调起系统浏览器，然后等五分钟让重定向回来。而在无头服务器上根本没有浏览器可调 —— 并且这次调用是静默失败而不是抛错 —— 于是第一次会话会那样干等五分钟然后死掉，全程没有给出任何人能打开的链接。
+### 在会话中 {#antigravity-in-a-session}
 
-从 **0.29.0** 起，Antigravity 面板提供了一条不需要浏览器的登录路径。Codeg 起一个短命的智能体进程，接住它打印出来的授权 URL，然后展示给你：
+模型、思考级别和会话模式通过 ACP 传来，因此它们在 composer 里而不在这里。上下文圆环会实时跟着会话走；自 **0.50.0** 起，重新打开的历史按每个模型自己的窗口计算——Gemini 为 1M，Claude 为 250K，GPT-OSS 为 131,072——每条回复也重新显示它的模型。
 
-1. 用**你手上确实有的任何浏览器**打开那个 URL —— 手机、笔记本，哪里都行。
-2. 照常同意授权。你会落到一个 `127.0.0.1` 的页面上，而它**打不开**，因为那个端口在服务器上，不在你手上这台设备上。这是预期之中的。
-3. 把这个打不开的页面的**完整地址**复制下来，粘回 Codeg。
-
-Codeg 正跑在那个端口*确实*在监听的机器上，于是它替你完成这次重定向，登录随之完成。
-
-Antigravity 自己只通告了寥寥几条命令，所以自 **0.36.0** 起，它的 `/` 菜单里也会列出你的[技能](/zh/guide/skills)——从[驾驭工程](/zh/guide/harness) → **技能**所管理的它的技能文件夹里读取，排在它自己的命令之后，并略去与其中任何一条命令同名的技能。自动化和待办任务的编辑器里也会列出它们。
+- **后台工作会继续。** Antigravity 留在后台运行的命令和它的后台子智能体，会在它的回合结束后把结果报回对话，并计入 [composer 上方那一行](/zh/guide/conversations#activity-timeline)；[待办任务](/zh/guide/tasks#when-the-agent-leaves-work-running)会等它们结束。
+- **失败的回合会说明。** 在 Antigravity 一侧失败的回合——配额用完、所在地区不受支持、某个 MCP 服务器无法启动——会显示为一条用 Antigravity 原话写成的*本轮失败*信息，实时和重新加载后都是如此。
+- **提问只接受列出的选项。** Antigravity 的提问卡片不提供**其他**，跳过它的某个提问会结束这个回合。
+- **大文件整份读取**——通过 Codeg 最大可读 16 MiB，而大多数其他智能体每次读取的上限是 2 MiB。
+- **`/` 菜单里的技能。** CLI 会把它加载的技能列成自己的命令——来自 `~/.gemini/antigravity-cli/skills`、`~/.gemini/config/skills`、`~/.agents/skills`，以及项目的 `.agents/skills` 或 `.agent/skills`——而在它连接之前，菜单显示的是[驾驭工程](/zh/guide/harness) → **技能**在这些位置找到的技能。
 
 ## Kiro CLI {#kiro-cli}
 
@@ -435,9 +438,9 @@ Amazon 的 Kiro 智能体，**0.36.0** 新增。Codeg 不负责安装它：你�
 
 Z.ai 的 ZCode，**0.36.0** 新增，通过一个社区 ACP 桥接器接入——[为什么这样设计](/zh/guide/supported-agents#zcode)。它需要两样 Codeg 不负责安装的东西：已安装并登录（或配置了 Coding Plan 密钥，见下文）的**官方 ZCode**，以及能加载 `node:sqlite` 的 **Node.js 22** 或更高版本。在**设置 → 智能体**里，Codeg 只安装桥接器 `zcode-acp-server`，它的**升级**也只更新桥接器。
 
-**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`，macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22 或以上、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
+**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`，macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，自 **0.50.0** 起还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22 或以上、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
 
-**登录、模型和凭据**都留在 ZCode 里，面板上也没有配置卡片——只有环境变量编辑器，外加一段说明这一点的提示。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型提供商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
+**登录、模型和凭据**都留在 ZCode 里，面板上也没有配置卡片——只有环境变量编辑器，外加一段说明这一点的提示。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型提供商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。自 **0.50.0**（桥接器 0.96.4）起，在 ZCode 内部失败的回合会以失败结束，而不再看起来像正常完成。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
 
 **在对话里**，模式、模型和思考设置都以桥接器报告的为准。新会话在 ZCode 确认它的模式之前不会发送任何内容——确认的是你上次选的模式（如果这个会话提供它），否则是 *build*——如果 60 秒内没有确认，会话会直接失败，而不是把你的消息发出去。权限请求使用 Codeg 的普通卡片。在网络或网关上失败的请求最多会重试五次；如果仍然失败，回合会结束并说明原因，你可以在同一个对话里重新发送（0.41.3）。自 **0.41.4** 起，`/rename` 也会在 Codeg 里重命名对话——除非你自己已经改过名——而自 **0.42.3** 起，较早的对话在重新打开时会找回它们保存的标题。只有在桥接器自己的全局设置中启用沙箱时，它才会写入 `.zcode/acp/sandbox.json`；Codeg 默认不会启用它。
 

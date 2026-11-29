@@ -11,7 +11,7 @@ Enabling an agent, its preflight health check, and starting a session are covere
 
 ## The roster
 
-Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use the copy you installed with the vendor's own installer. What you need on the machine running Codeg depends on the agent:
+Codeg manages sixteen of these installations for you. **Google Antigravity**, **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use the copy you installed with the vendor's own installer. What you need on the machine running Codeg depends on the agent:
 
 | Agent | What it is | Runs on |
 | ----- | ---------- | ------- |
@@ -29,7 +29,7 @@ Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI
 | **Cursor** | Anysphere's Cursor coding agent | Bundled binary |
 | **DeepSeek Harness** | DeepSeek's own coding harness | Node.js **22.19+** |
 | **Qoder** | Alibaba's Qoder coding-agent CLI | Node.js |
-| **Google Antigravity** | Google's agent-first coding tool | Bundled binary |
+| **Google Antigravity** | Google's agent-first coding tool | Your own `agy`, from Google's installer |
 | **Kiro CLI** | Amazon's Kiro agent in the terminal | Your own `kiro-cli`, from Kiro's installer |
 | **ZCode** | Z.ai's ZCode, through a community ACP bridge | Node.js **22+** with `node:sqlite`, plus the official ZCode, signed in or with a Coding Plan key |
 | **TRAE CLI** | ByteDance's TRAE CLI 2.0, for TRAE Enterprise's flagship plan | Your own `traecli`, from TRAE's installer |
@@ -39,10 +39,10 @@ Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI
 Three delivery routes sit behind that last column:
 
 - **Node.js (npm).** Fourteen of the twenty ship as npm packages that Codeg runs with `npx`, so they need Node.js installed. Codeg pins a known-good version of each and upgrades it for you. For **ZCode** the package is only the bridge: the agent is the official ZCode you install yourself, and the Node it runs on must also load `node:sqlite`, which a preflight row of its own checks. Codeg records the minimum Node version for each package — from the package's own declaration, or a tested floor where it declares none, as Codex's adapter does — and preflight checks yours against it — several want **Node 22**, Command Code among them; Kimi Code and, since **0.45.0**, DeepSeek Harness want **22.19.0**; and since **0.35.0** Codex's adapter needs **20.3.0** or later: on Node 20.0 through 20.2 every message fails. A floor can sit inside a major version like that, so **Diagnose** compares the full version too since 0.35.0, where it used to pass any Node 20 for an agent that needs 20.3.
-- **Bundled binary.** **OpenCode**, **Cursor** and **Google Antigravity** are native binaries Codeg downloads for your exact platform — nothing else to install. Cursor's download is larger because it carries its own Node runtime and tools, so it doesn't need Node.js on your machine either.
-- **Your own install.** **Kiro CLI**, **TRAE CLI** and **MiniMax Code** are installed through their vendors. Codeg launches `kiro-cli`, `traecli` or `mcode` without installing or pinning a second copy. Kiro and TRAE are found on `PATH` or in `~/.local/bin`, and **Upgrade** runs their own updater. MiniMax also checks its installer directory and leaves updates to the official installer. → [MiniMax Code setup](/guide/agent-setup#minimax-code)
+- **Bundled binary.** **OpenCode** and **Cursor** are native binaries Codeg downloads for your exact platform — nothing else to install. Cursor's download is larger because it carries its own Node runtime and tools, so it doesn't need Node.js on your machine either.
+- **Your own install.** **Google Antigravity**, **Kiro CLI**, **TRAE CLI** and **MiniMax Code** are installed through their vendors. Codeg launches `agy acp`, `kiro-cli`, `traecli` or `mcode` without installing or pinning a second copy. Antigravity, Kiro and TRAE are found on `PATH` or in `~/.local/bin` — Antigravity on Windows also where Google's installer puts it — and **Upgrade** runs their own updater. Antigravity moved to this route in **0.50.0**; before, Codeg downloaded Google's standalone ACP server. MiniMax also checks its installer directory and leaves updates to the official installer. → [MiniMax Code setup](/guide/agent-setup#minimax-code)
 
-The newest are young: so far ZCode has been tested on Windows only, and TRAE CLI and Command Code on macOS only — Codeg doesn't refuse any of them elsewhere. What's particular to each agent, from Cline on macOS 27 to Antigravity on Intel Macs, is in [Per-Agent Setup](/guide/agent-setup).
+The newest are young: so far ZCode has been tested on Windows only, and TRAE CLI and Command Code on macOS only — Codeg doesn't refuse any of them elsewhere. What's particular to each agent, from Cline on macOS 27 to Antigravity's sign-in without a browser, is in [Per-Agent Setup](/guide/agent-setup).
 
 ::: info A pin can sit behind latest, and can be lifted again
 "Codeg pins a known-good version" occasionally means *not the newest one*. **Kimi Code** spent three releases held back at 0.36.1: from 0.37 through 0.38 it rejected any ACP session carrying a stdio MCP server, which for Kimi always includes Codeg's own companion — taking [multi-agent delegation](/guide/multi-agent) **and** every MCP server you'd added down with it. 0.39.0 restored stdio handling, so the pin is **lifted** and Kimi Code now tracks a current release again.
@@ -52,7 +52,7 @@ The order above is the **default Agent List order** in Settings → Agents. It's
 
 ## ACP adapters {#acp-adapters}
 
-Codeg speaks exactly one language to an agent: **ACP**. For sixteen of the twenty that costs nothing, because what Codeg runs is the vendor's own CLI — Gemini, OpenClaw, OpenCode, Cline, Hermes, CodeBuddy, Kimi Code, Pi, Grok, Cursor, Qoder, Google Antigravity, Kiro CLI, TRAE CLI, Command Code and MiniMax Code all ship the protocol themselves, which is why a copy you installed by hand is generally picked up straight away. For Kiro CLI, TRAE CLI and MiniMax Code, the copy you installed is the only one. Two footnotes to that: **Hermes** is the near-miss — since upstream stopped publishing to PyPI, the managed package is a thin pinned wrapper whose `hermes` command execs the real upstream binary it installed, so `hermes acp` is still the vendor's own adapter. And **Antigravity** is the one Codeg can't pick up from your machine at all: its ACP server ships as a downloaded tree with no standalone command name, so there's nothing on your `PATH` to find.
+Codeg speaks exactly one language to an agent: **ACP**. For sixteen of the twenty that costs nothing, because what Codeg runs is the vendor's own CLI — Gemini, OpenClaw, OpenCode, Cline, Hermes, CodeBuddy, Kimi Code, Pi, Grok, Cursor, Qoder, Google Antigravity, Kiro CLI, TRAE CLI, Command Code and MiniMax Code all ship the protocol themselves, which is why a copy you installed by hand is generally picked up straight away. For Google Antigravity, Kiro CLI, TRAE CLI and MiniMax Code, the copy you installed is the only one — since **0.50.0** Antigravity runs as the CLI's own `agy acp`, where Codeg used to download a standalone server with no command name of its own. One footnote to that: **Hermes** is the near-miss — since upstream stopped publishing to PyPI, the managed package is a thin pinned wrapper whose `hermes` command execs the real upstream binary it installed, so `hermes acp` is still the vendor's own adapter.
 
 **Claude Code and Codex are the classic exceptions.** Anthropic's `claude` CLI and OpenAI's `codex` CLI don't speak ACP. So what Codeg installs for those two entries isn't the vendor CLI at all — it's a separate **ACP adapter**: an npm package, maintained by the Agent Client Protocol organization (the project the Zed team originally started), that wraps the vendor's agent and translates it into the protocol.
 
@@ -77,7 +77,7 @@ Set `CODEX_PATH` in the Codex agent's **Environment Variables** and `codex-acp` 
 
 The Kimi story above cuts both ways: a reviewed pin is what keeps a bad release out, and it's also what stands between you and a model that shipped this morning. Since **0.32.4** that trade is a button rather than a setting. When an agent's newest release is **ahead of the version Codeg recommends**, its **Version Status** in **Settings → Agents** shows an amber **Upgrade to unreviewed latest …**. It asks before installing anything, and the dialog says what you're taking on: the release hasn't been reviewed by Codeg, it can break the agent in Codeg — occasionally a release is known broken — and going back means a **Custom install** of the recommended version, which it names. Confirm, and Codeg installs exactly that release, with no fallback to the recommended one if it fails.
 
-- **Where "latest" comes from.** For an npx agent, the package's `latest` tag on npm. For a downloaded binary — OpenCode, Cursor, Antigravity, or a custom agent added from the registry — the ACP registry's current archive for your platform, as long as it still fits the download pattern Codeg knows. Agents installed through `uvx` get no offer, and neither do custom agents you wrote out by hand, nor Kiro CLI and TRAE CLI, whose own updaters keep them current.
+- **Where "latest" comes from.** For an npx agent, the package's `latest` tag on npm. For a downloaded binary — OpenCode, Cursor, or a custom agent added from the registry — the ACP registry's current archive for your platform, as long as it still fits the download pattern Codeg knows. Agents installed through `uvx` get no offer, and neither do custom agents you wrote out by hand, nor Antigravity, Kiro CLI and TRAE CLI, whose own updaters keep them current.
 - **When it looks.** Once each time you open the agent's page. Nothing polls in the background, and while the lookup runs, or after it fails, nothing is offered.
 - **After you take it**, the local version is ahead of the recommended one and the row reads *Already latest*, with no warning and no button back. **Install** and **Upgrade** always mean the recommended version, so returning to it is **Custom install** with that version number — as the dialog says.
 - **It replaced a setting.** From **0.30.3** until **0.32.4** each npx agent had an **Adapter version** dropdown — *Pinned* or *Latest (unreviewed)* — read at install time. It's gone: an agent you'd set to *Latest* went back to installing and upgrading to the recommended version, and this button is how you reach for the newest one now.
@@ -92,7 +92,7 @@ It carries no adapter badge and no vendor-CLI confusion to explain, because ther
 
 | What | Where it lands |
 | ---- | -------------- |
-| **Sign-in** | The agent's own settings pane: **API endpoint** and **API key**. Blank endpoint means the adapter's default, `https://api.deepseek.com/anthropic` — DeepSeek's Anthropic-compatible Messages API since **0.45.0** |
+| **Sign-in** | The agent's own settings pane: **API endpoint** and **API key**, or since **0.50.1** a saved model provider with an Anthropic Messages endpoint. Blank endpoint means the adapter's default, `https://api.deepseek.com/anthropic` — DeepSeek's Anthropic-compatible Messages API since **0.45.0** |
 | **Model and reasoning effort** | The **composer**, not settings — the adapter advertises them as ordinary session options, so they're per conversation. *Which* models the picker offers is set in the pane: its **Model list** and, since **0.47.0**, extra **Model providers** → [DeepSeek Harness setup](/guide/agent-setup#deepseek-harness-models) |
 | **Skills** | The upstream skills chain, including `$DSH_HOME/skills` → [Skills](/guide/skills) |
 | **MCP servers** | Delivered over the protocol itself → [MCP Servers](/guide/mcp) |
@@ -101,7 +101,7 @@ The key is passed as `DEEPSEEK_API_KEY`. Since **0.45.0** a key saved by signing
 
 ### ZCode rides a bridge over the official app {#zcode}
 
-**ZCode**, new in **0.36**, is also driven through a community bridge — `zcode-acp-server`, pinned at **0.94.0** in 0.49.0, upstream [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) — and it's the third agent with the **ACP adapter** badge. It works the other way round from Claude Code's and Codex's adapters, though: the bridge carries no agent of its own. It drives **the official ZCode you've installed**, signed in or given a Coding Plan API key, on a Node.js 22 or later that can load `node:sqlite`, so models, credentials and sign-in all stay with ZCode and its bridge, and **Upgrade** in Codeg updates only the bridge.
+**ZCode**, new in **0.36**, is also driven through a community bridge — `zcode-acp-server`, pinned at **0.96.4** since 0.50.0, upstream [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) — and it's the third agent with the **ACP adapter** badge. It works the other way round from Claude Code's and Codex's adapters, though: the bridge carries no agent of its own. It drives **the official ZCode you've installed**, signed in or given a Coding Plan API key, on a Node.js 22 or later that can load `node:sqlite`, so models, credentials and sign-in all stay with ZCode and its bridge, and **Upgrade** in Codeg updates only the bridge.
 
 Its adapter row says exactly that, and passes only when the bridge is installed **and** ZCode is found; its **Learn more** opens the bridge's repository rather than this page. Finding ZCode, pointing Codeg at it when that fails, and what the first integration leaves out are in [Per-Agent Setup](/guide/agent-setup#zcode).
 
@@ -127,7 +127,7 @@ Here's where "each agent's native store" actually lives:
 | **Cursor** | `~/.cursor/chats/` | SQLite (blob store) | `CURSOR_CONFIG_DIR` |
 | **DeepSeek Harness** | `~/.dsh/sessions/` | Compressed JSONL | `DSH_HOME` |
 | **Qoder** | `~/.qoder/projects/` | JSONL | `QODER_CONFIG_DIR` |
-| **Google Antigravity** | `~/.gemini/antigravity-acp/conversations/` | SQLite (one file per session) | `GEMINI_HOME` |
+| **Google Antigravity** | `~/.gemini/antigravity-cli/conversations/` (before 0.50.0, `antigravity-acp/conversations/`) | SQLite (one file per session) | `GEMINI_HOME` |
 | **Kiro CLI** | `~/.kiro/sessions/cli/` | JSONL event log plus a JSON metadata file per session | `KIRO_HOME` |
 
 **OpenCode 2** also honors `OPENCODE_DB`: an absolute path selects that database, and a relative name is resolved under its data directory. `:memory:` has no on-disk history to import. Codeg follows the same setting when opening saved sessions.

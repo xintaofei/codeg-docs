@@ -84,7 +84,7 @@ A merge Codeg makes off the pull request watch counts as **A PR ready to merge**
 
 ## Dispatch & automation {#dispatch-automation}
 
-**Automation level** is a preset over most items here: **Standard** (the default) — *Everything runs on its own and tells you on a card* — or **Ask me more**; it reads **Custom** when the items match neither. **Notes before tidying up**, **Automatic acceptance** and the four limits at the bottom aren't part of either level, so changing them leaves the level as it is; **Standard** puts every item it covers back to its default. Whatever waits for you goes on a card holding exactly what will run; your click lets it go ahead, and Codeg checks again first — a merge isn't made if the pull request's head moved or its checks no longer pass.
+**Automation level** is a preset over most items here: **Standard** (the default) — *Most things run on their own and tell you on a card; merging pull requests, closing issues, comments on a forge, and fixing a watched PR's failed checks or conflicts ask you first* — or **Ask me more**; it reads **Custom** when the items match neither. Those five items have asked first by default since **0.50.0**; before that, **Standard** ran them on their own, and a value you'd saved then stays as it was. **Notes before tidying up**, **Automatic acceptance** and the six limits at the bottom aren't part of either level, so changing them leaves the level as it is; **Standard** puts every item it covers back to its default. Whatever waits for you goes on a card holding exactly what will run; your click lets it go ahead, and Codeg checks again first — a merge isn't made if the pull request's head moved or its checks no longer pass.
 
 | Item | Choices | Default | **Ask me more** |
 | ---- | ------- | ------------------ | ----------- |
@@ -96,11 +96,11 @@ A merge Codeg makes off the pull request watch counts as **A PR ready to merge**
 | **Notes before tidying up** | On / Off | On | *(neither level sets it)* |
 | **Automatic acceptance** | On / Off | On | *(neither level sets it)* |
 | **Sending work back after its check** | Send it back automatically / Ask me first (on the acceptance card) | Send it back automatically | Ask me first |
-| **Comments on a forge** | Post it directly / Ask me first (approval card) | Post it directly | Ask me first |
-| **Closing issues** | Close it directly / Ask me first (approval card) | Close it directly | Ask me first |
-| **Merging pull requests** | Merge when its checks pass / Ask me first (approval card) | **Merge when its checks pass** | Ask me first |
-| **A watched PR's checks failed** | Fix it automatically / Ask me first (on its card) / Just tell me | Fix it automatically | Ask me first |
-| **A watched PR conflicts** | Resolve it automatically / Ask me first (on its card) | Resolve it automatically | Ask me first |
+| **Comments on a forge** | Post it directly / Ask me first (approval card) | **Ask me first** | Ask me first |
+| **Closing issues** | Close it directly / Ask me first (approval card) | **Ask me first** | Ask me first |
+| **Merging pull requests** | Merge when its checks pass / Ask me first (approval card) | **Ask me first** | Ask me first |
+| **A watched PR's checks failed** | Fix it automatically / Ask me first (on its card) / Just tell me | **Ask me first** | Ask me first |
+| **A watched PR conflicts** | Resolve it automatically / Ask me first (on its card) | **Ask me first** | Ask me first |
 | **Review feedback from those who can write** | Hand it to the task / Ask me first (on its card) | Hand it to the task | Ask me first |
 | **Comments from those who can't write** | The assistant decides / Ask me first (on its card) | The assistant decides | Ask me first |
 | **Work routines hand out** | Hand it out directly / Ask me first each time (confirm card) | Hand it out directly | Ask me first each time |
@@ -110,14 +110,16 @@ A merge Codeg makes off the pull request watch counts as **A PR ready to merge**
 | **Automatic retries of one piece of work** | 0–10 (0 = never) | 2 | *(neither level sets it)* |
 | **Rounds of acceptance checks** | 0–10 (0 sends nothing back on its own) | 3 | *(neither level sets it)* |
 | **Rounds of fixing one PR** | 0–10 (0 fixes nothing by itself) | 3 | *(neither level sets it)* |
+| **Hours to wait for PR checks** | 1–48 | 2 — a watched PR whose checks have run this long with no result moves to **Needs you** | *(neither level sets it)* |
+| **Days to wait for a PR review** | 1–14 | 1 — a watched PR waiting this long for its review moves to **Needs you** | *(neither level sets it)* |
 | **Stop exchanges going nowhere after** | Rounds, 0–1000 (0 = no limit) | 3 | *(neither level sets it)* |
 
-Both levels also set **Changes you ask for in chat**, on the Communication page — **Ask me more** to **Show me first**. Its description lists follow-ups, retries, messages, chat changes, code-changing dispatches, questions and plan approvals — but not pull requests; it does set every pull request item to *Ask me first*.
+Both levels also set **Changes you ask for in chat**, on the Communication page — **Ask me more** to **Show me first**. Its description lists follow-ups, retries, messages, chat changes, code-changing dispatches, questions and plan approvals; the pull request items, already *Ask me first* under **Standard**, stay so, and **Ask me more** adds the two review-feedback items.
 
 Worth knowing about these items:
 
-- **Merging pull requests** applies to every watched pull request a board task delivered, yours included, and to merges an assistant makes with its own tool. A PR with no checks counts as passed once its check list has been read in full, and checks allowed to fail don't hold it back. **CNB always asks**, whatever this says. → [Pull requests](/guide/assistants#pull-requests)
-- **Automatic acceptance** off means no acceptance round opens by itself: you review an assistant's code work yourself (or ask for its acceptance on its card), and Codeg no longer checks and pushes new fix rounds to watched pull requests on its own (a round already open can still be accepted and pushed). It doesn't turn merging off: a green PR can still be merged as **Merging pull requests** says, at the head whose checks passed.
+- **Merging pull requests** applies to every watched pull request a board task delivered, yours included, and to merges an assistant makes with its own tool. Set it to **Merge when its checks pass** to let Codeg merge green pull requests on its own. A PR with no checks counts as passed once its check list has been read in full, and checks allowed to fail don't hold it back. **CNB always asks**, whatever this says. → [Pull requests](/guide/assistants#pull-requests)
+- **Automatic acceptance** off means no acceptance round opens by itself: you review an assistant's code work yourself (or ask for its acceptance on its card), and Codeg no longer checks and pushes new fix rounds to watched pull requests on its own (a round already open can still be accepted and pushed). It doesn't turn merging off: with **Merge when its checks pass**, a green PR can still be merged, at the head whose checks passed.
 - **Questions** and **plan approvals**: a question marked as asking for a secret always comes to you, and other permission prompts are handled as they are in any session.
 - **Tidy-ups and process skills** covers both the nightly memory tidy-up and the skills an assistant learns. With **Don't**, a skill you ask for in so many words is still written.
 

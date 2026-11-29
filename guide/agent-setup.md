@@ -120,7 +120,7 @@ A personal AI assistant you self-host, run through `npx`. It **refuses MCP serve
 
 ## OpenCode
 
-Codeg recommends **OpenCode 2.4.1** since **0.48.1** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
+Codeg recommends **OpenCode 2.4.2** since **0.50.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
 
 OpenCode 2 can turn a session away while its plugins are still activating. Since **0.47.0** Codeg waits and retries for up to about 20 seconds when that happens; if OpenCode still isn't ready, the connection fails and the conversation stays bound to its original session — **Reconnect** tries that session again once OpenCode is ready — rather than being replaced by an empty one.
 
@@ -154,8 +154,10 @@ Conversations show form questions, scripts and background sub-agent progress. Sa
 **Skills are back in the `/` menu** since **0.42.0**. OpenCode 2 doesn't announce its skills, so Codeg finds them where OpenCode loads them from — `.claude/skills`, `.agents/skills`, and the `skill` or `skills` folder of OpenCode's config directory and of each `.opencode` folder — in your home folder and in the session's folder and every folder above it. Skills set by a `skills` path in OpenCode's config, or registered by a plugin, aren't listed.
 
 ::: warning What OpenCode doesn't report yet
-`/goal`, `/init` and `/review` answer at once and then run with **no progress shown**. Stop doesn't halt a `/goal` — send `/goal pause` or `/goal clear` — and if one of their steps needs an approval, the session stops responding. Results of background commands and of image or video generation don't render as they arrive: load them with **Load background activity** when that button appears at the bottom of the conversation, or reopen the conversation.
+`/goal`, `/init` and `/review` answer at once and then run with **no progress shown**. Stop doesn't halt a `/goal` — send `/goal pause` or `/goal clear` — and if one of their steps needs an approval, the session stops responding. Results of background commands don't render as they arrive: load them with **Load background activity** when that button appears at the bottom of the conversation, or reopen the conversation.
 :::
+
+**Image and video jobs.** From OpenCode 2.4.2, image and video generation runs only inside **Code Mode**, from a script. Since **0.50.0** the job's result shows on that script's card when the job ends, matched by the *Image job … started* or *Video job … started* line the script returns; a script that doesn't return it leaves the job unmatched.
 
 ## Cline
 
@@ -311,6 +313,8 @@ The pane's first card, **DeepSeek Harness Configuration**, holds the two setting
 - **API endpoint** — leave it blank for DeepSeek's official endpoint, `https://api.deepseek.com/anthropic`, unless `DEEPSEEK_BASE_URL` is set in the environment Codeg itself starts with, which the agent then inherits. Since **0.45.0** the harness speaks DeepSeek's **Anthropic-compatible Messages API**, sending requests to `<endpoint>/v1/messages` with an `x-api-key` header, so a custom endpoint must serve that API; an OpenAI-style Chat Completions gateway you set up before 0.45.0 no longer works. It wants a full `http(s)` URL with no query string, and is passed as `DEEPSEEK_BASE_URL`.
 - **API key** — passed to the agent as `DEEPSEEK_API_KEY`.
 
+Since **0.50.1**, once you've saved a [model provider](/guide/authentication#save-and-reuse-a-model-provider), the card's **Connection** offers **Custom Endpoint** — the two fields above — or **Model Provider**: pick one with an **Anthropic Messages** endpoint under **Select Model Provider**, and its URL and key are used instead.
+
 Model and reasoning effort are **not** here. The adapter advertises both as ordinary session options, so they live in the [composer](/guide/conversations#start-a-session-—-the-composer) and belong to a conversation rather than to the agent. The launch-default model is `DEEPSEEK_ACP_MODEL` in the agent's raw [Environment Variables](/guide/agents#configure-an-agent) — deliberately not in this pane, so a save here can never overwrite a model line you're editing there. What the pane does decide is *which* models the composer offers — [below](#deepseek-harness-models).
 
 ::: tip A terminal sign-in outranks the API key field
@@ -356,55 +360,54 @@ Since **0.35.2** Qoder can also ask you things with **its own question tool**, o
 
 ## Google Antigravity
 
-Google's agent-first coding tool, downloaded as a native binary. Its ACP server ships as a downloaded tree with no standalone command name, so it's the one agent Codeg can't pick up from a copy on your `PATH`.
+Google's agent-first coding tool. Since **0.50.0** Codeg runs the **Antigravity CLI you install yourself** — `agy`, started as `agy acp` — where it used to download Google's standalone ACP server. Your earlier Antigravity conversations still open.
 
-::: info Antigravity runs on Intel Macs since 0.32.2
-Antigravity used to be the roster's one platform hole: Google published it for Apple Silicon, Linux and Windows only, and Codeg refused the install on an Intel Mac. **1.2.1** is its first release with an Intel build, and Codeg moved to it in **0.32.2** — so every agent on the roster now runs anywhere its runtime does. **1.5.2**, recommended since **0.48.0**, still ships one.
-:::
+### Install the CLI {#antigravity-install-the-cli}
 
-### One file decides how it signs in {#antigravity-one-file-decides-how-it-signs-in}
+- **Install it with Google's installer.** Until Codeg finds `agy`, **Version Status** reads *Not found on this machine* and **Install guide** opens [Google's download page](https://antigravity.google/download). Codeg looks on your `PATH`, then in `~/.local/bin`, and on Windows also in `%USERPROFILE%\AppData\Local\agy\bin`, where Google's PowerShell installer puts it.
+- **Upgrade runs the CLI's own updater**, `agy update`. Codeg pins no Antigravity version any more, and a custom version can't be installed from Codeg.
+- **Where it keeps things.** Conversations are one SQLite file each under `~/.gemini/antigravity-cli/conversations/`, MCP servers are in `~/.gemini/config/mcp_config.json` — which [Harness Engineering](/guide/harness) manages — and global instructions in `~/.gemini/AGENTS.md`. A `GEMINI_HOME` you set moves the `.gemini` folder (not `AGENTS.md`); `agy` itself refuses that variable, so Codeg passes the folder as `--gemini-dir` instead.
+- **Conversations from before 0.50.0** stay in the list, read from `antigravity-acp/conversations`. Opening one copies it into the CLI's folder so the CLI can resume it; the original is left where it was. With **Include conversation content** on, [backups](/reference/settings/system#backup) carry both folders, but not Antigravity's shared `conversation_summaries.db` — a restored conversation finds its project folder from its own record.
 
-Antigravity's ACP server takes its authentication intent from exactly one place — `auth.type` in `$GEMINI_HOME/antigravity-acp/settings.json` — and without it **every new session fails outright** with *Authentication required*. Codeg writes that file for you at launch, so you don't hit that wall: when neither the file nor this pane names a method, it writes **Sign in with Google**, which merely makes the server open a browser. A method already in the file is never overridden. The pane is where you pick something else.
+### Sign in {#antigravity-sign-in}
 
-Four methods, each asking for what it actually needs:
+The CLI manages its own sign-in, cached in your system keyring or its own file. The pane's **Authentication method** only decides how `agy acp` authenticates — Codeg no longer writes Antigravity's settings file, and shows the CLI's own `settings.json` as a read-only reference:
 
 | Method | What it needs |
 | ------ | ------------- |
-| **Sign in with Google** | Your Google account, on any Antigravity plan including the free tier. The first new session opens a browser to finish signing in, then caches the token |
-| **Gemini Enterprise** | A GCP **project and location**, plus a browser sign-in on the first session |
+| **Sign in with Google** | Your Google account, on any Antigravity plan including the free tier. The CLI reuses its cached sign-in |
+| **Gemini Enterprise** | A GCP **project and location**. The CLI signs in with a browser on the machine Codeg runs on when a session starts |
 | **Gemini API key** | A Gemini Developer API key, passed as `GEMINI_API_KEY` |
-| **Gemini Enterprise Agent Platform** | Formerly Vertex AI. Either an API key on its own, or a project and location with Application Default Credentials (`gcloud auth application-default login`) |
+| **Gemini Enterprise Agent Platform** | Formerly Vertex AI. Either a **Google API key**, or a project and location with Application Default Credentials (`gcloud auth application-default login`) |
 
-Save with a method's requirements unmet and the pane refuses, naming what's missing, rather than letting a session fail later for a reason you'd have to guess at.
+Save with a method's requirements unmet and the pane says what's missing. Credentials the method you picked doesn't use are cleared at launch, so a `GEMINI_API_KEY` left in your shell can't take over a session set to Google sign-in.
 
-A few behaviours worth knowing:
+- **No browser on this machine?** Under **Sign in without a browser on this machine**, **Get sign-in link** runs the CLI's own sign-in and shows the Google link it prints. Open it on any device — your phone, your laptop — approve access, and paste the **authorization code** (or the full address you land on) back, then **Complete sign-in**; you have five minutes. Save the pane first: the sign-in uses the stored settings. It covers personal Google accounts only.
+- **Signed in as the wrong account?** Antigravity silently reuses its cached account, so signing in again can't switch. **Sign out** ends running Antigravity sessions, then deletes the credential; sign in again to pick another account.
 
-- **Credentials outside the method you picked are cleared at launch.** A `GEMINI_API_KEY` left in your shell can't quietly take over a session you configured for Google sign-in.
-- **Large files read whole.** Since **0.41.3** (Antigravity 1.4.4), its reads through Codeg can return files up to 16 MiB, where most other agents get 2 MiB per read.
-- **Its questions take only their listed choices.** Since **0.43.0** Antigravity's own question cards offer no **Other**, since a typed answer used to be treated as a cancellation.
-- **If Codeg can't write that settings file** — you've made it read-only, say — it tells you so plainly instead of pretending the save took. Your choice is stored on Codeg's side, but Antigravity keeps authenticating the way the file says, so set `auth.type` yourself or move the file aside and save again.
+### Use a model provider {#antigravity-model-provider}
 
-Model and session mode come over ACP, so they live in the composer rather than here. Since **0.34.0**, Antigravity **1.3.0** also reports how full its context window is, so the ring beside the composer follows an Antigravity session live. And since **0.35.2**, with **1.4.0**, the model picker lists **one model per family**, with the variant chosen in a separate **Thinking Level** option. A model you'd picked before the update carries over, and a switch takes effect from your next message.
+Since **0.50.1** Antigravity can run on a [model provider](/guide/authentication#save-and-reuse-a-model-provider) instead of a Google sign-in. Once you've saved a provider, the pane's **Model source** offers **Google sign-in or Google API key** or **Model Provider**; pick the provider under **Select Model Provider**. It needs an **OpenAI Chat Completions** or a **Gemini** endpoint; when the provider has both, **Message format** picks one, OpenAI Chat Completions by default — in the Gemini format Antigravity sends a Vertex-style `labels` object that most Gemini-compatible gateways reject. Sessions then send the model list and every turn to that endpoint, with the provider's key as a Bearer token, and no Google credential is passed. Your Google settings are kept for when you switch back.
 
-Since **0.48.1** a turn that fails on Antigravity's side — its quota ran out, its region isn't supported, an MCP server won't start — reads as a *Turn failed* line in Antigravity's own words when you reload the conversation, where it used to read like an ordinary reply. Skipping one of its questions also ends the turn, since Antigravity 1.5.1 and later wait to be told so. And since **0.49.0** **YOLO** mode stays on when a session reconnects or resumes; Antigravity 1.5.2 switches modes without reporting it, so the session used to fall back to the default mode while the composer still showed YOLO.
+**Reasoning levels.** A gateway lists bare model ids, but Antigravity offers a reasoning level only for a model listed as a level variant. So the **Reasoning levels** card lists the provider's models (add any with **Add**) and lets you tick the levels each takes — **Low**, **Medium**, **High**, **Extra**, **Max** — and its **Default**. Once any model has a level, sessions use this list in place of the gateway's, and the composer offers those levels. For a model Codeg hasn't verified, the card warns that Antigravity may send it as *id-high* rather than as the id plus a level, which the gateway may reject.
 
-Two live behaviours need Google's native Antigravity CLI, which reports itself as `Antigravity ACP Server` when it connects (1.5.13 does). The standalone **1.5.2** server Codeg installs by default reports `antigravity-acp` and gets neither. With the native CLI, since **0.48.0** commands Antigravity leaves running in the background keep going after its turn: their results come back into the conversation, and they're counted in the [row above the composer](/guide/conversations#activity-timeline). And since **0.48.1** a failed turn shows its *Turn failed* line live, not only after a reload.
+### Permissions, sandbox and telemetry {#antigravity-permissions-sandbox-and-telemetry}
 
-Since **0.30.3** Antigravity also takes a **custom version**, like the other downloaded agents — and asking for a version that was never published now **fails the download** instead of quietly filing the pinned build under the number you typed, which left Version Status confidently reporting a build you didn't have. Google renamed its downloads from **1.2.0** on, so a custom version has to be **1.2.0 or later** — **1.2.1 or later** on an Intel Mac, where 1.2.1 is the first build — and an earlier one fails to download.
+Three launch settings, each taking effect for new sessions:
 
-#### Signing in on a machine with no browser
+- **Permission mode** — **Follow session mode (default)** leaves approvals to the composer's mode (*default*, *accept-edits*, *auto*, *plan*, as the CLI reports them) and your permission rules. **Turbo** launches `agy acp --dangerously-skip-permissions`: every tool permission request is approved without asking, though explicit deny rules and the system denylist still apply.
+- **Terminal sandbox** (off) — launches with `--sandbox`, so the agent's terminal commands run under the CLI's sandbox restrictions.
+- **Disable telemetry** (off) — launches with `--disable-telemetry`, so the CLI sends no usage telemetry.
 
-Antigravity runs its Google sign-in **itself**: it opens a port on `127.0.0.1`, calls the system browser, and waits five minutes for the redirect to come back. On a headless server there is no browser to call — and the call fails silently rather than raising — so the first session used to hang for those five minutes and die without ever showing a link anyone could open.
+### In a session {#antigravity-in-a-session}
 
-Since **0.29.0** the Antigravity pane offers a browser-free sign-in. Codeg starts a short-lived agent process, catches the authorization URL it prints, and shows it to you:
+Model, thinking level and session mode come over ACP, so they live in the composer rather than here. The context ring follows a session live; reopened history measures against each model's own window — 1M for Gemini, 250K for Claude, 131,072 for GPT-OSS — since **0.50.0**, and each reply shows its model again.
 
-1. Open that URL in **whatever browser you do have** — your phone, your laptop, anywhere.
-2. Consent as normal. You'll land on a `127.0.0.1` page that **won't load**, because that port is on the server, not on the device you're holding. That's expected.
-3. Copy that failed page's **full address** and paste it back into Codeg.
-
-Codeg is running on the machine where the port *is* listening, so it performs the redirect on your behalf and the sign-in completes.
-
-Antigravity advertises only a few commands of its own, so since **0.36.0** its `/` menu also lists your [skills](/guide/skills) — read from its skill folders that [Harness Engineering](/guide/harness) → **Skills** manages, after its own commands, leaving out any skill named like one of them. The automation and to-do editors list them too.
+- **Background work keeps going.** Commands Antigravity leaves running in the background, and its background sub-agents, report back into the conversation after its turn and are counted in the [row above the composer](/guide/conversations#activity-timeline); [to-dos](/guide/tasks#when-the-agent-leaves-work-running) wait for them.
+- **A failed turn says so.** A turn that fails on Antigravity's side — its quota ran out, its region isn't supported, an MCP server won't start — reads as a *Turn failed* line in Antigravity's own words, live and after a reload.
+- **Questions take only their listed choices.** Antigravity's question cards offer no **Other**, and skipping one of its questions ends the turn.
+- **Large files read whole** — up to 16 MiB through Codeg, where most other agents get 2 MiB per read.
+- **Skills in the `/` menu.** The CLI lists the skills it loaded as its own commands — from `~/.gemini/antigravity-cli/skills`, `~/.gemini/config/skills`, `~/.agents/skills`, and the project's `.agents/skills` or `.agent/skills` — and before it connects the menu shows the skills [Harness Engineering](/guide/harness) → **Skills** finds there.
 
 ## Kiro CLI
 
@@ -435,9 +438,9 @@ A `KIRO_HOME` in Kiro's own Environment Variables moves where Codeg reads its hi
 
 Z.ai's ZCode, new in **0.36.0**, through a community ACP bridge — [why it's built that way](/guide/supported-agents#zcode). It needs two things Codeg doesn't install: the **official ZCode**, installed and signed in or given a Coding Plan key (below), and **Node.js 22** or later with `node:sqlite`. From **Settings → Agents** Codeg installs only the bridge, `zcode-acp-server`, and its **Upgrade** updates only the bridge.
 
-**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows, inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22 or later and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
+**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows, inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux, and since **0.50.0** `/usr/lib/zcode`, where Arch's `zcode-bin` package installs it — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22 or later and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
 
-**Signing in, models and credentials** stay in ZCode, and the pane has no configuration card — just the environment editor, with a note saying so. Since **0.41.2** (bridge 0.78.0) a **GLM Coding Plan API key** works too: add it in the ZCode desktop app's model provider settings (**Use API key**), or run the bridge's `setup` command in a terminal (`zcode-acp setup --provider zai`, or `--provider bigmodel`) to give the bridge a key of its own, kept in `~/.zcode/v2/acp-accounts.json` — run it with the same `ZCODE_HOME` as ZCode's environment in Codeg, and reconnect afterwards. Since **0.43.0** (bridge 0.84.2) the bridge reads the encrypted credentials ZCode **3.18** and later store, using the key the desktop app keeps in your system's credential store; with an older bridge, every turn on such an install failed. Bridges before 0.83.3 (Codeg 0.42.3) always declined **Start Plan** models, whose requests need a captcha only the desktop app can solve; 0.83.3 offers them through the desktop app's sign-in, which hasn't been verified end to end.
+**Signing in, models and credentials** stay in ZCode, and the pane has no configuration card — just the environment editor, with a note saying so. Since **0.41.2** (bridge 0.78.0) a **GLM Coding Plan API key** works too: add it in the ZCode desktop app's model provider settings (**Use API key**), or run the bridge's `setup` command in a terminal (`zcode-acp setup --provider zai`, or `--provider bigmodel`) to give the bridge a key of its own, kept in `~/.zcode/v2/acp-accounts.json` — run it with the same `ZCODE_HOME` as ZCode's environment in Codeg, and reconnect afterwards. Since **0.43.0** (bridge 0.84.2) the bridge reads the encrypted credentials ZCode **3.18** and later store, using the key the desktop app keeps in your system's credential store; with an older bridge, every turn on such an install failed. Since **0.50.0** (bridge 0.96.4) a turn that fails inside ZCode ends as failed instead of looking finished. Bridges before 0.83.3 (Codeg 0.42.3) always declined **Start Plan** models, whose requests need a captcha only the desktop app can solve; 0.83.3 offers them through the desktop app's sign-in, which hasn't been verified end to end.
 
 **In a conversation**, the mode, model and thinking settings are whatever the bridge reports. A new session sends nothing until ZCode has confirmed its mode — the one you last picked, if the session offers it, otherwise *build* — and if that doesn't happen within 60 seconds the session fails rather than sending your message. Permission requests use Codeg's ordinary cards. A request that fails on the network or the gateway is retried up to five times; if it still fails, the turn ends saying so and you can resend in the same conversation (0.41.3). Since **0.41.4**, `/rename` renames the conversation in Codeg too — unless you've renamed it yourself — and since **0.42.3** older conversations get their saved titles back when reopened. The bridge writes `.zcode/acp/sandbox.json` only when its own sandbox is enabled globally; Codeg does not enable it by default.
 

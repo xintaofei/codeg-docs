@@ -15,7 +15,7 @@ Codeg gathers every preference into one **Settings** window (its sidebar is head
 
 | Settings screen | What it controls | Documented in |
 | --------------- | ---------------- | ------------- |
-| **Appearance** | Theme mode & color, the assistant accent colour, custom style, window zoom, fonts, background, chat animations & width, desktop pet | [Appearance](/reference/settings/appearance) |
+| **Appearance** | Theme mode & color, custom style, window zoom, fonts, background, chat animations & width, desktop pet | [Appearance](/reference/settings/appearance) |
 | **General** | Default terminal, command-output colour, rendering, the @ mention panel, what the close button does, desktop notifications, taskbar & Dock alerts, and sounds | [General](/reference/settings/general) |
 | **Collaboration** | Delegation between agents — its general switches and per-agent defaults — and the in-conversation tools each agent is given | [Collaboration](/reference/settings/collaboration) |
 | **Agents** | The agent CLIs — connect, configure, run preflight, and [register your own](/guide/custom-agents) | [Guide → Working with Agents](/guide/agents), [Per-Agent Setup](/guide/agent-setup) |

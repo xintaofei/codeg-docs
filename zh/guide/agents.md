@@ -16,8 +16,8 @@ Codeg 不附带自己的模型。它是一个*为*智能体而生的工作区—
 Codeg 开箱即支持**二十个智能体**，通过三种方式交付：
 
 - 大多数通过 **npx**（一个 npm 包）运行，因此它们需要你的机器上装有 Node.js。Codeg 会为你安装和更新它们。
-- **OpenCode**、**Cursor** 和 **Google Antigravity** 是原生**二进制文件**，由 Codeg 为你的平台下载（Cursor 自带运行时，因此同样无需 Node.js）。
-- **Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的 CLI。Kiro 与 TRAE 的**升级**会调用各自更新器；MiniMax 的安装与更新仍使用官方安装程序。→ [MiniMax Code](/zh/guide/agent-setup#minimax-code)
+- **OpenCode** 和 **Cursor** 是原生**二进制文件**，由 Codeg 为你的平台下载（Cursor 自带运行时，因此同样无需 Node.js）。
+- **Google Antigravity**、**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的 CLI。Antigravity、Kiro 与 TRAE 的**升级**会调用各自更新器；MiniMax 的安装与更新仍使用官方安装程序。→ [MiniMax Code](/zh/guide/agent-setup#minimax-code)
 
 由于 ACP 是一项开放协议，这二十个并不是上限：你可以自己**注册任何其他兼容 ACP 的智能体**——从该协议的公开注册表，或从它的 distribution JSON——Codeg 会以同样的方式驱动它。→ [自定义智能体](/zh/guide/custom-agents)
 

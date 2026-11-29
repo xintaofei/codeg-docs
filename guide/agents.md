@@ -16,8 +16,8 @@ Each agent is a separate command-line program. When you start a session, Codeg l
 Codeg supports **twenty agents** out of the box, delivered three ways:
 
 - Most run through **npx** (an npm package), so they need Node.js on your machine. Codeg installs and updates them for you.
-- **OpenCode**, **Cursor** and **Google Antigravity** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either).
-- **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
+- **OpenCode** and **Cursor** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either).
+- **Google Antigravity**, **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Antigravity, Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
 
 Because ACP is an open protocol, the twenty aren't a limit: you can **register any other ACP-compatible agent** yourself, from the protocol's public registry or from its distribution JSON, and Codeg drives it the same way. → [Custom Agents](/guide/custom-agents)
 

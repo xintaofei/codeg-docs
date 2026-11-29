@@ -15,7 +15,7 @@ Because each agent authenticates its own way, its detail pane offers only the op
 
 - **The agent's own account** — sign in with the subscription or plan you already have (Anthropic, ChatGPT, Google, and so on). Codeg reuses the agent's own login; you don't hand it a key.
 - **A provider API key and endpoint** — type an API URL and key straight into the agent's card to bill against an API account or a compatible gateway. This is the **Custom Endpoint** option.
-- **A saved Model Provider** — point the agent at a reusable credential you've stored once. Available for **Claude Code, Codex, and Gemini**.
+- **A saved Model Provider** — point the agent at a provider you've stored once, with its endpoints and one key. Since **0.50.1** any agent that speaks one of the provider's API formats can use it: **Claude Code, Codex, Gemini, Google Antigravity and DeepSeek Harness**.
 
 These are mutually exclusive: an agent uses one at a time, and switching the auth mode swaps between them. The next three sections take each in turn.
 
@@ -51,16 +51,36 @@ Codeg hands these to the agent when it launches. Most agents accept this route, 
 
 ## Save and reuse a Model Provider
 
-If you switch between endpoints, or want one credential shared across sessions, save it as a **Model Provider** instead of retyping it. This is available for **Claude Code, Codex, and Gemini** — the three whose CLIs cleanly accept a base-URL-and-key override.
+If you switch between endpoints, or want one credential shared across agents, save it as a **Model Provider** instead of retyping it. Since **0.50.1** a provider is described by the **API formats** it serves rather than by the agent it's for, so one provider — a gateway that speaks both Anthropic's and OpenAI's APIs, say — can serve several agents at once.
+
+| Format | Agents that can use it |
+| ------ | ---------------------- |
+| **Anthropic Messages** | Claude Code, DeepSeek Harness |
+| **OpenAI Chat Completions** | Google Antigravity |
+| **OpenAI Responses** | Codex |
+| **Gemini** | Gemini, Google Antigravity |
+
+Other agents don't bind a provider; they keep their own sign-in or endpoint settings.
 
 1. Go to **Settings → Model Providers → Add Provider**.
-2. Give it a **name**, an **API URL**, an **API Key**, the **agent type** it's for, and a **model**. A **Claude Code** provider gets Claude Code's model slots instead of the single model — a main and a reasoning model, a default for each tier (**Haiku**, **Sonnet**, **Opus**, and since **0.32.3** **Fable**), and a custom entry for the model picker.
-3. Open that agent in **Settings → Agents**, set its auth mode to **Model Provider**, and select the one you saved.
+2. Pick a **Template**, or leave it on **Custom**. The 15 vendor templates fill in the name and the endpoints each vendor serves — Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, and the China and Global sites of Kimi, Zhipu GLM / Z.ai, Alibaba's Qwen, MiniMax and SiliconFlow — and add a **Get API key** button that opens the vendor's key page.
+3. Fill in a **Name** and the **API Key**. One key covers the whole provider.
+4. Under **API endpoints**, give one **Base URL** per **Message format** the provider serves — up to one each of the four, at least one in all. Each row says which agents can use it (**Usable by: …**). A row's format can be changed later.
+5. Optionally list the provider's **Models**, typed or picked with **Choose models…**, which fetches the list through the first endpoint with a URL. These are offered as suggestions on each agent's settings page.
+6. Open the agent in **Settings → Agents** and pick **Model Provider** — under **Auth Mode** for Claude Code, Codex and Gemini, **Model source** for Antigravity, **Connection** for DeepSeek Harness — then the provider under **Select Model Provider**. Only providers serving a format that agent speaks are listed.
 
-Once bound, the agent's API fields show read-only, filled from the provider — and for Claude Code the provider speaks for every model slot: one it fills is set on the agent, one it leaves empty is cleared, so nothing from an earlier setup lingers underneath. On Claude Code, switching the auth mode away from **Model Provider** and back keeps the provider you'd picked — until **0.32.3** it rebound to your oldest one and saved its model. Edit a provider later and Codeg flags any running sessions that need to **reconnect** to pick up the change.
+**The models are set on the agent, not the provider.** Claude Code's model slots — a main and a reasoning model, a default for each tier (**Haiku**, **Sonnet**, **Opus**, **Fable**), a custom entry and **Extra models in /model** — are on its own pane and saved with the binding, as are Codex's model list, the model id of Gemini and DeepSeek Harness, and Antigravity's [reasoning levels](/guide/agent-setup#antigravity-model-provider). Once bound, the agent's URL and key show read-only, filled from the provider. For Claude Code the binding speaks for every model slot: one it fills is set on the agent, one it leaves empty is cleared, so nothing from an earlier setup lingers underneath.
+
+**Antigravity is the one agent with two formats.** When its provider serves both, a **Message format** choice appears, set to **OpenAI Chat Completions** by default; most Gemini-compatible gateways reject the Gemini requests Antigravity sends.
+
+**Editing a provider.** Change its key or an endpoint and Codeg updates every agent bound to it, then flags running sessions that need to **reconnect** to pick up the change. Since **0.50.1** clearing a provider's key also clears it from the agents bound to it, which used to keep the old key. An edit that would leave a bound agent with **no** format it speaks is refused — bind that agent elsewhere first — while an agent that still has another format on the provider moves to it, keeping its model settings. A provider still in use can't be deleted until you unlink it. The list can be filtered by format, and **Used by** shows which agents each provider serves.
 
 ::: tip Custom Endpoint vs. Model Provider
-They configure the same thing — a base URL, a key, and a model — but differ in reach. **Custom Endpoint** is typed inline on one agent; a **Model Provider** is a named record you set up once and reuse. If you only ever use one endpoint for one agent, Custom Endpoint is simpler; if you juggle several, save them as providers. (An agent's type is fixed once a provider is created.)
+They configure the same thing — a base URL and a key — but differ in reach. **Custom Endpoint** is typed inline on one agent; a **Model Provider** is a named record you set up once and reuse across agents. If you only ever use one endpoint for one agent, Custom Endpoint is simpler; if you juggle several, or several agents share a gateway, save it as a provider.
+:::
+
+::: info Providers saved before 0.50.1
+Upgrading converts each provider one for one: its old URL becomes the endpoint for the format its agent type spoke — Claude Code's as **Anthropic Messages**, Codex's as **OpenAI Responses**, Gemini's as **Gemini** — its models move into the provider's **Models** list, and every binding keeps its agent launching as before. Providers you'd saved twice for two agents aren't merged; to share one, add the second endpoint to one of them and rebind the other agent. [Configuration sync](/reference/settings/system#configuration-sync) converts older snapshots the same way, but a snapshot written by 0.50.1 can't be imported by an earlier version.
 :::
 
 ## Fetch models from your provider {#fetch-models-from-your-provider}

@@ -232,7 +232,7 @@ Codeg 会将按天轮转的日志写入数据目录中的 `logs/`，并将它们
 
 ## 代理支持 {#proxy-support}
 
-启动时，Codeg 会对标准的 `HTTP_PROXY`、`HTTPS_PROXY` 和 `ALL_PROXY` 变量（及其小写形式）拍下快照，并将它们传播给它启动的每一个智能体进程。因此，一处代理设置就同时覆盖了 Codeg *以及*它所驱动的智能体——这正是为企业网关设计的路径。自 **0.32.2** 起，每个带着代理启动的智能体，其 `NO_PROXY` 里还会被加入本机地址——`localhost`、`127.0.0.1`、`::1`——这样智能体连向自己本地服务的连接，永远不会被送到另一台机器上的代理那里；[设置 → 系统](/zh/reference/settings/system#network-proxy)里的**不走代理的地址**列表还可以加上你自己的地址。那份列表里、或你导出的 `NO_PROXY` 里的 `*`，会被单独传出去，表示*全部绕过代理*——而 Antigravity 从 **1.3.0** 起不再完全遵守它；原因见同一页。关于 Codeg 如何处理网络访问，参见[隐私与安全](/zh/reference/privacy)。
+启动时，Codeg 会对标准的 `HTTP_PROXY`、`HTTPS_PROXY` 和 `ALL_PROXY` 变量（及其小写形式）拍下快照，并将它们传播给它启动的每一个智能体进程。因此，一处代理设置就同时覆盖了 Codeg *以及*它所驱动的智能体——这正是为企业网关设计的路径。自 **0.32.2** 起，每个带着代理启动的智能体，其 `NO_PROXY` 里还会被加入本机地址——`localhost`、`127.0.0.1`、`::1`——这样智能体连向自己本地服务的连接，永远不会被送到另一台机器上的代理那里；[设置 → 系统](/zh/reference/settings/system#network-proxy)里的**不走代理的地址**列表还可以加上你自己的地址。那份列表里、或你导出的 `NO_PROXY` 里的 `*`，会被单独传出去，表示*全部绕过代理*——而 Antigravity 旧版的独立服务器从 **1.3.0** 起不再完全遵守它；原因见同一页。关于 Codeg 如何处理网络访问，参见[隐私与安全](/zh/reference/privacy)。
 
 ## 高级调优 {#advanced-tuning}
 
@@ -242,7 +242,7 @@ Codeg 会将按天轮转的日志写入数据目录中的 `logs/`，并将它们
 | -------- | ------- | ----------- |
 | `CODEG_ACP_IDLE_TIMEOUT_SECS` | `180` | 空闲这么多秒后回收一个智能体连接。`0` 会禁用该清理。 |
 | `CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS` | `60` | 在放弃之前，等待智能体启动并完成其握手的时长。 |
-| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | 带有未完成后台工作的连接能豁免于空闲清理多长时间——并且自 **0.45.0** 起，也是一次[待办](/zh/guide/tasks#when-the-agent-leaves-work-running)或[自动化](/zh/guide/automations#what-a-run-actually-does)运行在落定之前等待的最长时间：等待的是 Claude Code 或 Grok 的原生后台工作，以及自 **0.48.0** 起原生 Antigravity CLI 的——其他智能体自己的后台工作，比如 Codex 的后台终端，不会拖住运行——或者是一个未回应的权限请求、一次仍在运行的 Codeg 委派，这两种对任何智能体都适用。`0` 会把两者都禁用：豁免和等待，于是运行会在智能体的回合结束时落定。 |
+| `CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS` | `3600` | 带有未完成后台工作的连接能豁免于空闲清理多长时间——并且自 **0.45.0** 起，也是一次[待办](/zh/guide/tasks#when-the-agent-leaves-work-running)或[自动化](/zh/guide/automations#what-a-run-actually-does)运行在落定之前等待的最长时间：等待的是 Claude Code 或 Grok 的原生后台工作，以及自 **0.48.0** 起原生 Antigravity CLI 的（内置 Antigravity 自 **0.50.0** 起运行的就是它）——其他智能体自己的后台工作，比如 Codex 的后台终端，不会拖住运行——或者是一个未回应的权限请求、一次仍在运行的 Codeg 委派，这两种对任何智能体都适用。`0` 会把两者都禁用：豁免和等待，于是运行会在智能体的回合结束时落定。 |
 | `CODEG_OFFICE_WATCH_IDLE_TIMEOUT_SECS` | `300` | 空闲这么多秒后回收一个空闲的 [Office 实时预览](/zh/guide/office)服务器。`0` 会禁用。 |
 | `CODEG_ACP_HOST_TOOLS` | *（未设置）* | 设为 `agent`，Codeg 就不再代为提供文件访问和终端命令，改由智能体自己执行、落在它自己的沙箱之内——同时也会连带失去委托工具。每个智能体的环境变量编辑器旁边都有一个对应的开关；把这个变量设在 Codeg 自己的进程上，则会成为那些自己没有设置它的智能体的默认值。→ [使用智能体](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands) |
 

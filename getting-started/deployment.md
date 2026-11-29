@@ -223,8 +223,8 @@ Codeg has no switch for the browser cache; to remove the copy, clear the site's 
 
 ## Keep your server up to date
 
-::: warning Back up before upgrading from 0.48.1 or earlier
-Stop the server and back up its complete data directory before updating to 0.49.0. Its personal-assistant migrations prevent 0.48.1 and earlier from starting on the updated data, as 0.48.0's did for 0.47.0 and earlier, and 0.46.0's for 0.45.0 and earlier. Neither **Roll back** nor the supervisor restores the old schema; a downgrade also requires restoring pre-upgrade data. → [Upgrade and recovery steps](/getting-started/upgrading)
+::: warning Back up before upgrading from 0.50.0 or earlier
+Stop the server and back up its complete data directory before updating to 0.50.1. Its model-provider migration prevents 0.50.0 and earlier from starting on the updated data, as 0.50.0's pull-request-watch migration does for 0.49.0, 0.49.0's personal-assistant migrations for 0.48.1 and earlier, 0.48.0's for 0.47.0 and earlier, and 0.46.0's for 0.45.0 and earlier. Neither **Roll back** nor the supervisor restores the old schema; a downgrade also requires restoring pre-upgrade data. → [Upgrade and recovery steps](/getting-started/upgrading)
 :::
 
 **macOS server permissions:** the 0.41.1 signing setup preserves Full Disk Access and other privacy grants across future updates. Updating from an older build requires granting them once more.
