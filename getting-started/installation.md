@@ -19,6 +19,8 @@ Updating an existing installation? Read [Upgrade Codeg](/getting-started/upgradi
 
 Use the mobile apps to start and follow sessions, stream agent output, answer permission prompts, and browse project context. They are clients rather than standalone agent runtimes: your files, agent CLIs, and conversations remain on the machine running Codeg.
 
+Both apps need **Codeg 0.46 or later** on that machine. Connected to an older one, they show a standing notice asking you to upgrade it, and features that depend on a newer host stay off until the app has confirmed the host's version.
+
 <MobileDownload />
 
 On Android, open the downloaded `.apk` and allow installation from your browser or file manager if Android asks. The official [release page](https://github.com/xintaofei/codeg-android/releases/latest) also publishes a SHA-256 checksum for verification.

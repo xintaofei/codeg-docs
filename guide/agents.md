@@ -16,8 +16,8 @@ Each agent is a separate command-line program. When you start a session, Codeg l
 Codeg supports **twenty agents** out of the box, delivered three ways:
 
 - Most run through **npx** (an npm package), so they need Node.js on your machine. Codeg installs and updates them for you.
-- **OpenCode** and **Cursor** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either).
-- **Google Antigravity**, **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Antigravity, Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
+- **OpenCode**, **Cursor** and **Google Antigravity** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either). A copy you installed yourself — an Antigravity `agy`, say — is used while Codeg has no copy of its own.
+- **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
 
 Because ACP is an open protocol, the twenty aren't a limit: you can **register any other ACP-compatible agent** yourself, from the protocol's public registry or from its distribution JSON, and Codeg drives it the same way. → [Custom Agents](/guide/custom-agents)
 
@@ -36,7 +36,7 @@ Open Settings → Agents and Codeg runs a **preflight check** on each agent — 
 What it checks depends on how the agent is delivered:
 
 - **npx agents** — that **Node.js** and **npm** are installed and new enough (each agent sets a minimum Node version).
-- **OpenCode** and **Cursor** — that the platform is supported and the binary is downloaded. OpenCode must be **2.0 or later**; it installs its declared plugins when a session starts.
+- **OpenCode**, **Cursor** and **Google Antigravity** — that the platform is supported and the binary is downloaded. OpenCode must be **2.0 or later**; it installs its declared plugins when a session starts. With only a copy you installed yourself the check passes too — for Antigravity it reads *Using the system-installed agy*.
 - **Kiro CLI** and **TRAE CLI** — one row: that the CLI is on your `PATH` or in `~/.local/bin`. The version row then reads *Local: …. Official install; Upgrade runs its own updater.*, or *Not found on this machine* with an **Install guide** link.
 - **MiniMax Code** — that `mcode` is on the backend's `PATH` or in its official installer directory. Missing installations link to the **Install guide**; updates stay with MiniMax's installer.
 - **ZCode** — that its bridge is installed, and an **Official ZCode runtime** row that finds your ZCode and a Node.js 22 or later able to load `node:sqlite`, in place of the usual Node rows.
@@ -67,7 +67,7 @@ Most agents work the moment they're installed, but each one's detail pane has pl
 - **Environment Variables.** `KEY=value` pairs passed to the agent when it launches.
 - **System Instructions.** The agent's global instructions file, editable in place — see [below](#system-instructions).
 - **Config Management.** Where the agent has one, edit its own native config file (its *Native JSON Config*) directly from Codeg, for the settings the visual controls don't reach.
-- **Drag to reorder.** The order of the Agent List doubles as a preference — the first enabled agent is the one Codeg reaches for when nothing else is specified (more on that below).
+- **Drag to reorder.** The order of the Agent List doubles as a preference — the first enabled agent is the one Codeg reaches for when nothing else is specified (more on that below). Since **0.50.2** you can also drag the agents in the composer's agent row sideways; it's the same single order, so the list here follows.
 
 Since **0.49.0** the pane is a stack of option cards: each option sits on a card of its own, and clicking a switch's label flips it. Where a card groups several controls — Claude Code's **Cache mode**, say — the card's heading flips none of them; use each switch's own label. In a long configuration section — **Config Management**, or an agent's own configuration card — the section's **Save** button stays pinned to the bottom of the pane while you scroll through that section, so you don't have to scroll back down to save. **Save environment variables**, **Save System Instructions** and the Save buttons inside list editors stay where they are.
 
@@ -123,7 +123,7 @@ Turning it on drops the **delegation** tools for that agent, because `delegate_t
 
 ## Start a session
 
-Start a new conversation and the composer shows an **agent picker** — a row of pills, one per enabled agent. Click one and Codeg connects to it; from there, set the **model**, the **mode** and the agent's other options from the [settings button](/guide/conversations#start-a-session-—-the-composer) in the composer. All of those come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. Your choice of agent locks in once you send the first message — a conversation stays with the agent that started it.
+Start a new conversation and the composer shows an **agent picker** — a row of pills, one per enabled agent, which you can drag sideways to reorder (not on a touch screen); the order is saved for Settings → Agents and every other agent row too. Click one and Codeg connects to it; from there, set the **model**, the **mode** and the agent's other options from the [settings button](/guide/conversations#start-a-session-—-the-composer) in the composer. All of those come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. Your choice of agent locks in once you send the first message — a conversation stays with the agent that started it.
 
 **Which agent by default?** Codeg picks in this order:
 

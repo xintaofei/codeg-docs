@@ -1,17 +1,59 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.50.1 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.51.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-**Codeg 0.50.1** 按 API 格式配置模型供应商，一个供应商可以同时给多个智能体使用；Google Antigravity 可以使用你自己的模型供应商；重新排队的待办可以继续它被取消的会话。在它之前的 **0.50.0** 把 Antigravity 改为运行你安装的 Antigravity CLI，会话中的文件引用可以用默认应用打开，个人助手的动态面板按「轮到谁动」重新分组，助手在 forge 上合并、评论或修复之前也会先问你。再往前是推出个人助手（Beta）的 **0.49.0**，以及 0.43.0 之后的各个版本。本页介绍新版变化和已有安装的升级步骤。首次安装请看[下载与安装](/zh/getting-started/installation)。
+**Codeg 0.51.0** 让个人助手结束了 Beta：它们派出的工作现在会原样带上你自己的话，并在回复下面显示为一张随工作推进而更新的卡片。为了这项改动，升级会**清空助手们的工作记录**，所以请先阅读[会清空哪些内容](#before-you-upgrade-to-0-51-0)。它还会实时显示 Codex 自行开始的回合，修复了一个可能拖慢整台电脑的 Windows 崩溃问题，并更新了所有内置智能体。在它之前是 **0.50.2**，它由 Codeg 为你安装 Antigravity CLI，并允许你把 composer 上方的智能体拖成自己想要的顺序；以及 **0.50.1**，它按 API 格式配置模型供应商，一个供应商可以同时给多个智能体使用。再往前是 **0.50.0**，它把 Antigravity 改为运行 Antigravity CLI，并让助手在 forge 上合并、评论或修复之前先问你；**0.49.0**，它推出了个人助手（当时为 Beta）；以及 0.43.0 之后的各个版本。本页介绍新版变化和已有安装的升级步骤。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
-::: warning 从 0.50.0 或更早版本升级前请先备份
-**0.50.1** 为模型供应商新增了一项数据库迁移，**0.50.0** 为拉取请求看护新增了一项，**0.49.0** 为个人助手新增了三项，**0.48.0** 和 **0.46.0** 也各新增过一项。**0.50.0 无法使用 0.50.1 打开过的数据启动**，**0.49.0 无法使用 0.50.0 或更高版本打开过的数据启动**，**0.48.1 及更早版本无法使用 0.49.0 或更高版本打开过的数据启动**，**0.47.0 及更早版本无法使用 0.48.0 或更高版本打开过的数据启动**，**0.45.0 及更早版本也无法使用 0.46.0 或更高版本打开过的数据启动**。服务器的**回滚**按钮和重新安装旧版桌面应用只会恢复程序，不会撤销数据库迁移。如果之后可能需要降级，请在**新版首次启动前**保存完整数据目录的副本。由带有更新迁移的版本制作的 `.codegbak` 备份，旧版本同样无法恢复。此前从 0.43.0 退回 0.42.3、从 0.42.1 退回 0.42.0、从 0.41.1 退回 0.40.0、从 0.40.0 退回 0.39.0、从 0.39.0 退回 0.38.0 时，也需要恢复对应版本的数据。
+::: warning 从 0.50.2 或更早版本升级前请先备份
+**0.51.0** 为助手交接新增了一项数据库迁移，**0.50.1** 为模型供应商新增了一项，**0.50.0** 为拉取请求看护新增了一项，**0.49.0** 为个人助手新增了三项，**0.48.0** 和 **0.46.0** 也各新增过一项。**0.50.2 及更早版本无法使用 0.51.0 打开过的数据启动**，**0.50.0 无法使用 0.50.1 或更高版本打开过的数据启动**，**0.49.0 无法使用 0.50.0 或更高版本打开过的数据启动**，**0.48.1 及更早版本无法使用 0.49.0 或更高版本打开过的数据启动**，**0.47.0 及更早版本无法使用 0.48.0 或更高版本打开过的数据启动**，**0.45.0 及更早版本也无法使用 0.46.0 或更高版本打开过的数据启动**。服务器的**回滚**按钮和重新安装旧版桌面应用只会恢复程序，不会撤销数据库迁移。如果之后可能需要降级，请在**新版首次启动前**保存完整数据目录的副本。由带有更新迁移的版本制作的 `.codegbak` 备份，旧版本同样无法恢复。此前从 0.43.0 退回 0.42.3、从 0.42.1 退回 0.42.0、从 0.41.1 退回 0.40.0、从 0.40.0 退回 0.39.0、从 0.39.0 退回 0.38.0 时，也需要恢复对应版本的数据。
 :::
 
-## 0.50.1 有哪些变化 {#whats-new-in-0-50-1}
+## 升级到 0.51.0 之前 {#before-you-upgrade-to-0-51-0}
+
+::: warning 0.51.0 会让助手的工作记录从头开始
+0.51.0 重新设计了[个人助手](/zh/guide/assistants)派出和跟踪工作的方式。旧记录从未保存每件工作所依据的消息，因此无法迁移到新流程，0.51.0 首次启动时会清空它们：
+
+- **会清空：** 每个助手页面上的对话和助手自己的会话、助手之间的消息、派出的工作及其验收检查、未结事项和**提醒**、计划、例程的运行历史、晨报、**拉取请求看护**、[消息核查](/zh/guide/assistants#have-the-assistant-check-a-reply)的结论、除你静音或关掉的提议卡之外的所有助手卡片、未读标记、用来学习你作息的在场记录，以及助手的历史搜索。助手从你对卡片的反应中学到的东西也会从头开始。
+- **会保留：** 你的助手及其设置（包括偏好设置）、它们的工作目录——人设、规则、记忆、`USER.md` 和流程技能——你的档案、你的例程，以及你静音或关掉的提议卡。
+- **看板任务会保留**，连同它们的对话，但不再和助手关联：它们现在是普通的看板任务，不再有助手的验收检查或跟进。拉取请求看护不会自己恢复：由某个看板任务交付的拉取请求，要等该任务发生变化后才会重新被看护；你曾让助手看护的拉取请求，则需要重新告诉它。
+- **由事件触发的例程会被暂停**——除了项目 forge 上的新 issue 或 PR 之外，每一种事件都是如此。每个这样的例程都会显示*升级时暂停：助手的数据已清空，确认还需要后点恢复。*；在动态标签页的**例程与提醒**里，从它那一行的 **⋯** → **恢复** 重新启用，之后它只对从那时起发生的事件作出反应。定时例程照常运行。
+
+除了在 0.51.0 首次启动之前制作的数据目录副本，没有任何办法能找回被清空的记录。
+:::
+
+## 0.51.0 有哪些变化 {#whats-new-in-0-51-0}
+
+- **个人助手结束 Beta。** → [个人助手](/zh/guide/assistants)
+- **工作带着你自己的话。** 助手派出工作时——看板任务、聊天会话、工作会话，或者发给另一个助手的消息——会把这件工作所依据的你的消息原样传过去，附件也一并带上，并把它自己的理解作为**补充说明**附上；验收检查对照你的话来评判结果，这件工作也会拿到助手的人设和教训。→ [它派出的工作](/zh/guide/assistants#work-it-hands-out)
+- **每件工作一张卡片**，就在派出它的那条回复下面，就地更新：它的状态、你的请求、工作汇报和**查看执行会话**。它的**忽略**还会把这件工作从**等你处理**和侧边栏里清掉，并把卡片的按钮收进一行，点一下那一行就能再展开。工作以它的看板任务编号或标题来命名。
+- **在产出标签页里右键点击一份文档**，可以在 Codeg、它的默认应用、访达 / 资源管理器或 VS Code 中打开它，复制它的路径或文件本身，或者下载它。→ [个人助手](/zh/guide/assistants)
+- **例程建议按你提出请求的不同日子计数**，而不是按请求次数。→ [助手偏好设置](/zh/guide/assistant-preferences)
+- **MCP 工具的权限卡片把每个参数单独列一行**，Codeg 自己的只读协作工具也不再询问。→ [对话](/zh/guide/conversations)
+- **Codex 自行开始的回合会实时显示**——比如 `/goal` 的后续回合——停止这样的回合，也会回答它当时正在等的问题。→ [Codex](/zh/guide/agent-setup#codex-when-it-stops-a-turn)
+- **Claude Code 会说明为什么拒绝重新打开会话**——`settings.json` 无效，或者 `CLAUDE_CODE_EXECUTABLE` 对它的适配器来说版本太旧——而不是悄悄开一个新会话。→ [对话](/zh/guide/conversations)
+- **Antigravity** 会把对同一个文件的多次编辑合成一张卡片，把 `/compact` 显示为一次压缩，并保留它给会话起的标题。→ [Google Antigravity](/zh/guide/agent-setup#antigravity-in-a-session)
+
+此外还修复了：Windows 上的 Codeg 有时会在智能体会话结束时拖慢整台电脑，随后退出；Windows 上 WebView2 崩溃后窗口一片空白，现在会重新加载；*会话已过期*对话框挡住网页登录页；工具输出被一张宽图片挤在一旁；图片卡片在重新加载后显示 base64；以及 Cursor 使用了你环境里的另一个 API 密钥。内置智能体：codex-acp 2.13.0、claude-agent-acp 0.114.0、Antigravity 1.5.22、OpenCode 2.4.3、Hermes 0.23.6、CodeBuddy 2.188.1、Grok 1.0.98、Cursor 2026.12.02、Qoder 1.1.104、ZCode bridge 0.101.0 和 Command Code 1.94.0。完整变化见 [0.51.0 发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.51.0)。
+
+### 从 0.50.1 升级 {#whats-new-in-0-50-2}
+
+**0.50.2** 带来了：
+
+- **Codeg 为你安装 Antigravity CLI**，来源是 Google 为 macOS、Linux 和 Windows 发布的官方版本，并提供**升级**、**自定义安装**，Google 发布新版本时也会提供给你；你自己安装的 `agy` 仍然可用。→ [安装 CLI](/zh/guide/agent-setup#antigravity-install-the-cli)
+- **Antigravity 的计划和子智能体有了各自的卡片**，它的文件读取和编辑也会显示文件和 diff。→ [Google Antigravity](/zh/guide/agent-setup#antigravity-in-a-session)
+- **拖动 composer 上方的智能体**来调整顺序；这个顺序就是设置 → 智能体里的顺序。→ [使用智能体](/zh/guide/agents#start-a-session)
+- **手机上的已打开标签页切换器**，在标题栏里，你在那里打开的对话会保持打开。→ [标签页与多任务处理](/zh/guide/workspace#tabs-and-multitasking)
+- **一个工作助手都不剩时可以删除主助手**，然后重新设置一个。→ [管理它们](/zh/guide/assistants#manage-them)
+- **被打断的委派会从中断处继续**，而不是重新派发一次。→ [多智能体协作](/zh/guide/multi-agent#a-sub-task-that-was-cut-off-can-be-picked-up)
+
+此外：修复了 macOS 上菜单栏图标或程序坞角标更新时的崩溃，以及自托管 CNB 在推送和链接中丢失端口和路径的问题。完整变化见 [0.50.2 发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.50.2)。
+
+### 从 0.50.0 升级 {#whats-new-in-0-50-1}
+
+**0.50.1** 带来了：
 
 - **按 API 格式配置模型供应商。** 一个供应商现在只有一个密钥，并为它支持的每种格式——**Anthropic Messages**、**OpenAI Chat Completions**、**OpenAI Responses**、**Gemini**——各填一个 Base URL；任何支持其中某种格式的智能体都能使用它：Claude Code、Codex、Gemini、Google Antigravity 和 DeepSeek Harness。对话框内置 15 个厂商模板，模型设置放在各个智能体上。已有的供应商和绑定会在升级时自动转换。→ [保存并复用模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)
 - **Antigravity 使用你自己的模型供应商**，通过它的 OpenAI Chat 或 Gemini 端点，不必再登录 Google 账号，每个模型提供哪些推理级别由你来声明。→ [使用模型供应商](/zh/guide/agent-setup#antigravity-model-provider)
@@ -24,7 +66,7 @@ description: 了解 Codeg 0.50.1 及 0.43.0 以来各版本的新功能、兼容
 
 **0.50.0** 带来了：
 
-- **Antigravity 改为运行你安装的 Antigravity CLI**（`agy acp`），可以粘贴验证码完成不需要浏览器的 Google 登录，用 **Turbo** 跳过权限确认，还可以开关它的终端沙箱和遥测。之前的 Antigravity 对话仍然可以打开。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
+- **Antigravity 改为运行 Antigravity CLI**（`agy acp`）——在 0.50.2 让 Codeg 来安装它之前，用的是你自己安装的那个——可以粘贴验证码完成不需要浏览器的 Google 登录，用 **Turbo** 跳过权限确认，还可以开关它的终端沙箱和遥测。之前的 Antigravity 对话仍然可以打开。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
 - **用默认应用打开文件引用**（桌面版），在它的右键菜单里。程序和脚本会被拒绝，所以一个链接无法一键运行代码。→ [对话](/zh/guide/conversations)
 - **助手在 forge 上动手前会先问你。** 现在默认情况下，助手在合并、关闭、评论或修复它看护的拉取请求之前都会先征求你的同意；你已经保存的设置保持不变。→ [助手会自行做的事](/zh/guide/assistants)
 - **按「轮到谁动」分组的动态面板**——**等你处理**、**进行中**、**在盯**、**例程与提醒**、**今天完成**——重试、合并、授权、提问和计划都能在行内处理，条目可以**忽略**，拉取请求的看护也会报告健康状态。→ [让你随时了解进展](/zh/guide/assistants#keeping-you-up-to-date)
@@ -62,12 +104,12 @@ description: 了解 Codeg 0.50.1 及 0.43.0 以来各版本的新功能、兼容
 
 ### 兼容性检查 {#compatibility-checks}
 
-- **Antigravity 需要 Antigravity CLI**（自 0.50.0 起）。Codeg 不再下载 Antigravity：请用 Google 的安装程序安装 `agy`，**升级**会运行 `agy update`。无法安装自定义版本，Codeg 也不再写入 Antigravity 的 `settings.json`——登录由 CLI 负责，缓存一次后复用。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
+- **Antigravity 运行 Antigravity CLI**（自 0.50.0 起）。在 0.50.0 和 0.50.1 中你必须用 Google 的安装程序安装 `agy`；自 **0.50.2** 起，设置 → 智能体里的**安装**会下载它，**升级**会下载 Codeg 推荐的版本，而不是运行 `agy update`，**自定义安装**也能用了。你自己安装的 `agy` 只在 Codeg 没有自己的副本时才会被使用。Codeg 也不再写入 Antigravity 的 `settings.json`——登录由 CLI 负责，缓存一次后复用。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
 - **配置同步写出格式 2**（自 0.50.1 起）。0.50.0 及更早版本会拒绝这类快照，所以共用同一份快照的每台机器都要升级；旧快照仍然可以导入。→ [配置同步](/zh/reference/settings/system#configuration-sync)
 - **助手在 forge 上动手前会先问你**（自 0.50.0 起）——合并、关 issue、评论，以及修复被看护 PR 的检查失败或冲突——除非你保存过这些设置。想让全绿的拉取请求重新自行合并，把**合并 PR** 设为**检查全绿时直接合并**。→ [助手偏好设置](/zh/guide/assistant-preferences#dispatch-automation)
 - **停止不再停掉委派出去的子智能体**（自 0.50.0 起）：打断主导智能体时，它们会继续运行。主导智能体可以用 `cancel_delegation` 取消其中某一个。→ [多智能体协作](/zh/guide/multi-agent)
 - **Claude Code 新会话默认以 Auto 模式启动**（自 0.42.1 起），除非你选过其他模式或设置了 `permissions.defaultMode`。如果 API 网关无法响应 Auto 的检查，本该由 Auto 审查的命令会在没有权限卡片的情况下被拒绝；请切换到 **Manual**。不应修改文件的命令行审查需要加上 `--mode default`。→ [Claude Code](/zh/guide/agent-setup#claude-code)
-- **OpenCode 要求 2.0 及以上版本**；Codeg 推荐 **2.4.2**。OpenCode 2 不支持 **SSE** MCP 服务器——请将服务器改用 streamable HTTP，或不要为它分配 OpenCode。它的 `/goal`、`/init` 和 `/review` 命令仍不显示进度。→ [OpenCode](/zh/guide/agent-setup#opencode)
+- **OpenCode 要求 2.0 及以上版本**；Codeg 推荐 **2.4.3**。OpenCode 2 不支持 **SSE** MCP 服务器——请将服务器改用 streamable HTTP，或不要为它分配 OpenCode。它的 `/goal`、`/init` 和 `/review` 命令仍不显示进度。→ [OpenCode](/zh/guide/agent-setup#opencode)
 - **Hermes 0.23** 在挂载了 Codeg 的 MCP 服务器时，无法连接它自己 `config.yaml` 中的 MCP 服务器；在部分系统上，断开一个 Hermes 对话可能会中断其他对话。→ [Hermes](/zh/guide/agent-setup#hermes)
 - **ZCode 3.18 及以上版本**会加密存储凭据，只有 0.84.2 或更高版本的桥接器（Codeg 0.43.0 及以后）才能读取；使用旧版桥接器时，依赖这些迁移过来的凭据的回合会失败。→ [ZCode](/zh/guide/agent-setup#zcode)
 - **DeepSeek Harness 自 0.45.0 起使用 Anthropic Messages API**，因此只提供 OpenAI 风格 chat completions 的自定义 `DEEPSEEK_BASE_URL` 网关会停止工作。请把它指向一个提供 DeepSeek Anthropic 兼容 API 的端点，或者在设置面板里清空该字段以使用官方端点；如果 Codeg 启动时的环境里也设置了 `DEEPSEEK_BASE_URL`，还要在那里取消设置（设为空值的变量不会回退到官方端点）。用 `deepseek-acp --setup` 保存的密钥现在优先于设置面板里的密钥。→ [端点与密钥](/zh/guide/agent-setup#deepseek-harness-endpoint-and-key)

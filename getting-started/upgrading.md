@@ -1,17 +1,59 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.50.1 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.51.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-**Codeg 0.50.1** sets up model providers by API format, so one provider can serve several agents, lets Google Antigravity run on your own model provider, and lets a requeued to-do continue its canceled session. It follows **0.50.0**, which moved Antigravity onto the Antigravity CLI you install, opens file references in their default app, regroups a personal assistant's Activity panel around who acts next, and has the assistants ask you before they merge, comment or fix on a forge. Before those came **0.49.0**, with personal assistants (Beta), and the releases since 0.43.0. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
+**Codeg 0.51.0** takes personal assistants out of Beta: work they hand out now carries your own words unchanged, and shows as one card under the reply that updates as the work moves on. Upgrading **clears the assistants' work records** to make that change, so read [what it clears](#before-you-upgrade-to-0-51-0) first. It also streams the turns Codex starts on its own, fixes a Windows crash that could slow the whole computer down, and updates every bundled agent. It follows **0.50.2**, which installs the Antigravity CLI for you and lets you drag the agents above the composer into your own order, and **0.50.1**, which sets up model providers by API format, so one provider can serve several agents. Before those came **0.50.0**, which moved Antigravity onto the Antigravity CLI and has the assistants ask you before they merge, comment or fix on a forge, **0.49.0**, which brought personal assistants (then Beta), and the releases since 0.43.0. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
 
-::: warning Back up before upgrading from 0.50.0 or earlier
-**0.50.1** adds a database migration for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.50.0 cannot start on data opened by 0.50.1**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
+::: warning Back up before upgrading from 0.50.2 or earlier
+**0.51.0** adds a database migration for assistant hand-offs, **0.50.1** one for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.50.2 and earlier cannot start on data opened by 0.51.0**, **0.50.0 cannot start on data opened by 0.50.1 or later**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
 :::
 
-## What's new in 0.50.1 {#whats-new-in-0-50-1}
+## Before you upgrade to 0.51.0 {#before-you-upgrade-to-0-51-0}
+
+::: warning 0.51.0 starts the assistants' work records afresh
+0.51.0 redesigns how [personal assistants](/guide/assistants) hand out and track work. The old records never kept the messages each piece of work was based on, so they can't move into the new flow, and the first start of 0.51.0 clears them:
+
+- **Cleared:** the conversation on each assistant's page and the assistants' own sessions, messages between assistants, handed-out work and its acceptance checks, open matters and **reminders**, plans, routine run history, morning briefs, **pull request watches**, the verdicts of [message checks](/guide/assistants#have-the-assistant-check-a-reply), every assistant card except the proposal cards you muted or dismissed, unread marks, the record of when you're active that teaches them your hours, and the assistants' history search. What the assistants learned from how you answer cards starts over.
+- **Kept:** your assistants and their settings (preferences included), their working directories — persona, rules, memory, `USER.md` and process skills — your profile, your routines, and the proposal cards you muted or dismissed.
+- **Board tasks stay**, with their conversations, but are no longer linked to an assistant: they're plain board tasks now, with no acceptance check or follow-up from an assistant. Pull request watches don't come back by themselves: one a board task delivered is watched again once that task changes, and one you'd asked an assistant to watch needs asking again.
+- **Routines that run on an event are paused** — every event kind except a new issue or PR on a project's forge. Each shows *Paused on upgrade: the assistant's data was cleared. Resume it if it is still wanted.*; resume one from its row's **⋯** → **Resume** in the Activity tab's **Routines & reminders**, and it reacts only to events from then on. Scheduled routines keep running.
+
+Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
+:::
+
+## What's new in 0.51.0 {#whats-new-in-0-51-0}
+
+- **Personal assistants are out of Beta.** → [Personal Assistants](/guide/assistants)
+- **Work carries your own words.** When an assistant hands work out — a board task, a chat, a work session, or a message to another assistant — it passes the messages of yours the work rests on unchanged, attachments included, with its own understanding as **Notes**; the acceptance check judges the result against your words, and the work gets the assistant's persona and lessons. → [Work it hands out](/guide/assistants#work-it-hands-out)
+- **One card per piece of work**, under the reply that handed it out, updated in place: its status, your request, the work report and **View the work session**. Its **Ignore** also clears the work from **Needs you** and the sidebar, and folds the card's buttons away behind a line you click to show them again. Work is named by its board task number or title.
+- **Right-click a document in the Output tab** to open it in Codeg, in its default app, Finder / Explorer or VS Code, copy its path or the file, or download it. → [Personal Assistants](/guide/assistants)
+- **Routine suggestions count different days** you asked on, not requests. → [Assistant Preferences](/guide/assistant-preferences)
+- **Permission cards for MCP tools list each parameter on its own line**, and Codeg's own read-only collaboration tools no longer ask. → [Conversations](/guide/conversations)
+- **Turns Codex starts on its own stream live** — `/goal` continuations, say — and stopping one answers the question it was waiting on. → [Codex](/guide/agent-setup#codex-when-it-stops-a-turn)
+- **Claude Code explains a refused reopen** — an invalid `settings.json`, or a `CLAUDE_CODE_EXECUTABLE` too old for its adapter — instead of quietly starting a new session. → [Conversations](/guide/conversations)
+- **Antigravity** folds several edits to one file into one card, shows `/compact` as a compaction and keeps the titles it gives sessions. → [Google Antigravity](/guide/agent-setup#antigravity-in-a-session)
+
+Also fixed: Codeg on Windows sometimes slowing the whole computer down and then quitting when an agent session ended; blank windows after a WebView2 crash on Windows, which now reload; the *Session expired* dialog blocking the web login page; tool output squeezed beside a wide image; image cards showing base64 after a reload; and Cursor using another API key from your environment. Bundled agents: codex-acp 2.13.0, claude-agent-acp 0.114.0, Antigravity 1.5.22, OpenCode 2.4.3, Hermes 0.23.6, CodeBuddy 2.188.1, Grok 1.0.98, Cursor 2026.12.02, Qoder 1.1.104, ZCode bridge 0.101.0 and Command Code 1.94.0. See the [full 0.51.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.51.0).
+
+### Coming from 0.50.1 {#whats-new-in-0-50-2}
+
+**0.50.2** brought:
+
+- **Codeg installs the Antigravity CLI for you**, from Google's official releases for macOS, Linux and Windows, with **Upgrade**, **Custom install** and new Google releases offered as they come out; an `agy` you installed still works. → [Install the CLI](/guide/agent-setup#antigravity-install-the-cli)
+- **Antigravity's plans and sub-agents get their own cards**, and its file reads and edits show the file and diff. → [Google Antigravity](/guide/agent-setup#antigravity-in-a-session)
+- **Drag the agents above the composer** to reorder them; the order is the one in Settings → Agents. → [Working with Agents](/guide/agents#start-a-session)
+- **An open-tabs switcher on a phone**, in the title bar, and conversations you open there stay open. → [Tabs and multitasking](/guide/workspace#tabs-and-multitasking)
+- **Delete the primary assistant** once no work assistant is left, and set up a new one. → [Manage them](/guide/assistants#manage-them)
+- **Interrupted delegations resume** where they stopped instead of being handed out again. → [Multi-Agent Collaboration](/guide/multi-agent#a-sub-task-that-was-cut-off-can-be-picked-up)
+
+Also: a macOS crash when the menu bar icon or Dock badge updated, and self-hosted CNB losing its port and path in pushes and links. See the [full 0.50.2 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.50.2).
+
+### Coming from 0.50.0 {#whats-new-in-0-50-1}
+
+**0.50.1** brought:
 
 - **Model providers by API format.** A provider now holds one key and a base URL for each format it serves — **Anthropic Messages**, **OpenAI Chat Completions**, **OpenAI Responses**, **Gemini** — and any agent that speaks one can use it: Claude Code, Codex, Gemini, Google Antigravity and DeepSeek Harness. The dialog has 15 vendor templates, and model settings live on each agent. Existing providers and bindings are converted on upgrade. → [Save and reuse a Model Provider](/guide/authentication#save-and-reuse-a-model-provider)
 - **Antigravity on your own model provider**, through its OpenAI Chat or Gemini endpoint instead of a Google sign-in, with the reasoning levels you declare for each model. → [Use a model provider](/guide/agent-setup#antigravity-model-provider)
@@ -24,7 +66,7 @@ See the [full 0.50.1 release notes](https://github.com/spacering-net/codeg/relea
 
 **0.50.0** brought:
 
-- **Antigravity runs on the Antigravity CLI you install** (`agy acp`), with a browser-free Google sign-in by pasting a code, **Turbo** to skip permission prompts, and switches for its terminal sandbox and telemetry. Your earlier Antigravity conversations still open. → [Google Antigravity](/guide/agent-setup#google-antigravity)
+- **Antigravity runs on the Antigravity CLI** (`agy acp`) — one you installed, until 0.50.2 let Codeg install it — with a browser-free Google sign-in by pasting a code, **Turbo** to skip permission prompts, and switches for its terminal sandbox and telemetry. Your earlier Antigravity conversations still open. → [Google Antigravity](/guide/agent-setup#google-antigravity)
 - **Open a file reference in its default app** (desktop), from its right-click menu. Programs and scripts are refused, so a link can't run code with one click. → [Conversations](/guide/conversations)
 - **The assistants ask before acting on a forge.** By default they now ask you first before they merge, close, comment on or fix a pull request they're watching; settings you'd saved stay as they were. → [What the assistants do on their own](/guide/assistants)
 - **An Activity panel grouped by who acts next** — **Needs you**, **In progress**, **Watching**, **Routines & reminders**, **Done today** — with retries, merges, permissions, questions and plans handled on the row, rows you can **ignore**, and pull request watches that report their health. → [Keeping you up to date](/guide/assistants#keeping-you-up-to-date)
@@ -62,12 +104,12 @@ Also: Claude Code's one-hour prompt-cache switches, DeepSeek Harness on its Anth
 
 ### Compatibility checks {#compatibility-checks}
 
-- **Antigravity needs the Antigravity CLI** since 0.50.0. Codeg no longer downloads Antigravity: install `agy` with Google's installer, and **Upgrade** runs `agy update`. A custom version can't be installed, and Codeg no longer writes Antigravity's `settings.json` — sign-in is the CLI's, cached once and reused. → [Google Antigravity](/guide/agent-setup#google-antigravity)
+- **Antigravity runs the Antigravity CLI** since 0.50.0. In 0.50.0 and 0.50.1 you had to install `agy` with Google's installer; since **0.50.2** **Install** in Settings → Agents downloads it, **Upgrade** downloads Codeg's recommended version rather than running `agy update`, and **Custom install** works. An `agy` you installed is used only while Codeg has no copy of its own. Codeg no longer writes Antigravity's `settings.json` — sign-in is the CLI's, cached once and reused. → [Google Antigravity](/guide/agent-setup#google-antigravity)
 - **Configuration sync writes format 2** since 0.50.1. 0.50.0 and earlier refuse those snapshots, so update every machine that shares one; older snapshots still import. → [Configuration sync](/reference/settings/system#configuration-sync)
 - **The assistants ask before forge actions** since 0.50.0 — merging, closing issues, commenting, and fixing a watched PR's failed checks or conflicts — unless you'd saved those settings. To let green pull requests merge on their own again, set **Merging pull requests** to **Merge when its checks pass**. → [Assistant Preferences](/guide/assistant-preferences#dispatch-automation)
 - **Stop no longer stops delegated sub-agents** since 0.50.0: interrupting the lead leaves them running. The lead cancels one with `cancel_delegation`. → [Multi-Agent Collaboration](/guide/multi-agent)
 - **Claude Code starts new sessions in Auto** since 0.42.1, unless you've picked another mode or set `permissions.defaultMode`. Behind an API gateway that can't answer Auto's checks, the commands Auto would review are refused without a permission card; switch to **Manual**. Command-line reviews that shouldn't edit files need `--mode default`. → [Claude Code](/guide/agent-setup#claude-code)
-- **OpenCode requires 2.0 or later**; Codeg recommends **2.4.2**. OpenCode 2 cannot use **SSE** MCP servers — switch a server to streamable HTTP or leave OpenCode out of its assignments. Its `/goal`, `/init` and `/review` commands still show no progress. → [OpenCode](/guide/agent-setup#opencode)
+- **OpenCode requires 2.0 or later**; Codeg recommends **2.4.3**. OpenCode 2 cannot use **SSE** MCP servers — switch a server to streamable HTTP or leave OpenCode out of its assignments. Its `/goal`, `/init` and `/review` commands still show no progress. → [OpenCode](/guide/agent-setup#opencode)
 - **Hermes 0.23** can't connect the MCP servers in its own `config.yaml` while Codeg's are attached, and on some systems disconnecting one Hermes conversation can interrupt the others. → [Hermes](/guide/agent-setup#hermes)
 - **ZCode 3.18 and later** store encrypted credentials, which only bridge 0.84.2 or later (Codeg 0.43.0 and later) can read; on an older bridge, turns that rely on those migrated credentials fail. → [ZCode](/guide/agent-setup#zcode)
 - **DeepSeek Harness speaks the Anthropic Messages API** since 0.45.0, so a custom `DEEPSEEK_BASE_URL` gateway that serves only OpenAI-style chat completions stops working. Point it at an endpoint that serves DeepSeek's Anthropic-compatible API, or clear the field in the settings pane to use the official one; if `DEEPSEEK_BASE_URL` is also set in the environment Codeg starts with, unset it there too (a variable set to an empty value doesn't fall back). A key saved with `deepseek-acp --setup` now takes precedence over the key in the settings pane. → [Endpoint and key](/guide/agent-setup#deepseek-harness-endpoint-and-key)

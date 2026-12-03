@@ -11,7 +11,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 ## 名单 {#the-roster}
 
-其中十六个由 Codeg 管理安装，**Google Antigravity**、**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的版本。请在运行 Codeg 的机器上准备相应运行环境：
+其中十七个由 Codeg 管理安装，**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 使用你通过厂商安装程序装好的版本。请在运行 Codeg 的机器上准备相应运行环境：
 
 | 智能体 | 是什么 | 运行环境 |
 | ----- | ---------- | ------- |
@@ -29,7 +29,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 | **Cursor** | Anysphere 的 Cursor 编程智能体 | 捆绑二进制文件 |
 | **DeepSeek Harness** | DeepSeek 自家的编程 harness | Node.js **22.19+** |
 | **Qoder** | 阿里巴巴的 Qoder 编程智能体 CLI | Node.js |
-| **Google Antigravity** | Google 的智能体优先编程工具 | 你自己的 `agy`，来自 Google 的安装程序 |
+| **Google Antigravity** | Google 的智能体优先编程工具 | 捆绑二进制文件（Google 的 Antigravity CLI），或你自己的 `agy` |
 | **Kiro CLI** | Amazon 的终端版 Kiro 智能体 | 你自己的 `kiro-cli`，来自 Kiro 的安装程序 |
 | **ZCode** | Z.ai 的 ZCode，经由社区 ACP 桥接器接入 | 能加载 `node:sqlite` 的 Node.js **22+**，外加已登录或配置了 Coding Plan 密钥的官方 ZCode |
 | **TRAE CLI** | 字节跳动的 TRAE CLI 2.0，面向 TRAE 企业版旗舰版套餐 | 你自己的 `traecli`，来自 TRAE 的安装程序 |
@@ -39,8 +39,8 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 最后一列背后有三条交付路径：
 
 - **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。Codeg 为每个包记录了最低 Node 版本——取自包自己的声明，包没有声明时则用一个经过测试的下限，Codex 的适配器就是这样——预检会拿你的版本去比对——有几个要求 **Node 22**，Command Code 就在其中；Kimi Code 以及自 **0.45.0** 起的 DeepSeek Harness 要求 **22.19.0**；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
-- **捆绑二进制文件。** **OpenCode** 和 **Cursor** 是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。
-- **自行安装。** **Google Antigravity**、**Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `agy acp`、`kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Antigravity、Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找——Antigravity 在 Windows 上还会找 Google 安装程序放它的位置——**升级**运行各自的更新器。Antigravity 是在 **0.50.0** 改走这条路的；以前 Codeg 会下载 Google 的独立 ACP 服务器。MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
+- **捆绑二进制文件。** **OpenCode**、**Cursor**，以及自 **0.50.2** 起的 **Google Antigravity**，是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。对 Antigravity 来说，下载的是 Google 自己发布的 Antigravity CLI，覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64，并用 Codeg 内置的 SHA-256 摘要校验；你用 Google 安装程序装的 `agy` 仍然会被使用，但仅限于 Codeg 自己还没有一份的时候。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
+- **自行安装。** **Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找，**升级**运行各自的更新器。MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。Antigravity 只在 **0.50.0** 和 **0.50.1** 走过这条路，夹在 Codeg 下载 Google 独立 ACP 服务器的时期与自 0.50.2 起直接下载 Antigravity CLI 本身之间。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
 
 最新的几个还很年轻：到目前为止，ZCode 只在 Windows 上测试过，TRAE CLI 和 Command Code 只在 macOS 上测试过——不过 Codeg 在其他平台上并不会拒绝它们中的任何一个。每个智能体各自的特别之处——从 macOS 27 上的 Cline 到 Antigravity 的免浏览器登录——见[各智能体配置](/zh/guide/agent-setup)。
 
@@ -52,7 +52,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 ## ACP 适配器 {#acp-adapters}
 
-Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个不需要为此付出什么，因为 Codeg 运行的就是厂商自己的 CLI——Gemini、OpenClaw、OpenCode、Cline、Hermes、CodeBuddy、Kimi Code、Pi、Grok、Cursor、Qoder、Google Antigravity、Kiro CLI、TRAE CLI、Command Code 和 MiniMax Code 都自带这个协议，所以你手动装过的那一份，Codeg 一般会直接认出来。对 Google Antigravity、Kiro CLI、TRAE CLI 和 MiniMax Code 而言，你装的那一份就是唯一的一份——自 **0.50.0** 起，Antigravity 以 CLI 自己的 `agy acp` 运行，而以前 Codeg 下载的是一个没有独立命令名的独立服务器。这里有一条脚注：**Hermes** 是那个差一点的例外——自从上游不再发布到 PyPI，托管的那个包就成了一层固定版本的薄壳，它的 `hermes` 命令会 exec 它装下来的那个真正的上游程序，所以 `hermes acp` 仍然是厂商自己的适配器。
+Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个不需要为此付出什么，因为 Codeg 运行的就是厂商自己的 CLI——Gemini、OpenClaw、OpenCode、Cline、Hermes、CodeBuddy、Kimi Code、Pi、Grok、Cursor、Qoder、Google Antigravity、Kiro CLI、TRAE CLI、Command Code 和 MiniMax Code 都自带这个协议，所以你手动装过的那一份，Codeg 一般会直接认出来。对 Kiro CLI、TRAE CLI 和 MiniMax Code 而言，你装的那一份就是唯一的一份。自 **0.50.0** 起，Antigravity 以 CLI 自己的 ACP 服务器（`agy acp`）运行，而以前 Codeg 下载的是一个没有独立命令名的独立服务器——自 0.50.2 起，Codeg 运行的 CLI 通常就是它自己下载的那一份。这里有一条脚注：**Hermes** 是那个差一点的例外——自从上游不再发布到 PyPI，托管的那个包就成了一层固定版本的薄壳，它的 `hermes` 命令会 exec 它装下来的那个真正的上游程序，所以 `hermes acp` 仍然是厂商自己的适配器。
 
 **Claude Code 和 Codex 是典型的例外。** Anthropic 的 `claude` CLI 和 OpenAI 的 `codex` CLI 并不会说 ACP。所以 Codeg 为这两个条目装的根本不是厂商 CLI，而是一个独立的 **ACP 适配器**：一个由 Agent Client Protocol 官方组织（该项目最初由 Zed 团队发起）维护的 npm 包，它把厂商的智能体包裹起来，翻译成这个协议。
 
@@ -77,7 +77,8 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 上面 Kimi 的故事有两面：一个经过审核的固定版本，既是把坏版本挡在外面的东西，也是横在你和今早刚上线的新模型之间的东西。从 **0.32.4** 起，这笔账变成了一个按钮，而不再是一项设置。当某个智能体的最新发布**领先于 Codeg 推荐的版本**时，它在**设置 → 智能体**里的**版本状态**会显示一个琥珀色的**升级到未经审查的最新版本 …**。它在安装任何东西之前都会先问你，对话框会讲明你要承担什么：这个版本未经 Codeg 审查，可能让这个智能体在 Codeg 里不可用——偶尔还有已知是坏的版本——而要回退，就得用**自定义安装**重装推荐版本，对话框会写出这个版本号。确认之后，Codeg 安装的恰好就是那个版本；如果安装失败，也不会回退到推荐版本。
 
-- **「最新」从哪里来。** 对 npx 类智能体，是这个包在 npm 上的 `latest` 标签。对下载的二进制文件——OpenCode、Cursor，或者从注册表添加的自定义智能体——是 ACP 注册表里当前适用于你平台的那份归档，前提是它仍然符合 Codeg 认得的下载模式。通过 `uvx` 安装的智能体不会出现这个提议，你手写出来的自定义智能体也不会，Antigravity、Kiro CLI 和 TRAE CLI 同样不会——它们自己的更新程序会让它们保持最新。
+- **「最新」从哪里来。** 对 npx 类智能体，是这个包在 npm 上的 `latest` 标签。对下载的二进制文件——OpenCode、Cursor，或者从注册表添加的自定义智能体——是 ACP 注册表里当前适用于你平台的那份归档，前提是它仍然符合 Codeg 认得的下载模式。对 Google Antigravity（自 **0.50.2** 起），是 Google 在 GitHub 上发布的 Antigravity CLI 最新版本——从不取草稿或预发布版本，而且要等它带上适用于你平台的归档之后——所以 Google 一发布新版本，这里就会提供。通过 `uvx` 安装的智能体不会出现这个提议，你手写出来的自定义智能体也不会，Kiro CLI、TRAE CLI 和 MiniMax Code 同样不会——它们自己的安装程序和更新程序会让它们保持最新。
+- **推荐版本之外没有校验和。** Codeg 为 Antigravity 归档内置的 SHA-256 摘要属于推荐版本，所以未经审查的最新版本或 Antigravity 的**自定义安装**都会在没有这项校验的情况下安装。
 - **它什么时候去查。** 每次打开这个智能体的页面时查一次。后台不会轮询；查询进行中、或查询失败之后，都不会提供它。
 - **装了之后**，本地版本领先于推荐版本，这一行会显示*已是最新版本*，没有警告，也没有退回去的按钮。**安装**和**升级**始终指的是推荐版本，所以要回到它，就得用**自定义安装**填入那个版本号——正如对话框所说。
 - **它取代了一项设置。** 从 **0.30.3** 到 **0.32.4**，每个 npx 类智能体都有一个**适配器版本**下拉框——*固定版本*或*最新版（未经审查）*——在安装时读取。这个下拉框已经去掉了：你设成*最新版*的智能体恢复为安装和升级到推荐版本，而现在要够到最新发布，靠的就是这个按钮。
@@ -101,7 +102,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 ### ZCode 经由桥接器驱动官方应用 {#zcode}
 
-**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，自 0.50.0 起固定在 **0.96.4**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
+**0.36** 新加入的 **ZCode** 同样通过一个社区桥接器驱动——`zcode-acp-server`，自 0.51.0 起固定在 **0.101.0**，上游为 [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp)——它也是第三个带 **ACP 适配器**徽章的智能体。不过它的工作方式与 Claude Code 和 Codex 的适配器正好相反：桥接器本身不带任何智能体。它驱动的是**你已安装的官方 ZCode**，已登录或配置了 Coding Plan API 密钥，运行在能加载 `node:sqlite` 的 Node.js 22 或更高版本上，因此模型、凭据和登录都留在 ZCode 及其桥接器那里，而 Codeg 里的**升级**只更新桥接器。
 
 它的适配器那一行说的正是这些，而且只有在桥接器已安装**并且**找到了 ZCode 时才会通过；它的**了解详情**打开的是桥接器的仓库，而不是本页。如何找到 ZCode、找不到时如何为 Codeg 指明它，以及首次接入暂不支持哪些功能，见[各智能体配置](/zh/guide/agent-setup#zcode)。
 
@@ -154,7 +155,7 @@ Codeg 与智能体之间只说一种语言：**ACP**。二十个里有十六个�
 
 - **模型和模式来自智能体，而非 Codeg。** composer 的[智能体设置按钮](/zh/guide/conversations#start-a-session-—-the-composer)里的模型、模式（计划优先、接受编辑等）以及其他选项，列出的都是所连接智能体通过 ACP 报告的内容。两个智能体会提供不同的模型和不同的模式——那是智能体在说话，而不是 Codeg 的某项设置。→ [认证与模型](/zh/guide/authentication)
 - **登录方式也不同。** 有些智能体用它们自己的订阅或 OAuth 登录，另一些则接受提供商 API 密钥或自定义端点。每个智能体的详情面板只显示适用于它的选项。→ [认证与模型](/zh/guide/authentication)
-- **OpenClaw 不通过 ACP 接收 MCP。** 它拒绝通过 ACP 交给会话的 Model Context Protocol 服务器，因此你添加的 MCP 服务器不会到达 OpenClaw 会话——Codeg 不会向它转发任何一个。Pi 自己也没有 MCP——它文件里的服务器是给一个第三方 pi 扩展用的——所以[驾驭工程](/zh/guide/harness) → **MCP** 以只读方式列出 OpenClaw 和 Pi 的服务器，两边的文件都不改动，于是二十个智能体中有十八个可以分配服务器。它们会正常接收你的 MCP 服务器，只是传输方式上有两条限制：ZCode 只接受 **stdio** 服务器，而 OpenCode 2、Codex、DeepSeek Harness、Kiro CLI、TRAE CLI 和 Command Code 不接受 **SSE** 服务器。Hermes 是个例外：你可以给它分配服务器，Codeg 会把它们写进它的 `config.yaml`，但在 Hermes 0.23.4 上，只要会话里同时挂着 Codeg 自己的伴生程序，对这些服务器的每次调用都会失败，报 *MCP server '…' is not connected*——这是一个尚未修复的上游 bug。→ [MCP 服务器](/zh/guide/mcp)
+- **OpenClaw 不通过 ACP 接收 MCP。** 它拒绝通过 ACP 交给会话的 Model Context Protocol 服务器，因此你添加的 MCP 服务器不会到达 OpenClaw 会话——Codeg 不会向它转发任何一个。Pi 自己也没有 MCP——它文件里的服务器是给一个第三方 pi 扩展用的——所以[驾驭工程](/zh/guide/harness) → **MCP** 以只读方式列出 OpenClaw 和 Pi 的服务器，两边的文件都不改动，于是二十个智能体中有十八个可以分配服务器。它们会正常接收你的 MCP 服务器，只是传输方式上有两条限制：ZCode 只接受 **stdio** 服务器，而 OpenCode 2、Codex、DeepSeek Harness、Kiro CLI、TRAE CLI 和 Command Code 不接受 **SSE** 服务器。Hermes 是个例外：你可以给它分配服务器，Codeg 会把它们写进它的 `config.yaml`，但在 Hermes 0.23.6 上，只要会话里同时挂着 Codeg 自己的伴生程序，对这些服务器的每次调用都会失败，报 *MCP server '…' is not connected*——这是一个尚未修复的上游 bug。→ [MCP 服务器](/zh/guide/mcp)
 - **有三个智能体永远拿不到 Codeg 自己的工具。** 委派、实时反馈、提问卡片、浏览器和电脑操作工具，都是通过 Codeg 的伴随 MCP 服务器、经由 ACP 递给智能体的。**OpenClaw** 拒绝它，**Pi** 丢掉它，而 **Cline** 从不连接以这种方式递给它的 MCP 服务器——所以自 **0.36.0** 起，Codeg 不再把它提供给 Cline，而 Cline 自己设置里的服务器照常工作。→ [多智能体协作](/zh/guide/multi-agent#how-delegation-works)
 
 ## 内置名单之外 {#beyond-the-built-in-roster}

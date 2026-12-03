@@ -40,7 +40,7 @@ Codeg is agent-agnostic — one consistent interface over twenty coding CLIs, an
 Agents that work as a team.
 
 - [**Multi-Agent Collaboration**](/guide/multi-agent) — let the main agent delegate to sub-agents of other types within a single task, each running as its own session.
-- [**Personal Assistants**](/guide/assistants) — *Beta.* A primary assistant and work assistants of your own, each with an agent to think and one to work: chat with them, @-mention them anywhere, and let them hand work out, follow it up, check it, and keep you briefed.
+- [**Personal Assistants**](/guide/assistants) — A primary assistant and work assistants of your own, each with an agent to think and one to work: chat with them, @-mention them anywhere, and let them hand work out, follow it up, check it, and keep you briefed.
 
 ## Tools & Extensions
 

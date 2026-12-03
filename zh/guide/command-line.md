@@ -121,7 +121,7 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 | ------- | ------------ |
 | `run [PROMPT]` | 启动智能体回合，并等待结果。 |
 | `agents [--json]` | 列出智能体、可用状态及安装方式。 |
-| `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | 在运行 Codeg 的机器上安装智能体，未指定版本时使用 Codeg 推荐的版本。Kiro 等由厂商安装的智能体需要使用其自己的安装器。 |
+| `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | 在运行 Codeg 的机器上安装智能体，未指定版本时使用 Codeg 推荐的版本。由厂商安装的智能体——Kiro CLI、TRAE CLI 和 MiniMax Code——需要使用其自己的安装器；自 0.50.2 起，Google Antigravity 可以在这里安装。 |
 | `assistants [--json]` | 列出 `-A` 可以选择的 0.49.0 之前的预设——见[首次运行](#first-run)。 |
 | `status [--json]` | 显示发现的实例，以及运行时会选中哪一个。 |
 | `open [--wait DUR] [--json]` | 启动或找到本机桌面应用。 |

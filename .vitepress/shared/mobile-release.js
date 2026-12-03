@@ -38,13 +38,13 @@ export function pickAndroidRelease(release) {
 // Refresh these when the documentation is updated for a new mobile release.
 export const MOBILE_FALLBACK = {
   ios: {
-    version: '1.0.1',
-    date: '2026-07-07',
+    version: '1.2.0',
+    date: '2026-11-30',
     url: IOS_APP_STORE_URL,
   },
   android: {
-    version: '1.0.1',
-    date: '2026-07-27',
-    url: `${ANDROID_SOURCE_URL}/releases/download/v1.0.1/codeg-android-v1.0.1.apk`,
+    version: '1.3.0',
+    date: '2026-11-30',
+    url: `${ANDROID_SOURCE_URL}/releases/download/v1.3.0/codeg-android-v1.3.0.apk`,
   },
 }

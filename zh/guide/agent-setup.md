@@ -109,6 +109,7 @@ composer 提供的是 Codex 自己的四个预设，在任何语言下都沿用�
 - **hook 会说明原因。** 自 **0.46.0**（codex-acp 2.7.0）起，当你的某个 Codex hook 在 Codex 回复之前拦下提示词或中止回合时，回合会以一条用 hook 原话写成的失败信息结束——*UserPromptSubmit hook blocked the prompt: …*——通知则显示 *Codex 在回复前被 hook 拦下了。*，而 Codeg 以前报告的是一条空回复。Codex 不会记录被拦下的提示词，所以重新打开对话时这次交互已经不在了，这条提示也不会再显示。被 `PreToolUse` hook 拦下的工具调用会实时显示这条提示，Codex 则继续作答。
 - **触及消费上限不会重试。** 自 **0.49.0**（Codex 0.172）起，因 API 密钥、项目或组织的消费上限而中止的回合会显示为**已达限制**，并且没有**重试**，因为 Codex 不会重试它。→ [回合失败时](/zh/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
 - **在带有记忆引用的回复处分叉可以正常工作了。** 自 **0.48.0** 起，它会在那条回复处分叉，而以前会失败。
+- **Codex 自己发起的回合会实时显示。** 自 **0.51.0** 起，Codex 在没有你的提示词时自行发起的回合——比如 `/goal` 的续跑——会在运行时就显示出来，而以前要重新加载后才出现。在这样的回合上点**停止**，或者你的一条新提示词接手，也会一并答复它正在等待的提问或计划审批；在处于审查阶段的[待办任务](/zh/guide/tasks)上，任务的改动计数会跟着它做的事更新。配合 codex-acp **2.13.0**，Codex 的 MCP 工具调用会带上正确的工具名，你拒绝或取消的提问也会显示为已拒绝。
 
 ## Gemini {#gemini}
 
@@ -120,7 +121,7 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAu
 
 ## OpenCode {#opencode}
 
-自 **0.50.0** 起 Codeg 推荐 **OpenCode 2.4.2**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
+自 **0.51.0** 起 Codeg 推荐 **OpenCode 2.4.3**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
 
 OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
 
@@ -196,7 +197,7 @@ Hermes 是一个特例——它管理着自己旗下的一批模型提供商，�
 在对话中，Hermes 现在支持按供应商分组选择模型，并提供模式选择器；自 **0.42.0** 起，旁边还多了一个**推理强度**设置——通过官方安装程序自行更新的 Hermes 也有。重新打开会话时会恢复这些选择。自 **0.42.1**（Hermes 0.23）起，在回合进行中选择的模型从下一条消息开始生效。使用 Codeg 自己的提供商配置时，Hermes 0.23 对模型的命名方式不同，所以你按旧名称保存的模型不会被重新应用——会话会以配置的模型起步；请再选一次。
 
 ::: warning Hermes 0.23：两个已知问题
-自 **0.49.0** 起 Codeg 固定使用的 **0.23.4** 上，这两个问题依然存在。
+自 **0.51.0** 起 Codeg 固定使用的 **0.23.6** 上，这两个问题依然存在。
 
 - **它自己的 MCP 服务器会掉线。** 在一个同时接收 Codeg 下发服务器的会话里——也就是任何挂接了 [codeg-mcp](/zh/guide/multi-agent) 的会话——Hermes 自己 `config.yaml` 里的服务器无法连接，其中也包括你在[驾驭工程 → MCP](/zh/guide/mcp) 里分配给 Hermes 的那些，因为它们正是写在那里的。
 - **一个对话可能拖垮其他对话。** Hermes 的各个对话共用一个后台服务，由其中第一个对话启动。在 Linux、Windows 和部分 macOS 环境中，断开这第一个对话会停止该服务，并中断其他 Hermes 对话里正在运行的回合；几秒钟后再发送提示词即可恢复。
@@ -282,6 +283,8 @@ xAI 的编程智能体，通过 `npx` 运行。它的面板有一个**认证方�
 
 Anysphere 的编程智能体，以原生二进制文件的形式下载，自带 Node 运行时。它的**认证方式**要么是**官网订阅**——Codeg 会给出需要运行的 `cursor-agent login` 命令——要么是用于无人值守机器的 **Cursor API 密钥**，两者都写入与 CLI 共享的 `~/.cursor/cli-config.json`。→ [用订阅登录](/zh/guide/authentication#sign-in-with-a-subscription)
 
+自 **0.51.0** 起，无论用哪种方式，只要该方式已在这个面板里保存，Codeg 还会清除从它启动时的环境里继承来的 `GROK_BUILD_API_KEY`：Cursor 的 CLI 从 2026.11.30 起会先于 `CURSOR_API_KEY` 读取这个变量，于是一个为别的用途留在那里的密钥，会悄悄顶替你的订阅或已保存的密钥。如果你确实想让 Cursor 使用它，请在 Cursor 自己的**环境变量**里设置。
+
 ::: warning Cursor：那盏不作数的绿灯
 `cursor-agent status` 只凭**有没有** token 就报告自己已登录，从不读它的有效期——而协议侧对一个五分钟内就要过期的 token 会拒绝开新会话，CLI 又没有刷新凭据的授权方式。于是一份过期的登录会一直显示**已登录**，而每一条提示都失败。
 
@@ -360,12 +363,14 @@ Qoder 读取的其他一切都在**同一个文件**里，`$QODER_CONFIG_DIR/set
 
 ## Google Antigravity {#google-antigravity}
 
-Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 运行的是**你自己安装的 Antigravity CLI**——`agy`，以 `agy acp` 启动——而以前它会下载 Google 的独立 ACP 服务器。你之前的 Antigravity 对话仍然可以打开。
+Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigravity CLI** 自己的 ACP 模式（`agy acp`，Codeg 安装的那份则是 `antigravity acp`）运行它，而以前它会下载 Google 的独立 ACP 服务器；自 **0.50.2** 起，Codeg 可以替你安装这个 CLI，你自己安装的 `agy` 也照样能用。你之前的 Antigravity 对话仍然可以打开。
 
 ### 安装 CLI {#antigravity-install-the-cli}
 
-- **用 Google 的安装程序安装。** 在 Codeg 找到 `agy` 之前，**版本状态**会显示*本机未找到*，**安装指南**会打开 [Google 的下载页面](https://antigravity.google/download)。Codeg 先在你的 `PATH` 上找，再找 `~/.local/bin`，在 Windows 上还会找 `%USERPROFILE%\AppData\Local\agy\bin`，也就是 Google 的 PowerShell 安装程序放它的位置。
-- **「升级」运行 CLI 自带的更新程序**，即 `agy update`。Codeg 不再钉住任何 Antigravity 版本，也无法再从 Codeg 安装自定义版本。
+- **从 Codeg 安装。** 在**设置 → 智能体 → Google Antigravity** 中，**安装**会从 [Google 的 GitHub 发布页](https://github.com/google-antigravity/antigravity-cli/releases)下载 Google Antigravity CLI 的推荐版本（0.51.0 中为 **1.5.22**）——覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64——并先用 Codeg 内置的 SHA-256 摘要校验，再解压到 Codeg 的智能体缓存（`acp-binaries/antigravity-acp/<version>/`）。之后**版本状态**会像其他捆绑二进制文件一样显示*推荐：… · 本地：…*。在终端里运行 `codeg-cli agents install antigravity` 效果相同。
+- **或者继续用你自己的 `agy`。** 用 [Google 的安装程序](https://antigravity.google/download)装的 CLI 会先在你的 `PATH` 上查找，再找 `~/.local/bin`，在 Windows 上还会找 `%USERPROFILE%\AppData\Local\agy\bin`——但它**只在 Codeg 自己还没有一份时**才会被使用。一旦你按下**安装**，会话和免浏览器登录运行的都是 Codeg 的那一份，即使你的 `PATH` 上有更新的 `agy`。只有你自己的 `agy` 时，**诊断**会以 *Using the system-installed agy* 通过。
+- **「升级」下载 Codeg 的推荐版本**，与 OpenCode 和 Cursor 一样——它不再运行 `agy update`。**自定义安装**可以装任意版本；当 Google 发布了比推荐版本更新的版本时，**升级到未经审查的最新版本 …** 会立刻提供它；两者都不会用 Codeg 的摘要校验。→ [安装最新发布版本](/zh/guide/supported-agents#unreviewed-latest)
+- **会话中不会自我更新。** 无论运行的是哪一份，Codeg 都以 `AGY_CLI_DISABLE_AUTO_UPDATE=1` 启动 Antigravity，所以会话永远不会自己更新；你在终端里运行的 `agy` 仍会自我更新。**卸载**只删除 Codeg 的那一份；当唯一的一份是你自己装的时，它会拒绝，并指出那一份的路径。
 - **它把东西放在哪里。** 对话每个存成一个 SQLite 文件，位于 `~/.gemini/antigravity-cli/conversations/`；MCP 服务器在 `~/.gemini/config/mcp_config.json`——由[驾驭工程](/zh/guide/harness)管理；全局指令在 `~/.gemini/AGENTS.md`。你设置的 `GEMINI_HOME` 会挪动 `.gemini` 文件夹（`AGENTS.md` 除外）；`agy` 本身不接受这个变量，所以 Codeg 改用 `--gemini-dir` 把文件夹传给它。
 - **0.50.0 之前的对话**仍在列表里，从 `antigravity-acp/conversations` 读取。打开其中一个时，Codeg 会把它复制到 CLI 的文件夹里，好让 CLI 能接着恢复它；原件留在原处。开启**包含会话内容**时，[备份](/zh/reference/settings/system#backup)会带上这两个文件夹，但不包括 Antigravity 共用的 `conversation_summaries.db`——恢复后的对话会从它自己的记录里找到所属的项目文件夹。
 
@@ -403,7 +408,10 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 运行的是*
 
 模型、思考级别和会话模式通过 ACP 传来，因此它们在 composer 里而不在这里。上下文圆环会实时跟着会话走；自 **0.50.0** 起，重新打开的历史按每个模型自己的窗口计算——Gemini 为 1M，Claude 为 250K，GPT-OSS 为 131,072——每条回复也重新显示它的模型。
 
+- **计划和子智能体有了自己的卡片**，自 **0.50.2** 起。Antigravity 的步骤清单显示为一张计划卡片，并实时填充[会话详情](/zh/guide/side-panel#session-details)里的**计划任务**。它启动的子智能体显示为一张 **Agent 卡片**——包括它的类型、角色、模型和任务，嵌套在里面的它自己的工具调用和思考，以及它交回的报告——点开可进入子智能体的对话，实时和重新加载后都是如此。
+- **文件卡片会显示文件。** 读取、写入和编辑会显示文件名、内容和 diff（0.50.2）；自 **0.51.0** 起，对同一个文件的多处编辑会合成一张编辑卡片，而权限请求会把每处编辑显示为单独的一块。
 - **后台工作会继续。** Antigravity 留在后台运行的命令和它的后台子智能体，会在它的回合结束后把结果报回对话，并计入 [composer 上方那一行](/zh/guide/conversations#activity-timeline)；[待办任务](/zh/guide/tasks#when-the-agent-leaves-work-running)会等它们结束。
+- **`/compact` 会画出压缩分隔线**，自 **0.51.0** 起，但不带 token 数，因为 Antigravity 不记录它们——以前，一次成功的压缩会显示成一个失败的回合。另外，Antigravity 给会话起的标题现在会保留下来，而不再变回你的第一条消息。
 - **失败的回合会说明。** 在 Antigravity 一侧失败的回合——配额用完、所在地区不受支持、某个 MCP 服务器无法启动——会显示为一条用 Antigravity 原话写成的*本轮失败*信息，实时和重新加载后都是如此。
 - **提问只接受列出的选项。** Antigravity 的提问卡片不提供**其他**，跳过它的某个提问会结束这个回合。
 - **大文件整份读取**——通过 Codeg 最大可读 16 MiB，而大多数其他智能体每次读取的上限是 2 MiB。

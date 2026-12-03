@@ -44,12 +44,12 @@ const android = useAndroidRelease(baked.android)
 
         <p class="mobile-download__summary">
           {{ zh
-            ? '使用 SwiftUI 打造的通用原生客户端，支持实时会话、Markdown、工具调用与权限审批。'
-            : 'A universal SwiftUI client with live sessions, Markdown, tool calls, and permission prompts.' }}
+            ? '使用 SwiftUI 打造的通用原生客户端，支持实时会话、待办看板、Markdown、工具调用与权限审批。'
+            : 'A universal SwiftUI client with live sessions, the to-do board, Markdown, tool calls, and permission prompts.' }}
         </p>
 
         <p class="mobile-download__requirement">
-          {{ zh ? '需要 iOS 26 或更高版本' : 'Requires iOS 26 or later' }}
+          {{ zh ? '需要 iOS 18 或更高版本' : 'Requires iOS 18 or later' }}
         </p>
 
         <div class="mobile-download__actions">

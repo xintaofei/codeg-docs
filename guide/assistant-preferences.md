@@ -67,7 +67,7 @@ This list doesn't limit the [pull request watch](/guide/assistants#pull-requests
 | **Changes left uncommitted** | 24 hours |
 | **A matter gone quiet** | 7 days |
 | **A branch behind, with conflicts** | — |
-| **A request you keep making** | 3 alike requests in 30 days — offers to make it a routine |
+| **A request you keep making** | Alike requests on 3 different days within 30 days — offers to make it a routine. Before 0.51.0 it counted requests, so three in one afternoon set it off |
 | **The assistants' own suggestions** | — (off: an assistant's suggestion is refused, except what a wrap-up offers for tonight) |
 | **Many changes undone** | In the weekly review |
 | **Idle assistants** | In the weekly review: not woken for two weeks |

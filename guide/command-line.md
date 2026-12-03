@@ -121,7 +121,7 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 | ------- | ------------ |
 | `run [PROMPT]` | Start an agent turn and wait for its result. |
 | `agents [--json]` | List agents, their availability, and how to install them. |
-| `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | Install on the machine running Codeg, at its recommended version unless specified. Vendor-installed agents such as Kiro need their own installer. |
+| `agents install SLUG [--version VERSION] [--wait DUR] [--json]` | Install on the machine running Codeg, at its recommended version unless specified. Vendor-installed agents — Kiro CLI, TRAE CLI and MiniMax Code — need their own installer; Google Antigravity installs here since 0.50.2. |
 | `assistants [--json]` | List the pre-0.49.0 presets `-A` can select — see [First run](#first-run). |
 | `status [--json]` | Show discovered runtimes and which a run would use. |
 | `open [--wait DUR] [--json]` | Start or find the local desktop app. |

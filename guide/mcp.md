@@ -45,7 +45,7 @@ A server is a **name** plus an entry in each agent's file that has it. The entry
 
 **Nothing is merged.** When two agents hold the same name with a different definition — command, arguments, environment, address, headers; an agent's own extra fields don't count — the server reads *2 definitions*, and its detail keeps them apart as **Definition A** and **Definition B**, each listing its agents and each edited for those agents only. The **Agents** view marks such an entry *Differs elsewhere*.
 
-**An agent's own fields stay its own.** Fields an agent keeps on an entry that Codeg's editor doesn't show — Cursor's `envFile`, `auth` or `tls`, Kiro's `autoApprove` or `disabledTools` — are listed in the detail under *Its own fields, kept as they are*, survive every save, and are never copied to another agent's file. The exception is switching an entry between stdio and a remote transport: fields only the other kind of server uses are removed where the agent would refuse them, and the review says which.
+**An agent's own fields stay its own.** Fields an agent keeps on an entry that Codeg's editor doesn't show — Cursor's `envFile`, `auth`, `tls` or (since **0.51.0**, which stopped dropping it) `skills`, Kiro's `autoApprove` or `disabledTools` — are listed in the detail under *Its own fields, kept as they are*, survive every save, and are never copied to another agent's file. The exception is switching an entry between stdio and a remote transport: fields only the other kind of server uses are removed where the agent would refuse them, and the review says which.
 
 ## Install from SRN Harness {#install-from-a-registry}
 

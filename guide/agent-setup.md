@@ -109,6 +109,7 @@ Since **0.39.0**, the settings pane no longer offers the obsolete **Enable Skill
 - **A hook says why.** Since **0.46.0** (codex-acp 2.7.0), when one of your Codex hooks blocks a prompt or stops a turn before Codex has replied, the turn ends with a failure line in the hook's words — *UserPromptSubmit hook blocked the prompt: …* — and the notification reads *A hook stopped Codex before it replied.*, where Codeg used to report an empty reply. Codex doesn't record a blocked prompt, so that exchange is gone when you reopen the conversation, and the notice isn't shown again. A tool call blocked by a `PreToolUse` hook shows the notice live, and Codex answers on.
 - **A spend limit isn't retried.** Since **0.49.0** (Codex 0.172), a turn stopped by an API key, project or organization spend limit reads **Limit reached**, with no **Retry**, since Codex won't retry it. → [When a turn fails](/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
 - **Forking at a reply with memory citations works.** Since **0.48.0** it forks at that reply, where it used to fail.
+- **Turns Codex starts on its own stream live.** Since **0.51.0**, a turn Codex starts without a prompt from you — a `/goal` continuation, say — shows up as it runs, where it used to appear only after a reload. **Stop** on such a turn, or a new prompt of yours taking over, also answers any question or plan approval it was waiting on, and on a [to-do](/guide/tasks) in review the task's change counts follow what it did. With codex-acp **2.13.0**, Codex's MCP tool calls carry the right tool name, and a question you decline or cancel shows as declined.
 
 ## Gemini
 
@@ -120,7 +121,7 @@ A personal AI assistant you self-host, run through `npx`. It **refuses MCP serve
 
 ## OpenCode
 
-Codeg recommends **OpenCode 2.4.2** since **0.50.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
+Codeg recommends **OpenCode 2.4.3** since **0.51.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
 
 OpenCode 2 can turn a session away while its plugins are still activating. Since **0.47.0** Codeg waits and retries for up to about 20 seconds when that happens; if OpenCode still isn't ready, the connection fails and the conversation stays bound to its original session — **Reconnect** tries that session again once OpenCode is ready — rather than being replaced by an empty one.
 
@@ -196,7 +197,7 @@ For anything the pane doesn't cover, **Open Config Folder** reveals `~/.hermes`,
 In the conversation, Hermes now offers models grouped by provider and a mode selector, and since **0.42.0** a **reasoning effort** setting beside them — for a self-updated Hermes from the official installer too. Reopening a session restores those choices. Since **0.42.1** (Hermes 0.23) a model picked during a turn applies from the next message. With Codeg's own provider config, Hermes 0.23 names its models differently, so a model you'd saved under the old name isn't reapplied — the session starts on the configured model; pick it again.
 
 ::: warning Hermes 0.23: two known problems
-Both are still present on **0.23.4**, the version Codeg pins since **0.49.0**.
+Both are still present on **0.23.6**, the version Codeg pins since **0.51.0**.
 
 - **Its own MCP servers drop out.** In a session that also receives servers from Codeg — any session with [codeg-mcp](/guide/multi-agent) attached — the servers in Hermes' own `config.yaml` can't connect — including those you assign to Hermes in [Harness Engineering → MCP](/guide/mcp), which are written there.
 - **One conversation can take others down.** Hermes conversations share one background service, started by the first of them. On Linux, Windows and some macOS setups, disconnecting that first conversation stops the service and interrupts turns running in the other Hermes conversations; a prompt sent a few seconds later works again.
@@ -282,6 +283,8 @@ Since **0.39.0**, a **custom model** can declare its supported **reasoning-effor
 
 Anysphere's coding agent, downloaded as a native binary that carries its own Node runtime. Its **Authentication method** is either the **official subscription** — Codeg shows the `cursor-agent login` command to run — or a **Cursor API key** for headless machines, and both are written into `~/.cursor/cli-config.json`, shared with the CLI. → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription)
 
+Since **0.51.0** Codeg also clears a `GROK_BUILD_API_KEY` inherited from the environment it starts in, with either method once it's been saved in this pane: Cursor's CLI from 2026.11.30 reads that variable ahead of `CURSOR_API_KEY`, so a key left there for something else quietly replaced your subscription or saved key. If you do want Cursor to use it, set it in Cursor's own **Environment Variables**.
+
 ::: warning Cursor: a green light that wasn't
 `cursor-agent status` reports itself signed in from the mere **presence** of a token, expiry unread — while the protocol path refuses to open a session on a token within five minutes of expiring, and the CLI has no refresh grant. An aged-out login therefore read **Logged in** forever while every single prompt failed.
 
@@ -360,12 +363,14 @@ Since **0.35.2** Qoder can also ask you things with **its own question tool**, o
 
 ## Google Antigravity
 
-Google's agent-first coding tool. Since **0.50.0** Codeg runs the **Antigravity CLI you install yourself** — `agy`, started as `agy acp` — where it used to download Google's standalone ACP server. Your earlier Antigravity conversations still open.
+Google's agent-first coding tool. Since **0.50.0** Codeg runs the **Antigravity CLI** in its own ACP mode (`agy acp`, or `antigravity acp` for the copy Codeg installs), where it used to download Google's standalone ACP server; since **0.50.2** Codeg can install that CLI for you, and an `agy` you installed yourself still works. Your earlier Antigravity conversations still open.
 
 ### Install the CLI {#antigravity-install-the-cli}
 
-- **Install it with Google's installer.** Until Codeg finds `agy`, **Version Status** reads *Not found on this machine* and **Install guide** opens [Google's download page](https://antigravity.google/download). Codeg looks on your `PATH`, then in `~/.local/bin`, and on Windows also in `%USERPROFILE%\AppData\Local\agy\bin`, where Google's PowerShell installer puts it.
-- **Upgrade runs the CLI's own updater**, `agy update`. Codeg pins no Antigravity version any more, and a custom version can't be installed from Codeg.
+- **Install it from Codeg.** In **Settings → Agents → Google Antigravity**, **Install** downloads the recommended release of Google's Antigravity CLI (**1.5.22** in 0.51.0) from [Google's GitHub releases](https://github.com/google-antigravity/antigravity-cli/releases) — for macOS, Linux and Windows, x64 and ARM64 — and checks it against a SHA-256 digest built into Codeg before unpacking it into Codeg's agent cache (`acp-binaries/antigravity-acp/<version>/`). **Version Status** then reads *Recommended: … · Local: …* like any other bundled binary. `codeg-cli agents install antigravity` does the same from a terminal.
+- **Or keep your own `agy`.** A CLI you installed with [Google's installer](https://antigravity.google/download) is found on your `PATH`, then in `~/.local/bin`, and on Windows also in `%USERPROFILE%\AppData\Local\agy\bin` — but it's used **only while Codeg has no copy of its own**. Once you press **Install**, sessions and the browser-free sign-in run Codeg's copy, even if a newer `agy` is on your `PATH`. With only your `agy`, **Diagnose** passes with *Using the system-installed agy*.
+- **Upgrade downloads Codeg's recommended version**, like OpenCode and Cursor — it no longer runs `agy update`. **Custom install** takes any version, and when Google publishes a release newer than the recommended one, **Upgrade to unreviewed latest …** offers it straight away; neither is checked against Codeg's digest. → [Install the newest release](/guide/supported-agents#unreviewed-latest)
+- **No self-updates mid-session.** Codeg starts Antigravity with `AGY_CLI_DISABLE_AUTO_UPDATE=1`, whichever copy it runs, so a session never updates itself; an `agy` you run in a terminal still does. **Uninstall** removes only Codeg's copy, and refuses — naming its path — when the only copy is yours.
 - **Where it keeps things.** Conversations are one SQLite file each under `~/.gemini/antigravity-cli/conversations/`, MCP servers are in `~/.gemini/config/mcp_config.json` — which [Harness Engineering](/guide/harness) manages — and global instructions in `~/.gemini/AGENTS.md`. A `GEMINI_HOME` you set moves the `.gemini` folder (not `AGENTS.md`); `agy` itself refuses that variable, so Codeg passes the folder as `--gemini-dir` instead.
 - **Conversations from before 0.50.0** stay in the list, read from `antigravity-acp/conversations`. Opening one copies it into the CLI's folder so the CLI can resume it; the original is left where it was. With **Include conversation content** on, [backups](/reference/settings/system#backup) carry both folders, but not Antigravity's shared `conversation_summaries.db` — a restored conversation finds its project folder from its own record.
 
@@ -403,7 +408,10 @@ Three launch settings, each taking effect for new sessions:
 
 Model, thinking level and session mode come over ACP, so they live in the composer rather than here. The context ring follows a session live; reopened history measures against each model's own window — 1M for Gemini, 250K for Claude, 131,072 for GPT-OSS — since **0.50.0**, and each reply shows its model again.
 
+- **Plans and sub-agents get their own cards** since **0.50.2**. Antigravity's step list shows as a plan card and fills **Agent Plan** in [Session Details](/guide/side-panel#session-details) live. A sub-agent it starts shows as an **Agent card** — its type, role, model and task, its own tool calls and thinking nested inside, and the report it sends back — that opens the sub-agent's conversation, live and after a reload.
+- **File cards show the file.** Reads, writes and edits show the file name, content and diff (0.50.2), and since **0.51.0** several edits to one file arrive as one edit card, while the permission prompt shows each edit as its own block.
 - **Background work keeps going.** Commands Antigravity leaves running in the background, and its background sub-agents, report back into the conversation after its turn and are counted in the [row above the composer](/guide/conversations#activity-timeline); [to-dos](/guide/tasks#when-the-agent-leaves-work-running) wait for them.
+- **`/compact` draws the compaction divider** since **0.51.0**, without token counts because Antigravity records none — before, a successful compaction read as a failed turn. And the title Antigravity gives a session now sticks, instead of reverting to your first message.
 - **A failed turn says so.** A turn that fails on Antigravity's side — its quota ran out, its region isn't supported, an MCP server won't start — reads as a *Turn failed* line in Antigravity's own words, live and after a reload.
 - **Questions take only their listed choices.** Antigravity's question cards offer no **Other**, and skipping one of its questions ends the turn.
 - **Large files read whole** — up to 16 MiB through Codeg, where most other agents get 2 MiB per read.
