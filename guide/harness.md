@@ -33,6 +33,8 @@ The section tabs sit beside the page title, in this order. Each local section sh
 | **Plugins** | Plugins installed from SRN Harness, and how each agent has them. | Plugins installed | [Below](#plugins) |
 | **Skill Packs** | The packs Codeg ships: **Experts**, **Science**, **Office** and **UI**. | Packs with a skill in the store | [Skills](/guide/skills#enable-a-curated-skill-pack) |
 
+With the experimental [Extensions](/guide/extensions) switch on, a sixth section, **Extensions**, follows **Skill Packs**.
+
 One **Refresh** button serves every section, in the window's top-right corner beside the Settings gear: its tooltip says what it re-reads — *Load the catalog again*, *Read the configuration again*, *Read the skills again*, and so on. Arrow keys, Home and End move between the tabs, and in a narrow window the tab strip scrolls sideways.
 
 ## Which machine it works on {#which-machine-it-works-on}

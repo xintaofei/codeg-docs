@@ -9,6 +9,8 @@ The [Guide](/guide/) is the *how* — how to run an agent, wire up a channel, bu
 
 Some of Codeg's settings screens are big enough to have their own how-to in the Guide — Agents, Model Providers, Chat Channels. The rest are configuration you set once and forget. The map below covers **all** of them, so you can always find where a screen is documented, then jump to it. MCP servers, skills, plugins and skill packs aren't in Settings: since **0.46.0** they live on the workspace's [Harness Engineering](/guide/harness) page.
 
+Writing an extension? The [extensions reference](/reference/extensions/) covers its manifest, the process protocol and the host API.
+
 ## The Settings surface
 
 Codeg gathers every preference into one **Settings** window (its sidebar is headed *Preferences*). Here's the whole surface, in the order the app lists it, and where each screen is documented:
