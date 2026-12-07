@@ -1,14 +1,14 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.51.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.52.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-**Codeg 0.51.0** takes personal assistants out of Beta: work they hand out now carries your own words unchanged, and shows as one card under the reply that updates as the work moves on. Upgrading **clears the assistants' work records** to make that change, so read [what it clears](#before-you-upgrade-to-0-51-0) first. It also streams the turns Codex starts on its own, fixes a Windows crash that could slow the whole computer down, and updates every bundled agent. It follows **0.50.2**, which installs the Antigravity CLI for you and lets you drag the agents above the composer into your own order, and **0.50.1**, which sets up model providers by API format, so one provider can serve several agents. Before those came **0.50.0**, which moved Antigravity onto the Antigravity CLI and has the assistants ask you before they merge, comment or fix on a forge, **0.49.0**, which brought personal assistants (then Beta), and the releases since 0.43.0. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
+**Codeg 0.52.0** lets you [guide a board task while it runs](/guide/tasks#guide-it-while-it-runs) and passes your corrections on to work an assistant handed out, has an agent write a pull request's title and description, and redesigns the cards on an assistant's page. It follows **0.51.1**, which opens files and links from assistant messages in a drawer, and **0.51.0**, which takes personal assistants out of Beta: work they hand out carries your own words unchanged, and shows as one card under the reply that updates as the work moves on. Upgrading from before 0.51.0 **clears the assistants' work records** to make that change, so read [what it clears](#before-you-upgrade-to-0-51-0) first. Before those came **0.50.2**, which installs the Antigravity CLI for you, **0.50.1**, which sets up model providers by API format, **0.50.0**, which has the assistants ask you before they merge, comment or fix on a forge, **0.49.0**, which brought personal assistants, and the releases since 0.43.0. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
 
-::: warning Back up before upgrading from 0.50.2 or earlier
-**0.51.0** adds a database migration for assistant hand-offs, **0.50.1** one for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.50.2 and earlier cannot start on data opened by 0.51.0**, **0.50.0 cannot start on data opened by 0.50.1 or later**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
+::: warning Back up before upgrading from 0.51.1 or earlier
+**0.52.0** adds a database migration for the order of an assistant's replies, **0.51.0** one for assistant hand-offs, **0.50.1** one for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.51.1 and earlier cannot start on data opened by 0.52.0**, **0.50.2 and earlier cannot start on data opened by 0.51.0 or later**, **0.50.0 cannot start on data opened by 0.50.1 or later**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
 :::
 
 ## Before you upgrade to 0.51.0 {#before-you-upgrade-to-0-51-0}
@@ -24,7 +24,33 @@ description: What's new in Codeg 0.51.0 and the releases since 0.43.0, compatibi
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
 
-## What's new in 0.51.0 {#whats-new-in-0-51-0}
+## What's new in 0.52.0 {#whats-new-in-0-52-0}
+
+- **Guide a board task while it runs.** **Guide** on a running task sends the agent more information or a correction — into its current turn on Claude Code and Codex, otherwise as its next turn in the same session — and the task keeps running. If the task moves on while you type, the box offers a follow-up, a retry or a requeue instead, and keeps your text. → [Guide it while it runs](/guide/tasks#guide-it-while-it-runs)
+- **Assistants pass your corrections on to work that's running**, and words you add after handing work out reach it at once. → [Corrections while it runs](/guide/assistants#corrections-while-it-runs)
+- **An agent can write a pull request's title and description** in the delivery dialog, from the task, its issues and their comments, its rounds, commits and diff, and your repository's template. It has its own settings; generating when the dialog opens is off by default. → [Let an agent write the title and description](/guide/tasks#let-an-agent-write-the-title-and-description)
+- **Open pull request beside Merge** on a board card waiting for review, and a delivery dialog that walks you through a remote that can't take a pull request. → [Deliver as a pull request](/guide/tasks#deliver-as-a-pull-request)
+- **Ask about this session…** in Session Details asks about the whole conversation in the side drawer. → [Ask and check conversations](/guide/side-panel#ask-and-check-conversations)
+- **Redesigned cards on an assistant's page**: a coloured state line, a row of buttons and one **More** menu, which a right-click opens too; **Ignore** on every card that waits on you; replies that keep text and cards in the order they happened; one card per board task, with its follow-ups, checks and reports as lines under it. Some buttons were renamed: **Hand to the assistant**, **Chase it up**, **Mark done**, **Remind me later**, **Stop the work**. → [Keeping you up to date](/guide/assistants#keeping-you-up-to-date)
+- **Kimi Code** shows its retries as a retry banner, streams the turns it starts on its own, and gets a message it turned away while busy sent again. → [Kimi Code](/guide/agent-setup#kimi-code)
+- **Smoother and lighter:** replies fade in word by word, hidden conversations stop updating until you come back, Codeg skips the assistants' background work until the primary assistant is set up, and the installer is smaller.
+
+Also fixed: a new conversation going back to the default agent after you'd picked another and switched away; on Windows, git calls failing with *os error 6*, which stopped assistant settings saving and tasks merging; copying or downloading a table holding a local image; and the commit message and pull request text settings opening on a folder's own settings for a folder that follows the global defaults. Also improved: editing a message in a compacted Claude Code conversation, and the skills listed for an OpenCode session in OpenCode's global config folder. Bundled agents: claude-agent-acp 0.115.0, Antigravity 1.5.25, OpenCode 2.4.5, CodeBuddy 2.189.0, Kimi Code 2.9.0, Grok 1.0.104, Qoder 1.1.106, ZCode bridge 0.105.0 and Command Code 1.95.0. See the [full 0.52.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.52.0).
+
+### Coming from 0.51.0 {#whats-new-in-0-51-1}
+
+**0.51.1** brought:
+
+- **Files and web links in assistant messages open in a drawer** beside the conversation, and a linked file's right-click menu is the Output tab's. → [Talk to one](/guide/assistants#talk-to-one)
+- **An assistant you write to mid-turn carries on** with the work it was handling after answering you, instead of dropping it.
+- **Qoder** always runs the Qoder CLI on macOS and Linux, where opening Codeg or its settings could open the Qoder IDE. → [Qoder](/guide/agent-setup#qoder)
+- **ZCode installed for all users** on Windows, under Program Files, is found. → [ZCode](/guide/agent-setup#zcode)
+
+See the [full 0.51.1 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.51.1).
+
+### Coming from 0.50.2 {#whats-new-in-0-51-0}
+
+**0.51.0** brought:
 
 - **Personal assistants are out of Beta.** → [Personal Assistants](/guide/assistants)
 - **Work carries your own words.** When an assistant hands work out — a board task, a chat, a work session, or a message to another assistant — it passes the messages of yours the work rests on unchanged, attachments included, with its own understanding as **Notes**; the acceptance check judges the result against your words, and the work gets the assistant's persona and lessons. → [Work it hands out](/guide/assistants#work-it-hands-out)

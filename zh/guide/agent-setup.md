@@ -121,7 +121,7 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAu
 
 ## OpenCode {#opencode}
 
-自 **0.51.0** 起 Codeg 推荐 **OpenCode 2.4.3**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
+自 **0.52.0** 起 Codeg 推荐 **OpenCode 2.4.5**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
 
 OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
 
@@ -152,7 +152,7 @@ OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**�
 
 会话支持表单提问、脚本执行和后台子智能体进度。历史记录可读取 OpenCode 2 的压缩记录、命令退出码、媒体附件和委派链接，同时委派多个任务也能正确关联；自 **0.42.3** 起，超时或被终止的命令不再显示为成功。
 
-自 **0.42.0** 起，**技能重新回到了 `/` 菜单**。OpenCode 2 不会通告它的技能，所以 Codeg 会到 OpenCode 加载技能的位置去找——`.claude/skills`、`.agents/skills`，以及 OpenCode 配置目录和每个 `.opencode` 文件夹里的 `skill` 或 `skills` 文件夹——范围包括你的主目录、会话所在文件夹及其上方的每一级文件夹。通过 OpenCode 配置中的 `skills` 路径设置的技能，或由插件注册的技能，不会列出。
+自 **0.42.0** 起，**技能重新回到了 `/` 菜单**。OpenCode 2 不会通告它的技能，所以 Codeg 会到 OpenCode 加载技能的位置去找——`.claude/skills`、`.agents/skills`，以及 OpenCode 配置目录和每个 `.opencode` 文件夹里的 `skill` 或 `skills` 文件夹——范围包括你的主目录、会话所在文件夹及其上方的每一级文件夹。通过 OpenCode 配置中的 `skills` 路径设置的技能，或由插件注册的技能，不会列出。自 **0.52.0** 起（OpenCode 2.4.5），一个**就在 OpenCode 全局配置文件夹里**打开的会话——比如 `~/.config/opencode`——会像 OpenCode 自己那样，把这个文件夹里 `.claude`、`.agents` 和 `.opencode` 文件夹中的技能列为它项目的技能，而不列出它上方各级文件夹的技能；以前它只会列出你的全局技能。
 
 ::: warning OpenCode 暂未报告的内容
 `/goal`、`/init` 和 `/review` 会立即应答，随后在**不显示任何进度**的情况下运行。停止无法中止 `/goal`——请发送 `/goal pause` 或 `/goal clear`——而如果它们的某一步需要审批，会话就会停止响应。后台命令的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
@@ -235,6 +235,12 @@ Kimi Code 是另一个拥有专属面板的智能体，该面板在 **0.23** 中
 :::
 
 **计划、文件与 MCP 登录。** 自 **0.41.2** 起，Kimi Code 的计划模式不会再在第一次工具调用时就结束回合；自 **0.43.0**（Kimi Code 2.6.0）起，批准、驳回计划或要求修改计划，也不会再显示为工具调用失败。自 **0.41.4** 起，它通过 Codeg 可以读取最大 16 MiB 的文本文件，而大多数其他智能体每次读取的上限是 2 MiB。等待你授权的 MCP 服务器会显示它的重连状态，并且自 **0.43.0** 起还会显示需要在浏览器中打开的链接。另外，自 **0.42.1** 起，保存它的 MCP 服务器时会保留 Kimi 自己的 `environment_id` 和 `deferred` 字段。
+
+**重试、它自己发起的回合，以及忙碌中的 Kimi。** 自 **0.52.0** 起，在 Kimi Code **2.9.0**（Codeg 安装的版本）上：
+
+- **重试的模型请求**会显示为 [composer 下方的重试行](/zh/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)——比如*正在重试（第 2 次）*——和其他智能体重试时用的是同一条，回复重新开始流式输出时就会消失。以前它会被拼进回复的文字里，重新打开就没了。
+- **Kimi 自行发起的回合**——后台任务完成时、定时任务运行时（包括它关闭期间错过的那一次），或者由系统触发时——会作为独立的回合实时显示，而以前会被丢掉。**停止**只结束屏幕上的部分：Kimi 不会停下它自己的回合，而会把它跑完。
+- **Kimi 在忙时拒收的消息**——它自己的回合正在运行，或者你停止的回合还没收尾时——不会丢：你的回合保持打开，Kimi 的输出流进其中，等那个回合结束后 Codeg 会再次发送你的消息，需要几次就发几次。停止或断开连接会把它丢弃，不再发送。
 
 Kimi Code 会话正在被其他客户端使用时，Codeg 会提示会话被占用。请先在另一客户端结束或释放会话，再在这里继续；Codeg 不会再将它替换为新的空会话。
 
@@ -349,6 +355,8 @@ DeepSeek Harness 也可以在终端里用 `deepseek-acp --setup` 登录，那会
 
 Qoder 的面板开头是一行**账号**状态，说明你是否已登录，以及 Qoder 自己记录的认证方式。登录走的是 Qoder 自家的浏览器流程——面板会给出可以直接粘进终端的那条 **`qoder login`** 命令，并且写的是 Codeg 所管理的那一份的**完整路径**，因为那一份位于 Codeg 的缓存里而不在你的 `PATH` 上，光敲 `qoder login` 只会得到「命令未找到」。跑完它，再点刷新。
 
+**始终是 CLI。** 在 macOS 和 Linux 上，`qoder` 命令可能是 **Qoder IDE**——Linux 的软件包把它链接到 IDE，macOS 上它是 IDE 的 shell 命令——因此在 0.51.1 之前，打开 Codeg 或它的设置可能会打开 IDE 的窗口。自 **0.51.1** 起，Codeg 在这两个系统上运行 **`qodercli`**——Qoder 自己的 `qoder` 命令启动的就是这个 CLI——在它以前查找 `qoder` 的位置查找它，另外也会在官方安装器的 `~/.qoder/bin/qodercli/` 中查找。Windows 上不变。
+
 对于打不开浏览器的机器——服务器、容器——则有一个**个人访问令牌**字段，以 `QODER_PERSONAL_ACCESS_TOKEN` 传入。留空即使用账户登录。
 
 Qoder 读取的其他一切都在**同一个文件**里，`$QODER_CONFIG_DIR/settings.json`（默认 `~/.qoder`），与 `qoder` CLI 共用——而**高级：原始 settings.json** 会原样编辑它。这是刻意的：把整个文件写回去，也是**删除**一个键的唯一方式，而逐字段的编辑器表达不了这件事。
@@ -367,7 +375,7 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 
 ### 安装 CLI {#antigravity-install-the-cli}
 
-- **从 Codeg 安装。** 在**设置 → 智能体 → Google Antigravity** 中，**安装**会从 [Google 的 GitHub 发布页](https://github.com/google-antigravity/antigravity-cli/releases)下载 Google Antigravity CLI 的推荐版本（0.51.0 中为 **1.5.22**）——覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64——并先用 Codeg 内置的 SHA-256 摘要校验，再解压到 Codeg 的智能体缓存（`acp-binaries/antigravity-acp/<version>/`）。之后**版本状态**会像其他捆绑二进制文件一样显示*推荐：… · 本地：…*。在终端里运行 `codeg-cli agents install antigravity` 效果相同。
+- **从 Codeg 安装。** 在**设置 → 智能体 → Google Antigravity** 中，**安装**会从 [Google 的 GitHub 发布页](https://github.com/google-antigravity/antigravity-cli/releases)下载 Google Antigravity CLI 的推荐版本（0.52.0 中为 **1.5.25**）——覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64——并先用 Codeg 内置的 SHA-256 摘要校验，再解压到 Codeg 的智能体缓存（`acp-binaries/antigravity-acp/<version>/`）。之后**版本状态**会像其他捆绑二进制文件一样显示*推荐：… · 本地：…*。在终端里运行 `codeg-cli agents install antigravity` 效果相同。
 - **或者继续用你自己的 `agy`。** 用 [Google 的安装程序](https://antigravity.google/download)装的 CLI 会先在你的 `PATH` 上查找，再找 `~/.local/bin`，在 Windows 上还会找 `%USERPROFILE%\AppData\Local\agy\bin`——但它**只在 Codeg 自己还没有一份时**才会被使用。一旦你按下**安装**，会话和免浏览器登录运行的都是 Codeg 的那一份，即使你的 `PATH` 上有更新的 `agy`。只有你自己的 `agy` 时，**诊断**会以 *Using the system-installed agy* 通过。
 - **「升级」下载 Codeg 的推荐版本**，与 OpenCode 和 Cursor 一样——它不再运行 `agy update`。**自定义安装**可以装任意版本；当 Google 发布了比推荐版本更新的版本时，**升级到未经审查的最新版本 …** 会立刻提供它；两者都不会用 Codeg 的摘要校验。→ [安装最新发布版本](/zh/guide/supported-agents#unreviewed-latest)
 - **会话中不会自我更新。** 无论运行的是哪一份，Codeg 都以 `AGY_CLI_DISABLE_AUTO_UPDATE=1` 启动 Antigravity，所以会话永远不会自己更新；你在终端里运行的 `agy` 仍会自我更新。**卸载**只删除 Codeg 的那一份；当唯一的一份是你自己装的时，它会拒绝，并指出那一份的路径。
@@ -446,7 +454,7 @@ Amazon 的 Kiro 智能体，**0.36.0** 新增。Codeg 不负责安装它：你�
 
 Z.ai 的 ZCode，**0.36.0** 新增，通过一个社区 ACP 桥接器接入——[为什么这样设计](/zh/guide/supported-agents#zcode)。它需要两样 Codeg 不负责安装的东西：已安装并登录（或配置了 Coding Plan 密钥，见下文）的**官方 ZCode**，以及能加载 `node:sqlite` 的 **Node.js 22** 或更高版本。在**设置 → 智能体**里，Codeg 只安装桥接器 `zcode-acp-server`，它的**升级**也只更新桥接器。
 
-**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`，macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，自 **0.50.0** 起还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22 或以上、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
+**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`（自 **0.51.1** 起，为所有用户安装的 ZCode 还会找 `%ProgramFiles%\ZCode\resources\glm\zcode.cjs`，然后是 Windows 卸载注册表里记录的位置），macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，自 **0.50.0** 起还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22 或以上、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
 
 **登录、模型和凭据**都留在 ZCode 里，面板上也没有配置卡片——只有环境变量编辑器，外加一段说明这一点的提示。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型提供商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。自 **0.50.0**（桥接器 0.96.4）起，在 ZCode 内部失败的回合会以失败结束，而不再看起来像正常完成。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
 

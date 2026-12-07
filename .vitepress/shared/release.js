@@ -40,10 +40,10 @@ export function pickDownloads(release) {
 
 // Known-good snapshot so the page renders real links even when the build (or
 // the browser) can't reach GitHub. Bumped whenever docs are refreshed.
-const V = '0.50.2'
+const V = '0.52.0'
 export const FALLBACK = {
   version: V,
-  date: '2026-12-01',
+  date: '2026-12-06',
   assets: {
     macApple: dl(V, `codeg_${V}_aarch64.dmg`),
     macIntel: dl(V, `codeg_${V}_x64.dmg`),

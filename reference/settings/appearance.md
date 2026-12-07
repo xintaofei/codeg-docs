@@ -121,7 +121,7 @@ One switch — **Show on the new conversation page**. It controls whether the **
 
 ## Chat animations
 
-One switch — **Enable chat animations**, **on** by default and new in **0.35.0**. Turn it off and the conversation stops moving: expanding and collapsing, tool-call and working-status animations, a reply folding away, and smooth scrolling all happen at once — the jumps from **Message navigation** and back to a reply's prompt included, and the charts in [reply cards](/guide/skills#cards-tables-and-charts-in-replies) too. Spinners keep turning, since a frozen spinner reads as a hang.
+One switch — **Enable chat animations**, **on** by default and new in **0.35.0**. Turn it off and the conversation stops moving: expanding and collapsing, tool-call and working-status animations, a reply folding away, and smooth scrolling all happen at once — the jumps from **Message navigation** and back to a reply's prompt included, and the charts in [reply cards](/guide/skills#cards-tables-and-charts-in-replies) too. Spinners keep turning, since a frozen spinner reads as a hang. It also turns off the fade-in of a reply being written — since **0.52.0** word by word rather than letter by letter, though Chinese and Japanese still fade in a character at a time — and so does your system's reduced-motion setting.
 
 It covers the **conversation area only**; the sidebar, drawers and the rest of the app animate as before. It's applied before the first paint, so a reload with it off doesn't animate even once.
 

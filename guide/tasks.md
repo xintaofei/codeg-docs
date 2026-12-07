@@ -135,6 +135,33 @@ Both show up in the task's conversation as cards. Since **0.37.0** expanding one
 `task_progress` and `task_complete` are injected only into task runs — through Codeg's built-in MCP companion, so not for **OpenClaw**, **Pi** or **Cline**, which can't receive it — and they don't depend on delegation, live feedback, or anything else in [Settings → Collaboration](/reference/settings/collaboration). And they're advisory: if the agent never calls `task_complete`, the task still settles normally when its turn ends — into review, unless the turn [ended on an agent error](#when-a-task-needs-you) — or, if the agent left work running, once that work is done (below).
 :::
 
+### Guide it while it runs {#guide-it-while-it-runs}
+
+Since **0.52.0** you can correct a task that's **running** or **awaiting input** without cancelling it. **Guide** sends the agent more information or a correction — *"use the existing date helper"*, *"leave the migration, I'll write it"*. It's an icon button on the card (shown when you hover it) and on the list row, where it opens a dialog; in the task drawer it unfolds a box under the actions instead, and from the header of **View session** a box under the transcript, which stays open after you send. The box is the board's composer, so `@`-mentioned files and pasted screenshots go along — text is required, and an image only goes with text. A task still queued or setting up has no session to guide yet.
+
+The guidance goes into the task's own session at once, in one of two ways:
+
+- **Into the current turn**, with nothing interrupted, on the agents that take [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) — Claude Code on adapter 0.65.0 or newer, Codex on codex-acp 2.4.0 or newer, and a custom agent running Claude Code's adapter — when it's at most 4,096 characters. The toast reads *Delivered into the agent's current turn*.
+- **As a new turn** in every other case — any other agent, a longer text, or a moment with no turn to steer into, such as the agent sitting on a permission card. The running turn is stopped, the guidance goes out as the next prompt in the same session, and the run carries on: *Sent to the agent as a new turn — the task keeps running*. A run [waiting for background work](#when-the-agent-leaves-work-running) stops waiting and takes it as its next turn. Guidance that piles up goes out as one prompt, and an agent that had already called `task_complete` is told that its report no longer stands.
+
+**Send** waits until the guidance has really gone out. If it can't go — the turn just ended and the task is settling into review, the task has started a new run since you wrote, or the agent didn't stop within 30 seconds — it says why under the box and keeps your text. If a turn was stopped for guidance that then couldn't go out, the run settles as if that turn had ended. Every delivered guidance is a **Guidance** entry on the task's timeline — **Guidance from your assistant** when a [personal assistant](/guide/assistants#work-it-hands-out) sent it — and one sent as a new turn heads that turn as **Guidance** in the session viewer.
+
+**What you typed follows the task.** Unsent text is kept per task while the window stays open (images aren't), and the drawer and session viewer reopen the box when there's a draft waiting. If the task moves on before you send, the box says what changed and offers what fits now:
+
+| The task is now | The box offers |
+| --------------- | -------------- |
+| On a newer run than the one you wrote for | **Send to current run** |
+| Setting up a new run | Nothing yet — send it in a moment |
+| Requeued and not started | **Add to next run**, as a note for that run |
+| In review | **Send as follow-up**, with the [follow-up intents](#say-what-kind-of-follow-up-you-mean), starting on **Keep going** |
+| Queued to merge | **Leave merge queue**, then a follow-up |
+| Merging | Nothing until the merge is over |
+| Failed | **Send as retry**, as the retry's note |
+| Canceled | **Send as requeue**, as the requeue's note |
+| Done, archived, or deleted | **Copy text** |
+
+In the drawer, **Close** on a box the task has moved past discards what's in it.
+
 ### When the agent leaves work running {#when-the-agent-leaves-work-running}
 
 An agent's reply isn't always the end of its work. Claude Code can leave a build or a test run going in a background shell, or a sub-agent still working, and pick the result up in a turn of its own once it's done. Until **0.45.0** a task settled the moment the reply ended, which cut that work off and kept the summary written before anyone had seen the result.
@@ -209,7 +236,7 @@ Four ways out:
 
 Or put the decision off: **Handle later** moves it to *Done* as it is, until you're ready — see [above](#set-it-aside-for-later).
 
-A reviewed task can also **Open pull request**, including one you created yourself without an issue. A task opened from a pull request instead offers **Push to the pull request**, replacing local Merge. → [Deliver as a pull request](#deliver-as-a-pull-request)
+A reviewed task can also **Open pull request**, including one you created yourself without an issue — since **0.52.0** as a button beside **Merge** on the card and the list row too (**Open merge request** on GitLab and CNB, **Update pull request** or **Update merge request** once an earlier delivery left one open), and in the drawer whatever the project's remote looks like. A task opened from a pull request instead offers **Push to the pull request**, replacing local Merge. → [Deliver as a pull request](#deliver-as-a-pull-request)
 
 ### Say what kind of follow-up you mean
 
@@ -238,8 +265,8 @@ Since **0.50.1** these rounds are steadier, retries and requeues included:
 
 Since **0.41.1**, a task in **To review** can deliver its branch to **GitHub**, **GitLab** or **Gitea/Forgejo** — and since **0.42.0** **CNB** — whether or not it started from an issue. GitLab and CNB call this a **merge request**.
 
-1. Open the task details and choose **Open pull request**. For a task without forge provenance, Codeg resolves the repository from the project's **`origin`**. Configure a matching account in [Settings → Version Control](/reference/settings/version-control) first; an unsupported origin cannot receive a request.
-2. Check the repository and base branch, enter the title, and optionally select **Open as a draft**. Issue-linked tasks include the closing reference automatically; ordinary tasks need no issue. A task handling [several issues](/guide/repository#handle-several-issues-as-one-task) lists them under **Closes when merged**: untick any the work doesn't resolve, and it's referenced instead. That list is fixed once the first delivery starts.
+1. Choose **Open pull request** — in the task details, or beside **Merge** on the card. For a task without forge provenance, Codeg resolves the repository from the project's **`origin`**, read afresh each time the dialog opens. Configure a matching account in [Settings → Version Control](/reference/settings/version-control) first; an unsupported origin cannot receive a request. Since **0.52.0**, when the origin can't take one, the dialog shows only what's wrong and how to fix it — [below](#when-the-remote-can-t-take-a-pull-request).
+2. Check the repository and base branch, enter the title, and optionally select **Open as a draft**. Since **0.52.0** there's a **Pull request description** box too (**Merge request description** on GitLab and CNB), and an agent can [write both for you](#let-an-agent-write-the-title-and-description). Issue-linked tasks include the closing reference automatically; ordinary tasks need no issue. A task handling [several issues](/guide/repository#handle-several-issues-as-one-task) lists them under **Closes when merged**: untick any the work doesn't resolve, and it's referenced instead. That list is fixed once the first delivery starts.
 3. Choose whether to **Mark the task as done after delivering**, **on by default**. Turn it off to leave the task in review and keep its worktree for another round.
 4. Push the branch and open the request. The request link stays in the task details. After a follow-up, **Update pull request** pushes the new commits to the **same request**.
 
@@ -248,6 +275,43 @@ Since **0.41.1**, a task in **To review** can deliver its branch to **GitHub**, 
 For a task created from an existing pull request, **Push to the pull request** updates its head branch, including a fork when you have permission. A push with no new work is refused and points to **Complete** instead. Delivery uses git and forge APIs directly; it does not launch a merge agent.
 
 **Delete the worktree after delivering** is available only when marking the task done. It starts from the folder's cleanup default. A cleanup failure leaves a retry action and does not undo a successful push. For issue-linked delivery, see the [matching and writeback rules](/guide/repository#take-the-result-back). On a task from an issue or pull request, the **Merge task**, **Complete** and delivery dialogs also show the [comment that goes back](/guide/repository#the-comment-that-goes-back) — the agent's draft, editable, or off — and a delivery that keeps the task in review posts no comment yet.
+
+### The description {#the-pull-request-description}
+
+What you write in the description box comes first. Codeg adds to it: the closing references — `Closes #N` for each issue it closes, `Related to #…` for those you unticked — then a rule and a line saying a Codeg work task prepared it — for a task made from issues, naming them and reminding reviewers to check the diff, since the task ran on issue text written by someone else. Left empty, only what Codeg adds is posted. **Preview the full description** unfolds exactly what will be posted. The description is capped at 20,000 characters and the title at 240, on one line.
+
+### Let an agent write the title and description {#let-an-agent-write-the-title-and-description}
+
+Since **0.52.0**, when the delivery **opens a new** pull request, a **✨** button beside the title has an agent write the title and the description. It isn't offered when pushing to a pull request the task came from, or updating one an earlier delivery opened. It reads:
+
+- the task and its brief, the issues it came from and, by default, their latest comments, read with the task's account — up to 10 per issue;
+- how its rounds went — the last six of the agent's verdicts and your follow-ups, taken together — and its latest result;
+- the branch's commits and its diff, including the files the delivery will commit first;
+- your repository's pull request template, if one is **committed** — `.github/pull_request_template.md` and its usual variants, `docs/` and the repository root, the first file in `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/Default.md`, or `.gitea/pull_request_template.md` — which it fills in. With none, it writes a summary, the changes, how they were verified and notes.
+
+Anything already in the boxes is passed along as a hint; if you've edited them, it asks before replacing them. The agent is asked for a title in your repository's commit style, in the imperative, up to 72 characters, and for text in the language your instructions ask for, otherwise the issue's or the task's. It's told to leave closing keywords out — Codeg adds those — and Codeg drops any line of closing references the agent writes anyway; check the text for an inline *fixes #N* before you deliver, since the forge acts on that too. When it's too much to read, the diff is shortened first, then older comments and rounds are dropped, and the line under the boxes says so beside **Written by** *agent*. While it writes, the button shows the seconds and stops it; closing the dialog stops it too. What it wrote stays in the dialog if you close and reopen it, until the task runs again or the window reloads. Nothing is posted until you deliver.
+
+It runs in a separate one-off session with no tools, which never appears in your conversation list. If it fails — no changes to describe, no agent to write it, an answer with no title — the toast has **Settings**.
+
+**⚙** beside **✨** opens **Pull request text generation**, built like the [commit message settings](/guide/git#generate-a-commit-message) but saved separately:
+
+| Setting | Default | What it does |
+| ------- | ------- | ------------ |
+| **Scope** | The project's own settings if it has any, otherwise **All folders** | **All folders (global defaults)**, or one folder, whose **Configuration** is **Global defaults** (follows them) or **Custom** (its own settings, replacing the global ones whole). A worktree follows its repository |
+| **Use a specific agent** | Off | Off, the agent the task ran with writes it, with the same model and options but its default mode; else the folder's default agent. On, the agent and options you pick here |
+| **Read the issues' comments** | On | For a task made from issues, also read their latest comments from the forge |
+| **Generate when the dialog opens** | Off | Write them as soon as a delivery dialog that opens a pull request appears with an empty description |
+| **Instructions** | Empty | Added to every request and followed over the built-in rules, the template included — *"Write in Chinese. Put the ticket number in the title."* Only the first 4,000 characters are used |
+
+### When the remote can't take a pull request {#when-the-remote-can-t-take-a-pull-request}
+
+For a task that didn't come from an issue or a pull request and hasn't been delivered yet, the dialog checks the project's `origin` first. Since **0.52.0**, if it can't take a pull request, the dialog shows only the problem and numbered steps, with **Check again**:
+
+- **No origin** — the steps give `git remote add origin <repository-url>` to copy, or `git remote set-url origin <repository-url>` for an origin that points elsewhere.
+- **A host Codeg doesn't recognise** — if it's a self-hosted forge, add an account for it: **Open Version Control settings**. (The message names GitHub, GitLab and Gitea; a CNB account works too.)
+- **The remote couldn't be read** — check that the project folder is still there and git works.
+
+It checks again by itself when you come back to the window.
 
 ## Merge it
 
