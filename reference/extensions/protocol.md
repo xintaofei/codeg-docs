@@ -12,7 +12,7 @@ Codeg publishes the protocol as a JSON Schema, `protocol.schema.json`, beside th
 ## Transport {#transport}
 
 - **One message per line.** Each JSON-RPC message is one line of JSON, ended by a newline, on stdin (Codeg to the extension) and stdout (the extension to Codeg) — the way MCP's stdio transport works. A message is at most **4 MB** (4194304 bytes).
-- **stdout is the protocol only.** Anything the process writes there must be a protocol message. Every line it writes to **stderr** becomes a line of the extension's log.
+- **stdout is the protocol only.** Anything the process writes there must be a protocol message; a line that's too long, isn't JSON or isn't a JSON-RPC message is logged and skipped, and gets no error answer. Every line the process writes to **stderr** becomes a line of the extension's log.
 - **Ids** of requests are integers or strings; each side picks its own.
 - **Both sides send requests.** Codeg asks the process to run hooks, commands and so on; the process calls Codeg's [host API](/reference/extensions/host-api). Either side may have many requests in flight.
 - **How it starts.** A Node.js extension is started with the Node.js Codeg found, running `runtime.main`; a native one runs its platform's executable. The process gets a cleaned environment with `CODEG_EXTENSION_ID` (its instance: `<id>`, or `dev:<id>` for a development link) and `CODEG_EXTENSION_DATA_DIR` (its data directory) — see [Security notes](/reference/extensions/#security-notes).
@@ -26,7 +26,7 @@ Codeg publishes the protocol as a JSON Schema, `protocol.schema.json`, beside th
 Without a completed handshake within **10 seconds**, Codeg ends the process. Here's one, a line each — Codeg sends the first and the third, the extension the second:
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"api":{"major":1,"minor":0},"codegVersion":"0.53.0","extension":{"id":"acme.jira","instance":"acme.jira","activation":"6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f","name":"Jira","version":"1.2.0","dataDir":"/home/me/.local/share/codeg/extensions/data/acme.jira"},"grantedCapabilities":["conversations:read","hooks:prompt","events:turn"],"settings":{"baseUrl":"https://acme.atlassian.net"},"locale":"en","platform":"linux-x86_64","mode":"normal"}}
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"api":{"major":1,"minor":0},"codegVersion":"0.52.0","extension":{"id":"acme.jira","instance":"acme.jira","activation":"6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f","name":"Jira","version":"1.2.0","dataDir":"/home/me/.local/share/codeg/extensions/data/acme.jira"},"grantedCapabilities":["conversations:read","hooks:prompt","events:turn"],"settings":{"baseUrl":"https://acme.atlassian.net"},"locale":"en","platform":"linux-x86_64","mode":"normal"}}
 {"jsonrpc":"2.0","id":1,"result":{"handlers":{"panels":["board"],"hooks":["prompt.before"],"events":["turn.completed"]},"statusBar":[{"id":"assigned","text":"3","icon":"ticket","tone":"attention"}],"navBadges":[{"panel":"board","count":3}]}}
 {"jsonrpc":"2.0","method":"initialized"}
 ```
@@ -40,7 +40,7 @@ Without a completed handshake within **10 seconds**, Codeg ends the process. Her
 | `extension` | object | `id` (the manifest id), `instance` (`<id>`, or `dev:<id>`), `activation` (this activation's id; it changes on every enable, reload and update), `name` (its title in Codeg's language), `version`, `dataDir` (its data directory, absolute). |
 | `grantedCapabilities` | string[] | The capabilities the user granted. |
 | `settings` | object | The extension's settings by key — secrets included, except in migration mode. |
-| `setSecretKeys` | string[] | Migration mode only: the secret settings that have a value. |
+| `setSecretKeys` | string[] | Migration mode only: the secret settings that have a value; left out when there are none. |
 | `locale` | string | Codeg's interface language, such as `zh-CN`. |
 | `platform` | string | The backend's [platform key](/reference/extensions/manifest#package-layout). |
 | `mode` | string | `normal`, or `migrate` for a [settings migration](#migration-mode). |
@@ -54,7 +54,7 @@ When an update has to [migrate settings](/reference/extensions/manifest#settings
 - `initialize` carries only the non-secret settings, and `setSecretKeys` lists the secret settings that have a value. The answer's `handlers` are ignored: the process contributes nothing, runs no hooks and gets no events.
 - The only request that follows is `settings/migrate`: `{ fromVersion, value, setSecretKeys }`, where `value` holds the kept non-secret values. The answer is `{ value }`, the settings under the new version.
 - The process may call only `log` and `settings/get`, which returns the non-secret values; anything else fails with `invalid_state`.
-- An answer that fails the new settings schema, or contains a secret field, fails the migration, and the old values stay. Then Codeg ends the process.
+- An answer that fails the new settings schema, or contains a secret field, fails the migration, and the old values stay. Either way Codeg then stops the process as usual, with `shutdown` and `exit`.
 
 ## Requests from Codeg {#requests-from-codeg}
 
@@ -64,7 +64,7 @@ When an update has to [migrate settings](/reference/extensions/manifest#settings
 | `hook/run` | `{ event, payload }`: the hook and its input | The hook's output; `null` or `{}` changes nothing | 3 s, or the hook's `timeoutMs` (at most 10 s) |
 | `command/invoke` | `{ id, args? }` | Anything; passed back to whoever ran the command | 30 s |
 | `panel/request` | `{ panel, name, input?, context? }` | Anything; passed back to the panel | 30 s |
-| `tool/call` | `{ tool, input, conversationId? }` | A string, given to the agent as text, or an object, given as its JSON text plus structured content | 30 s |
+| `tool/call` | `{ tool, input, conversationId? }` | Without an `output` schema: a string, given to the agent as text; an object, given as its JSON text plus structured content; any other value, as its JSON text. With one: an object matching it | 30 s |
 | `settings/migrate` | `{ fromVersion, value, setSecretKeys? }` | `{ value }` | 30 s |
 | `contrib/request` | `{ kind, id, input? }` | Depends on `kind` | 30 s |
 | `shutdown` | `{}` | `{}` | 2 s |
@@ -132,7 +132,7 @@ While Codeg is waiting for the process's answer to a `hook/run`, every host call
 - `log`, `notify/*` and `ui/*`;
 - `storage/*`, `settings/get` and `secrets/*`.
 
-Every method that changes Codeg's state — `conversations/create`, `conversations/sendPrompt`, `conversations/cancel`, `permissions/respond`, `tasks/create`, `tasks/start`, `tasks/cancel`, `tasks/addNote`, `automations/create`, `automations/runNow` — fails at once with `invalid_state`, before Codeg takes any lock. Each of them can start an agent or send a prompt, which could wait on a lock the hook's caller is holding. To act after a hook, answer it first, then call. A prompt an extension sends passes every extension's `prompt.before` — its own included — but since no hook can send one, that never recurses.
+Every method that can start an agent or send a prompt — `conversations/create`, `conversations/sendPrompt`, `conversations/cancel`, `permissions/respond`, `tasks/create`, `tasks/start`, `tasks/cancel`, `tasks/addNote`, `automations/create`, `automations/runNow` — fails at once with `invalid_state`, before Codeg takes any lock, because it could wait on a lock the hook's caller is holding. Other methods with side effects, such as `ui/*`, `notify/*` and `storage/set`, are allowed. To act after a hook, answer it first, then call. A prompt an extension sends passes every extension's `prompt.before` — its own included — but since no hook can send one, that never recurses.
 
 The [host API reference](/reference/extensions/host-api#all-methods) marks each method's rule. The SDK also refuses such a call by itself when it's made from inside a hook handler.
 
@@ -157,7 +157,7 @@ An extension lists the events it wants under [`contributes.events`](/reference/e
 | `git.pushed` | `events:git` | `folderId?`, `path`, `remote`, `branch?`, `commit?`, `commits` — a push Codeg made |
 | `conversation.changed` | `events:conversation` | `conversationId`, `change` (`updated`, `statusChanged` or `deleted`), `status?` |
 
-`origin` and `answeredBy` are objects with a `kind`: `user`, `automation`, `task`, `chatChannel`, `assistant`, `delegation`, `cli`, or `extension` with the extension's `instance`. The git events cover commits and pushes Codeg makes itself — from its git panel, or a to-do's merge — not those an agent's own `git` commands make, nor anything done outside Codeg.
+The `origin` of the session events and `answeredBy` are objects with a `kind`: `user`, `automation`, `task`, `chatChannel`, `assistant`, `delegation`, `cli`, or `extension` with the extension's `instance`; the `origin` of `turn.completed` is one of the strings listed in its row. The git events cover commits and pushes Codeg makes itself — from its git panel, or a to-do's merge — not those an agent's own `git` commands make, nor anything done outside Codeg.
 
 ## Hooks {#hooks}
 
@@ -174,16 +174,16 @@ How a hook runs:
 
 - **In a chain.** Every extension that handles the hook runs in turn, in the order of their extension ids, each seeing what the ones before it changed. A `deny` — `{ "reason": "…" }`, shown to the user — stops the chain and the action.
 - **Only the listed output fields count.** A field the hook doesn't take is dropped and logged; a field it takes in the wrong shape makes the hook fail.
-- **A failure** — an error, a timeout, an invalid answer — is handled by the hook's `onError`: `pass` (the default) carries on as if that extension hadn't answered, `deny` stops the action.
+- **A failure** — an error, a timeout, an invalid answer — is handled by the hook's `onError`: `pass` (the default) carries on as if that extension hadn't answered, `deny` stops the action. For `permission.request`, `deny` rejects with the request's reject option — `reject_once` preferred, else `reject_always` — and asks the user when there's no such option.
 - **Time limits**: 3 seconds per hook by default and at most 10, 10 seconds for the whole chain, and at most 5 seconds of waiting for a resident process that's still starting.
 - **Answers from a stale activation are dropped**: an extension turned off, reloaded or updated while its hook ran doesn't change anything.
 - **Every change shows.** A rewrite, a refusal or an automatic answer leaves a note in the session.
 
 And what each hook's output does:
 
-- **`session.open.before`** runs before each real start of an agent process for a session — not when an already running session is reused, and never for Codeg's own probes or one-shot sessions. `env` adds environment variables to the agent process; when two extensions set the same name, the later one in id order wins, names starting with `CODEG_` (in any case) are dropped, and a fork ignores `env` because it shares its parent's process. `mcp` is a list of `{ id, enabled?, env? }` for the extension's **own** declared servers: turn one on (`true`) or off (`false`) for this session, and add environment variables to it — but not for an agent the server's `agents` list leaves out. `instructions` are text for the agent, each at most 8 KB and 32 KB per start across all extensions; one that doesn't fit is dropped.
+- **`session.open.before`** runs before each real start of an agent process for a session, and before a fork inside a running agent (`reason: "fork"`) — not when an already running session is reused, and never for Codeg's own probes or one-shot sessions. `env` adds environment variables to the agent process; when two extensions set the same name, the later one in id order wins, names starting with `CODEG_` (in any case) are dropped, and a fork ignores `env` because it shares its parent's process. `mcp` is a list of `{ id, enabled?, env? }` for the extension's **own** declared servers: turn one on (`true`) or off (`false`) for this session, and add environment variables to it — but not for an agent the server's `agents` list leaves out. `instructions` are text for the agent, each at most 8 KB and 32 KB per start across all extensions; one that doesn't fit is dropped.
 - **`prompt.before`** sees every prompt sent to an agent: the ones you type, automations', to-dos', chat channels', assistants', delegations' and extensions' — and steers typed during a turn, and feedback the agent pulls. `replace` replaces the text; `removeAttachments` lists attachment `id`s to drop (attachments can't be added); `append` adds `{ text, visible? }` blocks — `visible` defaults to `true`; with `false` the text reaches the agent in a hidden extension-context block, at most 32 KB per extension. A `deny` keeps the user's text in the composer and shows the reason.
-- **`permission.request`** runs after Codeg's own automatic answers, and not at all for sessions under an explicit policy — `codeg-cli run`'s permission policy, one-shot sessions, chat channels. `decision` is `allow_once`, `allow_always`, `reject_once`, `reject_always`, or `ask` (the same as leaving it out) — the Agent Client Protocol's words; there is no `deny`. Codeg picks the request's one option of that kind; when there's none, or more than one, the user is asked. Across extensions the first rejection wins, then the first allow, else the user decides. An allow is turned into `ask` when any extension in the chain failed or the request's raw input was cut short (`rawInputTruncated`, past 1 MB). The user's **Answer permissions automatically** switch, per extension, turns its answers off.
+- **`permission.request`** runs after Codeg's own automatic answers, and not at all for sessions under an explicit policy — `codeg-cli run`'s permission policy, one-shot sessions, chat channels. `decision` is `allow_once`, `allow_always`, `reject_once`, `reject_always`, or `ask` (the same as leaving it out: the user decides) — the Agent Client Protocol's words; there is no `deny`. [`permissions/respond`](/reference/extensions/host-api#permissions-respond) takes the same words but refuses `ask` with `invalid_params`, since it answers nothing. Codeg picks the request's one option of that kind; when there's none, or more than one, the user is asked. Across extensions the first rejection wins, then the first allow, else the user decides. An allow is turned into `ask` when any extension in the chain failed — whatever its `onError` — or the request's raw input was cut short (`rawInputTruncated`, past 1 MB). The user's **Answer permissions automatically** switch, per extension, turns its answers off.
 - **`hostTool.before`** runs after Codeg's own checks of the path or command, when Codeg is about to write a file or run a terminal command for an agent. It can only refuse: what Codeg's own policy refused stays refused.
 
 ## Error codes {#error-codes}

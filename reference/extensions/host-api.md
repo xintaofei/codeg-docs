@@ -76,9 +76,9 @@ Lists conversations, most recently updated first, a page at a time.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `folderId` | `string` | no | Only conversations of this workspace folder. |
-| `limit` | `integer` | no | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | no | The `nextCursor` of the previous page; omit for the first page. |
+| `folderId` | `string` or `null` | no | Only conversations of this workspace folder. |
+| `limit` | `integer` or `null` | no | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` or `null` | no | The `nextCursor` of the previous page; omit for the first page. |
 
 **Result**
 
@@ -87,7 +87,7 @@ Lists conversations, most recently updated first, a page at a time.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `conversations` | `Conversation[]` | yes | The conversations, most recently updated first. |
-| `nextCursor` | `string` | no | Pass it as `cursor` for the next page; absent on the last page. |
+| `nextCursor` | `string` or `null` | no | Pass it as `cursor` for the next page; absent on the last page. |
 
 Types used above:
 
@@ -97,14 +97,14 @@ Types used above:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The conversation's id. |
 | `folderId` | `string` | yes | The workspace folder it belongs to. |
-| `title` | `string` | no | Its title, once it has one. |
+| `title` | `string` or `null` | no | Its title, once it has one. |
 | `agent` | `string` | yes | The agent's id: `claude_code`, `codex`, … or `custom:<id>` for custom and extension agents. |
 | `status` | `ConversationStatus` | yes | Where it stands. |
 | `kind` | `ConversationKind` | yes | What kind of conversation it is. |
-| `model` | `string` | no | The model it last ran with, when known. |
-| `gitBranch` | `string` | no | The git branch it started on, when the folder is a repository. |
+| `model` | `string` or `null` | no | The model it last ran with, when known. |
+| `gitBranch` | `string` or `null` | no | The git branch it started on, when the folder is a repository. |
 | `messageCount` | `integer` | yes | How many messages it has. |
-| `parentId` | `string` | no | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
+| `parentId` | `string` or `null` | no | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 
@@ -136,14 +136,14 @@ Reads one conversation.
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The conversation's id. |
 | `folderId` | `string` | yes | The workspace folder it belongs to. |
-| `title` | `string` | no | Its title, once it has one. |
+| `title` | `string` or `null` | no | Its title, once it has one. |
 | `agent` | `string` | yes | The agent's id: `claude_code`, `codex`, … or `custom:<id>` for custom and extension agents. |
 | `status` | `ConversationStatus` | yes | Where it stands. |
 | `kind` | `ConversationKind` | yes | What kind of conversation it is. |
-| `model` | `string` | no | The model it last ran with, when known. |
-| `gitBranch` | `string` | no | The git branch it started on, when the folder is a repository. |
+| `model` | `string` or `null` | no | The model it last ran with, when known. |
+| `gitBranch` | `string` or `null` | no | The git branch it started on, when the folder is a repository. |
 | `messageCount` | `integer` | yes | How many messages it has. |
-| `parentId` | `string` | no | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
+| `parentId` | `string` or `null` | no | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 
@@ -189,8 +189,8 @@ Reads a conversation's messages, newest page first.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The conversation's id. |
-| `limit` | `integer` | no | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | no | The `nextCursor` of the previous page; omit for the newest page. |
+| `limit` | `integer` or `null` | no | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` or `null` | no | The `nextCursor` of the previous page; omit for the newest page. |
 
 **Result**
 
@@ -199,7 +199,7 @@ Reads a conversation's messages, newest page first.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `messages` | `ConversationMessage[]` | yes | The messages, oldest first. |
-| `nextCursor` | `string` | no | Pass it as `cursor` for the older messages; absent when there are no older ones. |
+| `nextCursor` | `string` or `null` | no | Pass it as `cursor` for the older messages; absent when there are no older ones. |
 
 Types used above:
 
@@ -210,10 +210,10 @@ Types used above:
 | `id` | `string` | yes | The message's id within the conversation. |
 | `role` | `MessageRole` | yes | Who it is from. |
 | `timestamp` | `integer` | yes | When it started (Unix epoch milliseconds). |
-| `completedAt` | `integer` | no | When it finished, when known (Unix epoch milliseconds). |
-| `model` | `string` | no | The model that wrote it (assistant messages). |
-| `usage` | `TokenUsage` | no | Its token usage, when the agent reported it. |
-| `durationMs` | `integer` | no | How long it took to generate, in milliseconds, when known. |
+| `completedAt` | `integer` or `null` | no | When it finished, when known (Unix epoch milliseconds). |
+| `model` | `string` or `null` | no | The model that wrote it (assistant messages). |
+| `usage` | `TokenUsage` or `null` | no | Its token usage, when the agent reported it. |
+| `durationMs` | `integer` or `null` | no | How long it took to generate, in milliseconds, when known. |
 | `text` | `string` | yes | Its text blocks joined with a blank line: the quickest way to read what was said. |
 | `blocks` | `MessageBlock[]` | yes | Its content, block by block. |
 
@@ -237,9 +237,9 @@ Creates a conversation in a workspace folder, without sending anything yet.
 | --- | --- | --- | --- |
 | `folderId` | `string` | yes | The workspace folder to create it in. |
 | `agent` | `string` | yes | The agent's id: `claude_code`, `codex`, … or `custom:<id>` (see `agents/list`). |
-| `model` | `string` | no | The model to run, as the agent names it; omitted = the agent's default. |
-| `mode` | `string` | no | The agent mode to run in (e.g. `plan`); omitted = the agent's default. |
-| `title` | `string` | no | A title; omitted = Codeg titles it from the first prompt. |
+| `model` | `string` or `null` | no | The model to run, as the agent names it; omitted = the agent's default. |
+| `mode` | `string` or `null` | no | The agent mode to run in (e.g. `plan`); omitted = the agent's default. |
+| `title` | `string` or `null` | no | A title; omitted = Codeg titles it from the first prompt. |
 
 **Result**
 
@@ -284,14 +284,14 @@ One of these, told apart by `kind`:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `messageId` | `string` | no | The id of the user message it became, when known. |
+| `messageId` | `string` or `null` | no | The id of the user message it became, when known. |
 
 `kind: "denied"`:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | `string` | yes | The reason the hook gave. |
-| `extension` | `InstanceId` | no | The extension that refused. |
+| `extension` | `InstanceId` or `null` | no | The extension that refused. |
 
 Types used above:
 
@@ -376,9 +376,9 @@ Answers a pending permission request, under the same rules as the permission hoo
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `requestId` | `string` | yes | The request's id, from the `permission.requested` event or the `permission.request` hook. |
-| `conversationId` | `string` | no | The conversation the request belongs to, when known; lets Codeg find the request without searching every session. |
+| `conversationId` | `string` or `null` | no | The conversation the request belongs to, when known; lets Codeg find the request without searching every session. |
 | `decision` | `PermissionDecision` | yes | The answer. |
-| `reason` | `string` | no | Why, for the user; shown with a rejection. |
+| `reason` | `string` or `null` | no | Why, for the user; shown with a rejection. |
 
 **Result**
 
@@ -437,10 +437,10 @@ Types used above:
 | `id` | `string` | yes | The folder's id. |
 | `name` | `string` | yes | The directory's name. |
 | `path` | `string` | yes | The directory's absolute path. |
-| `alias` | `string` | no | The display name the user gave it, when set. |
-| `gitBranch` | `string` | no | The git branch Codeg last saw checked out; use `git/head` for the current one. |
-| `parentId` | `string` | no | For a worktree folder, the folder of the repository it was created from. |
-| `defaultAgent` | `string` | no | The agent new conversations in it use by default, when set. |
+| `alias` | `string` or `null` | no | The display name the user gave it, when set. |
+| `gitBranch` | `string` or `null` | no | The git branch Codeg last saw checked out; use `git/head` for the current one. |
+| `parentId` | `string` or `null` | no | For a worktree folder, the folder of the repository it was created from. |
+| `defaultAgent` | `string` or `null` | no | The agent new conversations in it use by default, when set. |
 | `lastOpenedAt` | `integer` | yes | When it was last opened (Unix epoch milliseconds). |
 
 ### `folders/get` {#folders-get}
@@ -472,10 +472,10 @@ Reads one workspace folder.
 | `id` | `string` | yes | The folder's id. |
 | `name` | `string` | yes | The directory's name. |
 | `path` | `string` | yes | The directory's absolute path. |
-| `alias` | `string` | no | The display name the user gave it, when set. |
-| `gitBranch` | `string` | no | The git branch Codeg last saw checked out; use `git/head` for the current one. |
-| `parentId` | `string` | no | For a worktree folder, the folder of the repository it was created from. |
-| `defaultAgent` | `string` | no | The agent new conversations in it use by default, when set. |
+| `alias` | `string` or `null` | no | The display name the user gave it, when set. |
+| `gitBranch` | `string` or `null` | no | The git branch Codeg last saw checked out; use `git/head` for the current one. |
+| `parentId` | `string` or `null` | no | For a worktree folder, the folder of the repository it was created from. |
+| `defaultAgent` | `string` or `null` | no | The agent new conversations in it use by default, when set. |
 | `lastOpenedAt` | `integer` | yes | When it was last opened (Unix epoch milliseconds). |
 
 ## Git {#git-methods}
@@ -545,9 +545,9 @@ Reads a folder's git HEAD: the current branch, or the detached commit.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `isRepo` | `boolean` | yes | Whether the folder is a git work tree. |
-| `branch` | `string` | no | The checked-out branch (also right after `git init`, before the first commit); absent when detached or not a repository. |
+| `branch` | `string` or `null` | no | The checked-out branch (also right after `git init`, before the first commit); absent when detached or not a repository. |
 | `detached` | `boolean` | yes | Whether HEAD points at a commit rather than a branch. |
-| `shortSha` | `string` | no | The short hash of the detached commit, when there is one. |
+| `shortSha` | `string` or `null` | no | The short hash of the detached commit, when there is one. |
 
 ## Board tasks {#tasks-methods}
 
@@ -569,10 +569,10 @@ Lists board tasks, a page at a time.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `folderId` | `string` | no | Only the tasks of this workspace folder. |
+| `folderId` | `string` or `null` | no | Only the tasks of this workspace folder. |
 | `includeArchived` | `boolean` | no | Also list archived tasks (default: no). |
-| `limit` | `integer` | no | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | no | The `nextCursor` of the previous page; omit for the first page. |
+| `limit` | `integer` or `null` | no | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` or `null` | no | The `nextCursor` of the previous page; omit for the first page. |
 
 **Result**
 
@@ -581,7 +581,7 @@ Lists board tasks, a page at a time.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `tasks` | `Task[]` | yes | The tasks, in the board's order. |
-| `nextCursor` | `string` | no | Pass it as `cursor` for the next page; absent on the last page. |
+| `nextCursor` | `string` or `null` | no | Pass it as `cursor` for the next page; absent on the last page. |
 
 Types used above:
 
@@ -594,22 +594,22 @@ Types used above:
 | `title` | `string` | yes | Its title. |
 | `prompt` | `string` | yes | Its work order, as text. |
 | `status` | `TaskStatus` | yes | Where it stands. |
-| `agent` | `string` | no | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | no | The conversation of its current run. |
-| `worktreeFolderId` | `string` | no | The folder of its worktree, once created. |
-| `baseBranch` | `string` | no | The branch its worktree started from. |
-| `workBranch` | `string` | no | The branch its work is on. |
-| `failureReason` | `string` | no | Why it failed (status `failed`). |
-| `resultSummary` | `string` | no | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | no | Files changed by its work. |
-| `additions` | `integer` | no | Lines added by its work. |
-| `deletions` | `integer` | no | Lines removed by its work. |
-| `scheduledAt` | `integer` | no | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` or `null` | no | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` or `null` | no | The conversation of its current run. |
+| `worktreeFolderId` | `string` or `null` | no | The folder of its worktree, once created. |
+| `baseBranch` | `string` or `null` | no | The branch its worktree started from. |
+| `workBranch` | `string` or `null` | no | The branch its work is on. |
+| `failureReason` | `string` or `null` | no | Why it failed (status `failed`). |
+| `resultSummary` | `string` or `null` | no | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` or `null` | no | Files changed by its work. |
+| `additions` | `integer` or `null` | no | Lines added by its work. |
+| `deletions` | `integer` or `null` | no | Lines removed by its work. |
+| `scheduledAt` | `integer` or `null` | no | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | yes | Whether it is archived. |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | no | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | no | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
 
 ### `tasks/get` {#tasks-get}
 
@@ -642,22 +642,22 @@ Reads one board task.
 | `title` | `string` | yes | Its title. |
 | `prompt` | `string` | yes | Its work order, as text. |
 | `status` | `TaskStatus` | yes | Where it stands. |
-| `agent` | `string` | no | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | no | The conversation of its current run. |
-| `worktreeFolderId` | `string` | no | The folder of its worktree, once created. |
-| `baseBranch` | `string` | no | The branch its worktree started from. |
-| `workBranch` | `string` | no | The branch its work is on. |
-| `failureReason` | `string` | no | Why it failed (status `failed`). |
-| `resultSummary` | `string` | no | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | no | Files changed by its work. |
-| `additions` | `integer` | no | Lines added by its work. |
-| `deletions` | `integer` | no | Lines removed by its work. |
-| `scheduledAt` | `integer` | no | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` or `null` | no | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` or `null` | no | The conversation of its current run. |
+| `worktreeFolderId` | `string` or `null` | no | The folder of its worktree, once created. |
+| `baseBranch` | `string` or `null` | no | The branch its worktree started from. |
+| `workBranch` | `string` or `null` | no | The branch its work is on. |
+| `failureReason` | `string` or `null` | no | Why it failed (status `failed`). |
+| `resultSummary` | `string` or `null` | no | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` or `null` | no | Files changed by its work. |
+| `additions` | `integer` or `null` | no | Lines added by its work. |
+| `deletions` | `integer` or `null` | no | Lines removed by its work. |
+| `scheduledAt` | `integer` or `null` | no | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | yes | Whether it is archived. |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | no | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | no | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
 
 Types used above:
 
@@ -697,10 +697,10 @@ Creates a board task in the to-do column.
 | `folderId` | `string` | yes | The workspace folder (a git repository) the task works in. |
 | `title` | `string` | yes | Its title. |
 | `prompt` | `string` | yes | Its work order: the prompt the agent gets. |
-| `agent` | `string` | no | The agent to run it with; omitted = the folder's task settings. |
-| `model` | `string` | no | The model, as the agent names it; omitted = the default. |
-| `mode` | `string` | no | The agent mode; omitted = the default. |
-| `baseBranch` | `string` | no | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
+| `agent` | `string` or `null` | no | The agent to run it with; omitted = the folder's task settings. |
+| `model` | `string` or `null` | no | The model, as the agent names it; omitted = the default. |
+| `mode` | `string` or `null` | no | The agent mode; omitted = the default. |
+| `baseBranch` | `string` or `null` | no | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
 
 **Result**
 
@@ -713,22 +713,22 @@ Creates a board task in the to-do column.
 | `title` | `string` | yes | Its title. |
 | `prompt` | `string` | yes | Its work order, as text. |
 | `status` | `TaskStatus` | yes | Where it stands. |
-| `agent` | `string` | no | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | no | The conversation of its current run. |
-| `worktreeFolderId` | `string` | no | The folder of its worktree, once created. |
-| `baseBranch` | `string` | no | The branch its worktree started from. |
-| `workBranch` | `string` | no | The branch its work is on. |
-| `failureReason` | `string` | no | Why it failed (status `failed`). |
-| `resultSummary` | `string` | no | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | no | Files changed by its work. |
-| `additions` | `integer` | no | Lines added by its work. |
-| `deletions` | `integer` | no | Lines removed by its work. |
-| `scheduledAt` | `integer` | no | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` or `null` | no | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` or `null` | no | The conversation of its current run. |
+| `worktreeFolderId` | `string` or `null` | no | The folder of its worktree, once created. |
+| `baseBranch` | `string` or `null` | no | The branch its worktree started from. |
+| `workBranch` | `string` or `null` | no | The branch its work is on. |
+| `failureReason` | `string` or `null` | no | Why it failed (status `failed`). |
+| `resultSummary` | `string` or `null` | no | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` or `null` | no | Files changed by its work. |
+| `additions` | `integer` or `null` | no | Lines added by its work. |
+| `deletions` | `integer` or `null` | no | Lines removed by its work. |
+| `scheduledAt` | `integer` or `null` | no | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | yes | Whether it is archived. |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | no | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | no | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
 
 Types used above:
 
@@ -792,7 +792,7 @@ Cancels a queued or running task.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The task's id. |
-| `reason` | `string` | no | Why, shown on the task. |
+| `reason` | `string` or `null` | no | Why, shown on the task. |
 
 **Result**
 
@@ -865,16 +865,16 @@ Types used above:
 | `name` | `string` | yes | Its name. |
 | `enabled` | `boolean` | yes | Whether its schedule is active. |
 | `trigger` | `AutomationTrigger` | yes | How it is triggered. |
-| `cron` | `string` | no | Its cron expression (trigger `schedule`). |
+| `cron` | `string` or `null` | no | Its cron expression (trigger `schedule`). |
 | `timezone` | `string` | yes | The IANA time zone its cron expression is read in. |
-| `nextRunAt` | `integer` | no | When it runs next (Unix epoch milliseconds), when scheduled. |
+| `nextRunAt` | `integer` or `null` | no | When it runs next (Unix epoch milliseconds), when scheduled. |
 | `agent` | `string` | yes | The agent each run uses. |
-| `folderId` | `string` | no | The workspace folder each run works in. |
+| `folderId` | `string` or `null` | no | The workspace folder each run works in. |
 | `isolation` | `AutomationIsolation` | yes | Whether each run gets its own git worktree. |
-| `branch` | `string` | no | The branch runs start from, when set. |
-| `lastRunAt` | `integer` | no | When it last ran (Unix epoch milliseconds). |
-| `lastRunStatus` | `AutomationRunStatus` | no | How its last run ended, or `running`. |
-| `lastRunConversationId` | `string` | no | The conversation of its last run. |
+| `branch` | `string` or `null` | no | The branch runs start from, when set. |
+| `lastRunAt` | `integer` or `null` | no | When it last ran (Unix epoch milliseconds). |
+| `lastRunStatus` | `AutomationRunStatus` or `null` | no | How its last run ended, or `running`. |
+| `lastRunConversationId` | `string` or `null` | no | The conversation of its last run. |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 
@@ -899,13 +899,13 @@ Creates an automation that sends a prompt on a schedule or when run by hand.
 | `name` | `string` | yes | Its name. |
 | `prompt` | `string` | yes | The prompt each run sends. |
 | `agent` | `string` | yes | The agent each run uses. |
-| `folderId` | `string` | no | The workspace folder each run works in. |
-| `schedule` | `AutomationSchedule` | no | Run on this schedule; omitted = run only by hand. |
-| `isolation` | `AutomationIsolation` | no | Where runs work; omitted = `worktree`, a fresh git worktree per run (the folder must be a git repository; use `shared` otherwise). |
-| `branch` | `string` | no | The branch runs start from; omitted = the folder's current branch. |
-| `enabled` | `boolean` | no | Whether the schedule starts active; omitted = `true`. |
-| `model` | `string` | no | The model, as the agent names it; omitted = the default. |
-| `mode` | `string` | no | The agent mode; omitted = the default. |
+| `folderId` | `string` or `null` | no | The workspace folder each run works in. |
+| `schedule` | `AutomationSchedule` or `null` | no | Run on this schedule; omitted = run only by hand. |
+| `isolation` | `AutomationIsolation` or `null` | no | Where runs work; omitted = `worktree`, a fresh git worktree per run (the folder must be a git repository; use `shared` otherwise). |
+| `branch` | `string` or `null` | no | The branch runs start from; omitted = the folder's current branch. |
+| `enabled` | `boolean` or `null` | no | Whether the schedule starts active; omitted = `true`. |
+| `model` | `string` or `null` | no | The model, as the agent names it; omitted = the default. |
+| `mode` | `string` or `null` | no | The agent mode; omitted = the default. |
 
 **Result**
 
@@ -917,16 +917,16 @@ Creates an automation that sends a prompt on a schedule or when run by hand.
 | `name` | `string` | yes | Its name. |
 | `enabled` | `boolean` | yes | Whether its schedule is active. |
 | `trigger` | `AutomationTrigger` | yes | How it is triggered. |
-| `cron` | `string` | no | Its cron expression (trigger `schedule`). |
+| `cron` | `string` or `null` | no | Its cron expression (trigger `schedule`). |
 | `timezone` | `string` | yes | The IANA time zone its cron expression is read in. |
-| `nextRunAt` | `integer` | no | When it runs next (Unix epoch milliseconds), when scheduled. |
+| `nextRunAt` | `integer` or `null` | no | When it runs next (Unix epoch milliseconds), when scheduled. |
 | `agent` | `string` | yes | The agent each run uses. |
-| `folderId` | `string` | no | The workspace folder each run works in. |
+| `folderId` | `string` or `null` | no | The workspace folder each run works in. |
 | `isolation` | `AutomationIsolation` | yes | Whether each run gets its own git worktree. |
-| `branch` | `string` | no | The branch runs start from, when set. |
-| `lastRunAt` | `integer` | no | When it last ran (Unix epoch milliseconds). |
-| `lastRunStatus` | `AutomationRunStatus` | no | How its last run ended, or `running`. |
-| `lastRunConversationId` | `string` | no | The conversation of its last run. |
+| `branch` | `string` or `null` | no | The branch runs start from, when set. |
+| `lastRunAt` | `integer` or `null` | no | When it last ran (Unix epoch milliseconds). |
+| `lastRunStatus` | `AutomationRunStatus` or `null` | no | How its last run ended, or `running`. |
+| `lastRunConversationId` | `string` or `null` | no | The conversation of its last run. |
 | `createdAt` | `integer` | yes | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 
@@ -937,7 +937,7 @@ Types used above:
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cron` | `string` | yes | A five-field cron expression, e.g. `0 9 * * 1-5`. |
-| `timezone` | `string` | no | The IANA time zone it is read in; omitted = the backend's. |
+| `timezone` | `string` or `null` | no | The IANA time zone it is read in; omitted = the backend's. |
 
 `AutomationIsolation` — Where an automation runs (templates and the `automations/*` host API).
 
@@ -1013,7 +1013,7 @@ Shows a desktop notification (a toast on a server backend).
 | --- | --- | --- | --- |
 | `title` | `string` | yes | The title, at most 200 characters. |
 | `body` | `string` | yes | The body, at most 4000 characters. |
-| `open` | `NotifyTarget` | no | What clicking it opens, where the platform reports clicks. |
+| `open` | `NotifyTarget` or `null` | no | What clicking it opens, where the platform reports clicks. |
 
 **Result**
 
@@ -1075,9 +1075,9 @@ Shows a toast in the Codeg windows.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `message` | `string` | yes | The message, at most 4000 characters. |
-| `title` | `string` | no | A title above it, at most 200 characters. |
-| `tone` | `ToastTone` | no | Its tone; omitted = `info`. |
-| `open` | `NotifyTarget` | no | What its action button opens. |
+| `title` | `string` or `null` | no | A title above it, at most 200 characters. |
+| `tone` | `ToastTone` or `null` | no | Its tone; omitted = `info`. |
+| `open` | `NotifyTarget` or `null` | no | What its action button opens. |
 
 **Result**
 
@@ -1148,7 +1148,7 @@ Sends a message to one of the user's configured IM channels.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `text` | `string` | yes | The message, at most 4000 characters. |
-| `channelId` | `string` | no | The channel to send to; omitted = every channel the user enabled. |
+| `channelId` | `string` or `null` | no | The channel to send to; omitted = every channel the user enabled. |
 
 **Result**
 
@@ -1177,8 +1177,8 @@ Opens one of the extension's panels in the Codeg windows.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `panel` | `string` | yes | The panel's `id` in the manifest. |
-| `placement` | `PanelPlacement` | no | Where to open it (one of its placements); omitted = its first one. |
-| `folderId` | `string` | no | For the `workspace` placement: the folder whose side panel shows it; omitted = the folder the window shows. |
+| `placement` | `PanelPlacement` or `null` | no | Where to open it (one of its placements); omitted = its first one. |
+| `folderId` | `string` or `null` | no | For the `workspace` placement: the folder whose side panel shows it; omitted = the folder the window shows. |
 
 **Result**
 
@@ -1214,8 +1214,8 @@ Replaces a declarative panel's spec and/or writes into its state.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `panel` | `string` | yes | The panel's `id` in the manifest (a `declarative` panel). |
-| `spec` | `PanelSpec` | no | A whole new json-render spec, at most 256 KB. |
-| `state` | `PanelStatePatch` | no | Writes into the panel's state. |
+| `spec` | `PanelSpec` or `null` | no | A whole new json-render spec, at most 256 KB. |
+| `state` | `PanelStatePatch` or `null` | no | Writes into the panel's state. |
 
 **Result**
 
@@ -1229,7 +1229,7 @@ Types used above:
 | --- | --- | --- | --- |
 | `root` | `string` | yes | The key of the root element. |
 | `elements` | `object` | yes | The elements by key: `{type, props, children?, slots?, visible?, on?, repeat?, watch?}` as json-render defines them. |
-| `state` | `object` | no | The initial state the elements read and write. |
+| `state` | `object` or `null` | no | The initial state the elements read and write. |
 
 `PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key.
 
@@ -1253,10 +1253,10 @@ Sets one of the extension's status bar items.
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The item's `id` in the manifest. |
 | `text` | `string` | no | The text, at most 64 characters. |
-| `icon` | `string` | no | A Lucide icon name shown before the text, e.g. `bug`. |
-| `tone` | `StatusBarTone` | no | The color; omitted = `neutral`. |
-| `tooltip` | `string` | no | Shown on hover, at most 512 characters. |
-| `command` | `CommandRef` | no | The extension command a click runs. |
+| `icon` | `string` or `null` | no | A Lucide icon name shown before the text, e.g. `bug`. |
+| `tone` | `StatusBarTone` or `null` | no | The color; omitted = `neutral`. |
+| `tooltip` | `string` or `null` | no | Shown on hover, at most 512 characters. |
+| `command` | `CommandRef` or `null` | no | The extension command a click runs. |
 | `hidden` | `boolean` | no | Hide the item (until the next update). |
 
 **Result**
@@ -1301,8 +1301,8 @@ Sets the count badge of the extension's sidebar navigation entry.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `panel` | `string` | yes | The panel's `id` in the manifest. |
-| `count` | `integer` | no | The count; `0` or omitted hides the badge. |
-| `tone` | `NavBadgeTone` | no | The color; omitted = `attention`. |
+| `count` | `integer` or `null` | no | The count; `0` or omitted hides the badge. |
+| `tone` | `NavBadgeTone` or `null` | no | The color; omitted = `attention`. |
 
 **Result**
 
@@ -1421,7 +1421,7 @@ Lists the keys of the extension's key-value storage.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `prefix` | `string` | no | Only keys starting with this prefix. |
+| `prefix` | `string` or `null` | no | Only keys starting with this prefix. |
 
 **Result**
 
@@ -1451,7 +1451,7 @@ Reads the extension's settings, as the user set them in its settings form.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `keys` | `SettingKey[]` | no | Only these keys; omitted = every setting. |
+| `keys` | `SettingKey[]` or `null` | no | Only these keys; omitted = every setting. |
 
 **Result**
 
@@ -1495,7 +1495,7 @@ Reads a secret from the extension's secret store.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | no | The secret, when one is stored under the key. |
+| `value` | `string` or `null` | no | The secret, when one is stored under the key. |
 
 Types used above:
 
@@ -1610,8 +1610,8 @@ Types used above:
 | `name` | `string` | yes | Its display name. |
 | `available` | `boolean` | yes | Whether it is installed and can be started now. |
 | `enabled` | `boolean` | yes | Whether the user has it enabled. |
-| `version` | `string` | no | The installed version, when known. |
-| `extension` | `InstanceId` | no | For an agent an extension provides, that extension. |
+| `version` | `string` or `null` | no | The installed version, when known. |
+| `extension` | `InstanceId` or `null` | no | For an agent an extension provides, that extension. |
 | `models` | `AgentModel[]` | yes | The models Codeg knows the agent offers (from its sessions so far); empty when it has not seen any yet. |
 
 ## Usage {#usage-methods}
@@ -1635,8 +1635,8 @@ Sums the token usage recorded in a time range.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `range` | `UsageRange` | yes | The time range; `{}` = everything recorded. |
-| `folderId` | `string` | no | Only this workspace folder (and the worktree folders created under it). |
-| `agent` | `string` | no | Only this agent. |
+| `folderId` | `string` or `null` | no | Only this workspace folder (and the worktree folders created under it). |
+| `agent` | `string` or `null` | no | Only this agent. |
 
 **Result**
 
@@ -1656,8 +1656,8 @@ Types used above:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `start` | `integer` | no | Start, inclusive (Unix epoch milliseconds); omitted = from the first recorded turn. |
-| `end` | `integer` | no | End, exclusive (Unix epoch milliseconds); omitted = up to now. |
+| `start` | `integer` or `null` | no | Start, inclusive (Unix epoch milliseconds); omitted = from the first recorded turn. |
+| `end` | `integer` or `null` | no | End, exclusive (Unix epoch milliseconds); omitted = up to now. |
 
 `UsageTotals` — Token totals.
 

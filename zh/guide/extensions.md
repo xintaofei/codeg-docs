@@ -49,7 +49,7 @@ Codeg 已经有好几种方式给智能体加装备。扩展是其中改变 **Co
 - **给智能体的工具**——把进程里的方法提供给每个会话的智能体，以及包里的 **MCP 服务器**。
 - **智能体**——用 [ACP 注册表的格式](/zh/guide/custom-agents#the-distribution-json)声明，像自定义智能体一样启动。
 
-一切都在后端运行——桌面应用或 `codeg-server`——所以浏览器、远程工作区窗口和桌面看到的是同一套扩展。作者用 SDK `@codeg/extension` 写扩展；清单、协议和宿主 API 见[扩展参考](/zh/reference/extensions/)。
+除了 iframe 面板自己的脚本，一切都在后端运行——桌面应用或 `codeg-server`——所以浏览器、远程工作区窗口和桌面看到的是同一套扩展；iframe 面板在显示它的那个窗口里绘制，脚本也在那里运行。作者用 SDK `@codeg/extension` 写扩展；清单、协议和宿主 API 见[扩展参考](/zh/reference/extensions/)。
 
 ## 打开扩展 {#turn-extensions-on}
 
@@ -73,11 +73,11 @@ Codeg 已经有好几种方式给智能体加装备。扩展是其中改变 **Co
 | **压缩包 URL** | `https://…/x.zip` 或 `.tgz`——`http` 也可以——末尾可带 `#sha256=…` | 给出的 SHA-256；没给就以这次下载算出的哈希为准，之后钉死 | 不检查 |
 | **索引** | 先在[扩展来源](#extension-sources)里添加索引，再在**发现**里选它的条目 | 跟随条目指向的来源；压缩包条目可以带 `sha256` | 索引列出更新的版本时提示 |
 
-没写 ref 的 GitHub 地址：最新 Release 里有名为 `codeg-extension.zip` 的资产就用它——需要构建的扩展就这样发布——否则用默认分支的最新提交。本机目录会被**复制**：之后改目录里的文件，不影响已经装好的那份。想边改边用，请改为[本地开发加载](#develop-locally)。
+既没写 ref 也没写子目录的 GitHub 地址：最新 Release 里有名为 `codeg-extension.zip` 的资产就用它——需要构建的扩展就这样发布——否则用默认分支的最新提交；写了子目录但没写 ref 的，用默认分支上的那个目录。本机目录会被**复制**：之后改目录里的文件，不影响已经装好的那份。想边改边用，请改为[本地开发加载](#develop-locally)。
 
 然后点**预览**。Codeg 在后端下载并解包——走 Codeg 的[网络代理](/zh/reference/settings/system#network-proxy)，不设允许访问的主机名单——校验清单，然后展示它是什么：贡献、它要求的权限、来源，以及是否会运行代码。**安装**装的就是这同一份字节，不会重新下载。如果这期间来源变了——tag 或分支指向了别处、索引条目变了——就什么都不装，请你重新预览。
 
-在没有界面的机器上，`codeg-cli extension install <来源>` 做同样的事，在终端里确认授权（或者加 `--yes`）；配套的还有 `update`、`list` 和 `uninstall`。见[扩展参考](/zh/reference/extensions/#the-command-line)。
+在没有界面的机器上，`codeg-cli extension install <来源>` 做同样的事，在终端里确认授权（或者加 `--yes`）；配套的还有 `update`、`list` 和 `uninstall`。它们要在 Codeg 运行的那台机器上执行，并打开[命令行访问](/zh/reference/settings/system#command-line-access)——见[扩展参考](/zh/reference/extensions/#the-command-line)。
 
 一个后端上**每个扩展 id 只装一份**。从另一个来源安装已有的 id，就是**替换来源**：弹窗会写出现在的来源和新来源，扩展的数据和设置保留。
 
@@ -108,7 +108,7 @@ Codeg 只在你授予的 capability 范围内响应扩展的调用，也只运�
 
 **扩展**分区把你装的东西分成**官方扩展中心**、**自行安装**和**本地开发**三组。
 
-**官方扩展中心**属于 SRN。会运行代码的扩展，要等维护者**批准了这一个修订**才能安装，和会自动运行代码的插件是同一道门槛，这一行会显示**已批准**。之后 SRN 也可以撤回背书：条目被下架、修订被撤回、批准被撤回，或者发了公告，Codeg 会在下一次更新检查时停用这个扩展——*官方已下架*、*官方已撤回批准*、*官方已暂停此修订（公告 …）*等等——文件保留。
+**官方扩展中心**属于 SRN。会运行代码的扩展，要等维护者**批准了这一个修订**才能安装，和会自动运行代码的插件是同一道门槛，这一行会显示**已批准**。之后 SRN 也可以撤回背书：条目被下架、修订被撤回、批准被撤回，或者公告要求停用或移除已安装的这个修订，Codeg 会在下一次更新检查时停用这个扩展——*官方已下架*、*官方已撤回批准*、*官方已暂停此修订（公告 …）*等等——文件保留。
 
 **自行安装**包括其余所有来源：npm、GitHub、本机目录、链接、索引。Codeg 不在它们前面设任何审核或门槛；这一行会写明来源，并标**未经官方审核**——*来自 npm*、*来自 GitHub*、*来自本机目录*、*来自链接*、*来自索引 …*。这只是一个标注，不是限制。SRN 的公告和暂停从不作用于它们：来源由你负责，扩展可以一键停用。
 
@@ -136,7 +136,7 @@ Codeg 只提醒更新，从不自己安装。检查的频率和驾驭工程的�
 | **替换来源…** | 从另一个来源安装，数据保留 |
 | **卸载…** | 删除它的文件、数据、设置和设置里的密钥 |
 
-**设置。**文本、数字、整数、开关和选项、多行文本，以及**密钥**：密钥只显示*已设置*或*未设置*，值会安全保存，之后不再显示。**恢复默认**把所有字段恢复原样。**自动应答权限**默认打开，由 Codeg 提供而不是扩展提供，它决定扩展对智能体权限请求的应答是否生效：关掉后，它的钩子和调用一律不生效，请求照常交给你。
+**设置。**文本、数字、整数、开关和选项、多行文本，以及**密钥**：密钥只显示*已设置*或*未设置*，值会安全保存，之后不再显示。**恢复默认**把密钥以外的所有字段恢复原样；密钥要用它自己的**清除**来清掉。**自动应答权限**默认打开，由 Codeg 提供而不是扩展提供，它决定扩展对智能体权限请求的应答是否生效：关掉后，它的钩子和调用一律不生效，请求照常交给你。
 
 **日志。**内存里保留最近 500 行（256 KB）。每一行也会写进 Codeg 自己的[运行日志](/zh/reference/settings/logs)，target 是 `codeg_lib::extensions::ext`，扩展 id 在 `ext_id` 字段里。
 
@@ -165,14 +165,14 @@ Codeg 只提醒更新，从不自己安装。检查的频率和驾驭工程的�
       "versions": [
         { "version": "1.2.0", "source": { "npm": "@acme/linear-board@1.2.0" } },
         { "version": "1.1.0", "source": { "github": "acme/linear-board#v1.1.0" } },
-        { "version": "1.0.0", "source": { "archive": "https://example.com/linear-board-1.0.0.zip", "sha256": "<64 hex digits>" } }
+        { "version": "1.0.0", "source": { "archive": "https://example.com/linear-board-1.0.0.zip" } }
       ]
     }
   ]
 }
 ```
 
-每个版本的 `source` 恰好是 `npm`、`github`、`archive` 三者之一。它指向的包必须和条目的 `id`、`version` 一致，否则按索引写错拒绝安装。
+每个版本的 `source` 恰好是 `npm`、`github`、`archive` 三者之一；`archive` 来源可以另加 `sha256`，即压缩包文件的 SHA-256（64 位小写十六进制）。任何一个来源写错，整份索引都读不出来。来源指向的包必须和条目的 `id`、`version` 一致，否则按索引写错拒绝安装。
 
 ## 本地开发 {#develop-locally}
 
@@ -182,7 +182,7 @@ Codeg 只提醒更新，从不自己安装。检查的频率和驾驭工程的�
 - 它以 **`dev:<id>`** 运行，数据和密钥单独存放，和已安装的同 id 那份互不共用。文件夹链接期间，已安装的那份暂停（*已暂停 · 本地开发链接中*），解除链接后恢复。
 - 链接不检查更新，Codeg 重启后不保留，也不进备份。它在**本地开发**分组里，标 **dev**。
 
-`codeg-cli extension dev` 会一直跟随扩展的日志，直到你按 Ctrl-C，同时解除链接。它连接正在运行的 Codeg 的方式和 [`codeg-cli`](/zh/guide/command-line#choose-which-codeg-to-use) 的其他命令相同。新建扩展、构建和打包见[扩展参考](/zh/reference/extensions/#start-an-extension)。
+`codeg-cli extension dev` 会一直跟随扩展的日志，直到你按 Ctrl-C，同时解除链接。它在 Codeg 运行的那台机器上执行，经本机通道连接——不能用 [`--url` 或 `CODEG_URL`](/zh/guide/command-line#choose-which-codeg-to-use)——所以要打开[命令行访问](/zh/reference/settings/system#command-line-access)。新建扩展、构建和打包见[扩展参考](/zh/reference/extensions/#start-an-extension)。
 
 ## 数据、密钥和备份 {#data-secrets-and-backups}
 
@@ -198,7 +198,7 @@ extensions/records.json                  what is installed, from where, and what
 - **数据目录**归扩展自己用，它的进程会被告知路径。更新时保留，卸载时删除。
 - **存储的值**（`storage/*`）放在 Codeg 的数据库里：单个值最多 256 KB，每个扩展合计最多 5 MB。
 - **密钥**——扩展用 `secrets/*` 存的，以及设置里的密钥字段——在桌面上存进系统密钥环（服务名 `codeg-ext` 和 `codeg-ext-settings`）。服务器上没有密钥环，就存进扩展数据目录里的 `secrets.json` 和 `settings-secrets.json`，只有运行 Codeg 的账户能读。
-- **备份**包含已安装的扩展和它们的数据目录，索引列表和 npm registry 则在数据库里。和 Codeg 其他存在密钥环里的密钥一样，桌面备份带不走扩展的密钥；服务器上的密钥文件会进归档，这正是备份[口令](/zh/reference/privacy#backups)的用处。恢复之后，Codeg 会先重新核对每个扩展的文件和同意指纹——官方渠道的还要再问一次 SRN——然后才运行它们。本地开发链接不进备份。
+- **备份**包含已安装的扩展和它们的数据目录，索引列表和 npm registry 则在数据库里。和 Codeg 其他存在密钥环里的密钥一样，桌面备份带不走扩展的密钥；服务器上的密钥文件会进归档，只有设置了备份[口令](/zh/reference/privacy#backups)，归档才是加密的。恢复之后，Codeg 会先重新核对每个扩展的文件和同意指纹——官方渠道的还要再问一次 SRN——然后才运行它们。本地开发链接不进备份。
 
 ## 已知限制 {#known-limitations}
 

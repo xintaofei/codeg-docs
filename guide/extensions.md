@@ -49,7 +49,7 @@ What an extension can contribute:
 - **Tools for agents** — methods of its process offered to every session's agent, and **MCP servers** in its package.
 - **Agents** — declared in the [ACP registry's format](/guide/custom-agents#the-distribution-json), started like a custom agent.
 
-Everything runs on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
+Everything but an iframe panel's own script runs on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions; an iframe panel is drawn, and its script runs, in the window that shows it. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
 
 ## Turn extensions on {#turn-extensions-on}
 
@@ -73,11 +73,11 @@ In the **Extensions** section, **Install extension → Install from a source…*
 | **An archive URL** | `https://…/x.zip` or `.tgz` — `http` works too — optionally ending in `#sha256=…` | The given SHA-256, or else the hash of this download, pinned from now on | Never checked |
 | **An index** | Choose its entry in **Discover**, after adding the index under [Extension sources](#extension-sources) | Whatever the entry points to; an archive entry can carry a `sha256` | Offered when the index lists a newer version |
 
-A GitHub address without a ref uses a `codeg-extension.zip` attached to the latest release if there is one — the way to ship an extension that has to be built — and the default branch's latest commit otherwise. A folder is **copied**: later edits to it don't touch what you installed. To run a folder as you edit it, [load it for development](#develop-locally) instead.
+A GitHub address with neither a ref nor a subfolder uses a `codeg-extension.zip` attached to the latest release if there is one — the way to ship an extension that has to be built — and the default branch's latest commit otherwise; with a subfolder and no ref, it uses that folder on the default branch. A folder is **copied**: later edits to it don't touch what you installed. To run a folder as you edit it, [load it for development](#develop-locally) instead.
 
 Then **Preview**. Codeg downloads and unpacks the package on the backend — through Codeg's [network proxy](/reference/settings/system#network-proxy), with no list of allowed hosts — checks its manifest, and shows what it is: its contributions, the permissions it asks for, where it comes from and whether it runs code. **Install** installs exactly those bytes; nothing is downloaded again. If the source moved in between — a tag or branch that now points elsewhere, an index entry that changed — nothing is installed and you're asked to preview again.
 
-On a machine without a window, `codeg-cli extension install <source>` does the same, asking for consent in the terminal (or `--yes`); `update`, `list` and `uninstall` go with it. See [the extensions reference](/reference/extensions/#the-command-line).
+On a machine without a window, `codeg-cli extension install <source>` does the same, asking for consent in the terminal (or `--yes`); `update`, `list` and `uninstall` go with it. They run on the machine Codeg runs on, with [Command-line access](/reference/settings/system#command-line-access) on — see [the extensions reference](/reference/extensions/#the-command-line).
 
 One backend holds **one copy of each extension id**. Installing an id you already have from another source is a **source replacement**: the dialog shows the current source and the new one, and the extension keeps its data and settings.
 
@@ -108,7 +108,7 @@ Codeg only answers an extension's calls within the capabilities you granted, and
 
 The **Extensions** section groups what you have into **Official extension center**, **Self-installed** and **Local development**.
 
-**The official extension center** is SRN's. An extension that runs code is installable only once a maintainer has **approved that exact revision**, the same bar plugins that run code must clear, and the row says **Approved**. SRN can later pull its support: when the listing is removed, the revision withdrawn, the approval withdrawn, or an advisory issued, Codeg turns the extension off at its next update check — *Removed from the official center*, *The official center withdrew its approval*, *Paused by the official center (advisory …)* and so on — and keeps its files.
+**The official extension center** is SRN's. An extension that runs code is installable only once a maintainer has **approved that exact revision**, the same bar plugins that run code must clear, and the row says **Approved**. SRN can later pull its support: when the listing is removed, the revision withdrawn, the approval withdrawn, or an advisory asks to disable or remove the installed revision, Codeg turns the extension off at its next update check — *Removed from the official center*, *The official center withdrew its approval*, *Paused by the official center (advisory …)* and so on — and keeps its files.
 
 **Self-installed** covers everything else: npm, GitHub, a folder, a link, an index. Codeg puts no review or gate in front of them; the row says where it came from and **Not officially reviewed** — *From npm*, *From GitHub*, *From a local folder*, *From a link*, *From index …*. That's a label, not a restriction. SRN's advisories and suspensions never apply to them: you vouch for the source, and you can turn an extension off with one click.
 
@@ -136,7 +136,7 @@ Each row of the **Extensions** section shows the extension's source and version,
 | **Replace source…** | Installs it from another source, keeping its data |
 | **Uninstall…** | Deletes its files, its data, its settings and its setting secrets |
 
-**Settings.** Text, numbers, whole numbers, switches and choices, multi-line text, and **secrets**: a secret shows only *Set* or *Not set*, and its value is stored securely and never shown again. **Restore defaults** puts every field back. **Answer permissions automatically**, on by default and provided by Codeg rather than the extension, decides whether the extension's answers to agents' permission requests take effect at all: off, its hook and its calls are ignored and requests come to you as usual.
+**Settings.** Text, numbers, whole numbers, switches and choices, multi-line text, and **secrets**: a secret shows only *Set* or *Not set*, and its value is stored securely and never shown again. **Restore defaults** puts every field except the secrets back; a secret is cleared with its own **Clear**. **Answer permissions automatically**, on by default and provided by Codeg rather than the extension, decides whether the extension's answers to agents' permission requests take effect at all: off, its hook and its calls are ignored and requests come to you as usual.
 
 **Logs.** The latest 500 lines (256 KB) are kept in memory. Every line also goes to Codeg's own [runtime log](/reference/settings/logs), under the target `codeg_lib::extensions::ext` with the extension's id in an `ext_id` field.
 
@@ -165,14 +165,14 @@ An index is a JSON file you can host anywhere:
       "versions": [
         { "version": "1.2.0", "source": { "npm": "@acme/linear-board@1.2.0" } },
         { "version": "1.1.0", "source": { "github": "acme/linear-board#v1.1.0" } },
-        { "version": "1.0.0", "source": { "archive": "https://example.com/linear-board-1.0.0.zip", "sha256": "<64 hex digits>" } }
+        { "version": "1.0.0", "source": { "archive": "https://example.com/linear-board-1.0.0.zip" } }
       ]
     }
   ]
 }
 ```
 
-Each version's `source` is exactly one of `npm`, `github` and `archive`. The package it points to must have the entry's `id` and `version`, or the install is refused as a mistake in the index.
+Each version's `source` is exactly one of `npm`, `github` and `archive`; an `archive` source may add `sha256`, the SHA-256 of the archive file (64 lowercase hex digits). An invalid source makes the whole index unreadable. The package a source points to must have the entry's `id` and `version`, or the install is refused as a mistake in the index.
 
 ## Develop locally {#develop-locally}
 
@@ -182,7 +182,7 @@ Each version's `source` is exactly one of `npm`, `github` and `archive`. The pac
 - It runs as **`dev:<id>`**, with its own data and secrets, separate from an installed copy of the same id. While the folder is linked, the installed copy is paused (*Paused · a development link runs instead*); unlinking resumes it.
 - A link isn't checked for updates, isn't kept across a restart of Codeg, and isn't backed up. Its row is under **Local development**, marked **dev**.
 
-`codeg-cli extension dev` follows the extension's log until you press Ctrl-C, which unlinks the folder. It talks to the running Codeg the way the rest of [`codeg-cli`](/guide/command-line#choose-which-codeg-to-use) does. Starting a new extension, building it and packing it are covered in [the extensions reference](/reference/extensions/#start-an-extension).
+`codeg-cli extension dev` follows the extension's log until you press Ctrl-C, which unlinks the folder. It runs on the machine Codeg runs on and talks to it over the local channel — not with [`--url` or `CODEG_URL`](/guide/command-line#choose-which-codeg-to-use) — so it needs [Command-line access](/reference/settings/system#command-line-access) on. Starting a new extension, building it and packing it are covered in [the extensions reference](/reference/extensions/#start-an-extension).
 
 ## Data, secrets and backups {#data-secrets-and-backups}
 
@@ -198,7 +198,7 @@ extensions/records.json                  what is installed, from where, and what
 - **Its data directory** is the extension's to use; its process is told where it is. It survives updates and is deleted on uninstall.
 - **Stored values** (`storage/*`) live in Codeg's database: up to 256 KB per value and 5 MB per extension.
 - **Secrets** — the ones it keeps with `secrets/*`, and the secret fields of its settings — go to the OS keyring on the desktop (services `codeg-ext` and `codeg-ext-settings`). On a server, where there's no keyring, they go to `secrets.json` and `settings-secrets.json` in the extension's data directory, readable only by the account Codeg runs as.
-- **Backups** include the installed extensions and their data directories, and the database holds the index list and npm registry. As with Codeg's other keyring secrets, a desktop backup can't include an extension's secrets; a server's secret files travel inside the archive, which is what the backup [passphrase](/reference/privacy#backups) is for. After a restore, Codeg checks every extension's files and consent again — and asks SRN again about official ones — before running any of them. Development links aren't backed up.
+- **Backups** include the installed extensions and their data directories, and the database holds the index list and npm registry. As with Codeg's other keyring secrets, a desktop backup can't include an extension's secrets; a server's secret files travel inside the archive, which is encrypted only if you set a backup [passphrase](/reference/privacy#backups). After a restore, Codeg checks every extension's files and consent again — and asks SRN again about official ones — before running any of them. Development links aren't backed up.
 
 ## Known limitations {#known-limitations}
 

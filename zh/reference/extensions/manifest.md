@@ -49,17 +49,17 @@ README.md
 | `contributes` | object | 否 | 它给 Codeg 加什么。见 [`contributes`](#contributes)。 |
 | `recommends` | object[] | 否 | 安装后推荐的其他 Harness 条目，写成 `{ "ref": "<publisher>/<name>" }`。从不自动安装。 |
 
-**id** 由两段组成，每段是小写字母、数字和连字符，中间用一个点连接；两段都不能以连字符开头或结尾，publisher 段不能含点。已安装扩展的一切都以它为键：数据目录、密钥、面板（`ext:<id>:<panel>`）、智能体和工具。一个后端上每个 id 只装一份；[本地开发链接](/zh/guide/extensions#develop-locally)的文件夹以 `dev:<id>` 运行，和它分开。在官方中心，publisher 必须是条目所有者已认领的名字，首次导入后 id 不能再改；自行安装的扩展，id 由作者自定。
+**id** 由两段组成，每段是小写字母、数字和连字符，中间用一个点连接，总长不超过 64 个字符；两段都不能以连字符开头或结尾，publisher 段不能含点。已安装扩展的一切都以它为键：数据目录、密钥、面板（`ext:<id>:<panel>`）、智能体和工具。一个后端上每个 id 只装一份；[本地开发链接](/zh/guide/extensions#develop-locally)的文件夹以 `dev:<id>` 运行，和它分开。在官方中心，publisher 必须是条目所有者已认领的名字，首次导入后 id 不能再改；自行安装的扩展，id 由作者自定。
 
 ### 多语言文案 {#localized-text}
 
-所有给人看的文字，都写成按语言区分的字符串对象：
+类型为*多语言文案*的字段，写成按语言区分的字符串对象：
 
 ```json
 { "en": "Board", "zh-CN": "看板" }
 ```
 
-键是 Codeg 的界面语言：`en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`de`、`fr`、`pt`、`ar`。Codeg 显示当前语言的文案，没有就用 `en`，`en` 也没有就取第一项。其他键可以写，但会给出警告。
+键是 Codeg 的界面语言：`en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`de`、`fr`、`pt`、`ar`。Codeg 显示当前语言的文案，没有就用 `en`，`en` 也没有就取第一项。其他格式合法的语言标签可以写，但会给出警告；格式不对或重复的是错误。类型是普通 `string` 的字段，例如快捷消息的 `content`、智能体的 `name`，不是多语言文案。
 
 ### `runtime` {#runtime}
 
@@ -72,7 +72,7 @@ README.md
 
 ## `contributes` {#contributes}
 
-每个键都是可选的；Codeg 不认识的键会让它拒装这个包，并提示需要更新的 Codeg。每项贡献都有一个在同类里唯一的 `id`：以字母或数字开头，之后最多 63 个字母、数字、`.`、`_` 或 `-`。
+每个键都是可选的；Codeg 不认识的键会让它拒装这个包，并提示需要更新的 Codeg。除了 `settings`、`hooks` 和 `events`，每一类都是贡献的列表，每项有一个在同类里唯一的 `id`：以字母或数字开头，之后最多 63 个字母、数字、`.`、`_` 或 `-`。
 
 ### `settings` {#contributes-settings}
 
@@ -113,7 +113,7 @@ README.md
 | `id` | string | 是 | 工具 id，在本扩展内唯一。 |
 | `description` | 多语言文案 | 是 | 工具做什么，写给模型看。 |
 | `input` | JSON Schema | 是 | 输入的 schema：对象 schema（`"type": "object"`）。 |
-| `output` | JSON Schema | 否 | 结构化输出的 schema：对象 schema。 |
+| `output` | JSON Schema | 否 | 结构化输出的 schema：对象 schema。声明了它的工具，必须返回符合它的对象。 |
 
 Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——提供这些工具，并把每次调用作为 [`tool/call`](/zh/reference/extensions/protocol#requests-from-codeg) 交给进程。智能体看到的工具名是 `ext_<name>__<id>`，其中 `<name>` 是扩展 id 里 publisher 之后的部分，`A-Z a-z 0-9 _ -` 以外的字符换成 `_`。超过 48 个字符的名字会被截短并加上哈希后缀；同一个会话里两个工具名字撞了，两个都加上 `_<6 位十六进制>` 后缀。工具的 id、描述和 schema 都算进用户同意的范围。工具列表在会话启动时就定了：新加的工具只有新会话才拿得到。
 
@@ -139,10 +139,10 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | `placements` | string[] | 是 | 可以出现在哪里：`workspace`（工作区右侧面板的一个标签页）、`page`（全页），或者两者都要。 |
 | `nav` | object | 否 | 侧边栏导航块里打开全页的一行：`{}`，或者 `{ "badge": true }` 让进程在这一行上显示计数。需要 `page` 位置。 |
 | `ui` | string | 是 | `declarative`（json-render spec）或 `frame`（沙箱 iframe）。 |
-| `entry` | string | 否 | 面板的文件：`declarative` 用 `.json` spec；`frame` 用 `ui/` 下一个自包含的 `.html` 文件。 |
+| `entry` | string | `frame` 必填 | 面板的文件：`declarative` 用 `.json` spec（可选）；`frame` 用 `ui/` 下一个自包含的 `.html` 文件（必填）。 |
 
 - **声明式面板**按 json-render spec 画出来——`{ "root": …, "elements": { … }, "state": { … } }`，最大 256 KB——spec 来自 `entry`，或者由进程用 [`ui/panelPost`](/zh/reference/extensions/host-api#ui-panelpost) 推送；`ui/panelPost` 也能写入面板的状态（最大 1 MB）。没有 `entry` 的面板需要 `runtime`。它的动作有 `codeg.request`——由进程经 [`panel/request`](/zh/reference/extensions/protocol#requests-from-codeg) 应答——以及 Codeg 自己执行的动作：`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`（只填进输入框，不发送）、`codeg.openUrl`（用系统浏览器打开）和 `codeg.copy`。
-- **iframe 面板**（`frame`）是一个自包含的 HTML 文件——脚本、样式、图片和字体都内联——显示在沙箱 iframe 里。它通过 `@codeg/extension/frame` 和 Codeg 通信：`request(name, input)` 交给进程处理，[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，和进程的调用经过同样的检查。见[安全说明](/zh/reference/extensions/#security-notes)。
+- **iframe 面板**（`frame`）是一个自包含的 HTML 文件——脚本、样式、图片和字体都内联——显示在沙箱 iframe 里。它通过 `@codeg/extension/frame` 和 Codeg 通信：`request(name, input)` 交给进程处理——所以需要 `runtime`，不过没有 `runtime` 的面板照样能显示——[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，和进程的调用经过同样的检查。见[安全说明](/zh/reference/extensions/#security-notes)。
 - **导航行**排在 Codeg 自己的行之后，显示面板的图标和标题，后面用灰色小字写扩展名。每个扩展最多一个面板声明 `nav`。写了 `"badge": true`——需要 `runtime`——进程就用 [`ui/navBadge`](/zh/reference/extensions/host-api#ui-navbadge) 设置计数。
 
 ### `statusBar` {#contributes-statusbar}
@@ -311,7 +311,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 
 ## 大小限制 {#size-limits}
 
-- **来自官方扩展中心**的包，按 SRN 公布的数字限制，Codeg 安装时再查一遍，目前是：整包 **64 MB**，单个平台的运行时 **32 MB**，文件 **2000** 个，单个面板 spec **256 KB**。
+- **来自官方扩展中心**的包，按 SRN 公布的数字限制，Codeg 安装时读取并再查一遍。目前是暂定值：整包和单个平台的运行时都是 **24 MB**，文件 **2000** 个，单个面板 spec **256 KB**。 <!-- D90: pending user decision --> `codeg-cli extension validate --official` 离线检查时改用 Codeg 内置的默认值：64 MB、32 MB、2000 个文件和 256 KB。
 - **自行安装**的包不设大小上限，只检查能否安全解包——没有逃出包的路径、没有绝对路径、没有指向包外的链接、没有设备文件——并在写入时边写边计数，磁盘写满按普通错误处理。
 - **运行时**对所有扩展都适用：面板 spec 最大 256 KB、状态最大 1 MB，状态栏文字最多 64 个字符、提示最多 512 个字符，单个存储值最大 256 KB、每个扩展合计 5 MB，单个密钥最大 2 KB，单条协议消息最大 4 MB。
 
@@ -334,7 +334,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
   "format": 1,
   "id": "acme.dusk",
   "version": "1.0.0",
-  "codeg": ">=0.53.0",
+  "codeg": ">=0.52.0",
   "api": 1,
   "title": { "en": "Dusk", "ja": "夕暮れ" },
   "description": { "en": "A calm dusk palette." },
@@ -379,7 +379,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
   "format": 1,
   "id": "acme.issues",
   "version": "1.0.0",
-  "codeg": ">=0.53.0",
+  "codeg": ">=0.52.0",
   "api": 1,
   "title": { "en": "Issues", "zh-CN": "问题" },
   "icon": "ticket",

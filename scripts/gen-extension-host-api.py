@@ -302,6 +302,16 @@ def paragraph(text: str) -> list[str]:
     return out
 
 
+def is_nullable(schema: dict) -> bool:
+    """Whether the schema allows `null`: `"type": [..., "null"]`, or an
+    `anyOf`/`oneOf` with a `null` branch."""
+    types = schema.get("type")
+    if isinstance(types, list) and "null" in types:
+        return True
+    options = schema.get("anyOf", schema.get("oneOf", []))
+    return any(isinstance(o, dict) and o.get("type") == "null" for o in options)
+
+
 def ref_name(schema: dict) -> str | None:
     ref = schema.get("$ref")
     if isinstance(ref, str) and ref.startswith("#/$defs/"):
@@ -322,7 +332,16 @@ class Page:
     # -- types --------------------------------------------------------------
 
     def type_of(self, schema: dict, refs: list[str]) -> str:
-        """A field's type as shown in the table; collects the `$defs` it names."""
+        """A field's type as shown in the table, `null` included when the
+        schema allows it (whether the field may be left out is the Required
+        column's business); collects the `$defs` it names."""
+        base = self.base_type(schema, refs)
+        if is_nullable(schema):
+            return base + self.t["type_or"] + "`null`"
+        return base
+
+    def base_type(self, schema: dict, refs: list[str]) -> str:
+        """The type without its `null` alternative."""
         t = self.t
         name = ref_name(schema)
         if name is not None:

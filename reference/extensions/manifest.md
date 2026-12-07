@@ -49,17 +49,17 @@ Only the manifest is required, and only iframe panels have a fixed place (under 
 | `contributes` | object | no | What it adds to Codeg. See [`contributes`](#contributes). |
 | `recommends` | object[] | no | Other Harness items to suggest after installing, as `{ "ref": "<publisher>/<name>" }`. Never installed automatically. |
 
-**The id** is two segments of lowercase letters, digits and hyphens, joined by one dot; neither segment starts or ends with a hyphen, and the publisher can't contain a dot. Everything about an installed extension is keyed by it: its data directory, its secrets, its panels (`ext:<id>:<panel>`), its agents and its tools. One backend holds one copy of each id, and a folder [linked for development](/guide/extensions#develop-locally) runs as `dev:<id>`, apart from it. On the official center, the publisher must be a name the listing's owner has claimed, and the id can't change after the first import; a self-installed extension's author picks any id.
+**The id** is two segments of lowercase letters, digits and hyphens, joined by one dot, at most 64 characters in all; neither segment starts or ends with a hyphen, and the publisher can't contain a dot. Everything about an installed extension is keyed by it: its data directory, its secrets, its panels (`ext:<id>:<panel>`), its agents and its tools. One backend holds one copy of each id, and a folder [linked for development](/guide/extensions#develop-locally) runs as `dev:<id>`, apart from it. On the official center, the publisher must be a name the listing's owner has claimed, and the id can't change after the first import; a self-installed extension's author picks any id.
 
 ### Localized text {#localized-text}
 
-Every text a person reads is an object of strings by locale:
+A field whose type is *localized text* is an object of strings by locale:
 
 ```json
 { "en": "Board", "zh-CN": "看板" }
 ```
 
-The keys are Codeg's interface languages: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `de`, `fr`, `pt`, `ar`. Codeg shows the current language, else `en`, else the first entry. Any other key is accepted with a warning.
+The keys are Codeg's interface languages: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `de`, `fr`, `pt`, `ar`. Codeg shows the current language, else `en`, else the first entry. Any other well-formed language tag is accepted with a warning; a malformed or repeated one is an error. Fields typed plain `string`, such as a quick message's `content` or an agent's `name`, aren't localized.
 
 ### `runtime` {#runtime}
 
@@ -72,7 +72,7 @@ A process is **resident** when the extension declares hooks, events, status bar 
 
 ## `contributes` {#contributes}
 
-Every key is optional, and a key Codeg doesn't know makes it refuse the package and ask for a newer Codeg. Each contribution has an `id`, unique within its kind: a letter or digit, then up to 63 letters, digits, `.`, `_` or `-`.
+Every key is optional, and a key Codeg doesn't know makes it refuse the package and ask for a newer Codeg. Every kind except `settings`, `hooks` and `events` is a list of contributions with an `id`, unique within its kind: a letter or digit, then up to 63 letters, digits, `.`, `_` or `-`.
 
 ### `settings` {#contributes-settings}
 
@@ -113,7 +113,7 @@ Methods of the extension's process offered to agents as tools. Needs `runtime`.
 | `id` | string | yes | Tool id, unique in this extension. |
 | `description` | localized text | yes | What the tool does, written for the model. |
 | `input` | JSON Schema | yes | The input's schema: an object schema (`"type": "object"`). |
-| `output` | JSON Schema | no | The structured output's schema: an object schema. |
+| `output` | JSON Schema | no | The structured output's schema: an object schema. A tool that declares it must answer with an object matching it. |
 
 Codeg offers the tools through `codeg-mcp`, the companion it already gives every session, and passes each call to the process as [`tool/call`](/reference/extensions/protocol#requests-from-codeg). The agent sees a tool as `ext_<name>__<id>`, where `<name>` is the part of the extension id after the publisher and any character outside `A-Z a-z 0-9 _ -` becomes `_`. A name longer than 48 characters is shortened with a hash suffix, and two tools of one session that would get the same name both get a `_<6 hex digits>` suffix. A tool's id, description and schemas are part of what the user agrees to. The list is fixed when a session starts: a new tool reaches new sessions only.
 
@@ -139,10 +139,10 @@ The process gets [`command/invoke`](/reference/extensions/protocol#requests-from
 | `placements` | string[] | yes | Where it can appear: `workspace` (a tab of the workspace's side panel), `page` (a full page), or both. |
 | `nav` | object | no | A row in the sidebar's navigation block that opens the page: `{}`, or `{ "badge": true }` to let the process show a count on it. Needs the `page` placement. |
 | `ui` | string | yes | `declarative` (a json-render spec) or `frame` (a sandboxed iframe). |
-| `entry` | string | no | The panel's file: a `.json` spec for `declarative`; a self-contained `.html` file under `ui/` for `frame`. |
+| `entry` | string | for `frame` | The panel's file: a `.json` spec for `declarative` (optional); a self-contained `.html` file under `ui/` for `frame` (required). |
 
 - **Declarative panels** are drawn from a json-render spec — `{ "root": …, "elements": { … }, "state": { … } }`, at most 256 KB — from `entry`, or pushed by the process with [`ui/panelPost`](/reference/extensions/host-api#ui-panelpost), which can also write into its state (at most 1 MB). A panel without an `entry` needs `runtime`. Its actions are `codeg.request` — answered by the process through [`panel/request`](/reference/extensions/protocol#requests-from-codeg) — and the actions Codeg performs itself: `codeg.openConversation`, `codeg.openFolder`, `codeg.openTask`, `codeg.draftMessage` (fills the composer without sending), `codeg.openUrl` (in the system browser) and `codeg.copy`.
-- **iframe panels** (`frame`) are one self-contained HTML file — scripts, styles, images and fonts inlined — shown in a sandboxed iframe. They talk to Codeg through `@codeg/extension/frame`: `request(name, input)` reaches the process, and the [host API](/reference/extensions/host-api#all-methods) methods marked for iframes go through the same checks as the process's calls. See [Security notes](/reference/extensions/#security-notes).
+- **iframe panels** (`frame`) are one self-contained HTML file — scripts, styles, images and fonts inlined — shown in a sandboxed iframe. They talk to Codeg through `@codeg/extension/frame`: `request(name, input)` reaches the process — so it needs `runtime`, though a panel without one still shows — and the [host API](/reference/extensions/host-api#all-methods) methods marked for iframes go through the same checks as the process's calls. See [Security notes](/reference/extensions/#security-notes).
 - **The navigation row** sits after Codeg's own rows, with the panel's icon and title followed by the extension's name in grey. One panel per extension may declare `nav`. With `"badge": true` — which needs `runtime` — the process sets the count with [`ui/navBadge`](/reference/extensions/host-api#ui-navbadge).
 
 ### `statusBar` {#contributes-statusbar}
@@ -311,7 +311,7 @@ Codeg checks a package against these rules when you preview it, and `codeg-cli e
 
 ## Size limits {#size-limits}
 
-- **From the official extension center**, a package is limited by numbers SRN publishes and Codeg checks again on install, currently: **64 MB** in all, **32 MB** for one platform's runtime, **2000** files, and **256 KB** for one panel spec.
+- **From the official extension center**, a package is limited by the numbers SRN publishes, which Codeg reads at install time and checks again. They're provisional for now: **24 MB** in all and for one platform's runtime, **2000** files, and **256 KB** for one panel spec. <!-- D90: pending user decision --> `codeg-cli extension validate --official` checks offline against Codeg's built-in defaults instead: 64 MB, 32 MB, 2000 files and 256 KB.
 - **Self-installed** packages have no size limit. They're checked only for being safe to unpack — no path that escapes the package, no absolute path, no link that points outside it, no device file — and counted as they're written, so a full disk is an ordinary error.
 - **At run time**, for every extension: a panel spec at most 256 KB and its state at most 1 MB, a status bar text at most 64 characters and its tooltip 512, a stored value at most 256 KB and 5 MB per extension, a secret at most 2 KB, and one protocol message at most 4 MB.
 
@@ -334,7 +334,7 @@ A declarative extension — nothing runs:
   "format": 1,
   "id": "acme.dusk",
   "version": "1.0.0",
-  "codeg": ">=0.53.0",
+  "codeg": ">=0.52.0",
   "api": 1,
   "title": { "en": "Dusk", "ja": "夕暮れ" },
   "description": { "en": "A calm dusk palette." },
@@ -379,7 +379,7 @@ An extension with a process, settings, a panel with a navigation row, a status b
   "format": 1,
   "id": "acme.issues",
   "version": "1.0.0",
-  "codeg": ">=0.53.0",
+  "codeg": ">=0.52.0",
   "api": 1,
   "title": { "en": "Issues", "zh-CN": "问题" },
   "icon": "ticket",

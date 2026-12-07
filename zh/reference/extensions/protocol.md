@@ -12,7 +12,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 ## 传输 {#transport}
 
 - **每行一条消息。**每条 JSON-RPC 消息是一行 JSON，以换行结尾，走 stdin（Codeg 到扩展）和 stdout（扩展到 Codeg）——和 MCP 的 stdio 传输一样。单条消息最大 **4 MB**（4194304 字节）。
-- **stdout 只走协议。**进程往 stdout 写的任何东西都必须是协议消息。它往 **stderr** 写的每一行，都会成为扩展日志里的一行。
+- **stdout 只走协议。**进程往 stdout 写的任何东西都必须是协议消息；过长、不是 JSON 或不是 JSON-RPC 消息的行会记日志后跳过，不会收到错误应答。进程往 **stderr** 写的每一行，都会成为扩展日志里的一行。
 - **请求的 id** 是整数或字符串，双方各自选取。
 - **双方都发请求。**Codeg 请进程运行钩子、执行命令等等；进程调用 Codeg 的[宿主 API](/zh/reference/extensions/host-api)。双方都可以同时有很多个在途请求。
 - **怎样启动。**Node.js 扩展由 Codeg 找到的 Node.js 运行 `runtime.main`；原生扩展直接运行当前平台的可执行文件。进程拿到的是清理过的环境，另加 `CODEG_EXTENSION_ID`（它的实例：`<id>`，本地开发链接是 `dev:<id>`）和 `CODEG_EXTENSION_DATA_DIR`（它的数据目录）——见[安全说明](/zh/reference/extensions/#security-notes)。
@@ -26,7 +26,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 **10 秒**内没有完成握手，Codeg 就结束进程。下面是一次握手，每条一行——第一、三行由 Codeg 发出，第二行由扩展发出：
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"api":{"major":1,"minor":0},"codegVersion":"0.53.0","extension":{"id":"acme.jira","instance":"acme.jira","activation":"6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f","name":"Jira","version":"1.2.0","dataDir":"/home/me/.local/share/codeg/extensions/data/acme.jira"},"grantedCapabilities":["conversations:read","hooks:prompt","events:turn"],"settings":{"baseUrl":"https://acme.atlassian.net"},"locale":"en","platform":"linux-x86_64","mode":"normal"}}
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"api":{"major":1,"minor":0},"codegVersion":"0.52.0","extension":{"id":"acme.jira","instance":"acme.jira","activation":"6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f","name":"Jira","version":"1.2.0","dataDir":"/home/me/.local/share/codeg/extensions/data/acme.jira"},"grantedCapabilities":["conversations:read","hooks:prompt","events:turn"],"settings":{"baseUrl":"https://acme.atlassian.net"},"locale":"en","platform":"linux-x86_64","mode":"normal"}}
 {"jsonrpc":"2.0","id":1,"result":{"handlers":{"panels":["board"],"hooks":["prompt.before"],"events":["turn.completed"]},"statusBar":[{"id":"assigned","text":"3","icon":"ticket","tone":"attention"}],"navBadges":[{"panel":"board","count":3}]}}
 {"jsonrpc":"2.0","method":"initialized"}
 ```
@@ -40,7 +40,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `extension` | object | `id`（清单 id）、`instance`（`<id>` 或 `dev:<id>`）、`activation`（本次激活的 id，每次启用、重载、更新都会换新）、`name`（按 Codeg 界面语言取的标题）、`version`、`dataDir`（它的数据目录，绝对路径）。 |
 | `grantedCapabilities` | string[] | 用户授予的 capability。 |
 | `settings` | object | 扩展的设置，按键——包括密钥，迁移模式除外。 |
-| `setSecretKeys` | string[] | 仅迁移模式：已经设置了值的密钥设置项。 |
+| `setSecretKeys` | string[] | 仅迁移模式：已经设置了值的密钥设置项；一个都没有时省略。 |
 | `locale` | string | Codeg 的界面语言，例如 `zh-CN`。 |
 | `platform` | string | 后端的[平台键](/zh/reference/extensions/manifest#package-layout)。 |
 | `mode` | string | `normal`，或者[设置迁移](#migration-mode)时的 `migrate`。 |
@@ -54,7 +54,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 - `initialize` 只带非密钥的设置，`setSecretKeys` 列出已经设置了值的密钥设置项。应答里的 `handlers` 被忽略：进程不贡献任何东西，不运行钩子，也收不到事件。
 - 之后唯一的请求是 `settings/migrate`：`{ fromVersion, value, setSecretKeys }`，其中 `value` 是保留下来的非密钥值。应答是 `{ value }`，即新版本下的设置。
 - 进程只能调用 `log` 和 `settings/get`（只返回非密钥的值）；其他调用一律以 `invalid_state` 失败。
-- 应答通不过新的设置 schema，或者含有密钥字段，迁移就算失败，旧值保留。之后 Codeg 结束进程。
+- 应答通不过新的设置 schema，或者含有密钥字段，迁移就算失败，旧值保留。无论成败，Codeg 之后都照常用 `shutdown` 和 `exit` 停止进程。
 
 ## Codeg 发出的请求 {#requests-from-codeg}
 
@@ -64,7 +64,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `hook/run` | `{ event, payload }`：哪个钩子和它的输入 | 钩子的输出；`null` 或 `{}` 表示不改任何东西 | 3 秒，或钩子的 `timeoutMs`（最多 10 秒） |
 | `command/invoke` | `{ id, args? }` | 任意；原样交回执行命令的一方 | 30 秒 |
 | `panel/request` | `{ panel, name, input?, context? }` | 任意；原样交回面板 | 30 秒 |
-| `tool/call` | `{ tool, input, conversationId? }` | 字符串，作为文本交给智能体；或对象，交给智能体的是它的 JSON 文本加结构化内容 | 30 秒 |
+| `tool/call` | `{ tool, input, conversationId? }` | 没有 `output` schema 时：字符串作为文本交给智能体；对象交给智能体的是它的 JSON 文本加结构化内容；其他值是它的 JSON 文本。有 `output` schema 时：符合它的对象 | 30 秒 |
 | `settings/migrate` | `{ fromVersion, value, setSecretKeys? }` | `{ value }` | 30 秒 |
 | `contrib/request` | `{ kind, id, input? }` | 取决于 `kind` | 30 秒 |
 | `shutdown` | `{}` | `{}` | 2 秒 |
@@ -132,7 +132,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 - `log`、`notify/*` 和 `ui/*`；
 - `storage/*`、`settings/get` 和 `secrets/*`。
 
-所有会改变 Codeg 状态的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败，Codeg 在拿任何锁之前就做这个判断。它们每一个都可能启动智能体或发出提示词，而这可能要等钩子调用方正持有的锁。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
+所有可能启动智能体或发出提示词的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败，Codeg 在拿任何锁之前就做这个判断，因为它们可能要等钩子调用方正持有的锁。其他有副作用的方法，例如 `ui/*`、`notify/*` 和 `storage/set`，是允许的。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
 
 [宿主 API 参考](/zh/reference/extensions/host-api#all-methods)标明了每个方法适用的规则。在钩子处理函数里发起这类调用时，SDK 自己也会拒绝。
 
@@ -157,7 +157,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 | `git.pushed` | `events:git` | `folderId?`、`path`、`remote`、`branch?`、`commit?`、`commits`——Codeg 做的一次推送 |
 | `conversation.changed` | `events:conversation` | `conversationId`、`change`（`updated`、`statusChanged` 或 `deleted`）、`status?` |
 
-`origin` 和 `answeredBy` 是带 `kind` 的对象：`user`、`automation`、`task`、`chatChannel`、`assistant`、`delegation`、`cli`，或者带扩展 `instance` 的 `extension`。git 事件只覆盖 Codeg 自己做的提交和推送——来自它的 git 面板，或待办任务的合并——不包括智能体自己运行 `git` 命令做的，也不包括 Codeg 之外的操作。
+会话类事件的 `origin` 和 `answeredBy` 是带 `kind` 的对象：`user`、`automation`、`task`、`chatChannel`、`assistant`、`delegation`、`cli`，或者带扩展 `instance` 的 `extension`；`turn.completed` 的 `origin` 是它那一行列出的字符串之一。git 事件只覆盖 Codeg 自己做的提交和推送——来自它的 git 面板，或待办任务的合并——不包括智能体自己运行 `git` 命令做的，也不包括 Codeg 之外的操作。
 
 ## 钩子 {#hooks}
 
@@ -174,16 +174,16 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 
 - **链式执行。**处理这个钩子的扩展按扩展 id 的顺序依次运行，每一个都看得到前面的扩展改过的结果。`deny`——`{ "reason": "…" }`，原因会显示给用户——会让整条链和这个操作都停下。
 - **只采纳列出的输出字段。**钩子不认的字段丢弃并记日志；认的字段格式不对，算这个钩子失败。
-- **失败**——出错、超时、返回无效结果——按钩子的 `onError` 处理：`pass`（默认）当作这个扩展没有应答、继续，`deny` 让操作停下。
+- **失败**——出错、超时、返回无效结果——按钩子的 `onError` 处理：`pass`（默认）当作这个扩展没有应答、继续，`deny` 让操作停下。对 `permission.request`，`deny` 用这次请求的拒绝选项来拒绝——优先 `reject_once`，其次 `reject_always`——没有这样的选项就交给用户。
 - **时限**：每个钩子默认 3 秒、最多 10 秒，整条链 10 秒，等待还在启动的常驻进程最多 5 秒。
 - **过期激活的应答会被丢弃**：钩子运行期间扩展被停用、重载或更新，它的应答不会改变任何东西。
 - **每次改动都看得见。**改写、拒绝和自动应答，都会在会话里留一条记录。
 
 各个钩子的输出起什么作用：
 
-- **`session.open.before`** 在每次为会话真正启动智能体进程之前运行——复用已在运行的会话时不运行，Codeg 自己的探测和一次性会话也从不运行。`env` 给智能体进程加环境变量；两个扩展设了同一个名字时，id 顺序靠后的生效，以 `CODEG_` 开头的名字（不分大小写）会被丢弃，fork 和父会话共用进程，所以忽略 `env`。`mcp` 是 `{ id, enabled?, env? }` 的列表，只作用于扩展**自己**声明的服务器：为这个会话启用（`true`）或停用（`false`），并追加环境变量——但对服务器 `agents` 列表里没有的智能体不起作用。`instructions` 是给智能体的文字，每条最多 8 KB，每次启动所有扩展合计最多 32 KB；放不下的那条会被丢弃。
+- **`session.open.before`** 在每次为会话真正启动智能体进程之前运行，也在已运行的智能体内部 fork 之前运行（`reason: "fork"`）——复用已在运行的会话时不运行，Codeg 自己的探测和一次性会话也从不运行。`env` 给智能体进程加环境变量；两个扩展设了同一个名字时，id 顺序靠后的生效，以 `CODEG_` 开头的名字（不分大小写）会被丢弃，fork 和父会话共用进程，所以忽略 `env`。`mcp` 是 `{ id, enabled?, env? }` 的列表，只作用于扩展**自己**声明的服务器：为这个会话启用（`true`）或停用（`false`），并追加环境变量——但对服务器 `agents` 列表里没有的智能体不起作用。`instructions` 是给智能体的文字，每条最多 8 KB，每次启动所有扩展合计最多 32 KB；放不下的那条会被丢弃。
 - **`prompt.before`** 看得到发给智能体的每一条提示词：你亲手输入的，自动化、待办任务、聊天频道、助手、委派和扩展发出的——以及回合进行中输入的插话、智能体拉取的反馈。`replace` 替换文本；`removeAttachments` 列出要去掉的附件 `id`（不能新增附件）；`append` 追加 `{ text, visible? }` 块——`visible` 默认 `true`；为 `false` 时，文字放进隐藏的扩展上下文块交给智能体，每个扩展最多 32 KB。`deny` 会把用户的文字留在输入框里，并显示原因。
-- **`permission.request`** 在 Codeg 自己的自动应答之后运行；处在显式策略之下的会话——`codeg-cli run` 的权限策略、一次性会话、聊天频道——完全不运行它。`decision` 取 `allow_once`、`allow_always`、`reject_once`、`reject_always`，或 `ask`（和不写一样）——用 Agent Client Protocol 的拼法，没有 `deny`。Codeg 在这次请求的选项里找那一种；找不到或者不止一个，就交给用户。多个扩展之间，第一个拒绝的优先，其次是第一个允许的，否则由用户决定。链上任何一个扩展失败过，或者请求的原始输入被截断（`rawInputTruncated`，超过 1 MB），允许就降为 `ask`。用户可以按扩展用**自动应答权限**开关关掉它的应答。
+- **`permission.request`** 在 Codeg 自己的自动应答之后运行；处在显式策略之下的会话——`codeg-cli run` 的权限策略、一次性会话、聊天频道——完全不运行它。`decision` 取 `allow_once`、`allow_always`、`reject_once`、`reject_always`，或 `ask`（和不写一样：由用户决定）——用 Agent Client Protocol 的拼法，没有 `deny`。[`permissions/respond`](/zh/reference/extensions/host-api#permissions-respond) 用同样的拼法，但会以 `invalid_params` 拒绝 `ask`，因为它什么也没应答。Codeg 在这次请求的选项里找那一种；找不到或者不止一个，就交给用户。多个扩展之间，第一个拒绝的优先，其次是第一个允许的，否则由用户决定。链上任何一个扩展失败过——不论它的 `onError` 是什么——或者请求的原始输入被截断（`rawInputTruncated`，超过 1 MB），允许就降为 `ask`。用户可以按扩展用**自动应答权限**开关关掉它的应答。
 - **`hostTool.before`** 在 Codeg 对路径或命令做完自己的检查之后、即将代智能体写文件或在终端里执行命令时运行。它只能拒绝：Codeg 自己的策略拒绝了的，仍然拒绝。
 
 ## 错误码 {#error-codes}

@@ -76,9 +76,9 @@ Lists conversations, most recently updated first, a page at a time.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `folderId` | `string` | 否 | Only conversations of this workspace folder. |
-| `limit` | `integer` | 否 | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | 否 | The `nextCursor` of the previous page; omit for the first page. |
+| `folderId` | `string` 或 `null` | 否 | Only conversations of this workspace folder. |
+| `limit` | `integer` 或 `null` | 否 | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` 或 `null` | 否 | The `nextCursor` of the previous page; omit for the first page. |
 
 **返回值**
 
@@ -87,7 +87,7 @@ Lists conversations, most recently updated first, a page at a time.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `conversations` | `Conversation[]` | 是 | The conversations, most recently updated first. |
-| `nextCursor` | `string` | 否 | Pass it as `cursor` for the next page; absent on the last page. |
+| `nextCursor` | `string` 或 `null` | 否 | Pass it as `cursor` for the next page; absent on the last page. |
 
 上面用到的类型：
 
@@ -97,14 +97,14 @@ Lists conversations, most recently updated first, a page at a time.
 | --- | --- | --- | --- |
 | `id` | `string` | 是 | The conversation's id. |
 | `folderId` | `string` | 是 | The workspace folder it belongs to. |
-| `title` | `string` | 否 | Its title, once it has one. |
+| `title` | `string` 或 `null` | 否 | Its title, once it has one. |
 | `agent` | `string` | 是 | The agent's id: `claude_code`, `codex`, … or `custom:<id>` for custom and extension agents. |
 | `status` | `ConversationStatus` | 是 | Where it stands. |
 | `kind` | `ConversationKind` | 是 | What kind of conversation it is. |
-| `model` | `string` | 否 | The model it last ran with, when known. |
-| `gitBranch` | `string` | 否 | The git branch it started on, when the folder is a repository. |
+| `model` | `string` 或 `null` | 否 | The model it last ran with, when known. |
+| `gitBranch` | `string` 或 `null` | 否 | The git branch it started on, when the folder is a repository. |
 | `messageCount` | `integer` | 是 | How many messages it has. |
-| `parentId` | `string` | 否 | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
+| `parentId` | `string` 或 `null` | 否 | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 
@@ -136,14 +136,14 @@ Reads one conversation.
 | --- | --- | --- | --- |
 | `id` | `string` | 是 | The conversation's id. |
 | `folderId` | `string` | 是 | The workspace folder it belongs to. |
-| `title` | `string` | 否 | Its title, once it has one. |
+| `title` | `string` 或 `null` | 否 | Its title, once it has one. |
 | `agent` | `string` | 是 | The agent's id: `claude_code`, `codex`, … or `custom:<id>` for custom and extension agents. |
 | `status` | `ConversationStatus` | 是 | Where it stands. |
 | `kind` | `ConversationKind` | 是 | What kind of conversation it is. |
-| `model` | `string` | 否 | The model it last ran with, when known. |
-| `gitBranch` | `string` | 否 | The git branch it started on, when the folder is a repository. |
+| `model` | `string` 或 `null` | 否 | The model it last ran with, when known. |
+| `gitBranch` | `string` 或 `null` | 否 | The git branch it started on, when the folder is a repository. |
 | `messageCount` | `integer` | 是 | How many messages it has. |
-| `parentId` | `string` | 否 | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
+| `parentId` | `string` 或 `null` | 否 | The conversation it is nested under (a delegated sub-session, or a question asked about another conversation). |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 
@@ -189,8 +189,8 @@ Reads a conversation's messages, newest page first.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `id` | `string` | 是 | The conversation's id. |
-| `limit` | `integer` | 否 | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | 否 | The `nextCursor` of the previous page; omit for the newest page. |
+| `limit` | `integer` 或 `null` | 否 | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` 或 `null` | 否 | The `nextCursor` of the previous page; omit for the newest page. |
 
 **返回值**
 
@@ -199,7 +199,7 @@ Reads a conversation's messages, newest page first.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `messages` | `ConversationMessage[]` | 是 | The messages, oldest first. |
-| `nextCursor` | `string` | 否 | Pass it as `cursor` for the older messages; absent when there are no older ones. |
+| `nextCursor` | `string` 或 `null` | 否 | Pass it as `cursor` for the older messages; absent when there are no older ones. |
 
 上面用到的类型：
 
@@ -210,10 +210,10 @@ Reads a conversation's messages, newest page first.
 | `id` | `string` | 是 | The message's id within the conversation. |
 | `role` | `MessageRole` | 是 | Who it is from. |
 | `timestamp` | `integer` | 是 | When it started (Unix epoch milliseconds). |
-| `completedAt` | `integer` | 否 | When it finished, when known (Unix epoch milliseconds). |
-| `model` | `string` | 否 | The model that wrote it (assistant messages). |
-| `usage` | `TokenUsage` | 否 | Its token usage, when the agent reported it. |
-| `durationMs` | `integer` | 否 | How long it took to generate, in milliseconds, when known. |
+| `completedAt` | `integer` 或 `null` | 否 | When it finished, when known (Unix epoch milliseconds). |
+| `model` | `string` 或 `null` | 否 | The model that wrote it (assistant messages). |
+| `usage` | `TokenUsage` 或 `null` | 否 | Its token usage, when the agent reported it. |
+| `durationMs` | `integer` 或 `null` | 否 | How long it took to generate, in milliseconds, when known. |
 | `text` | `string` | 是 | Its text blocks joined with a blank line: the quickest way to read what was said. |
 | `blocks` | `MessageBlock[]` | 是 | Its content, block by block. |
 
@@ -237,9 +237,9 @@ Creates a conversation in a workspace folder, without sending anything yet.
 | --- | --- | --- | --- |
 | `folderId` | `string` | 是 | The workspace folder to create it in. |
 | `agent` | `string` | 是 | The agent's id: `claude_code`, `codex`, … or `custom:<id>` (see `agents/list`). |
-| `model` | `string` | 否 | The model to run, as the agent names it; omitted = the agent's default. |
-| `mode` | `string` | 否 | The agent mode to run in (e.g. `plan`); omitted = the agent's default. |
-| `title` | `string` | 否 | A title; omitted = Codeg titles it from the first prompt. |
+| `model` | `string` 或 `null` | 否 | The model to run, as the agent names it; omitted = the agent's default. |
+| `mode` | `string` 或 `null` | 否 | The agent mode to run in (e.g. `plan`); omitted = the agent's default. |
+| `title` | `string` 或 `null` | 否 | A title; omitted = Codeg titles it from the first prompt. |
 
 **返回值**
 
@@ -284,14 +284,14 @@ Sends a prompt to a conversation's agent, starting its session if needed.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `messageId` | `string` | 否 | The id of the user message it became, when known. |
+| `messageId` | `string` 或 `null` | 否 | The id of the user message it became, when known. |
 
 `kind: "denied"`:
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `reason` | `string` | 是 | The reason the hook gave. |
-| `extension` | `InstanceId` | 否 | The extension that refused. |
+| `extension` | `InstanceId` 或 `null` | 否 | The extension that refused. |
 
 上面用到的类型：
 
@@ -376,9 +376,9 @@ Answers a pending permission request, under the same rules as the permission hoo
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `requestId` | `string` | 是 | The request's id, from the `permission.requested` event or the `permission.request` hook. |
-| `conversationId` | `string` | 否 | The conversation the request belongs to, when known; lets Codeg find the request without searching every session. |
+| `conversationId` | `string` 或 `null` | 否 | The conversation the request belongs to, when known; lets Codeg find the request without searching every session. |
 | `decision` | `PermissionDecision` | 是 | The answer. |
-| `reason` | `string` | 否 | Why, for the user; shown with a rejection. |
+| `reason` | `string` 或 `null` | 否 | Why, for the user; shown with a rejection. |
 
 **返回值**
 
@@ -437,10 +437,10 @@ Lists the workspace folders open in Codeg.
 | `id` | `string` | 是 | The folder's id. |
 | `name` | `string` | 是 | The directory's name. |
 | `path` | `string` | 是 | The directory's absolute path. |
-| `alias` | `string` | 否 | The display name the user gave it, when set. |
-| `gitBranch` | `string` | 否 | The git branch Codeg last saw checked out; use `git/head` for the current one. |
-| `parentId` | `string` | 否 | For a worktree folder, the folder of the repository it was created from. |
-| `defaultAgent` | `string` | 否 | The agent new conversations in it use by default, when set. |
+| `alias` | `string` 或 `null` | 否 | The display name the user gave it, when set. |
+| `gitBranch` | `string` 或 `null` | 否 | The git branch Codeg last saw checked out; use `git/head` for the current one. |
+| `parentId` | `string` 或 `null` | 否 | For a worktree folder, the folder of the repository it was created from. |
+| `defaultAgent` | `string` 或 `null` | 否 | The agent new conversations in it use by default, when set. |
 | `lastOpenedAt` | `integer` | 是 | When it was last opened (Unix epoch milliseconds). |
 
 ### `folders/get` {#folders-get}
@@ -472,10 +472,10 @@ Reads one workspace folder.
 | `id` | `string` | 是 | The folder's id. |
 | `name` | `string` | 是 | The directory's name. |
 | `path` | `string` | 是 | The directory's absolute path. |
-| `alias` | `string` | 否 | The display name the user gave it, when set. |
-| `gitBranch` | `string` | 否 | The git branch Codeg last saw checked out; use `git/head` for the current one. |
-| `parentId` | `string` | 否 | For a worktree folder, the folder of the repository it was created from. |
-| `defaultAgent` | `string` | 否 | The agent new conversations in it use by default, when set. |
+| `alias` | `string` 或 `null` | 否 | The display name the user gave it, when set. |
+| `gitBranch` | `string` 或 `null` | 否 | The git branch Codeg last saw checked out; use `git/head` for the current one. |
+| `parentId` | `string` 或 `null` | 否 | For a worktree folder, the folder of the repository it was created from. |
+| `defaultAgent` | `string` 或 `null` | 否 | The agent new conversations in it use by default, when set. |
 | `lastOpenedAt` | `integer` | 是 | When it was last opened (Unix epoch milliseconds). |
 
 ## Git {#git-methods}
@@ -545,9 +545,9 @@ Reads a folder's git HEAD: the current branch, or the detached commit.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `isRepo` | `boolean` | 是 | Whether the folder is a git work tree. |
-| `branch` | `string` | 否 | The checked-out branch (also right after `git init`, before the first commit); absent when detached or not a repository. |
+| `branch` | `string` 或 `null` | 否 | The checked-out branch (also right after `git init`, before the first commit); absent when detached or not a repository. |
 | `detached` | `boolean` | 是 | Whether HEAD points at a commit rather than a branch. |
-| `shortSha` | `string` | 否 | The short hash of the detached commit, when there is one. |
+| `shortSha` | `string` 或 `null` | 否 | The short hash of the detached commit, when there is one. |
 
 ## 看板任务 {#tasks-methods}
 
@@ -569,10 +569,10 @@ Lists board tasks, a page at a time.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `folderId` | `string` | 否 | Only the tasks of this workspace folder. |
+| `folderId` | `string` 或 `null` | 否 | Only the tasks of this workspace folder. |
 | `includeArchived` | `boolean` | 否 | Also list archived tasks (default: no). |
-| `limit` | `integer` | 否 | Page size, 1 to 200 (default 50). |
-| `cursor` | `string` | 否 | The `nextCursor` of the previous page; omit for the first page. |
+| `limit` | `integer` 或 `null` | 否 | Page size, 1 to 200 (default 50). |
+| `cursor` | `string` 或 `null` | 否 | The `nextCursor` of the previous page; omit for the first page. |
 
 **返回值**
 
@@ -581,7 +581,7 @@ Lists board tasks, a page at a time.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `tasks` | `Task[]` | 是 | The tasks, in the board's order. |
-| `nextCursor` | `string` | 否 | Pass it as `cursor` for the next page; absent on the last page. |
+| `nextCursor` | `string` 或 `null` | 否 | Pass it as `cursor` for the next page; absent on the last page. |
 
 上面用到的类型：
 
@@ -594,22 +594,22 @@ Lists board tasks, a page at a time.
 | `title` | `string` | 是 | Its title. |
 | `prompt` | `string` | 是 | Its work order, as text. |
 | `status` | `TaskStatus` | 是 | Where it stands. |
-| `agent` | `string` | 否 | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | 否 | The conversation of its current run. |
-| `worktreeFolderId` | `string` | 否 | The folder of its worktree, once created. |
-| `baseBranch` | `string` | 否 | The branch its worktree started from. |
-| `workBranch` | `string` | 否 | The branch its work is on. |
-| `failureReason` | `string` | 否 | Why it failed (status `failed`). |
-| `resultSummary` | `string` | 否 | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | 否 | Files changed by its work. |
-| `additions` | `integer` | 否 | Lines added by its work. |
-| `deletions` | `integer` | 否 | Lines removed by its work. |
-| `scheduledAt` | `integer` | 否 | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` 或 `null` | 否 | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` 或 `null` | 否 | The conversation of its current run. |
+| `worktreeFolderId` | `string` 或 `null` | 否 | The folder of its worktree, once created. |
+| `baseBranch` | `string` 或 `null` | 否 | The branch its worktree started from. |
+| `workBranch` | `string` 或 `null` | 否 | The branch its work is on. |
+| `failureReason` | `string` 或 `null` | 否 | Why it failed (status `failed`). |
+| `resultSummary` | `string` 或 `null` | 否 | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` 或 `null` | 否 | Files changed by its work. |
+| `additions` | `integer` 或 `null` | 否 | Lines added by its work. |
+| `deletions` | `integer` 或 `null` | 否 | Lines removed by its work. |
+| `scheduledAt` | `integer` 或 `null` | 否 | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | 是 | Whether it is archived. |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | 否 | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | 否 | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
 
 ### `tasks/get` {#tasks-get}
 
@@ -642,22 +642,22 @@ Reads one board task.
 | `title` | `string` | 是 | Its title. |
 | `prompt` | `string` | 是 | Its work order, as text. |
 | `status` | `TaskStatus` | 是 | Where it stands. |
-| `agent` | `string` | 否 | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | 否 | The conversation of its current run. |
-| `worktreeFolderId` | `string` | 否 | The folder of its worktree, once created. |
-| `baseBranch` | `string` | 否 | The branch its worktree started from. |
-| `workBranch` | `string` | 否 | The branch its work is on. |
-| `failureReason` | `string` | 否 | Why it failed (status `failed`). |
-| `resultSummary` | `string` | 否 | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | 否 | Files changed by its work. |
-| `additions` | `integer` | 否 | Lines added by its work. |
-| `deletions` | `integer` | 否 | Lines removed by its work. |
-| `scheduledAt` | `integer` | 否 | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` 或 `null` | 否 | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` 或 `null` | 否 | The conversation of its current run. |
+| `worktreeFolderId` | `string` 或 `null` | 否 | The folder of its worktree, once created. |
+| `baseBranch` | `string` 或 `null` | 否 | The branch its worktree started from. |
+| `workBranch` | `string` 或 `null` | 否 | The branch its work is on. |
+| `failureReason` | `string` 或 `null` | 否 | Why it failed (status `failed`). |
+| `resultSummary` | `string` 或 `null` | 否 | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` 或 `null` | 否 | Files changed by its work. |
+| `additions` | `integer` 或 `null` | 否 | Lines added by its work. |
+| `deletions` | `integer` 或 `null` | 否 | Lines removed by its work. |
+| `scheduledAt` | `integer` 或 `null` | 否 | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | 是 | Whether it is archived. |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | 否 | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | 否 | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
 
 上面用到的类型：
 
@@ -697,10 +697,10 @@ Creates a board task in the to-do column.
 | `folderId` | `string` | 是 | The workspace folder (a git repository) the task works in. |
 | `title` | `string` | 是 | Its title. |
 | `prompt` | `string` | 是 | Its work order: the prompt the agent gets. |
-| `agent` | `string` | 否 | The agent to run it with; omitted = the folder's task settings. |
-| `model` | `string` | 否 | The model, as the agent names it; omitted = the default. |
-| `mode` | `string` | 否 | The agent mode; omitted = the default. |
-| `baseBranch` | `string` | 否 | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
+| `agent` | `string` 或 `null` | 否 | The agent to run it with; omitted = the folder's task settings. |
+| `model` | `string` 或 `null` | 否 | The model, as the agent names it; omitted = the default. |
+| `mode` | `string` 或 `null` | 否 | The agent mode; omitted = the default. |
+| `baseBranch` | `string` 或 `null` | 否 | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
 
 **返回值**
 
@@ -713,22 +713,22 @@ Creates a board task in the to-do column.
 | `title` | `string` | 是 | Its title. |
 | `prompt` | `string` | 是 | Its work order, as text. |
 | `status` | `TaskStatus` | 是 | Where it stands. |
-| `agent` | `string` | 否 | The agent that runs (or ran) it, when one is configured. |
-| `conversationId` | `string` | 否 | The conversation of its current run. |
-| `worktreeFolderId` | `string` | 否 | The folder of its worktree, once created. |
-| `baseBranch` | `string` | 否 | The branch its worktree started from. |
-| `workBranch` | `string` | 否 | The branch its work is on. |
-| `failureReason` | `string` | 否 | Why it failed (status `failed`). |
-| `resultSummary` | `string` | 否 | The agent's summary of the result, once it finished a run. |
-| `filesChanged` | `integer` | 否 | Files changed by its work. |
-| `additions` | `integer` | 否 | Lines added by its work. |
-| `deletions` | `integer` | 否 | Lines removed by its work. |
-| `scheduledAt` | `integer` | 否 | When it is planned to start (Unix epoch milliseconds). |
+| `agent` | `string` 或 `null` | 否 | The agent that runs (or ran) it, when one is configured. |
+| `conversationId` | `string` 或 `null` | 否 | The conversation of its current run. |
+| `worktreeFolderId` | `string` 或 `null` | 否 | The folder of its worktree, once created. |
+| `baseBranch` | `string` 或 `null` | 否 | The branch its worktree started from. |
+| `workBranch` | `string` 或 `null` | 否 | The branch its work is on. |
+| `failureReason` | `string` 或 `null` | 否 | Why it failed (status `failed`). |
+| `resultSummary` | `string` 或 `null` | 否 | The agent's summary of the result, once it finished a run. |
+| `filesChanged` | `integer` 或 `null` | 否 | Files changed by its work. |
+| `additions` | `integer` 或 `null` | 否 | Lines added by its work. |
+| `deletions` | `integer` 或 `null` | 否 | Lines removed by its work. |
+| `scheduledAt` | `integer` 或 `null` | 否 | When it is planned to start (Unix epoch milliseconds). |
 | `archived` | `boolean` | 是 | Whether it is archived. |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
-| `startedAt` | `integer` | 否 | When its current run started (Unix epoch milliseconds). |
-| `finishedAt` | `integer` | 否 | When it finished (Unix epoch milliseconds). |
+| `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
+| `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
 
 上面用到的类型：
 
@@ -792,7 +792,7 @@ Cancels a queued or running task.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `id` | `string` | 是 | The task's id. |
-| `reason` | `string` | 否 | Why, shown on the task. |
+| `reason` | `string` 或 `null` | 否 | Why, shown on the task. |
 
 **返回值**
 
@@ -865,16 +865,16 @@ Lists automations.
 | `name` | `string` | 是 | Its name. |
 | `enabled` | `boolean` | 是 | Whether its schedule is active. |
 | `trigger` | `AutomationTrigger` | 是 | How it is triggered. |
-| `cron` | `string` | 否 | Its cron expression (trigger `schedule`). |
+| `cron` | `string` 或 `null` | 否 | Its cron expression (trigger `schedule`). |
 | `timezone` | `string` | 是 | The IANA time zone its cron expression is read in. |
-| `nextRunAt` | `integer` | 否 | When it runs next (Unix epoch milliseconds), when scheduled. |
+| `nextRunAt` | `integer` 或 `null` | 否 | When it runs next (Unix epoch milliseconds), when scheduled. |
 | `agent` | `string` | 是 | The agent each run uses. |
-| `folderId` | `string` | 否 | The workspace folder each run works in. |
+| `folderId` | `string` 或 `null` | 否 | The workspace folder each run works in. |
 | `isolation` | `AutomationIsolation` | 是 | Whether each run gets its own git worktree. |
-| `branch` | `string` | 否 | The branch runs start from, when set. |
-| `lastRunAt` | `integer` | 否 | When it last ran (Unix epoch milliseconds). |
-| `lastRunStatus` | `AutomationRunStatus` | 否 | How its last run ended, or `running`. |
-| `lastRunConversationId` | `string` | 否 | The conversation of its last run. |
+| `branch` | `string` 或 `null` | 否 | The branch runs start from, when set. |
+| `lastRunAt` | `integer` 或 `null` | 否 | When it last ran (Unix epoch milliseconds). |
+| `lastRunStatus` | `AutomationRunStatus` 或 `null` | 否 | How its last run ended, or `running`. |
+| `lastRunConversationId` | `string` 或 `null` | 否 | The conversation of its last run. |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 
@@ -899,13 +899,13 @@ Creates an automation that sends a prompt on a schedule or when run by hand.
 | `name` | `string` | 是 | Its name. |
 | `prompt` | `string` | 是 | The prompt each run sends. |
 | `agent` | `string` | 是 | The agent each run uses. |
-| `folderId` | `string` | 否 | The workspace folder each run works in. |
-| `schedule` | `AutomationSchedule` | 否 | Run on this schedule; omitted = run only by hand. |
-| `isolation` | `AutomationIsolation` | 否 | Where runs work; omitted = `worktree`, a fresh git worktree per run (the folder must be a git repository; use `shared` otherwise). |
-| `branch` | `string` | 否 | The branch runs start from; omitted = the folder's current branch. |
-| `enabled` | `boolean` | 否 | Whether the schedule starts active; omitted = `true`. |
-| `model` | `string` | 否 | The model, as the agent names it; omitted = the default. |
-| `mode` | `string` | 否 | The agent mode; omitted = the default. |
+| `folderId` | `string` 或 `null` | 否 | The workspace folder each run works in. |
+| `schedule` | `AutomationSchedule` 或 `null` | 否 | Run on this schedule; omitted = run only by hand. |
+| `isolation` | `AutomationIsolation` 或 `null` | 否 | Where runs work; omitted = `worktree`, a fresh git worktree per run (the folder must be a git repository; use `shared` otherwise). |
+| `branch` | `string` 或 `null` | 否 | The branch runs start from; omitted = the folder's current branch. |
+| `enabled` | `boolean` 或 `null` | 否 | Whether the schedule starts active; omitted = `true`. |
+| `model` | `string` 或 `null` | 否 | The model, as the agent names it; omitted = the default. |
+| `mode` | `string` 或 `null` | 否 | The agent mode; omitted = the default. |
 
 **返回值**
 
@@ -917,16 +917,16 @@ Creates an automation that sends a prompt on a schedule or when run by hand.
 | `name` | `string` | 是 | Its name. |
 | `enabled` | `boolean` | 是 | Whether its schedule is active. |
 | `trigger` | `AutomationTrigger` | 是 | How it is triggered. |
-| `cron` | `string` | 否 | Its cron expression (trigger `schedule`). |
+| `cron` | `string` 或 `null` | 否 | Its cron expression (trigger `schedule`). |
 | `timezone` | `string` | 是 | The IANA time zone its cron expression is read in. |
-| `nextRunAt` | `integer` | 否 | When it runs next (Unix epoch milliseconds), when scheduled. |
+| `nextRunAt` | `integer` 或 `null` | 否 | When it runs next (Unix epoch milliseconds), when scheduled. |
 | `agent` | `string` | 是 | The agent each run uses. |
-| `folderId` | `string` | 否 | The workspace folder each run works in. |
+| `folderId` | `string` 或 `null` | 否 | The workspace folder each run works in. |
 | `isolation` | `AutomationIsolation` | 是 | Whether each run gets its own git worktree. |
-| `branch` | `string` | 否 | The branch runs start from, when set. |
-| `lastRunAt` | `integer` | 否 | When it last ran (Unix epoch milliseconds). |
-| `lastRunStatus` | `AutomationRunStatus` | 否 | How its last run ended, or `running`. |
-| `lastRunConversationId` | `string` | 否 | The conversation of its last run. |
+| `branch` | `string` 或 `null` | 否 | The branch runs start from, when set. |
+| `lastRunAt` | `integer` 或 `null` | 否 | When it last ran (Unix epoch milliseconds). |
+| `lastRunStatus` | `AutomationRunStatus` 或 `null` | 否 | How its last run ended, or `running`. |
+| `lastRunConversationId` | `string` 或 `null` | 否 | The conversation of its last run. |
 | `createdAt` | `integer` | 是 | When it was created (Unix epoch milliseconds). |
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 
@@ -937,7 +937,7 @@ Creates an automation that sends a prompt on a schedule or when run by hand.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `cron` | `string` | 是 | A five-field cron expression, e.g. `0 9 * * 1-5`. |
-| `timezone` | `string` | 否 | The IANA time zone it is read in; omitted = the backend's. |
+| `timezone` | `string` 或 `null` | 否 | The IANA time zone it is read in; omitted = the backend's. |
 
 `AutomationIsolation` — Where an automation runs (templates and the `automations/*` host API).
 
@@ -1013,7 +1013,7 @@ Shows a desktop notification (a toast on a server backend).
 | --- | --- | --- | --- |
 | `title` | `string` | 是 | The title, at most 200 characters. |
 | `body` | `string` | 是 | The body, at most 4000 characters. |
-| `open` | `NotifyTarget` | 否 | What clicking it opens, where the platform reports clicks. |
+| `open` | `NotifyTarget` 或 `null` | 否 | What clicking it opens, where the platform reports clicks. |
 
 **返回值**
 
@@ -1075,9 +1075,9 @@ Shows a toast in the Codeg windows.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `message` | `string` | 是 | The message, at most 4000 characters. |
-| `title` | `string` | 否 | A title above it, at most 200 characters. |
-| `tone` | `ToastTone` | 否 | Its tone; omitted = `info`. |
-| `open` | `NotifyTarget` | 否 | What its action button opens. |
+| `title` | `string` 或 `null` | 否 | A title above it, at most 200 characters. |
+| `tone` | `ToastTone` 或 `null` | 否 | Its tone; omitted = `info`. |
+| `open` | `NotifyTarget` 或 `null` | 否 | What its action button opens. |
 
 **返回值**
 
@@ -1148,7 +1148,7 @@ Sends a message to one of the user's configured IM channels.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `text` | `string` | 是 | The message, at most 4000 characters. |
-| `channelId` | `string` | 否 | The channel to send to; omitted = every channel the user enabled. |
+| `channelId` | `string` 或 `null` | 否 | The channel to send to; omitted = every channel the user enabled. |
 
 **返回值**
 
@@ -1177,8 +1177,8 @@ Opens one of the extension's panels in the Codeg windows.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `panel` | `string` | 是 | The panel's `id` in the manifest. |
-| `placement` | `PanelPlacement` | 否 | Where to open it (one of its placements); omitted = its first one. |
-| `folderId` | `string` | 否 | For the `workspace` placement: the folder whose side panel shows it; omitted = the folder the window shows. |
+| `placement` | `PanelPlacement` 或 `null` | 否 | Where to open it (one of its placements); omitted = its first one. |
+| `folderId` | `string` 或 `null` | 否 | For the `workspace` placement: the folder whose side panel shows it; omitted = the folder the window shows. |
 
 **返回值**
 
@@ -1214,8 +1214,8 @@ Replaces a declarative panel's spec and/or writes into its state.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `panel` | `string` | 是 | The panel's `id` in the manifest (a `declarative` panel). |
-| `spec` | `PanelSpec` | 否 | A whole new json-render spec, at most 256 KB. |
-| `state` | `PanelStatePatch` | 否 | Writes into the panel's state. |
+| `spec` | `PanelSpec` 或 `null` | 否 | A whole new json-render spec, at most 256 KB. |
+| `state` | `PanelStatePatch` 或 `null` | 否 | Writes into the panel's state. |
 
 **返回值**
 
@@ -1229,7 +1229,7 @@ Replaces a declarative panel's spec and/or writes into its state.
 | --- | --- | --- | --- |
 | `root` | `string` | 是 | The key of the root element. |
 | `elements` | `object` | 是 | The elements by key: `{type, props, children?, slots?, visible?, on?, repeat?, watch?}` as json-render defines them. |
-| `state` | `object` | 否 | The initial state the elements read and write. |
+| `state` | `object` 或 `null` | 否 | The initial state the elements read and write. |
 
 `PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key.
 
@@ -1253,10 +1253,10 @@ Sets one of the extension's status bar items.
 | --- | --- | --- | --- |
 | `id` | `string` | 是 | The item's `id` in the manifest. |
 | `text` | `string` | 否 | The text, at most 64 characters. |
-| `icon` | `string` | 否 | A Lucide icon name shown before the text, e.g. `bug`. |
-| `tone` | `StatusBarTone` | 否 | The color; omitted = `neutral`. |
-| `tooltip` | `string` | 否 | Shown on hover, at most 512 characters. |
-| `command` | `CommandRef` | 否 | The extension command a click runs. |
+| `icon` | `string` 或 `null` | 否 | A Lucide icon name shown before the text, e.g. `bug`. |
+| `tone` | `StatusBarTone` 或 `null` | 否 | The color; omitted = `neutral`. |
+| `tooltip` | `string` 或 `null` | 否 | Shown on hover, at most 512 characters. |
+| `command` | `CommandRef` 或 `null` | 否 | The extension command a click runs. |
 | `hidden` | `boolean` | 否 | Hide the item (until the next update). |
 
 **返回值**
@@ -1301,8 +1301,8 @@ Sets the count badge of the extension's sidebar navigation entry.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `panel` | `string` | 是 | The panel's `id` in the manifest. |
-| `count` | `integer` | 否 | The count; `0` or omitted hides the badge. |
-| `tone` | `NavBadgeTone` | 否 | The color; omitted = `attention`. |
+| `count` | `integer` 或 `null` | 否 | The count; `0` or omitted hides the badge. |
+| `tone` | `NavBadgeTone` 或 `null` | 否 | The color; omitted = `attention`. |
 
 **返回值**
 
@@ -1421,7 +1421,7 @@ Lists the keys of the extension's key-value storage.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `prefix` | `string` | 否 | Only keys starting with this prefix. |
+| `prefix` | `string` 或 `null` | 否 | Only keys starting with this prefix. |
 
 **返回值**
 
@@ -1451,7 +1451,7 @@ Reads the extension's settings, as the user set them in its settings form.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `keys` | `SettingKey[]` | 否 | Only these keys; omitted = every setting. |
+| `keys` | `SettingKey[]` 或 `null` | 否 | Only these keys; omitted = every setting. |
 
 **返回值**
 
@@ -1495,7 +1495,7 @@ Reads a secret from the extension's secret store.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `value` | `string` | 否 | The secret, when one is stored under the key. |
+| `value` | `string` 或 `null` | 否 | The secret, when one is stored under the key. |
 
 上面用到的类型：
 
@@ -1610,8 +1610,8 @@ Lists the agents Codeg can run, with the models it knows for them.
 | `name` | `string` | 是 | Its display name. |
 | `available` | `boolean` | 是 | Whether it is installed and can be started now. |
 | `enabled` | `boolean` | 是 | Whether the user has it enabled. |
-| `version` | `string` | 否 | The installed version, when known. |
-| `extension` | `InstanceId` | 否 | For an agent an extension provides, that extension. |
+| `version` | `string` 或 `null` | 否 | The installed version, when known. |
+| `extension` | `InstanceId` 或 `null` | 否 | For an agent an extension provides, that extension. |
 | `models` | `AgentModel[]` | 是 | The models Codeg knows the agent offers (from its sessions so far); empty when it has not seen any yet. |
 
 ## 用量 {#usage-methods}
@@ -1635,8 +1635,8 @@ Sums the token usage recorded in a time range.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `range` | `UsageRange` | 是 | The time range; `{}` = everything recorded. |
-| `folderId` | `string` | 否 | Only this workspace folder (and the worktree folders created under it). |
-| `agent` | `string` | 否 | Only this agent. |
+| `folderId` | `string` 或 `null` | 否 | Only this workspace folder (and the worktree folders created under it). |
+| `agent` | `string` 或 `null` | 否 | Only this agent. |
 
 **返回值**
 
@@ -1656,8 +1656,8 @@ Sums the token usage recorded in a time range.
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `start` | `integer` | 否 | Start, inclusive (Unix epoch milliseconds); omitted = from the first recorded turn. |
-| `end` | `integer` | 否 | End, exclusive (Unix epoch milliseconds); omitted = up to now. |
+| `start` | `integer` 或 `null` | 否 | Start, inclusive (Unix epoch milliseconds); omitted = from the first recorded turn. |
+| `end` | `integer` 或 `null` | 否 | End, exclusive (Unix epoch milliseconds); omitted = up to now. |
 
 `UsageTotals` — Token totals.
 
