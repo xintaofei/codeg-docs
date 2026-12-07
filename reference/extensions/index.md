@@ -17,12 +17,11 @@ Extensions are experimental and off by default ([turn them on](/guide/extensions
 
 ## Start an extension {#start-an-extension}
 
-`codeg-cli extension init` writes a project from a template — `panel` (the default), `hook`, `mcp` or `theme`:
+`codeg-cli extension init` writes a project from a template — `panel` (the default), `hook`, `mcp` or `theme`. Until `@codeg/extension` is published on npm, `npm install` can't fetch it from there, so build the SDK from its repository first — `pnpm install`, `pnpm build`, then `npm pack`, which writes `codeg-extension-1.0.0-alpha.0.tgz` — and pass that tarball's path to `init` in `CODEG_EXT_SDK_SPEC`, as below:
 
 ```sh
-# Until @codeg/extension is on npm, point init at a local SDK build first:
-# export CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz
-codeg-cli extension init my-board --template panel --id acme.my-board
+CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz \
+  codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
 npm run build
@@ -31,7 +30,7 @@ codeg-cli extension dev dist
 
 The last line [loads the package for development](/guide/extensions#develop-locally) into the running Codeg and follows its log; rebuild and Codeg reloads it. `dev`, like every `codeg-cli extension` command that acts on a running Codeg, has to run on the machine Codeg runs on: it uses Codeg's local channel, not `--url` or `CODEG_URL`, and needs the **Extensions** switch and [Command-line access](/reference/settings/system#command-line-access) both on.
 
-Until `@codeg/extension` is published on npm, `npm install` can't fetch it from there. That's what the commented line is for: `init` reads `CODEG_EXT_SDK_SPEC` while it writes the project's `package.json` and puts it in place of the npm version, so set it — to a `file:` path of a locally built SDK tarball — before you run `init`.
+`init` reads `CODEG_EXT_SDK_SPEC` while it writes the project's `package.json`, and puts it in place of the npm version range. Once the SDK is on npm, leave the variable out and run `codeg-cli extension init my-board --template panel --id acme.my-board` alone.
 
 The project and the package are two different folders:
 
@@ -55,7 +54,7 @@ Every way to [install an extension](/guide/extensions#install-an-extension) is a
   npm publish ./dist
   ```
 
-  The second and third lines are an optional check that the tarball holds the files the manifest names and the MCP server scripts its `args` point to — pass `--npm` the file `npm pack` printed. Add `--access public` to publish a scoped name. The tarball's `package/` is then exactly the package, which is what Codeg installs; the project's own `package.json` stays `private`, so `npm publish` in the project root is refused.
+  The second and third lines are an optional check that the tarball holds the files the manifest names, and any MCP server script in its `args` that `dist/` has — pass `--npm` the file `npm pack` printed. Add `--access public` to publish a scoped name. The tarball's `package/` is then exactly the package, which is what Codeg installs; the project's own `package.json` stays `private`, so `npm publish` in the project root is refused.
 - **GitHub.** Attach the zip `codeg-cli extension pack` writes as a release asset named `codeg-extension.zip` — an install that names neither a ref nor a subfolder takes it from the latest release — or commit the built package and install it with its subfolder, as in `github:acme/my-board/dist#v1.0.0`.
 - **An archive or an index.** `codeg-cli extension pack dist` writes `<id>-<version>.zip` and prints the package's tree hash (`contentSha256`). Host the zip anywhere, and list it in an [index](/guide/extensions#extension-sources) if you like. The `sha256` an archive URL (`#sha256=…`) or an index entry can carry is the SHA-256 of the downloaded file itself, 64 hex digits — what `shasum -a 256` prints — not the tree hash.
 - **The official extension center.** SRN's maintainers list extensions; an extension that runs code needs a maintainer's approval for each revision before users can install it.
@@ -128,7 +127,7 @@ An extension doesn't have to use the SDK or Node: the [protocol](/reference/exte
 | `init [DIR] [--template panel\|hook\|mcp\|theme] [--id ID] [--force]` | Start a project from a template; `--force` writes into a folder that isn't empty, keeping existing files |
 | `validate DIR [--official]` | Check a package offline: manifest, files, size limits, grants and fingerprint, the host methods it calls |
 | `pack DIR [--out FILE]` | Write the zip to upload or host (`<id>-<version>.zip` by default), and print its tree hash |
-| `pack DIR --npm TARBALL` | Check that an `npm pack` tarball holds the files the manifest names and the MCP server scripts its `args` point to |
+| `pack DIR --npm TARBALL` | Check that an `npm pack` tarball holds the files the manifest names, and any MCP server script in its `args` that `DIR` has |
 | `dev DIR [--yes] [--no-follow]` | Load a folder into the running Codeg as `dev:<id>` and follow its log; Ctrl-C unlinks it. With `--no-follow` it links and exits; the link stays until you unlink it in Codeg, link a folder with the same id again, or Codeg restarts |
 | `logs ID [--follow]` | Show an extension's log (`dev:<id>` for a link) |
 | `emit DIR\|ID EVENT [--data JSON]` | Deliver an event to an extension as if it had happened |

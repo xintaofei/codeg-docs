@@ -17,12 +17,11 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 
 ## 新建扩展 {#start-an-extension}
 
-`codeg-cli extension init` 按模板生成一个工程——`panel`（默认）、`hook`、`mcp` 或 `theme`：
+`codeg-cli extension init` 按模板生成一个工程——`panel`（默认）、`hook`、`mcp` 或 `theme`。`@codeg/extension` 发布到 npm 之前，`npm install` 从 npm 取不到它，所以要先从 SDK 的仓库构建——`pnpm install`、`pnpm build`，再 `npm pack`，生成 `codeg-extension-1.0.0-alpha.0.tgz`——然后像下面这样，用 `CODEG_EXT_SDK_SPEC` 把这个 tarball 的路径交给 `init`：
 
 ```sh
-# Until @codeg/extension is on npm, point init at a local SDK build first:
-# export CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz
-codeg-cli extension init my-board --template panel --id acme.my-board
+CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz \
+  codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
 npm run build
@@ -31,7 +30,7 @@ codeg-cli extension dev dist
 
 最后一行把包[以本地开发方式加载](/zh/guide/extensions#develop-locally)进正在运行的 Codeg，并跟随它的日志；重新构建后 Codeg 会自动重载。`dev` 和所有作用于正在运行的 Codeg 的 `codeg-cli extension` 命令一样，必须在 Codeg 运行的那台机器上执行：它走 Codeg 的本机通道，不走 `--url` 或 `CODEG_URL`，并且要求**扩展**开关和[命令行访问](/zh/reference/settings/system#command-line-access)都已打开。
 
-`@codeg/extension` 发布到 npm 之前，`npm install` 从 npm 取不到它。注释掉的那一行就是为此准备的：`init` 在写工程的 `package.json` 时读取 `CODEG_EXT_SDK_SPEC`，用它代替 npm 版本，所以要在运行 `init` 之前，把它设成本地构建的 SDK tarball 的 `file:` 路径。
+`init` 在写工程的 `package.json` 时读取 `CODEG_EXT_SDK_SPEC`，用它代替 npm 的版本范围。SDK 发布到 npm 之后，去掉这个变量，直接运行 `codeg-cli extension init my-board --template panel --id acme.my-board` 即可。
 
 工程和包是两个不同的文件夹：
 
@@ -55,7 +54,7 @@ codeg-cli extension dev dist
   npm publish ./dist
   ```
 
-  第二、三行是可选的检查，确认 tarball 里有清单引用的文件，以及 MCP 服务器 `args` 指向的脚本——`--npm` 后面写 `npm pack` 打印出的文件名。发布带 scope 的包名时加 `--access public`。这样 tarball 的 `package/` 正好就是这个包，也就是 Codeg 安装的内容；工程自己的 `package.json` 保持 `private`，所以在工程根目录执行 `npm publish` 会被拒绝。
+  第二、三行是可选的检查，确认 tarball 里有清单引用的文件，以及 MCP 服务器 `args` 里那些 `dist/` 中存在的脚本——`--npm` 后面写 `npm pack` 打印出的文件名。发布带 scope 的包名时加 `--access public`。这样 tarball 的 `package/` 正好就是这个包，也就是 Codeg 安装的内容；工程自己的 `package.json` 保持 `private`，所以在工程根目录执行 `npm publish` 会被拒绝。
 - **GitHub。**把 `codeg-cli extension pack` 生成的 zip 作为名为 `codeg-extension.zip` 的 Release 资产上传——既没写 ref 也没写子目录的安装，会从最新的 Release 里取它——或者把构建好的包提交进仓库，安装时带上子目录，例如 `github:acme/my-board/dist#v1.0.0`。
 - **压缩包或索引。**`codeg-cli extension pack dist` 生成 `<id>-<version>.zip` 并打印包的树哈希（`contentSha256`）。zip 放在哪里都行，也可以写进[索引](/zh/guide/extensions#extension-sources)。压缩包 URL（`#sha256=…`）或索引条目可以带的 `sha256`，是下载到的文件本身的 SHA-256，64 位十六进制——即 `shasum -a 256` 打印的值——不是树哈希。
 - **官方扩展中心。**由 SRN 的维护者上架；会运行代码的扩展，每个修订都要维护者批准后用户才能安装。
@@ -128,7 +127,7 @@ export default defineExtension({
 | `init [DIR] [--template panel\|hook\|mcp\|theme] [--id ID] [--force]` | 按模板新建工程；`--force` 允许写进非空文件夹，已有文件保留 |
 | `validate DIR [--official]` | 离线检查包：清单、文件、大小限制、授权和指纹、调用的宿主方法 |
 | `pack DIR [--out FILE]` | 生成用来上传或托管的 zip（默认 `<id>-<version>.zip`），并打印它的树哈希 |
-| `pack DIR --npm TARBALL` | 检查 `npm pack` 生成的 tarball 里有没有清单引用的文件，以及 MCP 服务器 `args` 指向的脚本 |
+| `pack DIR --npm TARBALL` | 检查 `npm pack` 生成的 tarball 里有没有清单引用的文件，以及 MCP 服务器 `args` 里那些 `DIR` 中存在的脚本 |
 | `dev DIR [--yes] [--no-follow]` | 把文件夹以 `dev:<id>` 加载进正在运行的 Codeg 并跟随日志；Ctrl-C 解除链接。加 `--no-follow` 则链接后立即退出；链接一直有效，直到你在 Codeg 里解除链接、再链接一个同 id 的文件夹，或者 Codeg 重启 |
 | `logs ID [--follow]` | 查看扩展的日志（链接用 `dev:<id>`） |
 | `emit DIR\|ID EVENT [--data JSON]` | 给扩展投递一个事件，就像它真的发生了一样 |

@@ -49,7 +49,7 @@ What an extension can contribute:
 - **Tools for agents** — methods of its process offered to every session's agent, and **MCP servers** in its package.
 - **Agents** — declared in the [ACP registry's format](/guide/custom-agents#the-distribution-json), started like a custom agent.
 
-An extension's process, MCP servers and agents run on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Its panels and other contributions are drawn by the window that shows them, and an iframe panel's script runs there too. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
+An extension's process, MCP servers and agents run on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Its panels and its other on-screen contributions — status bar items, sidebar rows, commands, themes — are drawn by the window that shows them, and an iframe panel's script runs there too. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
 
 ## Turn extensions on {#turn-extensions-on}
 
@@ -138,7 +138,7 @@ Each row of the **Extensions** section shows the extension's source and version,
 
 **Settings.** Text, numbers, whole numbers, switches and choices, multi-line text, and **secrets**: a secret shows only *Set* or *Not set*, and its value is stored securely and never shown again. **Restore defaults** puts every field except the secrets back; a secret is cleared with its own **Clear**. **Answer permissions automatically**, on by default and provided by Codeg rather than the extension, decides whether the extension's answers to agents' permission requests take effect at all: off, its hook and its calls are ignored and requests come to you as usual.
 
-**Logs.** The latest 500 lines (256 KB) are kept in memory. Every line also goes to Codeg's own [runtime log](/reference/settings/logs), under the target `codeg_lib::extensions::ext` with the extension's id in an `ext_id` field.
+**Logs.** The latest 500 lines (256 KiB) are kept in memory. Every line also goes to Codeg's own [runtime log](/reference/settings/logs), under the target `codeg_lib::extensions::ext` with the extension's id in an `ext_id` field.
 
 **Turning off or uninstalling** takes effect before Codeg waits for anything: the extension's hooks stop, its panels, status bar items and sidebar row go, new sessions no longer get its tools or MCP servers, the MCP servers it started are stopped, and its agents' sessions disconnect. A session already running that calls one of its tools is told the extension is off. Past conversations stay readable.
 
@@ -196,7 +196,7 @@ extensions/records.json                  what is installed, from where, and what
 ```
 
 - **Its data directory** is the extension's to use; its process is told where it is. It survives updates and is deleted on uninstall.
-- **Stored values** (`storage/*`) live in Codeg's database: up to 256 KB per value and 5 MB per extension.
+- **Stored values** (`storage/*`) live in Codeg's database: up to 256 KiB per value and 5 MiB per extension.
 - **Secrets** — the ones it keeps with `secrets/*`, and the secret fields of its settings — go to the OS keyring on the desktop (services `codeg-ext` and `codeg-ext-settings`). On a server, where there's no keyring, they go to `secrets.json` and `settings-secrets.json` in the extension's data directory, readable only by the account Codeg runs as.
 - **Backups** include the installed extensions and their data directories, and the database holds the index list and npm registry. As with Codeg's other keyring secrets, a desktop backup can't include an extension's secrets; a server's secret files travel inside the archive, which is encrypted only if you set a backup [passphrase](/reference/privacy#backups). After a restore, Codeg checks every extension's files and consent again — and asks SRN again about official ones — before running any of them. Development links aren't backed up.
 

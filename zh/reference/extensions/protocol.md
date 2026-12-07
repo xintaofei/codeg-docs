@@ -11,7 +11,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 
 ## 传输 {#transport}
 
-- **每行一条消息。**每条 JSON-RPC 消息是一行 JSON，以换行结尾，走 stdin（Codeg 到扩展）和 stdout（扩展到 Codeg）——和 MCP 的 stdio 传输一样。单条消息最大 **4 MB**（4194304 字节）。
+- **每行一条消息。**每条 JSON-RPC 消息是一行 JSON，以换行结尾，走 stdin（Codeg 到扩展）和 stdout（扩展到 Codeg）——和 MCP 的 stdio 传输一样。单条消息最大 **4 MiB**（4194304 字节）。
 - **stdout 只走协议。**进程往 stdout 写的任何东西都必须是协议消息；过长、不是 JSON 或不是 JSON-RPC 消息的行会记日志后跳过，不会收到错误应答。进程往 **stderr** 写的每一行，都会成为扩展日志里的一行。
 - **请求的 id** 是整数或字符串，双方各自选取。
 - **双方都发请求。**Codeg 请进程运行钩子、执行命令等等；进程调用 Codeg 的[宿主 API](/zh/reference/extensions/host-api)。双方都可以同时有很多个在途请求。
@@ -132,7 +132,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 - `log`、`notify/*` 和 `ui/*`；
 - `storage/*`、`settings/get` 和 `secrets/*`。
 
-所有被宿主 API 标为 `allowedInHook: false` 的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败，Codeg 在拿任何锁之前就做这个判断。它们是整组拒绝的，不逐个判断：其中好几个可能启动智能体或发出提示词，而这可能要等钩子调用方正持有的锁。其他有副作用的方法，例如 `ui/*`、`notify/*` 和 `storage/set`，是允许的。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
+所有被宿主 API 标为 `allowedInHook: false` 的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败（在 capability 检查之后，所以没有 capability 的调用得到的是 `capability_denied`），在方法执行、拿它的任何锁之前就做这个判断。它们按方法表整组拒绝，不按每次调用逐个判断：其中好几个可能启动智能体或发出提示词，而这可能要等钩子调用方正持有的锁。其他有副作用的方法，例如 `ui/*`、`notify/*` 和 `storage/set`，是允许的。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
 
 [宿主 API 参考](/zh/reference/extensions/host-api#all-methods)标明了每个方法适用的规则。在钩子处理函数里发起这类调用时，SDK 自己也会拒绝。
 
@@ -146,9 +146,9 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 | `session.closed` | `events:session` | `conversationId?`、`agent`、`folderId?`、`origin?`——智能体会话结束了 |
 | `session.error` | `events:session` | 同 `session.started`，另有 `message`、`code?` 和 `fatal`（会话是否因此结束） |
 | `turn.completed` | `events:turn` | `conversationId?`、`agent`、`folderId?`、`origin`（`prompt`、`agentInitiated` 或 `agentInitiatedSuperseded`）、`stopReason`（`end_turn`、`max_tokens`、`max_turn_requests`、`refusal`、`cancelled`，或 Codeg 的 `rejected`）、`usage?`（`inputTokens`、`outputTokens`、`cacheCreationTokens`、`cacheReadTokens`） |
-| `tool.called` | `events:tool` | `conversationId?`、`toolCallId`、`kind`、`title`、`status`、`locations`、`rawInput?`、`rawInputTruncated`——原始输入截到 16 KB |
+| `tool.called` | `events:tool` | `conversationId?`、`toolCallId`、`kind`、`title`、`status`、`locations`、`rawInput?`、`rawInputTruncated`——原始输入截到 16 KiB |
 | `tool.updated` | `events:tool` | `conversationId?`、`toolCallId`，以及变化了的 `title?`、`status?`、`locations?`、`rawInput?`，另有 `rawInputTruncated` |
-| `permission.requested` | `events:permission` | `conversationId?`、`folderId?`、`agent`、`requestId`、`toolCall`（原始输入截到 16 KB）、`options` |
+| `permission.requested` | `events:permission` | `conversationId?`、`folderId?`、`agent`、`requestId`、`toolCall`（原始输入截到 16 KiB）、`options` |
 | `permission.resolved` | `events:permission` | `conversationId?`、`requestId`、`optionId?`、`optionKind?`、`answeredBy?`——请求被撤回而不是被应答时，后三个缺省 |
 | `task.changed` | `events:task` | `taskId`、`folderId`、`change`（`updated` 或 `deleted`）、`status`、`previousStatus?` |
 | `automation.run.started` | `events:automation` | `automationId`、`runId`、`trigger`（`schedule` 或 `manual`） |
@@ -181,9 +181,9 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 
 各个钩子的输出起什么作用：
 
-- **`session.open.before`** 在每次为会话真正启动智能体进程之前运行，也在已运行的智能体内部 fork 之前运行（`reason: "fork"`）——复用已在运行的会话时不运行，Codeg 自己的探测和一次性会话也从不运行。`env` 给智能体进程加环境变量；两个扩展设了同一个名字时，id 顺序靠后的生效，以 `CODEG_` 开头的名字（不分大小写）会被丢弃，fork 和父会话共用进程，所以忽略 `env`。`mcp` 是 `{ id, enabled?, env? }` 的列表，只作用于扩展**自己**声明的服务器：为这个会话启用（`true`）或停用（`false`），并追加环境变量——但对服务器 `agents` 列表里没有的智能体不起作用。`instructions` 是给智能体的文字，每条最多 8 KB，每次启动所有扩展合计最多 32 KB；放不下的那条会被丢弃。
-- **`prompt.before`** 看得到发给智能体的每一条提示词：你亲手输入的，自动化、待办任务、聊天频道、助手、委派和扩展发出的——以及回合进行中输入的插话、智能体拉取的反馈。`replace` 替换文本；`removeAttachments` 列出要去掉的附件 `id`（不能新增附件）；`append` 追加 `{ text, visible? }` 块——`visible` 默认 `true`；为 `false` 时，文字放进隐藏的扩展上下文块交给智能体，每个扩展最多 32 KB。`deny` 会把用户的文字留在输入框里，并显示原因。
-- **`permission.request`** 在 Codeg 自己的自动应答之后运行；处在显式策略之下的会话——`codeg-cli run` 的权限策略、一次性会话、聊天频道——完全不运行它。`decision` 取 `allow_once`、`allow_always`、`reject_once`、`reject_always`，或 `ask`（和不写一样：由用户决定）——用 Agent Client Protocol 的拼法，没有 `deny`。[`permissions/respond`](/zh/reference/extensions/host-api#permissions-respond) 用同样的拼法，但会以 `invalid_params` 拒绝 `ask`，因为它什么也没应答。Codeg 在这次请求的选项里找那一种；找不到或者不止一个，就交给用户。多个扩展之间，第一个拒绝的优先，其次是第一个允许的，否则由用户决定。链上任何一个扩展失败过——不论它的 `onError` 是什么——或者请求的原始输入被截断（`rawInputTruncated`，超过 1 MB），允许就降为 `ask`。用户可以按扩展用**自动应答权限**开关关掉它的应答。
+- **`session.open.before`** 在每次为会话真正启动智能体进程之前运行，也在已运行的智能体内部 fork 之前运行（`reason: "fork"`）——复用已在运行的会话时不运行，Codeg 自己的探测和一次性会话也从不运行。`env` 给智能体进程加环境变量；两个扩展设了同一个名字时，id 顺序靠后的生效，以 `CODEG_` 开头的名字（不分大小写）会被丢弃，fork 和父会话共用进程，所以忽略 `env`。`mcp` 是 `{ id, enabled?, env? }` 的列表，只作用于扩展**自己**声明的服务器：为这个会话启用（`true`）或停用（`false`），并追加环境变量——但对服务器 `agents` 列表里没有的智能体不起作用。`instructions` 是给智能体的文字，每条最多 8 KiB，每次启动所有扩展合计最多 32 KiB；放不下的那条会被丢弃。
+- **`prompt.before`** 看得到发给智能体的每一条提示词：你亲手输入的，自动化、待办任务、聊天频道、助手、委派和扩展发出的——以及回合进行中输入的插话、智能体拉取的反馈。`replace` 替换文本；`removeAttachments` 列出要去掉的附件 `id`（不能新增附件）；`append` 追加 `{ text, visible? }` 块——`visible` 默认 `true`；为 `false` 时，文字放进隐藏的扩展上下文块交给智能体，每个扩展最多 32 KiB。`deny` 会把用户的文字留在输入框里，并显示原因。
+- **`permission.request`** 在 Codeg 自己的自动应答之后运行；处在显式策略之下的会话——`codeg-cli run` 的权限策略、一次性会话、聊天频道——完全不运行它。`decision` 取 `allow_once`、`allow_always`、`reject_once`、`reject_always`，或 `ask`（和不写一样：由用户决定）——用 Agent Client Protocol 的拼法，没有 `deny`。[`permissions/respond`](/zh/reference/extensions/host-api#permissions-respond) 用同样的拼法，但会以 `invalid_params` 拒绝 `ask`，因为它什么也没应答。Codeg 在这次请求的选项里找那一种；找不到或者不止一个，就交给用户。多个扩展之间，第一个拒绝的优先，其次是第一个允许的，否则由用户决定。链上任何一个扩展失败过——不论它的 `onError` 是什么——或者请求的原始输入被截断（`rawInputTruncated`，超过 1 MiB），允许就降为 `ask`。用户可以按扩展用**自动应答权限**开关关掉它的应答。
 - **`hostTool.before`** 在 Codeg 对路径或命令做完自己的检查之后、即将代智能体写文件或在终端里执行命令时运行。它只能拒绝：Codeg 自己的策略拒绝了的，仍然拒绝。
 
 ## 错误码 {#error-codes}
