@@ -177,7 +177,7 @@ MCP servers in the package, offered to agents' sessions.
 | `id` | string | yes | Server id, unique in this extension. |
 | `command` | string | yes | `node`, to run a script with the Node.js Codeg found (put the script in `args`), or the path of an executable in the package. |
 | `args` | string[] | no | Arguments, passed as written. The working directory is the installed package's root, so `mcp/server.js` names a package file. |
-| `env` | object | no | Environment variables. A value may contain `${setting:<key>}`, replaced by that setting's value, secrets included. Names can't start with `CODEG_`. |
+| `env` | object | no | Environment variables. A value may contain `${setting:<key>}`, replaced by that setting's value, secrets included. Names starting with `CODEG_` apply like any other, except that `CODEG_EXTENSION_ID` and `CODEG_EXTENSION_DATA_DIR` always keep Codeg's values. |
 | `agents` | `"all"` or string[] | no | Which agents get the server: `"all"` (the default), or a list of agent ids such as `["claude_code", "codex"]`. |
 
 Codeg starts each server itself, for each session that gets it, and the agent reaches it through `codeg-cli`, which relays the server's standard input and output; turning the extension off stops the servers. A [`session.open.before`](/reference/extensions/protocol#hooks) hook can turn the extension's own servers on or off for a session and add environment variables, but can't add a server the manifest doesn't declare. The command, arguments, environment variable names and agents are part of what the user agrees to.
@@ -302,7 +302,7 @@ Codeg checks a package against these rules when you preview it, and `codeg-cli e
 - **Hook time limits** are 1 to 10000 ms; there are at most three **status bar items**.
 - **Settings**: `version` is a positive integer, keys use the allowed characters, and each field is consistent (see [`settings`](#contributes-settings)).
 - **Tools** have object schemas for `input` and `output`.
-- **MCP servers**: environment variable names are valid and don't start with `CODEG_`, each `${setting:<key>}` names a declared setting, and an `agents` list isn't empty.
+- **MCP servers**: environment variable names are valid, each `${setting:<key>}` names a declared setting, and an `agents` list isn't empty.
 - **Agents**: valid ids within the 64-character limit, exact versions for `npx` and `uvx`, an archive URL, `sha256` and `cmd` for every `binary` platform, exactly one entry for `bundled`, and valid environment variable names.
 - **Themes** set at least one value, in the [allowed syntax](#contributes-themes); a `schedule` **automation template** has a valid five-field cron expression; **recommendations** are `<publisher>/<name>`.
 - **Files** the manifest names exist and are files (following links inside the package), and a `runtime.binary` has an executable for the backend's platform.

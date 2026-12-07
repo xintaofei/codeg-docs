@@ -210,7 +210,6 @@ extensions/records.json                  what is installed, from where, and what
 - **同一个提交，经官方中心和经 GitHub 安装的哈希可能不同**：SRN 导入时会丢掉 `.DS_Store`、`.env*` 之类的文件，并拒绝符号链接。这是预期的；Codeg 从不比较两者。
 - **设置了 `CODEG_HARNESS=off`**（[关闭目录](/zh/guide/harness#turn-the-catalog-off)）时，所有网络来源都被拒绝——官方中心、npm、GitHub、压缩包 URL 和索引。从本机目录安装和本地开发加载照常可用，已安装的扩展照常运行。 <!-- D39: pending user confirmation -->
 - **`session.open.before` 钩子追加的指令**，Codex 压缩上下文后可能丢失，Claude Code 只认会话第一次启动时的那些。fork 和父会话共用一个进程，所以环境变量对它不生效。
-- **以 `CODEG_` 开头的环境变量**是 Codeg 自己的开关。`session.open.before` 钩子不能设置它们：会被丢弃、记进日志，并在会话里留一条提示。 <!-- D72: pending user confirmation -->
 - **扩展 id 是 `<publisher>.<name>`，publisher 不能含点**，所以 SRN handle 是域名的发布者暂时不能在官方中心上架扩展。
 - **权限应答用 Agent Client Protocol 的拼法**：`allow_once`、`allow_always`、`reject_once`、`reject_always`，或者 `ask` 交给你。没有 `deny`。
 - **给智能体的工具**不会提供给自行处理文件和命令的智能体（[由 Agent 自行处理文件与命令](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands)），因为工具会在它的沙箱之外运行；这类智能体写文件和执行终端命令也不经过 `hostTool.before`。

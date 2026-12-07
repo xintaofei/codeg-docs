@@ -177,7 +177,7 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | `id` | string | 是 | 服务器 id，在本扩展内唯一。 |
 | `command` | string | 是 | `node`——用 Codeg 找到的 Node.js 运行脚本（脚本写在 `args` 里）——或者包里某个可执行文件的路径。 |
 | `args` | string[] | 否 | 参数，原样传递。工作目录是已安装包的根目录，所以 `mcp/server.js` 指的是包里的文件。 |
-| `env` | object | 否 | 环境变量。值里可以写 `${setting:<key>}`，会替换成那个设置的值，包括密钥。名字不能以 `CODEG_` 开头。 |
+| `env` | object | 否 | 环境变量。值里可以写 `${setting:<key>}`，会替换成那个设置的值，包括密钥。以 `CODEG_` 开头的名字和其它名字一样生效，只有 `CODEG_EXTENSION_ID` 和 `CODEG_EXTENSION_DATA_DIR` 始终是 Codeg 给的值。 |
 | `agents` | `"all"` 或 string[] | 否 | 哪些智能体拿到这个服务器：`"all"`（默认），或者智能体 id 列表，例如 `["claude_code", "codex"]`。 |
 
 每个拿到它的会话，都由 Codeg 自己启动一份服务器，智能体经 `codeg-cli` 连到它——`codeg-cli` 中继服务器的标准输入输出；停用扩展会结束这些服务器。[`session.open.before`](/zh/reference/extensions/protocol#hooks) 钩子可以为某个会话启用或停用扩展自己的服务器、追加环境变量，但不能加清单里没有声明的服务器。命令、参数、环境变量名和智能体都算进用户同意的范围。
@@ -302,7 +302,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 - **钩子时限**是 1 到 10000 毫秒；**状态栏项**最多三项。
 - **设置**：`version` 是正整数，键只用允许的字符，每个字段自洽（见 [`settings`](#contributes-settings)）。
 - **工具**的 `input` 和 `output` 是对象 schema。
-- **MCP 服务器**：环境变量名合法且不以 `CODEG_` 开头，每个 `${setting:<key>}` 都指向已声明的设置，`agents` 列表不为空。
+- **MCP 服务器**：环境变量名合法，每个 `${setting:<key>}` 都指向已声明的设置，`agents` 列表不为空。
 - **智能体**：id 合法且总长在 64 个字符以内，`npx` 和 `uvx` 写确切版本，`binary` 的每个平台都有压缩包 URL、`sha256` 和 `cmd`，`bundled` 恰好一个入口，环境变量名合法。
 - **主题**至少设一个值，并符合[允许的写法](#contributes-themes)；`schedule` 的**自动化模板**有合法的五段 cron 表达式；**推荐**写成 `<publisher>/<name>`。
 - 清单引用的**文件**存在且是文件（会顺着包内的链接找），`runtime.binary` 有后端所在平台的可执行文件。
