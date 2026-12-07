@@ -51,8 +51,8 @@ The answer's `handlers` lists, by kind, the ids the process handles: `commands`,
 
 When an update has to [migrate settings](/reference/extensions/manifest#settings-versions-and-migration), Codeg starts the new version's process with `mode: "migrate"`. In that mode:
 
-- `initialize` carries only the non-secret settings, and `setSecretKeys` lists the secret settings that have a value. The answer's `handlers` are ignored: the process contributes nothing, runs no hooks and gets no events.
-- The only request that follows is `settings/migrate`: `{ fromVersion, value, setSecretKeys }`, where `value` holds the kept non-secret values. The answer is `{ value }`, the settings under the new version.
+- `initialize` carries only the non-secret settings, and `setSecretKeys` — left out when there are none — lists the secret settings that have a value. The answer's `handlers` are ignored: the process contributes nothing, runs no hooks and gets no events.
+- The one migration request that follows is `settings/migrate`: `{ fromVersion, value, setSecretKeys? }`, where `value` holds the kept non-secret values. The answer is `{ value }`, the settings under the new version.
 - The process may call only `log` and `settings/get`, which returns the non-secret values; anything else fails with `invalid_state`.
 - An answer that fails the new settings schema, or contains a secret field, fails the migration, and the old values stay. Either way Codeg then stops the process as usual, with `shutdown` and `exit`.
 
@@ -104,7 +104,7 @@ The process calls Codeg with ordinary JSON-RPC requests whose `method` is a host
 
 ## Cancellation and timeouts {#cancellation-and-timeouts}
 
-Either side cancels one of its own requests with `$/cancelRequest { id }`. The receiver stops working on it if it can, and still answers it — usually with an error; an answer that arrives after the cancellation is ignored. Codeg sends it when a request's time limit runs out; the SDK sends it when the `signal` passed to a host call is aborted.
+Either side cancels one of its own requests with `$/cancelRequest { id }`. The receiver stops working on it if it can, and still answers it — usually with an error; an answer that arrives after the cancellation is ignored. Codeg sends it when a request's time limit runs out; the SDK sends it when the `signal` passed to a host call is aborted after the call went out (a call still waiting for the handshake just rejects).
 
 | What | Time limit |
 | --- | --- |
@@ -132,7 +132,7 @@ While Codeg is waiting for the process's answer to a `hook/run`, every host call
 - `log`, `notify/*` and `ui/*`;
 - `storage/*`, `settings/get` and `secrets/*`.
 
-Every method that can start an agent or send a prompt — `conversations/create`, `conversations/sendPrompt`, `conversations/cancel`, `permissions/respond`, `tasks/create`, `tasks/start`, `tasks/cancel`, `tasks/addNote`, `automations/create`, `automations/runNow` — fails at once with `invalid_state`, before Codeg takes any lock, because it could wait on a lock the hook's caller is holding. Other methods with side effects, such as `ui/*`, `notify/*` and `storage/set`, are allowed. To act after a hook, answer it first, then call. A prompt an extension sends passes every extension's `prompt.before` — its own included — but since no hook can send one, that never recurses.
+Every method the host API marks `allowedInHook: false` — `conversations/create`, `conversations/sendPrompt`, `conversations/cancel`, `permissions/respond`, `tasks/create`, `tasks/start`, `tasks/cancel`, `tasks/addNote`, `automations/create`, `automations/runNow` — fails at once with `invalid_state`, before Codeg takes any lock. They're refused as a group rather than one by one: several of them can start an agent or send a prompt, which could wait on a lock the hook's caller is holding. Other methods with side effects, such as `ui/*`, `notify/*` and `storage/set`, are allowed. To act after a hook, answer it first, then call. A prompt an extension sends passes every extension's `prompt.before` — its own included — but since no hook can send one, that never recurses.
 
 The [host API reference](/reference/extensions/host-api#all-methods) marks each method's rule. The SDK also refuses such a call by itself when it's made from inside a hook handler.
 
@@ -174,7 +174,7 @@ How a hook runs:
 
 - **In a chain.** Every extension that handles the hook runs in turn, in the order of their extension ids, each seeing what the ones before it changed. A `deny` — `{ "reason": "…" }`, shown to the user — stops the chain and the action.
 - **Only the listed output fields count.** A field the hook doesn't take is dropped and logged; a field it takes in the wrong shape makes the hook fail.
-- **A failure** — an error, a timeout, an invalid answer — is handled by the hook's `onError`: `pass` (the default) carries on as if that extension hadn't answered, `deny` stops the action. For `permission.request`, `deny` rejects with the request's reject option — `reject_once` preferred, else `reject_always` — and asks the user when there's no such option.
+- **A failure** — an error, a timeout, an invalid answer — is handled by the hook's `onError`: `pass` (the default) carries on as if that extension hadn't answered, `deny` stops the action. For `permission.request`, `deny` rejects with the request's reject option — the one `reject_once` option if there's exactly one, else the one `reject_always` — and asks the user when neither matches a single option.
 - **Time limits**: 3 seconds per hook by default and at most 10, 10 seconds for the whole chain, and at most 5 seconds of waiting for a resident process that's still starting.
 - **Answers from a stale activation are dropped**: an extension turned off, reloaded or updated while its hook ran doesn't change anything.
 - **Every change shows.** A rewrite, a refusal or an automatic answer leaves a note in the session.

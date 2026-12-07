@@ -49,7 +49,7 @@ What an extension can contribute:
 - **Tools for agents** — methods of its process offered to every session's agent, and **MCP servers** in its package.
 - **Agents** — declared in the [ACP registry's format](/guide/custom-agents#the-distribution-json), started like a custom agent.
 
-Everything but an iframe panel's own script runs on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions; an iframe panel is drawn, and its script runs, in the window that shows it. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
+An extension's process, MCP servers and agents run on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Its panels and other contributions are drawn by the window that shows them, and an iframe panel's script runs there too. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
 
 ## Turn extensions on {#turn-extensions-on}
 
@@ -172,13 +172,13 @@ An index is a JSON file you can host anywhere:
 }
 ```
 
-Each version's `source` is exactly one of `npm`, `github` and `archive`; an `archive` source may add `sha256`, the SHA-256 of the archive file (64 lowercase hex digits). An invalid source makes the whole index unreadable. The package a source points to must have the entry's `id` and `version`, or the install is refused as a mistake in the index.
+Each version's `source` is exactly one of `npm`, `github` and `archive`; an `archive` source may add `sha256`, the SHA-256 of the downloaded file (64 hex digits). An invalid source makes the whole index unreadable. The package a source points to must have the entry's `id` and `version`, or the install is refused as a mistake in the index.
 
 ## Develop locally {#develop-locally}
 
 **Install extension → Load a local folder (development)…**, or `codeg-cli extension dev <folder>` from a terminal, runs a folder as you work on it. The folder is a path on the machine Codeg's backend runs on, and it must hold `codeg-extension.json`.
 
-- You agree once to **run the code in this folder**. Codeg then watches it: a change restarts the process and refreshes its panels without asking again. Only a change to what it asks for — its permissions, tools, MCP servers or agents — asks again, and until you confirm, it stays stopped. Tools it adds reach new sessions only.
+- You agree once to **run the code in this folder**. Codeg then watches it: a change restarts the process and refreshes its panels without asking again. Only a change to what it asks for — its grants: capabilities, hooks, events, how it runs code, MCP servers, agents or tools — asks again, and until you confirm, it stays stopped. Tools it adds reach new sessions only.
 - It runs as **`dev:<id>`**, with its own data and secrets, separate from an installed copy of the same id. While the folder is linked, the installed copy is paused (*Paused · a development link runs instead*); unlinking resumes it.
 - A link isn't checked for updates, isn't kept across a restart of Codeg, and isn't backed up. Its row is under **Local development**, marked **dev**.
 

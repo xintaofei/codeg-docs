@@ -51,8 +51,8 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 
 更新需要[迁移设置](/zh/reference/extensions/manifest#settings-versions-and-migration)时，Codeg 以 `mode: "migrate"` 启动新版本的进程。在这个模式下：
 
-- `initialize` 只带非密钥的设置，`setSecretKeys` 列出已经设置了值的密钥设置项。应答里的 `handlers` 被忽略：进程不贡献任何东西，不运行钩子，也收不到事件。
-- 之后唯一的请求是 `settings/migrate`：`{ fromVersion, value, setSecretKeys }`，其中 `value` 是保留下来的非密钥值。应答是 `{ value }`，即新版本下的设置。
+- `initialize` 只带非密钥的设置，`setSecretKeys` 列出已经设置了值的密钥设置项（一个都没有时省略）。应答里的 `handlers` 被忽略：进程不贡献任何东西，不运行钩子，也收不到事件。
+- 之后唯一的迁移请求是 `settings/migrate`：`{ fromVersion, value, setSecretKeys? }`，其中 `value` 是保留下来的非密钥值。应答是 `{ value }`，即新版本下的设置。
 - 进程只能调用 `log` 和 `settings/get`（只返回非密钥的值）；其他调用一律以 `invalid_state` 失败。
 - 应答通不过新的设置 schema，或者含有密钥字段，迁移就算失败，旧值保留。无论成败，Codeg 之后都照常用 `shutdown` 和 `exit` 停止进程。
 
@@ -104,7 +104,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 
 ## 取消和超时 {#cancellation-and-timeouts}
 
-双方都用 `$/cancelRequest { id }` 取消自己的请求。接收方能停就停，并且仍然应答这个请求——通常是一个错误；取消之后才到的应答会被忽略。请求的时限到了，Codeg 就发出取消；传给宿主调用的 `signal` 被中止时，SDK 发出取消。
+双方都用 `$/cancelRequest { id }` 取消自己的请求。接收方能停就停，并且仍然应答这个请求——通常是一个错误；取消之后才到的应答会被忽略。请求的时限到了，Codeg 就发出取消；宿主调用发出之后、传给它的 `signal` 被中止时，SDK 发出取消（还在等握手的调用直接 reject）。
 
 | 什么 | 时限 |
 | --- | --- |
@@ -132,7 +132,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 - `log`、`notify/*` 和 `ui/*`；
 - `storage/*`、`settings/get` 和 `secrets/*`。
 
-所有可能启动智能体或发出提示词的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败，Codeg 在拿任何锁之前就做这个判断，因为它们可能要等钩子调用方正持有的锁。其他有副作用的方法，例如 `ui/*`、`notify/*` 和 `storage/set`，是允许的。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
+所有被宿主 API 标为 `allowedInHook: false` 的方法——`conversations/create`、`conversations/sendPrompt`、`conversations/cancel`、`permissions/respond`、`tasks/create`、`tasks/start`、`tasks/cancel`、`tasks/addNote`、`automations/create`、`automations/runNow`——都立即以 `invalid_state` 失败，Codeg 在拿任何锁之前就做这个判断。它们是整组拒绝的，不逐个判断：其中好几个可能启动智能体或发出提示词，而这可能要等钩子调用方正持有的锁。其他有副作用的方法，例如 `ui/*`、`notify/*` 和 `storage/set`，是允许的。需要在钩子之后做事，就先应答钩子，再调用。扩展发出的提示词会经过所有扩展的 `prompt.before`——包括它自己的——但钩子里不能发提示词，所以不会递归。
 
 [宿主 API 参考](/zh/reference/extensions/host-api#all-methods)标明了每个方法适用的规则。在钩子处理函数里发起这类调用时，SDK 自己也会拒绝。
 
@@ -174,7 +174,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 
 - **链式执行。**处理这个钩子的扩展按扩展 id 的顺序依次运行，每一个都看得到前面的扩展改过的结果。`deny`——`{ "reason": "…" }`，原因会显示给用户——会让整条链和这个操作都停下。
 - **只采纳列出的输出字段。**钩子不认的字段丢弃并记日志；认的字段格式不对，算这个钩子失败。
-- **失败**——出错、超时、返回无效结果——按钩子的 `onError` 处理：`pass`（默认）当作这个扩展没有应答、继续，`deny` 让操作停下。对 `permission.request`，`deny` 用这次请求的拒绝选项来拒绝——优先 `reject_once`，其次 `reject_always`——没有这样的选项就交给用户。
+- **失败**——出错、超时、返回无效结果——按钩子的 `onError` 处理：`pass`（默认）当作这个扩展没有应答、继续，`deny` 让操作停下。对 `permission.request`，`deny` 用这次请求的拒绝选项来拒绝——恰好有一个 `reject_once` 就用它，否则用唯一的 `reject_always`——两者都对不上唯一一个选项时交给用户。
 - **时限**：每个钩子默认 3 秒、最多 10 秒，整条链 10 秒，等待还在启动的常驻进程最多 5 秒。
 - **过期激活的应答会被丢弃**：钩子运行期间扩展被停用、重载或更新，它的应答不会改变任何东西。
 - **每次改动都看得见。**改写、拒绝和自动应答，都会在会话里留一条记录。

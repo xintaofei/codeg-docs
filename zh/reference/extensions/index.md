@@ -20,6 +20,8 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 `codeg-cli extension init` 按模板生成一个工程——`panel`（默认）、`hook`、`mcp` 或 `theme`：
 
 ```sh
+# Until @codeg/extension is on npm, point init at a local SDK build first:
+# export CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz
 codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
@@ -29,7 +31,7 @@ codeg-cli extension dev dist
 
 最后一行把包[以本地开发方式加载](/zh/guide/extensions#develop-locally)进正在运行的 Codeg，并跟随它的日志；重新构建后 Codeg 会自动重载。`dev` 和所有作用于正在运行的 Codeg 的 `codeg-cli extension` 命令一样，必须在 Codeg 运行的那台机器上执行：它走 Codeg 的本机通道，不走 `--url` 或 `CODEG_URL`，并且要求**扩展**开关和[命令行访问](/zh/reference/settings/system#command-line-access)都已打开。
 
-`@codeg/extension` 发布到 npm 之前，`npm install` 取不到它。可以在运行 `init` 时设置 `CODEG_EXT_SDK_SPEC`，让新工程指向本地构建的 SDK——例如 `CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz`——它会代替 npm 版本写进工程的 `package.json`。
+`@codeg/extension` 发布到 npm 之前，`npm install` 从 npm 取不到它。注释掉的那一行就是为此准备的：`init` 在写工程的 `package.json` 时读取 `CODEG_EXT_SDK_SPEC`，用它代替 npm 版本，所以要在运行 `init` 之前，把它设成本地构建的 SDK tarball 的 `file:` 路径。
 
 工程和包是两个不同的文件夹：
 
@@ -55,7 +57,7 @@ codeg-cli extension dev dist
 
   第二、三行是可选的检查，确认 tarball 里有清单引用的文件，以及 MCP 服务器 `args` 指向的脚本——`--npm` 后面写 `npm pack` 打印出的文件名。发布带 scope 的包名时加 `--access public`。这样 tarball 的 `package/` 正好就是这个包，也就是 Codeg 安装的内容；工程自己的 `package.json` 保持 `private`，所以在工程根目录执行 `npm publish` 会被拒绝。
 - **GitHub。**把 `codeg-cli extension pack` 生成的 zip 作为名为 `codeg-extension.zip` 的 Release 资产上传——既没写 ref 也没写子目录的安装，会从最新的 Release 里取它——或者把构建好的包提交进仓库，安装时带上子目录，例如 `github:acme/my-board/dist#v1.0.0`。
-- **压缩包或索引。**`codeg-cli extension pack dist` 生成 `<id>-<version>.zip` 并打印包的树哈希（`contentSha256`）。zip 放在哪里都行，也可以写进[索引](/zh/guide/extensions#extension-sources)。压缩包 URL（`#sha256=…`）或索引条目可以带的 `sha256`，是 zip 文件本身的 SHA-256——即 `shasum -a 256` 打印的值——不是树哈希。
+- **压缩包或索引。**`codeg-cli extension pack dist` 生成 `<id>-<version>.zip` 并打印包的树哈希（`contentSha256`）。zip 放在哪里都行，也可以写进[索引](/zh/guide/extensions#extension-sources)。压缩包 URL（`#sha256=…`）或索引条目可以带的 `sha256`，是下载到的文件本身的 SHA-256，64 位十六进制——即 `shasum -a 256` 打印的值——不是树哈希。
 - **官方扩展中心。**由 SRN 的维护者上架；会运行代码的扩展，每个修订都要维护者批准后用户才能安装。
 
 ## SDK {#the-sdk}
@@ -111,9 +113,9 @@ export default defineExtension({
 
 - **所有处理函数都在 `activate` 里注册。**它返回时，SDK 告诉 Codeg 这个进程能处理什么；Codeg 只会把清单声明过、*并且*注册了的东西发给进程。
 - **不要在 `activate` 里 `await` 宿主调用。**`activate` 在握手期间运行，而 Codeg 要等握手完成才处理宿主调用：在 `activate` 里发起的调用会等到那时才发出。await 它会卡住握手——握手总共只有 10 秒——而且 5 秒后这类调用会以 `invalid_state` 失败。先把事情发起，让它之后再完成。在 `activate` 里调用的 `codeg.statusBar.set` 和 `codeg.nav.setBadge` 会随握手一起发出，立刻显示。
-- **钩子处理期间会被拒绝的方法，要等钩子返回之后再调用**——凡是可能启动智能体或发出提示词的，例如 `conversations/sendPrompt`、`tasks/start`。见[钩子处理期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。
+- **钩子处理期间会被拒绝的方法，要等钩子返回之后再调用**——即宿主 API 标为 `allowedInHook: false` 的方法，例如 `conversations/sendPrompt`、`tasks/start`、`tasks/addNote`。见[钩子处理期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。
 - 如果定义了 **`deactivate`**，Codeg 停止进程时会调用它，留 2 秒，然后结束进程。**`migrateSettings`** 负责[设置迁移](/zh/reference/extensions/manifest#settings-versions-and-migration)。
-- 每个宿主**请求**方法都接收参数和一个可选的 `{ signal, timeoutMs }`；中止 signal 会发出 `$/cancelRequest`，调用以 signal 的 reason reject。Codeg 用错误应答的调用会 reject 一个 `CodegError`，它的 `code` 是[错误码](/zh/reference/extensions/protocol#error-codes)之一。通知——`codeg.log`、`codeg.panels.post`、`codeg.statusBar.set`、`codeg.nav.setBadge`——没有返回值。
+- 每个宿主**请求**方法都接收参数和一个可选的 `{ signal, timeoutMs }`；中止 signal 会让调用以 signal 的 reason reject；如果请求已经发出，还会发送 `$/cancelRequest`。Codeg 用错误应答的调用会 reject 一个 `CodegError`，它的 `code` 是[错误码](/zh/reference/extensions/protocol#error-codes)之一。通知——`codeg.log`、`codeg.panels.post`、`codeg.statusBar.set`、`codeg.nav.setBadge`——没有返回值。
 
 扩展不一定要用 SDK 或 Node：[协议](/zh/reference/extensions/protocol)就是普通的 JSON-RPC，`runtime.binary` 的扩展按平台提供原生可执行文件。
 
@@ -126,8 +128,8 @@ export default defineExtension({
 | `init [DIR] [--template panel\|hook\|mcp\|theme] [--id ID] [--force]` | 按模板新建工程；`--force` 允许写进非空文件夹，已有文件保留 |
 | `validate DIR [--official]` | 离线检查包：清单、文件、大小限制、授权和指纹、调用的宿主方法 |
 | `pack DIR [--out FILE]` | 生成用来上传或托管的 zip（默认 `<id>-<version>.zip`），并打印它的树哈希 |
-| `pack DIR --npm TARBALL` | 检查 `npm pack` 生成的 tarball 是否带齐了包需要的所有文件 |
-| `dev DIR [--yes] [--no-follow]` | 把文件夹以 `dev:<id>` 加载进正在运行的 Codeg 并跟随日志；Ctrl-C 解除链接。加 `--no-follow` 则链接后立即返回，链接保留到再次运行 `dev` 或 Codeg 重启 |
+| `pack DIR --npm TARBALL` | 检查 `npm pack` 生成的 tarball 里有没有清单引用的文件，以及 MCP 服务器 `args` 指向的脚本 |
+| `dev DIR [--yes] [--no-follow]` | 把文件夹以 `dev:<id>` 加载进正在运行的 Codeg 并跟随日志；Ctrl-C 解除链接。加 `--no-follow` 则链接后立即退出；链接一直有效，直到你在 Codeg 里解除链接、再链接一个同 id 的文件夹，或者 Codeg 重启 |
 | `logs ID [--follow]` | 查看扩展的日志（链接用 `dev:<id>`） |
 | `emit DIR\|ID EVENT [--data JSON]` | 给扩展投递一个事件，就像它真的发生了一样 |
 | `request DIR\|ID PANEL NAME [--input JSON]` | 调用面板的某个请求处理函数 |

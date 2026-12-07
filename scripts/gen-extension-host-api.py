@@ -179,7 +179,9 @@ TEXT = {
         "type_object": "object",
         "type_or": " or ",
         "map_of": "object of `{inner}`",
+        "map_of_mixed": "object of {inner}",
         "list_of": "`{inner}[]`",
+        "list_of_mixed": "array of {inner}",
         "nested_intro": "Types used above:",
         "pattern": "Pattern: `{pattern}`.",
         "dash": "—",
@@ -260,7 +262,9 @@ TEXT = {
         "type_object": "object",
         "type_or": " 或 ",
         "map_of": "值为 `{inner}` 的 object",
+        "map_of_mixed": "值为 {inner} 的 object",
         "list_of": "`{inner}[]`",
+        "list_of_mixed": "元素为 {inner} 的数组",
         "nested_intro": "上面用到的类型：",
         "pattern": "格式：`{pattern}`。",
         "dash": "—",
@@ -336,9 +340,16 @@ class Page:
         schema allows it (whether the field may be left out is the Required
         column's business); collects the `$defs` it names."""
         base = self.base_type(schema, refs)
-        if is_nullable(schema):
+        if is_nullable(schema) and base != "`null`":
             return base + self.t["type_or"] + "`null`"
         return base
+
+    def container(self, template: str, mixed: str, inner: str) -> str:
+        """An array or map type around `inner`: `string[]` when `inner` is one
+        code span, the spelled-out form when it is a union."""
+        if inner.startswith("`") and inner.endswith("`") and inner.count("`") == 2:
+            return self.t[template].format(inner=inner.strip("`"))
+        return self.t[mixed].format(inner=inner)
 
     def base_type(self, schema: dict, refs: list[str]) -> str:
         """The type without its `null` alternative."""
@@ -349,25 +360,27 @@ class Page:
                 refs.append(name)
             return f"`{name}`"
         if "anyOf" in schema or "oneOf" in schema:
-            options = [
-                o for o in schema.get("anyOf", schema.get("oneOf", []))
-                if o.get("type") != "null"
-            ]
-            return t["type_or"].join(self.type_of(o, refs) for o in options) or t["type_any"]
+            branches = schema.get("anyOf", schema.get("oneOf", []))
+            options = [o for o in branches if o.get("type") != "null"]
+            if not options:
+                return "`null`" if branches else t["type_any"]
+            return t["type_or"].join(self.type_of(o, refs) for o in options)
         if "const" in schema:
             return f"`{json.dumps(schema['const'], ensure_ascii=False)}`"
         types = schema.get("type")
         if isinstance(types, list):
+            if types and all(x == "null" for x in types):
+                return "`null`"
             types = [x for x in types if x != "null"]
             types = types[0] if len(types) == 1 else types
         if types == "array":
-            inner = self.type_of(schema.get("items", {}), refs).strip("`")
-            return t["list_of"].format(inner=inner)
+            inner = self.type_of(schema.get("items", {}), refs)
+            return self.container("list_of", "list_of_mixed", inner)
         if types == "object":
             extra = schema.get("additionalProperties")
             if isinstance(extra, dict) and extra:
-                inner = self.type_of(extra, refs).strip("`")
-                return t["map_of"].format(inner=inner)
+                inner = self.type_of(extra, refs)
+                return self.container("map_of", "map_of_mixed", inner)
             return f"`{t['type_object']}`"
         if isinstance(types, str):
             return f"`{types}`"

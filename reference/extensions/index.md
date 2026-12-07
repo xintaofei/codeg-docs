@@ -20,6 +20,8 @@ Extensions are experimental and off by default ([turn them on](/guide/extensions
 `codeg-cli extension init` writes a project from a template — `panel` (the default), `hook`, `mcp` or `theme`:
 
 ```sh
+# Until @codeg/extension is on npm, point init at a local SDK build first:
+# export CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz
 codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
@@ -29,7 +31,7 @@ codeg-cli extension dev dist
 
 The last line [loads the package for development](/guide/extensions#develop-locally) into the running Codeg and follows its log; rebuild and Codeg reloads it. `dev`, like every `codeg-cli extension` command that acts on a running Codeg, has to run on the machine Codeg runs on: it uses Codeg's local channel, not `--url` or `CODEG_URL`, and needs the **Extensions** switch and [Command-line access](/reference/settings/system#command-line-access) both on.
 
-Until `@codeg/extension` is published on npm, `npm install` can't fetch it. Point a new project at a local build of the SDK instead by setting `CODEG_EXT_SDK_SPEC` when you run `init` — for example `CODEG_EXT_SDK_SPEC=file:/path/to/codeg-extension-1.0.0-alpha.0.tgz` — which goes into the project's `package.json` in place of the npm version.
+Until `@codeg/extension` is published on npm, `npm install` can't fetch it from there. That's what the commented line is for: `init` reads `CODEG_EXT_SDK_SPEC` while it writes the project's `package.json` and puts it in place of the npm version, so set it — to a `file:` path of a locally built SDK tarball — before you run `init`.
 
 The project and the package are two different folders:
 
@@ -55,7 +57,7 @@ Every way to [install an extension](/guide/extensions#install-an-extension) is a
 
   The second and third lines are an optional check that the tarball holds the files the manifest names and the MCP server scripts its `args` point to — pass `--npm` the file `npm pack` printed. Add `--access public` to publish a scoped name. The tarball's `package/` is then exactly the package, which is what Codeg installs; the project's own `package.json` stays `private`, so `npm publish` in the project root is refused.
 - **GitHub.** Attach the zip `codeg-cli extension pack` writes as a release asset named `codeg-extension.zip` — an install that names neither a ref nor a subfolder takes it from the latest release — or commit the built package and install it with its subfolder, as in `github:acme/my-board/dist#v1.0.0`.
-- **An archive or an index.** `codeg-cli extension pack dist` writes `<id>-<version>.zip` and prints the package's tree hash (`contentSha256`). Host the zip anywhere, and list it in an [index](/guide/extensions#extension-sources) if you like. The `sha256` an archive URL (`#sha256=…`) or an index entry can carry is the SHA-256 of the zip file itself — what `shasum -a 256` prints — not the tree hash.
+- **An archive or an index.** `codeg-cli extension pack dist` writes `<id>-<version>.zip` and prints the package's tree hash (`contentSha256`). Host the zip anywhere, and list it in an [index](/guide/extensions#extension-sources) if you like. The `sha256` an archive URL (`#sha256=…`) or an index entry can carry is the SHA-256 of the downloaded file itself, 64 hex digits — what `shasum -a 256` prints — not the tree hash.
 - **The official extension center.** SRN's maintainers list extensions; an extension that runs code needs a maintainer's approval for each revision before users can install it.
 
 ## The SDK {#the-sdk}
@@ -111,9 +113,9 @@ export default defineExtension({
 
 - **Register every handler in `activate`.** When it returns, the SDK tells Codeg what the process handles, and Codeg only sends a process what its manifest declares *and* it registered.
 - **Don't `await` a host call in `activate`.** `activate` runs during the handshake, and Codeg serves host calls only once the handshake is complete: a call made in `activate` is sent then. Awaiting one stalls the handshake — which has 10 seconds in all — and after 5 seconds such calls fail with `invalid_state`. Start the work and let it finish later. `codeg.statusBar.set` and `codeg.nav.setBadge` called in `activate` go out with the handshake and show at once.
-- **Return from a hook before calling a method that's refused during hooks** — anything that can start an agent or send a prompt, such as `conversations/sendPrompt` or `tasks/start`. See [Calls during hooks](/reference/extensions/protocol#calls-during-hooks).
+- **Return from a hook before calling a method that's refused during hooks** — one the host API marks `allowedInHook: false`, such as `conversations/sendPrompt`, `tasks/start` or `tasks/addNote`. See [Calls during hooks](/reference/extensions/protocol#calls-during-hooks).
 - **`deactivate`**, if you define it, runs when Codeg stops the process, with 2 seconds before the process is ended. **`migrateSettings`** answers a [settings migration](/reference/extensions/manifest#settings-versions-and-migration).
-- Every host **request** method takes its params and an optional `{ signal, timeoutMs }`; aborting the signal sends `$/cancelRequest`, and the call rejects with the signal's reason. A call Codeg answers with an error rejects with a `CodegError` whose `code` is one of the [error codes](/reference/extensions/protocol#error-codes). Notifications — `codeg.log`, `codeg.panels.post`, `codeg.statusBar.set`, `codeg.nav.setBadge` — return nothing.
+- Every host **request** method takes its params and an optional `{ signal, timeoutMs }`; aborting the signal makes the call reject with the signal's reason, and sends `$/cancelRequest` if the request had already gone out. A call Codeg answers with an error rejects with a `CodegError` whose `code` is one of the [error codes](/reference/extensions/protocol#error-codes). Notifications — `codeg.log`, `codeg.panels.post`, `codeg.statusBar.set`, `codeg.nav.setBadge` — return nothing.
 
 An extension doesn't have to use the SDK or Node: the [protocol](/reference/extensions/protocol) is plain JSON-RPC, and a `runtime.binary` extension ships a native executable per platform.
 
@@ -126,8 +128,8 @@ An extension doesn't have to use the SDK or Node: the [protocol](/reference/exte
 | `init [DIR] [--template panel\|hook\|mcp\|theme] [--id ID] [--force]` | Start a project from a template; `--force` writes into a folder that isn't empty, keeping existing files |
 | `validate DIR [--official]` | Check a package offline: manifest, files, size limits, grants and fingerprint, the host methods it calls |
 | `pack DIR [--out FILE]` | Write the zip to upload or host (`<id>-<version>.zip` by default), and print its tree hash |
-| `pack DIR --npm TARBALL` | Check that an `npm pack` tarball holds everything the package needs |
-| `dev DIR [--yes] [--no-follow]` | Load a folder into the running Codeg as `dev:<id>` and follow its log; Ctrl-C unlinks it. With `--no-follow` it links and returns, and the link stays until `dev` runs again or Codeg restarts |
+| `pack DIR --npm TARBALL` | Check that an `npm pack` tarball holds the files the manifest names and the MCP server scripts its `args` point to |
+| `dev DIR [--yes] [--no-follow]` | Load a folder into the running Codeg as `dev:<id>` and follow its log; Ctrl-C unlinks it. With `--no-follow` it links and exits; the link stays until you unlink it in Codeg, link a folder with the same id again, or Codeg restarts |
 | `logs ID [--follow]` | Show an extension's log (`dev:<id>` for a link) |
 | `emit DIR\|ID EVENT [--data JSON]` | Deliver an event to an extension as if it had happened |
 | `request DIR\|ID PANEL NAME [--input JSON]` | Call one of a panel's request handlers |
