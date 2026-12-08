@@ -222,6 +222,8 @@ This is the first version of extensions. Things that don't work yet, or work dif
 ## Next steps {#next-steps}
 
 - [Extensions reference](/reference/extensions/) — start an extension, the SDK, the command line and the security notes.
+- [Write your first extension](/reference/extensions/first-extension) — a small extension from an empty folder to a package.
+- [SDK](/reference/extensions/sdk) — everything `@codeg/extension` offers an extension's code.
 - [Manifest](/reference/extensions/manifest) — every field of `codeg-extension.json`.
 - [Process protocol](/reference/extensions/protocol) — the handshake, hooks and events on the wire.
 - [Host API](/reference/extensions/host-api) — every method an extension can call.

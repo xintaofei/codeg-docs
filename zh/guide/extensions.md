@@ -222,6 +222,8 @@ extensions/records.json                  what is installed, from where, and what
 ## 后续步骤 {#next-steps}
 
 - [扩展参考](/zh/reference/extensions/)——新建扩展、SDK、命令行和安全说明。
+- [写第一个扩展](/zh/reference/extensions/first-extension)——从空文件夹到一个包的小扩展。
+- [SDK](/zh/reference/extensions/sdk)——`@codeg/extension` 给扩展代码提供的一切。
 - [清单](/zh/reference/extensions/manifest)——`codeg-extension.json` 的每个字段。
 - [进程协议](/zh/reference/extensions/protocol)——线上的握手、钩子和事件。
 - [宿主 API](/zh/reference/extensions/host-api)——扩展能调用的每个方法。

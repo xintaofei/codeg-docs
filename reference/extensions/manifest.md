@@ -208,6 +208,26 @@ Agents, in the [ACP registry's entry format](/guide/custom-agents#the-distributi
 
 Codeg names the agent `ext~<extension id>~<agent id>` — at most 64 characters in all — and it appears as `custom:ext~<extension id>~<agent id>` wherever Codeg names agents. Each agent installs into its own folder and never falls back to a command of the same name already on the machine. `npx` packages are installed without their install scripts, and a JavaScript `bin` is run with Codeg's Node.js; see the [known limitations](/guide/extensions#known-limitations). The distribution is part of what the user agrees to, so a new version needs consent again. An agent that can't run on the backend's platform is a warning, not an error.
 
+For example, one agent from npm and one shipped in the package — the package then needs the file `agents/local.js`:
+
+```json
+"agents": [
+  {
+    "id": "reviewer",
+    "name": "Reviewer",
+    "description": "An ACP adapter from npm, pinned to one version.",
+    "distribution": { "npx": { "package": "@acme/reviewer-acp@1.4.2", "args": ["--acp"] } }
+  },
+  {
+    "id": "local",
+    "name": "Local agent",
+    "distribution": { "bundled": { "node": "agents/local.js" } }
+  }
+]
+```
+
+With the id `acme.agents`, they're named `ext~acme.agents~reviewer` and `ext~acme.agents~local`.
+
 ### `themes` {#contributes-themes}
 
 Interface themes.

@@ -208,6 +208,26 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 
 Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不超过 64 个字符——在 Codeg 列出智能体的地方，它显示为 `custom:ext~<extension id>~<agent id>`。每个智能体装进自己的文件夹，从不退回使用机器上已有的同名命令。`npx` 包安装时不运行安装脚本，JavaScript 的 `bin` 用 Codeg 的 Node.js 运行；见[已知限制](/zh/guide/extensions#known-limitations)。分发方式算进用户同意的范围，所以换版本就要重新同意。智能体不能在后端所在平台运行，只是警告，不是错误。
 
+例如，一个来自 npm、一个随包附带——这时包里还得有 `agents/local.js` 这个文件：
+
+```json
+"agents": [
+  {
+    "id": "reviewer",
+    "name": "Reviewer",
+    "description": "An ACP adapter from npm, pinned to one version.",
+    "distribution": { "npx": { "package": "@acme/reviewer-acp@1.4.2", "args": ["--acp"] } }
+  },
+  {
+    "id": "local",
+    "name": "Local agent",
+    "distribution": { "bundled": { "node": "agents/local.js" } }
+  }
+]
+```
+
+扩展 id 是 `acme.agents` 时，它们的名字是 `ext~acme.agents~reviewer` 和 `ext~acme.agents~local`。
+
 ### `themes` {#contributes-themes}
 
 界面主题。

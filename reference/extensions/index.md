@@ -5,8 +5,10 @@ description: For extension authors — start an extension from a template, build
 
 # Extensions reference
 
-This section is for writing an [extension](/guide/extensions). Three pages describe the contract between an extension and Codeg, and this one covers what's around them:
+This section is for writing an [extension](/guide/extensions). Two pages help you write one, three describe the contract between an extension and Codeg, and this one covers what's around them:
 
+- [**Write your first extension**](/reference/extensions/first-extension) — one small extension from an empty folder to a package, step by step.
+- [**SDK**](/reference/extensions/sdk) — `@codeg/extension`: the `codeg` object, the panel builders, the iframe bridge and the test host.
 - [**Manifest**](/reference/extensions/manifest) — `codeg-extension.json`: every field, the package layout, the capabilities, the rules a package must pass and its size limits.
 - [**Process protocol**](/reference/extensions/protocol) — how Codeg and an extension's process talk: JSON-RPC 2.0 over stdio, the handshake, hooks and events, cancellation, timeouts and error codes.
 - [**Host API**](/reference/extensions/host-api) — every method an extension can call on Codeg, generated from Codeg's method table.
@@ -40,6 +42,16 @@ The project and the package are two different folders:
 - **Keep `"type": "module"` out of the project's `package.json`.** The bundles are CommonJS, and Node decides how to load a `.js` file from the nearest `package.json` above it. The template's build writes `dist/package.json` without a `type`, so the package loads as CommonJS wherever it runs; in a layout without that file, a `"type": "module"` in the project's `package.json` would make Node load the bundle as an ES module when the package runs in place — as `codeg-cli extension dev dist` does — and it would fail.
 
 `codeg-cli extension validate dist` checks the package offline: the manifest and its rules, the files it names, the size limits, the grant set and consent fingerprint, and — as a hint that doesn't fail the check — host API methods the code calls that Codeg doesn't have. `--official` also applies size limits like the official center's — Codeg's built-in defaults, which can differ from what SRN currently enforces (see [Size limits](/reference/extensions/manifest#size-limits)).
+
+## Let an agent write it {#let-an-agent-write-it}
+
+Codeg comes with a skill, **`codeg-extension-authoring`**, that teaches an agent everything on these pages: the project layout, the manifest, hooks, events, commands, panels, tools, MCP servers, settings and tests — and to check its work with `codeg-cli extension validate` and load it with `codeg-cli extension dev` before calling it done.
+
+1. With **Extensions** on, open [Harness Engineering](/guide/harness) → **Skill Packs** → **UI**: the skill is the row **Extension Authoring**.
+2. Switch it on for the agents you want, as with any skill in a pack. An agent gets it in conversations started afterwards.
+3. In a conversation, type `/codeg-extension-authoring` followed by what the extension should do — `$codeg-extension-authoring` in Codex.
+
+The agent runs `codeg-cli` in its own shell, so [Command-line access](/reference/settings/system#command-line-access) has to be on for `dev`. Loading a folder means agreeing to run its code: the skill tells the agent to show you the grants and ask before it links the folder with `--yes`, or to leave `dev` to you.
 
 ## Publish an extension {#publish-an-extension}
 

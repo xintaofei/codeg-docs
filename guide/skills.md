@@ -23,7 +23,7 @@ Open [Harness Engineering](/guide/harness) → **Skill Packs**. It has four tabs
 | **Experts** | A software-engineering workflow library (drawn from the open-source *superpowers* collection) — grouped by **discovery**, **planning**, **execution**, **quality**, **debugging**, **review**, and **meta**. | Ready out of the box |
 | **Science** | A research toolkit — **ideation**, **design**, **analysis**, **visualization**, **evaluation**, and **literature**. → [Scientific Research](/guide/research) |
 | **Office** | Document skills that create and edit `.docx`, `.xlsx`, and `.pptx`, powered by the **OfficeCLI** tool Codeg installs for you. → [Office Documents](/guide/office) |
-| **UI** | One skill, **UI Render**, that teaches an agent to answer with interactive cards, tables and charts in Codeg's chat. → [below](#cards-tables-and-charts-in-replies) | Ready out of the box |
+| **UI** | One skill, **UI Render**, that teaches an agent to answer with interactive cards, tables and charts in Codeg's chat. → [below](#cards-tables-and-charts-in-replies). With [Extensions](/guide/extensions) on, also **Extension Authoring**, which teaches an agent to [write extensions](/reference/extensions/#let-an-agent-write-it) | Ready out of the box |
 
 **Experts ships Superpowers v7.0.2** since **0.44.0**. Alongside planning, execution and review workflows, **Diagnosing Superpowers** investigates repeated work, plan drift and unusual costs using transcript evidence. Enable it like any other skill. Exporting a diagnostic bundle or filing an issue requires your request and approval.
 

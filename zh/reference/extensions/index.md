@@ -5,8 +5,10 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 
 # 扩展参考
 
-本节讲怎样写一个[扩展](/zh/guide/extensions)。三个页面描述扩展和 Codeg 之间的契约，本页讲它们周边的事：
+本节讲怎样写一个[扩展](/zh/guide/extensions)。两个页面帮你动手写，三个页面描述扩展和 Codeg 之间的契约，本页讲它们周边的事：
 
+- [**写第一个扩展**](/zh/reference/extensions/first-extension)——一步步把一个小扩展从空文件夹做成一个包。
+- [**SDK**](/zh/reference/extensions/sdk)——`@codeg/extension`：`codeg` 对象、面板构造辅助、iframe 桥和测试宿主。
 - [**清单**](/zh/reference/extensions/manifest)——`codeg-extension.json`：每个字段、包的目录结构、capability、包必须通过的规则和大小限制。
 - [**进程协议**](/zh/reference/extensions/protocol)——Codeg 和扩展进程怎样通信：基于 stdio 的 JSON-RPC 2.0、握手、钩子和事件、取消、超时和错误码。
 - [**宿主 API**](/zh/reference/extensions/host-api)——扩展能调用的每个 Codeg 方法，由 Codeg 的方法表生成。
@@ -40,6 +42,16 @@ codeg-cli extension dev dist
 - **工程的 `package.json` 里不要写 `"type": "module"`。**打包产物是 CommonJS，而 Node 按它上方最近的 `package.json` 决定怎样加载 `.js` 文件。模板的构建会写一份不带 `type` 的 `dist/package.json`，所以包在哪里运行都按 CommonJS 加载；如果布局里没有这个文件，工程 `package.json` 里的 `"type": "module"` 会让 Node 在原地运行包时——`codeg-cli extension dev dist` 就是这样——把产物当成 ES 模块加载而失败。
 
 `codeg-cli extension validate dist` 离线检查包：清单和规则、清单引用的文件、大小限制、授权集合和同意指纹，以及代码调用了哪些 Codeg 没有的宿主 API 方法——这一项只是提示，不会让检查失败。加 `--official` 还会套用和官方中心同类的大小限制——用的是 Codeg 内置的默认值，可能和 SRN 当前实际执行的不同（见[大小限制](/zh/reference/extensions/manifest#size-limits)）。
+
+## 让智能体来写 {#let-an-agent-write-it}
+
+Codeg 自带一个技能 **`codeg-extension-authoring`**，把这几页的内容教给智能体：工程布局、清单、钩子、事件、命令、面板、工具、MCP 服务器、设置和测试——并要求它在交差之前先用 `codeg-cli extension validate` 检查、用 `codeg-cli extension dev` 加载。
+
+1. 打开**扩展**开关后，进入[驾驭工程](/zh/guide/harness) → **技能包** → **界面**：这个技能是 **编写扩展** 那一行。
+2. 像技能包里的其他技能一样，为需要的智能体打开它。之后新建的会话里，智能体才有这个技能。
+3. 在会话里输入 `/codeg-extension-authoring`，后面写上扩展要做的事——Codex 里用 `$codeg-extension-authoring`。
+
+智能体在自己的 shell 里运行 `codeg-cli`，所以 `dev` 需要打开[命令行访问](/zh/reference/settings/system#command-line-access)。加载一个文件夹就等于同意运行它的代码：技能要求智能体先把授权内容给你看、问过你，才用 `--yes` 链接这个文件夹，或者把 `dev` 留给你来运行。
 
 ## 发布扩展 {#publish-an-extension}
 
