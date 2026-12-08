@@ -160,12 +160,12 @@ An extension lists the events it wants under [`contributes.events`](/reference/e
 | `workspace.closed` | `events:workspace` | as `workspace.opened` — a folder was removed from the open workspace |
 | `workspace.archived` | `events:workspace` | as `workspace.opened` — a folder was removed from the folder history |
 | `worktree.created` | `events:workspace` | `folderId?`, `repositoryFolderId?`, `path`, `branch?`, `origin` — Codeg created a git worktree |
-| `worktree.archived` | `events:workspace` | as `worktree.created` — Codeg removed a worktree it had created |
+| `worktree.archived` | `events:workspace` | as `worktree.created` — Codeg removed a worktree |
 | `conversation.created` | `events:workspace` | `conversationId`, `folderId?`, `agent`, `kind` (`regular` or `delegation`), `parentConversationId?`, `title?`, `origin?` — a new conversation was saved |
 
 The `origin` of the session events and `answeredBy` are objects with a `kind`: `user`, `automation`, `task`, `chatChannel`, `assistant`, `delegation`, `cli`, or `extension` with the extension's `instance`; the `origin` of `turn.completed` is one of the strings listed in its row. The git events cover commits and pushes Codeg makes itself — from its git panel, or a to-do's merge — not those an agent's own `git` commands make, nor anything done outside Codeg.
 
-`conversation.created` reports every new conversation, whoever started it: one you start or that a prompt creates, an ask about a selection (`origin` `user`), an automation's, a to-do's, a chat channel's (`chatChannel`), an assistant's session (`assistant`), a delegated child, `codeg-cli run`'s and an extension's. It doesn't report a conversation Codeg splits off an existing one to keep its history, nor conversations imported from an agent's own history. The worktree events, likewise, cover only worktrees Codeg makes and removes itself.
+`conversation.created` reports every new conversation, whoever started it: one you start or that a prompt creates, an ask about a selection (`origin` `user`), an automation's, a to-do's, a chat channel's (`chatChannel`), an assistant's session (`assistant`), a delegated child, `codeg-cli run`'s and an extension's. It doesn't report a conversation Codeg splits off an existing one to keep its history, nor conversations imported from an agent's own history. The worktree events, likewise, cover what Codeg does itself — worktrees it creates, and worktrees it removes from its branch menu, a to-do's cleanup or a failed `codeg-cli run` — not `git worktree` commands run anywhere else.
 
 ## Hooks {#hooks}
 

@@ -160,12 +160,12 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 | `workspace.closed` | `events:workspace` | 同 `workspace.opened`——文件夹从打开的工作区里移除了 |
 | `workspace.archived` | `events:workspace` | 同 `workspace.opened`——文件夹从文件夹历史里移除了 |
 | `worktree.created` | `events:workspace` | `folderId?`、`repositoryFolderId?`、`path`、`branch?`、`origin`——Codeg 建了一个 git 工作树 |
-| `worktree.archived` | `events:workspace` | 同 `worktree.created`——Codeg 删掉了自己建的工作树 |
+| `worktree.archived` | `events:workspace` | 同 `worktree.created`——Codeg 删掉了一个工作树 |
 | `conversation.created` | `events:workspace` | `conversationId`、`folderId?`、`agent`、`kind`（`regular` 或 `delegation`）、`parentConversationId?`、`title?`、`origin?`——保存了一个新会话 |
 
 会话类事件的 `origin` 和 `answeredBy` 是带 `kind` 的对象：`user`、`automation`、`task`、`chatChannel`、`assistant`、`delegation`、`cli`，或者带扩展 `instance` 的 `extension`；`turn.completed` 的 `origin` 是它那一行列出的字符串之一。git 事件只覆盖 Codeg 自己做的提交和推送——来自它的 git 面板，或待办任务的合并——不包括智能体自己运行 `git` 命令做的，也不包括 Codeg 之外的操作。
 
-`conversation.created` 报告每一个新会话，不论是谁开的：你开的或发提示词时自动建的、对选中内容的提问（`origin` 为 `user`）、自动化的、待办任务的、聊天频道的（`chatChannel`）、助手的会话（`assistant`）、委派出去的子会话、`codeg-cli run` 的，以及扩展建的。Codeg 为保住历史从已有会话里拆出的那一行不算，从智能体自己的历史里导入的会话也不算。工作树事件同样只覆盖 Codeg 自己建、自己删的工作树。
+`conversation.created` 报告每一个新会话，不论是谁开的：你开的或发提示词时自动建的、对选中内容的提问（`origin` 为 `user`）、自动化的、待办任务的、聊天频道的（`chatChannel`）、助手的会话（`assistant`）、委派出去的子会话、`codeg-cli run` 的，以及扩展建的。Codeg 为保住历史从已有会话里拆出的那一行不算，从智能体自己的历史里导入的会话也不算。工作树事件同样只覆盖 Codeg 自己做的：它建的工作树，以及它从分支菜单、待办任务的清理或失败的 `codeg-cli run` 里删掉的工作树——别处运行的 `git worktree` 命令不算。
 
 ## 钩子 {#hooks}
 
