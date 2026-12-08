@@ -234,12 +234,13 @@ export default defineExtension({
 
     codeg.panels.handle(PANEL, "refresh", async () => {
       await restored
+      show() // also after midnight, so the status bar agrees
       return latest()
     })
 
     codeg.tools.handle("turn-stats", async () => {
       await restored
-      rollOver()
+      show()
       const byAgent: Record<string, number> = {}
       for (const turn of log.turns) byAgent[turn.agent] = (byAgent[turn.agent] ?? 0) + 1
       return { date: log.date, total: log.turns.length, byAgent }
