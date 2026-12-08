@@ -79,6 +79,8 @@ export CODEG_PROXY_AUTH_AUDIENCE='<AUD tag>'
 
 Bind the server to loopback (`CODEG_HOST=127.0.0.1`) and reach it only through the tunnel, so that every browser request passes Access. Opened that way, the web app skips the token prompt. When the Access session expires, the app shows **Sign-in expired** with **Reload**. Reloading lets Access run its login again.
 
+If you use extensions whose iframe panels load files of their own, also exempt `GET /api/extensions/frame/*` from Access with a *Bypass* policy: those requests come from a sandboxed panel and never carry the Access cookie. → [Access it securely](/getting-started/deployment#access-it-securely)
+
 ### Who gets in {#who-gets-in}
 
 Codeg does not pick users in this mode. It admits every request the proxy vouches for with a valid assertion for this application, including a service token that the application's policy allows. That makes the proxy's policy the user list. Keep it to the people who should use this server, such as your own address or one group, and never `Everyone`. The audience check ties an assertion to this one application, so a sign-in to another application behind the same proxy does not get in.

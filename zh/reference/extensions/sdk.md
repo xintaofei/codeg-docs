@@ -70,6 +70,7 @@ export default defineExtension({
 | `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | 面板的一个具名请求：声明式面板的 `codeg.request` 动作，或 iframe 的 `request(name, input)`。`where` 里是窗口的 `folderId` 和 `conversationId`。 |
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | 一次处理面板的多个请求。 |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | 一个模型工具。输入已经符合工具的 `input` schema。字符串作为文本交给智能体；对象交出它的 JSON 文本加结构化内容。 |
+| `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | 应答第二阶段挂载点的 `contrib/request`——`kind` 是 `toolRender`、`slashCommand`、`attachmentSearch`、`attachmentResolve`、`workspaceBadges`、`newWorkspaceOptions`、`newWorkspaceApply` 或 `usageReport`，`id` 是贡献的 id。输入和结果按 kind 分别有类型（`ContribKinds`）；Codeg 会按该 kind 的 schema 检查结果。它们不在握手里列出，所以在 `activate` 之后注册也可以。 |
 
 钩子、命令、面板请求和工具处理函数的上下文里有一个 `signal`，会在 Codeg 放弃这个请求时被中止——时限到了、用户取消了，或者扩展正在停止；把它传给耗时的工作。事件处理函数没有上下文：事件不是请求。钩子运行期间只能调用部分宿主方法：见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。从钩子处理函数里调用其他方法时，SDK 自己就会拒绝。
 
@@ -184,7 +185,7 @@ void main()
 | `has(method)` / `methods` | 这个 frame 能否调用某个方法 / 它能调用的全部方法（iframe 可用且已授权） |
 | `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`、`conversation?`——和它的变化 |
 | `onRevoked(listener)` / `revoked` | Codeg 撤销桥的时候（扩展停止或重新加载）；之后的调用都会失败 |
-| `requestResize(height)` / `autoResize(element?)` | 请求一个以 CSS 像素计的高度，一次性的或跟随内容 |
+| `requestResize(height)` / `autoResize(element?)` | 请求一个以 CSS 像素计的高度，一次性的或跟随内容。`autoResize()` 跟随页面的 `<body>`，随它变高也随它变矮，所以 body 要保持自然高度（别给它 `height: 100%` 或 `vh` 尺寸）；想跟随别的元素就把它传进来 |
 | `api`、`instance`、`panel`、`frameId` | API 版本、扩展实例、面板 id、这个 iframe 的 id |
 | `close()` | 关闭桥 |
 
@@ -216,7 +217,7 @@ await host.unload()
 | `load(extension)` / `unload()` | 跑握手；发送 `shutdown` 和 `exit` |
 | `runHook(event, input, options?)` | 运行一个钩子；以它的输出兑现，不改动时是 `null` |
 | `emit(event, payload)` | 投递一个事件，并等它的处理函数跑完 |
-| `invokeCommand(id, args?)`、`requestPanel(panel, name, input?, context?)`、`callTool(tool, input, conversationId?)` | 命令、面板请求和工具 |
+| `invokeCommand(id, args?)`、`requestPanel(panel, name, input?, context?)`、`callTool(tool, input, conversationId?)`、`requestContrib(kind, id, input?)` | 命令、面板请求、工具和挂载点请求 |
 | `setSettings(values)` / `migrateSettings(params)` | 改设置并发送 `settings/changed`；运行一次迁移（以 `mode: "migrate"` 加载） |
 | `mock(method, valueOrFunction)` | 伪造一个宿主方法的应答。`storage/*`、`settings/get` 和 `secrets/*` 不用伪造，在内存里就能用 |
 | `calls(method?)`、`assertCalled(method, params?)`、`assertNotCalled(method)` | 扩展发起的宿主调用，每个都带参数、是否在钩子期间发起、以及结果 |

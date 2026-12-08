@@ -158,7 +158,7 @@ export default defineExtension({
 - **同意过的就是运行的。**已安装的包运行之前都会核对树哈希；代码类扩展的同意指纹覆盖每一个字节，有变化就要用户重新同意。[本地开发链接](/zh/guide/extensions#develop-locally)不一样：用户同意的是运行这个文件夹，所以改代码直接重载、不再询问，只有授权集合——capability、钩子、事件、执行面、MCP 服务器、智能体、工具——变了才会再问。
 - **密钥。**凭据请用 `secrets/*` 或 `secret` 设置项保存，它们存进系统密钥环（服务器上是只有所有者能访问的文件）。`storage/*` 的值不加密地放在 Codeg 的数据库里。MCP 服务器 `env` 里的 `${setting:<key>}` 会把这个值——包括密钥——交给那个服务器的进程。
 - **权限应答。**钩子链上任何一个扩展出错、超时或返回无效结果，以及请求的输入被截断时，扩展的*允许*都不被接受；*拒绝*照常生效。用户可以按扩展关掉**自动应答权限**。
-- **iframe 面板。**Codeg 从不让窗口导航到扩展的 HTML：它取回面板文档，作为 iframe 的 `srcdoc` 放进去，带 `sandbox="allow-scripts allow-forms"`——不同源、不能导航顶层、不能弹窗——以及它注入的 Content Security Policy。面板经桥接只能调用 `request(name, input)` 和[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，一律经过网关。一个面板就是一个自包含的 HTML 文件。
+- **iframe 面板。**Codeg 从不让窗口导航到扩展的 HTML：它取回面板文档，作为 iframe 的 `srcdoc` 放进去，带 `sandbox="allow-scripts allow-forms"`——不同源、不能导航顶层、不能弹窗——以及它注入的 Content Security Policy。面板经桥接只能调用 `request(name, input)` 和[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，一律经过网关。面板在文档之外加载的文件，地址里都带着一个只属于那一个打开的面板的短期能力凭证：它只能读那个修订 `ui/` 下的文件，面板关掉、扩展停用、更新或重新加载时就失效；每个响应都是一个沙箱文档，直接打开时什么也不会运行。面板不能导航，导航到这些文件也不行。
 - **Windows 上的 iframe 面板。**Codeg 桌面应用在 Windows 上使用的 WebView 会把桌面应用的 IPC 也注入子 frame，所以在 **Windows 桌面应用**里，iframe 面板有可能绕过网关直接调用 Codeg 的命令——不管这个扩展有没有进程。对本机的工作区，这是接受的：iframe 面板是用户同意运行的代码（有它就算代码类扩展），以用户身份运行在用户自己的机器上，而 capability 本来就不是隔离边界。**远程工作区**不一样——它的扩展来自服务器，面板却由桌面客户端画出来，而客户端的 IPC 可能够得着它为其他远程工作区保存的令牌——所以在确认这条路被挡住之前，Windows 桌面应用不显示远程工作区的 iframe 面板，改为提示在浏览器里打开这个工作区。声明式面板、浏览器，以及 macOS 和 Linux 的桌面应用都不受影响。
 
 ## 版本与兼容 {#versions-and-compatibility}

@@ -213,7 +213,7 @@ extensions/records.json                  what is installed, from where, and what
 - **扩展 id 是 `<publisher>.<name>`，publisher 不能含点**，所以 SRN handle 是域名的发布者暂时不能在官方中心上架扩展。
 - **权限应答用 Agent Client Protocol 的拼法**：`allow_once`、`allow_always`、`reject_once`、`reject_always`，或者 `ask` 交给你。没有 `deny`。
 - **给智能体的工具**不会提供给自行处理文件和命令的智能体（[由 Agent 自行处理文件与命令](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands)），因为工具会在它的沙箱之外运行；这类智能体写文件和执行终端命令也不经过 `hostTool.before`。
-- **iframe 面板**每个都是一个自包含的 HTML 文件。在 **Windows** 上，连接**远程工作区**的桌面窗口不显示它们——面板会请你在浏览器里打开这个工作区；而在本机工作区的桌面窗口里，iframe 面板的代码有可能直接调用 Codeg，而不经过扩展被授予的 capability。见[安全说明](/zh/reference/extensions/#security-notes)。
+- **iframe 面板**每个都是一个网页，外加它从扩展 `ui/` 文件夹加载的文件。浏览器前面挡着登录代理时，会加载文件的面板需要代理放行 `GET /api/extensions/frame/*`——见[部署](/zh/getting-started/deployment#access-it-securely)。在 **Windows** 上，连接**远程工作区**的桌面窗口不显示它们——面板会请你在浏览器里打开这个工作区；而在本机工作区的桌面窗口里，iframe 面板的代码有可能直接调用 Codeg，而不经过扩展被授予的 capability。见[安全说明](/zh/reference/extensions/#security-notes)。
 - **状态栏项一律在右侧**，不管 `alignment` 写的是什么。
 - **扩展的主题和终端配色**按设备选择，不同步；你自己的自定义样式仍然盖在扩展主题之上。扩展的**快捷消息**出现在输入框的 **+** 菜单里，不出现在快捷消息设置页。
 - **被扩展改写过的插话或拉取式反馈**不保存原文：和普通提示词不同，历史里没有*查看原文*。扩展新建的看板任务不记录是哪个扩展建的。

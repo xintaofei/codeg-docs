@@ -70,6 +70,7 @@ The registration helpers each return a `Disposable` whose `dispose()` removes th
 | `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | One named request of a panel: a declarative panel's `codeg.request` action or an iframe's `request(name, input)`. `where` holds the window's `folderId` and `conversationId`. |
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | Several requests of a panel at once. |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | A model tool. The input already matches the tool's `input` schema. A string goes to the agent as text; an object as its JSON text plus structured content. |
+| `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | Answers `contrib/request` for one of the second phase's mount points — `kind` is `toolRender`, `slashCommand`, `attachmentSearch`, `attachmentResolve`, `workspaceBadges`, `newWorkspaceOptions`, `newWorkspaceApply` or `usageReport`, `id` the contribution's id. Input and result are typed per kind (`ContribKinds`); Codeg checks the result against the kind's schema. These aren't part of the handshake, so they may be registered after `activate` too. |
 
 The context of a hook, command, panel request or tool handler carries a `signal`, aborted when Codeg gives up on the request — its time limit passed, the user cancelled, or the extension is being stopped; pass it on to long work. Event handlers get no context: events aren't requests. While a hook runs, only some host methods may be called: see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks). The SDK refuses the others by itself when they're called from inside a hook handler.
 
@@ -184,7 +185,7 @@ void main()
 | `has(method)` / `methods` | Whether this frame may call a method / every method it may call (frame-callable and granted) |
 | `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?`, `conversation?` — and its changes |
 | `onRevoked(listener)` / `revoked` | When Codeg revokes the bridge (the extension stopped or was reloaded); calls fail from then on |
-| `requestResize(height)` / `autoResize(element?)` | Asks for a height in CSS pixels, once or following the content |
+| `requestResize(height)` / `autoResize(element?)` | Asks for a height in CSS pixels, once or following the content. `autoResize()` follows the page's `<body>`, growing and shrinking with it, so keep the body at its natural height (no `height: 100%` or `vh` sizes); pass an element to follow that one instead |
 | `api`, `instance`, `panel`, `frameId` | The API version, the extension instance, the panel's id, this iframe's id |
 | `close()` | Closes the bridge |
 
@@ -216,7 +217,7 @@ Options: `extension` (default id `test.extension`), `grantedCapabilities` (defau
 | `load(extension)` / `unload()` | Runs the handshake; sends `shutdown` and `exit` |
 | `runHook(event, input, options?)` | Runs a hook; resolves with its output, or `null` for no change |
 | `emit(event, payload)` | Delivers an event and waits for its handlers |
-| `invokeCommand(id, args?)`, `requestPanel(panel, name, input?, context?)`, `callTool(tool, input, conversationId?)` | Commands, panel requests and tools |
+| `invokeCommand(id, args?)`, `requestPanel(panel, name, input?, context?)`, `callTool(tool, input, conversationId?)`, `requestContrib(kind, id, input?)` | Commands, panel requests, tools and mount point requests |
 | `setSettings(values)` / `migrateSettings(params)` | Changes the settings and sends `settings/changed`; runs a migration (load with `mode: "migrate"`) |
 | `mock(method, valueOrFunction)` | Fakes a host method's answer. `storage/*`, `settings/get` and `secrets/*` work in memory without one |
 | `calls(method?)`, `assertCalled(method, params?)`, `assertNotCalled(method)` | The host calls the extension made, each with its params, whether it was made during a hook, and how it ended |

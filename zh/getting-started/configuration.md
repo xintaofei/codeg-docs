@@ -79,6 +79,8 @@ export CODEG_PROXY_AUTH_AUDIENCE='<AUD tag>'
 
 将服务器绑定到回环地址（`CODEG_HOST=127.0.0.1`），只通过隧道访问它，这样每个浏览器请求都会经过 Access。通过这种方式打开时，Web 应用会跳过令牌提示。Access 会话过期时，应用会显示**登录已过期**和**刷新**。重新加载会让 Access 再次运行登录。
 
+如果你用的扩展有会加载自己文件的 iframe 面板，还要用 *Bypass* 策略把 `GET /api/extensions/frame/*` 排除在 Access 之外：这些请求来自沙箱面板，永远不会带上 Access 的 cookie。→ [安全访问](/zh/getting-started/deployment#access-it-securely)
+
 ### 谁能进入 {#who-gets-in}
 
 在此模式下，Codeg 不挑选用户。凡是代理以本应用的有效断言担保的请求，它都会放行，包括应用策略允许的服务令牌。因此代理的策略就是用户名单。请只纳入应当使用这台服务器的人，例如你自己的地址或某一个组，切勿使用 `Everyone`。受众检查把断言绑定到这一个应用上，因此登录同一代理后面的其他应用并不能进入 Codeg。

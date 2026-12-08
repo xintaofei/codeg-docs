@@ -17,7 +17,7 @@ dist/…                   a Node.js entry and everything it needs, bundled
 bin/<platform>/…         native executables, one folder per platform
 mcp/…                    MCP server entries
 panels/*.json            json-render panel specs
-ui/…                     iframe panels: one self-contained HTML file each
+ui/…                     iframe panels: an HTML entry each, and the files it loads
 locales/<locale>.json    the extension's own text
 media/…                  icons and images
 README.md
@@ -139,10 +139,10 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | `placements` | string[] | 是 | 可以出现在哪里：`workspace`（工作区右侧面板的一个标签页）、`page`（全页），或者两者都要。 |
 | `nav` | object | 否 | 侧边栏导航块里打开全页的一行：`{}`，或者 `{ "badge": true }` 让进程在这一行上显示计数。需要 `page` 位置。 |
 | `ui` | string | 是 | `declarative`（json-render spec）或 `frame`（沙箱 iframe）。 |
-| `entry` | string | `frame` 必填 | 面板的文件：`declarative` 用 `.json` spec（可选）；`frame` 用 `ui/` 下一个自包含的 `.html` 文件（必填）。 |
+| `entry` | string | `frame` 必填 | 面板的文件：`declarative` 用 `.json` spec（可选）；`frame` 用 `ui/` 下的一个 `.html` 文件（必填）。 |
 
-- **声明式面板**按 json-render spec 画出来——`{ "root": …, "elements": { … }, "state": { … } }`，最大 256 KiB——spec 来自 `entry`，或者由进程用 [`ui/panelPost`](/zh/reference/extensions/host-api#ui-panelpost) 推送；`ui/panelPost` 也能写入面板的状态（最大 1 MiB）。没有 `entry` 的面板需要 `runtime`。它的动作有 `codeg.request`——由进程经 [`panel/request`](/zh/reference/extensions/protocol#requests-from-codeg) 应答——以及 Codeg 自己执行的动作：`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`（只填进输入框，不发送）、`codeg.openUrl`（用系统浏览器打开）和 `codeg.copy`。
-- **iframe 面板**（`frame`）是一个自包含的 HTML 文件——脚本、样式、图片和字体都内联——显示在沙箱 iframe 里。它通过 `@codeg/extension/frame` 和 Codeg 通信：`request(name, input)` 交给进程处理——所以需要 `runtime`，不过没有 `runtime` 的面板照样能显示——[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，和进程的调用经过同样的检查。见[安全说明](/zh/reference/extensions/#security-notes)。
+- **声明式面板**按 json-render spec 画出来——`{ "root": …, "elements": { … }, "state": { … } }`，最大 256 KiB——spec 来自 `entry`，或者由进程用 [`ui/panelPost`](/zh/reference/extensions/host-api#ui-panelpost) 推送；`ui/panelPost` 也能写入面板的状态（最大 1 MiB）。写入状态只改它指名的那几处：面板自己在别处写下的内容——`codeg.request` 的 `resultPath`、绑定的输入框——都会保留。没有 `entry` 的面板需要 `runtime`。它的动作有 `codeg.request`——由进程经 [`panel/request`](/zh/reference/extensions/protocol#requests-from-codeg) 应答——以及 Codeg 自己执行的动作：`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`（只填进输入框，不发送）、`codeg.openUrl`（用系统浏览器打开）和 `codeg.copy`。
+- **iframe 面板**（`frame`）是 `ui/` 下的一个 HTML 入口，显示在沙箱 iframe 里。入口可以把一切都内联，也可以用相对地址加载 `ui/` 下的其他文件——脚本（含 module）、样式、图片、字体、用 `fetch` 取的数据：文档的基址是入口所在的目录，经一个短期能力凭证提供，所以 `/app.js` 这样的绝对路径解析不到（比如 Vite 要设 `base: "./"`）。一个面板就是一个文档：它不能导航，导航到自己的另一个文件也不行。有两种情况只有自包含的单文件能用：前面的登录代理没有放行 `GET /api/extensions/frame/*`（见[部署](/zh/getting-started/deployment#access-it-securely)），以及浏览器用 IPv6 地址打开服务器，如 `http://[::1]:3080`——这时请改用主机名或 IPv4 地址。iframe 面板通过 `@codeg/extension/frame` 和 Codeg 通信：`request(name, input)` 交给进程处理——所以需要 `runtime`，不过没有 `runtime` 的面板照样能显示——[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，和进程的调用经过同样的检查。见[安全说明](/zh/reference/extensions/#security-notes)。
 - **导航行**排在 Codeg 自己的行之后，显示面板的图标和标题，后面用灰色小字写扩展名。每个扩展最多一个面板声明 `nav`。写了 `"badge": true`——需要 `runtime`——进程就用 [`ui/navBadge`](/zh/reference/extensions/host-api#ui-navbadge) 设置计数。
 
 ### `statusBar` {#contributes-statusbar}

@@ -72,7 +72,7 @@ When an update has to [migrate settings](/reference/extensions/manifest#settings
 - **`command/invoke`** runs one of the manifest's commands — from the command palette, its shortcut or a status bar item.
 - **`panel/request`** comes from a declarative panel's `codeg.request` action or an iframe panel's `request(name, input)`. `name` is the request's name, chosen by the extension; `context` says which folder and conversation the window shows (`folderId`, `conversationId`).
 - **`tool/call`** comes from an agent using one of the extension's [tools](/reference/extensions/manifest#contributes-tools); `input` already matches the tool's declared input schema.
-- **`contrib/request`** is reserved for the mount points of a later phase (slash commands, attachment sources, tool renderers and others); this version doesn't send it.
+- **`contrib/request`** serves the second phase's mount points that need data — tool renderers, slash commands, attachment sources, workspace badges, new-workspace form items, usage sources. `kind` is one of `toolRender`, `slashCommand`, `attachmentSearch`, `attachmentResolve`, `workspaceBadges`, `newWorkspaceOptions`, `newWorkspaceApply`, `usageReport`; `id` is the contribution's id in the manifest; the result is checked against the kind's schema and limits before anything uses it. With the SDK: `codeg.contrib.handle(kind, id, handler)`.
 - **`shutdown`** asks the process to clean up before it's stopped.
 
 ## Notifications {#notifications}
