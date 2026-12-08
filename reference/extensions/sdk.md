@@ -154,7 +154,7 @@ codeg.panels.post("board", { spec: board })
 
 ## `@codeg/extension/frame` {#codeg-extension-frame}
 
-The bridge an [iframe panel](/reference/extensions/manifest#contributes-panels) uses. Bundle it into the panel's single HTML file — typically as an IIFE script inlined into the page, which rules out top-level `await`.
+The bridge an [iframe panel](/reference/extensions/manifest#contributes-panels) uses. Bundle it into the panel's single HTML file — typically as an IIFE script inlined into the page, which rules out top-level `await`. A project made with `codeg-cli extension init` does this out of the box: for `"entry": "ui/board.html"`, `npm run build` bundles `src/ui/board.ts` for the browser and inlines it before `</body>` of `src/ui/board.html` (a bare page with `<div id="root"></div>` when that file is missing), writing `dist/ui/board.html`.
 
 ```ts
 import { connect, type FrameContext } from "@codeg/extension/frame"

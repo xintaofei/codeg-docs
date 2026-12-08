@@ -154,7 +154,7 @@ codeg.panels.post("board", { spec: board })
 
 ## `@codeg/extension/frame` {#codeg-extension-frame}
 
-[iframe 面板](/zh/reference/extensions/manifest#contributes-panels)用的桥。把它打包进面板那个单独的 HTML 文件——通常打成 IIFE 脚本内联进页面，所以不能用顶层 `await`。
+[iframe 面板](/zh/reference/extensions/manifest#contributes-panels)用的桥。把它打包进面板那个单独的 HTML 文件——通常打成 IIFE 脚本内联进页面，所以不能用顶层 `await`。用 `codeg-cli extension init` 建的工程开箱就这样构建：对 `"entry": "ui/board.html"`，`npm run build` 把 `src/ui/board.ts` 按浏览器打包，内联到 `src/ui/board.html` 的 `</body>` 之前（这个文件不存在时用一个带 `<div id="root"></div>` 的空白页），写成 `dist/ui/board.html`。
 
 ```ts
 import { connect, type FrameContext } from "@codeg/extension/frame"
