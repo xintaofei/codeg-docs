@@ -311,7 +311,7 @@ Codeg checks a package against these rules when you preview it, and `codeg-cli e
 
 ## Size limits {#size-limits}
 
-- **From the official extension center**, a package is limited by the numbers SRN publishes, which Codeg reads at install time and checks again. They're provisional for now: **24 MiB** in all and for one platform's runtime, **2000** files, and **256 KiB** for one panel spec. <!-- D90: pending user decision --> `codeg-cli extension validate --official` checks offline against Codeg's built-in defaults instead: 64 MiB, 32 MiB, 2000 files and 256 KiB.
+- **From the official extension center**, a package is limited by the numbers SRN publishes, which Codeg reads at install time and checks again. They're provisional for now: **24 MiB** in all and for one platform's runtime, **2000** files, and **256 KiB** for one panel spec. `codeg-cli extension validate --official` checks offline against Codeg's built-in defaults instead: 64 MiB, 32 MiB, 2000 files and 256 KiB.
 - **Self-installed** packages have no size limit. They're checked only for being safe to unpack — no path that escapes the package, no absolute path, no link that points outside it, no device file — and counted as they're written, so a full disk is an ordinary error.
 - **At run time**, for every extension: a panel spec at most 256 KiB and its state at most 1 MiB, a status bar text at most 64 characters and its tooltip 512, a stored value at most 256 KiB and 5 MiB per extension, a secret at most 2 KiB, and one protocol message at most 4 MiB.
 

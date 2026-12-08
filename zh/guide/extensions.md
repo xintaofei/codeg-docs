@@ -208,7 +208,7 @@ extensions/records.json                  what is installed, from where, and what
 - **扩展的 MCP 服务器需要 `codeg-cli`。**Codeg 经 `codeg-cli` 启动它们。找不到时——没有构建 sidecar 的 Codeg 开发版，或者 `codeg-server` 旁边没有 `codeg-cli` 的服务器安装——这些服务器不会加进会话，会话里会留一条说明原因的提示。Codeg 不会去 `PATH` 上另找一个 `codeg-cli`。
 - **扩展的 `npx` 智能体从不运行安装脚本。**需要原生依赖或 `postinstall` 步骤的智能体，只能用 `bundled` 或 `binary` 分发。JavaScript 的 `bin` 只认三种 shebang：`#!/usr/bin/env node …`、`#!/usr/bin/env -S [VAR=value …] node …` 和 `#!<absolute path>/node …`。
 - **同一个提交，经官方中心和经 GitHub 安装的哈希可能不同**：SRN 导入时会丢掉 `.DS_Store`、`.env*` 之类的文件，并拒绝符号链接。这是预期的；Codeg 从不比较两者。
-- **设置了 `CODEG_HARNESS=off`**（[关闭目录](/zh/guide/harness#turn-the-catalog-off)）时，所有网络来源都被拒绝——官方中心、npm、GitHub、压缩包 URL 和索引。从本机目录安装和本地开发加载照常可用，已安装的扩展照常运行。 <!-- D39: pending user confirmation -->
+- **设置了 `CODEG_HARNESS=off`**（[关闭目录](/zh/guide/harness#turn-the-catalog-off)）时，只关闭官方中心：从它安装、预览，以及检查官方扩展的更新都会被拒绝。npm、GitHub、压缩包 URL、索引、本机目录和本地开发加载照常可用——「发现」会保留下来供你浏览索引，自装扩展也照常检查更新——已安装的扩展（包括官方的）照常运行。
 - **`session.open.before` 钩子追加的指令**，Codex 压缩上下文后可能丢失，Claude Code 只认会话第一次启动时的那些。fork 和父会话共用一个进程，所以环境变量对它不生效。
 - **扩展 id 是 `<publisher>.<name>`，publisher 不能含点**，所以 SRN handle 是域名的发布者暂时不能在官方中心上架扩展。
 - **权限应答用 Agent Client Protocol 的拼法**：`allow_once`、`allow_always`、`reject_once`、`reject_always`，或者 `ask` 交给你。没有 `deny`。
