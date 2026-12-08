@@ -71,7 +71,7 @@ The registration helpers each return a `Disposable` whose `dispose()` removes th
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | Several requests of a panel at once. |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | A model tool. The input already matches the tool's `input` schema. A string goes to the agent as text; an object as its JSON text plus structured content. |
 
-Every handler's `signal` is aborted when Codeg gives up on the request — its time limit passed, the user cancelled, or the extension is being stopped; pass it on to long work. While a hook runs, only some host methods may be called: see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks). The SDK refuses the others by itself when they're called from inside a hook handler.
+The context of a hook, command, panel request or tool handler carries a `signal`, aborted when Codeg gives up on the request — its time limit passed, the user cancelled, or the extension is being stopped; pass it on to long work. Event handlers get no context: events aren't requests. While a hook runs, only some host methods may be called: see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks). The SDK refuses the others by itself when they're called from inside a hook handler.
 
 ## Pushing UI state {#pushing-ui-state}
 
@@ -154,15 +154,25 @@ codeg.panels.post("board", { spec: board })
 
 ## `@codeg/extension/frame` {#codeg-extension-frame}
 
-The bridge an [iframe panel](/reference/extensions/manifest#contributes-panels) uses. Bundle it into the panel's single HTML file.
+The bridge an [iframe panel](/reference/extensions/manifest#contributes-panels) uses. Bundle it into the panel's single HTML file — typically as an IIFE script inlined into the page, which rules out top-level `await`.
 
 ```ts
-import { connect } from "@codeg/extension/frame"
+import { connect, type FrameContext } from "@codeg/extension/frame"
 
-const codeg = await connect()
-const issues = await codeg.request("list", { project: "PROJ" })
-codeg.onContext((context) => render(context))
-codeg.autoResize()
+function render(issues: unknown, context: FrameContext): void {
+  const root = document.getElementById("root")
+  if (root) root.textContent = `${JSON.stringify(issues)} (${context.locale})`
+}
+
+async function main(): Promise<void> {
+  const codeg = await connect()
+  const issues = await codeg.request("list", { project: "PROJ" })
+  render(issues, codeg.context)
+  codeg.onContext((context) => render(issues, context))
+  codeg.autoResize()
+}
+
+void main()
 ```
 
 `connect(options?)` sends the handshake to the parent window and resolves with a client once Codeg answers. Options: `timeoutMs` (default 10 s), `document`, `parent`, and `applyTheme` (default `true`: Codeg's theme variables are set on the document and kept current). The client:

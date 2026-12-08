@@ -157,41 +157,65 @@ export default defineExtension({
       words = blockedWords(values)
     })
 
-    const latest = (): Turn[] => log.turns.slice(-20).reverse()
+    /** Starts a new day's log once the date has changed. */
+    const rollOver = (): void => {
+      if (log.date !== today()) log = { date: today(), turns: [] }
+    }
+    const latest = (): Turn[] => {
+      rollOver()
+      return log.turns.slice(-20).reverse()
+    }
     const show = (): void => {
+      const turns = latest()
       codeg.statusBar.set(STATUS, {
         text: `Turns today: ${log.turns.length}`,
         icon: "activity",
         tooltip: "Turn log: click to start counting again",
         command: { id: "reset" },
       })
-      codeg.panels.post(PANEL, { state: { "/turns": latest() } })
+      codeg.panels.post(PANEL, { state: { "/turns": turns } })
     }
-    const save = (): Promise<unknown> =>
-      codeg.storage.set({ key: KEY, value: log }).catch((error: unknown) => {
-        codeg.log.warn("could not save the log", { error: String(error) })
-      })
+    // One save at a time, each with the log as it was when asked.
+    let saving: Promise<unknown> = Promise.resolve()
+    const save = (): Promise<unknown> => {
+      const value: Log = { date: log.date, turns: [...log.turns] }
+      saving = saving
+        .then(() => codeg.storage.set({ key: KEY, value }))
+        .catch((error: unknown) => {
+          codeg.log.warn("could not save the log", { error: String(error) })
+        })
+      return saving
+    }
 
     show()
-    // Started here, not awaited: host calls are served once the handshake
-    // completes, and awaiting one inside activate would stall it.
-    void codeg.storage.get({ key: KEY }).then((stored) => {
-      const kept = stored.value as Log | undefined
-      if (stored.found && kept?.date === log.date) {
-        log = { date: log.date, turns: [...kept.turns, ...log.turns] }
-      }
-      show()
-    })
+    // What earlier runs stored. Started here, not awaited: host calls are
+    // served once the handshake completes, and awaiting one inside activate
+    // would stall it. Every handler that reads or changes the log waits for it.
+    const restored: Promise<void> = codeg.storage
+      .get({ key: KEY })
+      .then(
+        (stored) => {
+          const kept = stored.value as Log | undefined
+          if (stored.found && kept?.date === today()) {
+            log = { date: kept.date, turns: [...kept.turns] }
+          }
+        },
+        (error: unknown) => {
+          codeg.log.warn("could not read the log", { error: String(error) })
+        }
+      )
+      .then(() => show())
 
-    codeg.events.on("turn.completed", (event) => {
-      if (log.date !== today()) log = { date: today(), turns: [] }
+    codeg.events.on("turn.completed", async (event) => {
+      await restored
+      rollOver()
       log.turns.push({
         at: new Date().toISOString(),
         agent: event.agent,
         stopReason: event.stopReason,
       })
       show()
-      void save()
+      await save()
     })
 
     codeg.hooks.on("prompt.before", (input) => {
@@ -201,15 +225,21 @@ export default defineExtension({
       return { deny: { reason: `Turn log refuses prompts that contain "${word}".` } }
     })
 
-    codeg.commands.register("reset", () => {
+    codeg.commands.register("reset", async () => {
+      await restored
       log = { date: today(), turns: [] }
       show()
-      return save()
+      await save()
     })
 
-    codeg.panels.handle(PANEL, "refresh", () => latest())
+    codeg.panels.handle(PANEL, "refresh", async () => {
+      await restored
+      return latest()
+    })
 
-    codeg.tools.handle("turn-stats", () => {
+    codeg.tools.handle("turn-stats", async () => {
+      await restored
+      rollOver()
       const byAgent: Record<string, number> = {}
       for (const turn of log.turns) byAgent[turn.agent] = (byAgent[turn.agent] ?? 0) + 1
       return { date: log.date, total: log.turns.length, byAgent }
@@ -221,7 +251,7 @@ export default defineExtension({
 要注意的地方：
 
 - **每个处理函数都在 `activate` 里注册**，而且每个都在清单里声明过。只有其中一边的，永远不会运行。
-- **`activate` 里没有 await 任何宿主调用。** `codeg.storage.get` 在那里开始、在握手之后完成；`activate` 里调用的 `codeg.statusBar.set` 随握手发出，所以计数立刻就能显示。
+- **`activate` 里没有 await 任何宿主调用。** `codeg.storage.get` 在那里开始、在握手之后完成，每个读写记录的处理函数都先等它（`restored`），所以先完成的回合不会丢。`activate` 里调用的 `codeg.statusBar.set` 随握手发出，所以计数立刻就能显示。
 - **钩子只读取和返回。** 钩子里可以调用只读方法、`log`、`notify/*`、`ui/*`、`storage/*`、`settings/get` 和 `secrets/*`；别的都要等它返回之后再调用（见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)）。
 - **什么都不写到 stdout。** 它承载协议；`codeg.log` 写入扩展的日志。
 
@@ -240,7 +270,7 @@ codeg-cli extension validate dist
 codeg-cli extension dev dist
 ```
 
-`dev` 显示授权内容，请你信任这个文件夹，然后把它链接为 `dev:acme.turn-log`——接着跟踪它的日志，直到你按 Ctrl-C，那会取消链接。在另一个终端里每改一次就重新构建：Codeg 会重启进程并刷新它的面板。然后试一试：
+`dev` 显示授权内容，请你信任这个文件夹，然后把它链接为 `dev:acme.turn-log`——接着跟踪它的日志，直到你按 Ctrl-C，那会取消链接。在另一个终端里每改一次就重新构建：Codeg 会重启进程并刷新它的面板。授权有变化时——新的 capability、钩子、事件或工具——它会停下来，等你在[驾驭工程](/zh/guide/harness) → **扩展**里或重新运行 `dev` 时再次同意。然后试一试：
 
 1. 状态栏显示 **Turns today: 0**。在任意会话里完成一个回合，它就会加一。
 2. 在工作区侧边面板里打开 **Turn log** 标签；**Refresh** 列出最近的回合。

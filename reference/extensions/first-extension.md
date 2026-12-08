@@ -157,41 +157,65 @@ export default defineExtension({
       words = blockedWords(values)
     })
 
-    const latest = (): Turn[] => log.turns.slice(-20).reverse()
+    /** Starts a new day's log once the date has changed. */
+    const rollOver = (): void => {
+      if (log.date !== today()) log = { date: today(), turns: [] }
+    }
+    const latest = (): Turn[] => {
+      rollOver()
+      return log.turns.slice(-20).reverse()
+    }
     const show = (): void => {
+      const turns = latest()
       codeg.statusBar.set(STATUS, {
         text: `Turns today: ${log.turns.length}`,
         icon: "activity",
         tooltip: "Turn log: click to start counting again",
         command: { id: "reset" },
       })
-      codeg.panels.post(PANEL, { state: { "/turns": latest() } })
+      codeg.panels.post(PANEL, { state: { "/turns": turns } })
     }
-    const save = (): Promise<unknown> =>
-      codeg.storage.set({ key: KEY, value: log }).catch((error: unknown) => {
-        codeg.log.warn("could not save the log", { error: String(error) })
-      })
+    // One save at a time, each with the log as it was when asked.
+    let saving: Promise<unknown> = Promise.resolve()
+    const save = (): Promise<unknown> => {
+      const value: Log = { date: log.date, turns: [...log.turns] }
+      saving = saving
+        .then(() => codeg.storage.set({ key: KEY, value }))
+        .catch((error: unknown) => {
+          codeg.log.warn("could not save the log", { error: String(error) })
+        })
+      return saving
+    }
 
     show()
-    // Started here, not awaited: host calls are served once the handshake
-    // completes, and awaiting one inside activate would stall it.
-    void codeg.storage.get({ key: KEY }).then((stored) => {
-      const kept = stored.value as Log | undefined
-      if (stored.found && kept?.date === log.date) {
-        log = { date: log.date, turns: [...kept.turns, ...log.turns] }
-      }
-      show()
-    })
+    // What earlier runs stored. Started here, not awaited: host calls are
+    // served once the handshake completes, and awaiting one inside activate
+    // would stall it. Every handler that reads or changes the log waits for it.
+    const restored: Promise<void> = codeg.storage
+      .get({ key: KEY })
+      .then(
+        (stored) => {
+          const kept = stored.value as Log | undefined
+          if (stored.found && kept?.date === today()) {
+            log = { date: kept.date, turns: [...kept.turns] }
+          }
+        },
+        (error: unknown) => {
+          codeg.log.warn("could not read the log", { error: String(error) })
+        }
+      )
+      .then(() => show())
 
-    codeg.events.on("turn.completed", (event) => {
-      if (log.date !== today()) log = { date: today(), turns: [] }
+    codeg.events.on("turn.completed", async (event) => {
+      await restored
+      rollOver()
       log.turns.push({
         at: new Date().toISOString(),
         agent: event.agent,
         stopReason: event.stopReason,
       })
       show()
-      void save()
+      await save()
     })
 
     codeg.hooks.on("prompt.before", (input) => {
@@ -201,15 +225,21 @@ export default defineExtension({
       return { deny: { reason: `Turn log refuses prompts that contain "${word}".` } }
     })
 
-    codeg.commands.register("reset", () => {
+    codeg.commands.register("reset", async () => {
+      await restored
       log = { date: today(), turns: [] }
       show()
-      return save()
+      await save()
     })
 
-    codeg.panels.handle(PANEL, "refresh", () => latest())
+    codeg.panels.handle(PANEL, "refresh", async () => {
+      await restored
+      return latest()
+    })
 
-    codeg.tools.handle("turn-stats", () => {
+    codeg.tools.handle("turn-stats", async () => {
+      await restored
+      rollOver()
       const byAgent: Record<string, number> = {}
       for (const turn of log.turns) byAgent[turn.agent] = (byAgent[turn.agent] ?? 0) + 1
       return { date: log.date, total: log.turns.length, byAgent }
@@ -221,7 +251,7 @@ export default defineExtension({
 What to notice:
 
 - **Every handler is registered inside `activate`**, and every one of them is declared in the manifest. One without the other never runs.
-- **No host call is awaited in `activate`.** `codeg.storage.get` starts there and finishes after the handshake; `codeg.statusBar.set` called in `activate` goes out with the handshake, so the count shows at once.
+- **No host call is awaited in `activate`.** `codeg.storage.get` starts there and finishes after the handshake, and every handler that touches the log waits for it (`restored`), so a turn that finishes first isn't lost. `codeg.statusBar.set` called in `activate` goes out with the handshake, so the count shows at once.
 - **The hook only reads and returns.** A hook may call read-only methods, `log`, `notify/*`, `ui/*`, `storage/*`, `settings/get` and `secrets/*`; anything else waits until it has returned (see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks)).
 - **Nothing is written to stdout.** It carries the protocol; `codeg.log` writes to the extension's log.
 
@@ -240,7 +270,7 @@ codeg-cli extension validate dist
 codeg-cli extension dev dist
 ```
 
-`dev` shows the grants, asks you to trust the folder, and links it as `dev:acme.turn-log` — then follows its log until you press Ctrl-C, which unlinks it. In another terminal, rebuild after each change: Codeg restarts the process and refreshes its panel. Then try it:
+`dev` shows the grants, asks you to trust the folder, and links it as `dev:acme.turn-log` — then follows its log until you press Ctrl-C, which unlinks it. In another terminal, rebuild after each change: Codeg restarts the process and refreshes its panel. A change to the grants — a new capability, hook, event or tool — stops it instead until you agree again, in [Harness Engineering](/guide/harness) → **Extensions** or by running `dev` again. Then try it:
 
 1. The status bar shows **Turns today: 0**. Finish a turn in any conversation and it counts up.
 2. Open the **Turn log** tab in a workspace's side panel; **Refresh** lists the latest turns.

@@ -71,7 +71,7 @@ export default defineExtension({
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | 一次处理面板的多个请求。 |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | 一个模型工具。输入已经符合工具的 `input` schema。字符串作为文本交给智能体；对象交出它的 JSON 文本加结构化内容。 |
 
-每个处理函数的 `signal` 会在 Codeg 放弃这个请求时被中止——时限到了、用户取消了，或者扩展正在停止；把它传给耗时的工作。钩子运行期间只能调用部分宿主方法：见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。从钩子处理函数里调用其他方法时，SDK 自己就会拒绝。
+钩子、命令、面板请求和工具处理函数的上下文里有一个 `signal`，会在 Codeg 放弃这个请求时被中止——时限到了、用户取消了，或者扩展正在停止；把它传给耗时的工作。事件处理函数没有上下文：事件不是请求。钩子运行期间只能调用部分宿主方法：见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。从钩子处理函数里调用其他方法时，SDK 自己就会拒绝。
 
 ## 推送界面状态 {#pushing-ui-state}
 
@@ -154,15 +154,25 @@ codeg.panels.post("board", { spec: board })
 
 ## `@codeg/extension/frame` {#codeg-extension-frame}
 
-[iframe 面板](/zh/reference/extensions/manifest#contributes-panels)用的桥。把它打包进面板那个单独的 HTML 文件。
+[iframe 面板](/zh/reference/extensions/manifest#contributes-panels)用的桥。把它打包进面板那个单独的 HTML 文件——通常打成 IIFE 脚本内联进页面，所以不能用顶层 `await`。
 
 ```ts
-import { connect } from "@codeg/extension/frame"
+import { connect, type FrameContext } from "@codeg/extension/frame"
 
-const codeg = await connect()
-const issues = await codeg.request("list", { project: "PROJ" })
-codeg.onContext((context) => render(context))
-codeg.autoResize()
+function render(issues: unknown, context: FrameContext): void {
+  const root = document.getElementById("root")
+  if (root) root.textContent = `${JSON.stringify(issues)} (${context.locale})`
+}
+
+async function main(): Promise<void> {
+  const codeg = await connect()
+  const issues = await codeg.request("list", { project: "PROJ" })
+  render(issues, codeg.context)
+  codeg.onContext((context) => render(issues, context))
+  codeg.autoResize()
+}
+
+void main()
 ```
 
 `connect(options?)` 向父窗口发出握手，Codeg 应答后以一个客户端兑现。选项：`timeoutMs`（默认 10 秒）、`document`、`parent`，以及 `applyTheme`（默认 `true`：把 Codeg 的主题变量设到文档上并保持更新）。客户端：
