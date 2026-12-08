@@ -156,8 +156,16 @@ An extension lists the events it wants under [`contributes.events`](/reference/e
 | `git.committed` | `events:git` | `folderId?`, `path`, `commit?`, `branch?`, `files` — a commit Codeg made |
 | `git.pushed` | `events:git` | `folderId?`, `path`, `remote`, `branch?`, `commit?`, `commits` — a push Codeg made |
 | `conversation.changed` | `events:conversation` | `conversationId`, `change` (`updated`, `statusChanged` or `deleted`), `status?` |
+| `workspace.opened` | `events:workspace` | `folderId`, `path`, `origin?` — a folder was opened in the workspace |
+| `workspace.closed` | `events:workspace` | as `workspace.opened` — a folder was removed from the open workspace |
+| `workspace.archived` | `events:workspace` | as `workspace.opened` — a folder was removed from the folder history |
+| `worktree.created` | `events:workspace` | `folderId?`, `repositoryFolderId?`, `path`, `branch?`, `origin` — Codeg created a git worktree |
+| `worktree.archived` | `events:workspace` | as `worktree.created` — Codeg removed a worktree it had created |
+| `conversation.created` | `events:workspace` | `conversationId`, `folderId?`, `agent`, `kind` (`regular` or `delegation`), `parentConversationId?`, `title?`, `origin?` — a new conversation was saved |
 
 The `origin` of the session events and `answeredBy` are objects with a `kind`: `user`, `automation`, `task`, `chatChannel`, `assistant`, `delegation`, `cli`, or `extension` with the extension's `instance`; the `origin` of `turn.completed` is one of the strings listed in its row. The git events cover commits and pushes Codeg makes itself — from its git panel, or a to-do's merge — not those an agent's own `git` commands make, nor anything done outside Codeg.
+
+`conversation.created` reports every new conversation, whoever started it: one you start or that a prompt creates, an ask about a selection (`origin` `user`), an automation's, a to-do's, a chat channel's (`chatChannel`), an assistant's session (`assistant`), a delegated child, `codeg-cli run`'s and an extension's. It doesn't report a conversation Codeg splits off an existing one to keep its history, nor conversations imported from an agent's own history. The worktree events, likewise, cover only worktrees Codeg makes and removes itself.
 
 ## Hooks {#hooks}
 

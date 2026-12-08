@@ -306,6 +306,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 | `events:automation` | `automation.run.started`、`automation.run.finished` |
 | `events:git` | `git.committed`、`git.pushed` |
 | `events:conversation` | `conversation.changed` |
+| `events:workspace` | `workspace.opened`、`workspace.closed`、`workspace.archived`、`worktree.created`、`worktree.archived`、`conversation.created` |
 
 有些宿主方法不需要 capability：`ui/*`、`storage/*`、`settings/get`、`secrets/*` 和 `log`。每个方法需要哪个 capability，列在[宿主 API 参考](/zh/reference/extensions/host-api#all-methods)里。
 
@@ -331,7 +332,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 
 ## 大小限制 {#size-limits}
 
-- **来自官方扩展中心**的包，按 SRN 公布的数字限制，Codeg 安装时读取并再查一遍。目前是暂定值：整包和单个平台的运行时都是 **24 MiB**，文件 **2000** 个，单个面板 spec **256 KiB**。 `codeg-cli extension validate --official` 离线检查时改用 Codeg 内置的默认值：64 MiB、32 MiB、2000 个文件和 256 KiB。
+- **来自官方扩展中心**的包，按 SRN 公布的数字限制，Codeg 安装时读取并再查一遍。目前是暂定值：整包和单个平台的运行时都是 **24 MiB**，文件 **2000** 个，单个面板 spec **256 KiB**。 `codeg-cli extension validate --official` 离线检查时用内置的同一组数字。
 - **自行安装**的包不设大小上限，只检查能否安全解包——没有逃出包的路径、没有绝对路径、没有指向包外的链接、没有设备文件——并在写入时边写边计数，磁盘写满按普通错误处理。
 - **运行时**对所有扩展都适用：面板 spec 最大 256 KiB、状态最大 1 MiB，状态栏文字最多 64 个字符、提示最多 512 个字符，单个存储值最大 256 KiB、每个扩展合计 5 MiB，单个密钥最大 2 KiB，单条协议消息最大 4 MiB。
 
