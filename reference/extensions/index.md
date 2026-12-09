@@ -14,7 +14,7 @@ This section is for writing an [extension](/guide/extensions). Two pages help yo
 - [**Host API**](/reference/extensions/host-api) — every method an extension can call on Codeg, generated from Codeg's method table.
 
 ::: warning Experimental
-Extensions are experimental and off by default ([turn them on](/guide/extensions#turn-extensions-on)). Within version 1 of the manifest and the host API, what's here only grows, but the feature as a whole may still change.
+Extensions are experimental and on by default ([the switch](/guide/extensions#turn-extensions-on)). Within version 1 of the manifest and the host API, what's here only grows, but the feature as a whole may still change.
 :::
 
 ## Start an extension {#start-an-extension}

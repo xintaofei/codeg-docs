@@ -14,7 +14,7 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 - [**宿主 API**](/zh/reference/extensions/host-api)——扩展能调用的每个 Codeg 方法，由 Codeg 的方法表生成。
 
 ::: warning 实验性
-扩展是实验性功能，默认关闭（[打开方法](/zh/guide/extensions#turn-extensions-on)）。清单和宿主 API 的第 1 版之内，这里的内容只增不改，但整个功能仍可能调整。
+扩展是实验性功能，默认开启（[开关在哪](/zh/guide/extensions#turn-extensions-on)）。清单和宿主 API 的第 1 版之内，这里的内容只增不改，但整个功能仍可能调整。
 :::
 
 ## 新建扩展 {#start-an-extension}

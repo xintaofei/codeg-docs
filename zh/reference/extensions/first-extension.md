@@ -15,7 +15,7 @@ Codeg 自带一个把这些都教给智能体的技能：[编写扩展技能](/z
 
 - Codeg 后端所在机器上有 **Node.js 20 或更新版本**，以及 npm。
 - PATH 上有 **`codeg-cli`**——见[获取命令](/zh/guide/command-line#get-the-command)。在 Codeg 自己的终端里它已经在了。
-- **扩展已打开**：设置 → 常规 → 实验性 → **扩展**。还要打开 `codeg-cli extension dev` 需要的[命令行访问](/zh/reference/settings/system#command-line-access)。
+- **扩展已打开**（默认就是开的）：设置 → 常规 → 实验性 → **扩展**。还要打开 `codeg-cli extension dev` 需要的[命令行访问](/zh/reference/settings/system#command-line-access)。
 - **SDK**：在 `@codeg/extension` 发布到 npm 之前，照[新建扩展](/zh/reference/extensions/#start-an-extension)里说的构建它的 tarball，并为下一步设置 `CODEG_EXT_SDK_SPEC`。
 
 ## 创建工程 {#create-the-project}
