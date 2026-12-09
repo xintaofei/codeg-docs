@@ -151,7 +151,7 @@ An extension lists the events it wants under [`contributes.events`](/reference/e
 | `tool.updated` | `events:tool` | `conversationId?`, `toolCallId`, and whichever of `title?`, `status?`, `locations?`, `rawInput?` changed, plus `rawInputTruncated` |
 | `permission.requested` | `events:permission` | `conversationId?`, `folderId?`, `agent`, `requestId`, `toolCall` (raw input cut to 16 KiB), `options` |
 | `permission.resolved` | `events:permission` | `conversationId?`, `requestId`, `optionId?`, `optionKind?`, `answeredBy?` — the last three absent when the request was withdrawn rather than answered |
-| `task.changed` | `events:task` | `taskId`, `folderId`, `change` (`updated` or `deleted`), `status`, `previousStatus?` |
+| `task.changed` | `events:task` | `taskId`, `folderId`, `change` (`updated` or `deleted`), `status`, `previousStatus?`, and since API 1.2 `source?` and `createdBy?` (`{ extension, instance }`) — present on a task an extension created with `tasks/create`, as in [`Task`](/reference/extensions/host-api#tasks-get), so an extension can pick out its own tasks without a `tasks/get` per event |
 | `automation.run.started` | `events:automation` | `automationId`, `runId`, `trigger` (`schedule` or `manual`) |
 | `automation.run.finished` | `events:automation` | `automationId`, `runId`, `status` (`succeeded`, `failed` or `cancelled`), `conversationId?`, `error?` |
 | `git.committed` | `events:git` | `folderId?`, `path`, `commit?`, `branch?`, `files` — a commit Codeg made |

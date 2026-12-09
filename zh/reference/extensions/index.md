@@ -1,6 +1,6 @@
 ---
 title: 扩展参考
-description: 写给扩展作者——用模板新建扩展、构建和发布、SDK 的四个入口、codeg-cli extension 命令、安全模型，以及版本如何保持兼容。
+description: 写给扩展作者——用模板新建扩展、构建和发布、SDK 的各个入口、codeg-cli extension 命令、安全模型，以及版本如何保持兼容。
 ---
 
 # 扩展参考
@@ -8,7 +8,7 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 本节讲怎样写一个[扩展](/zh/guide/extensions)。两个页面帮你动手写，三个页面描述扩展和 Codeg 之间的契约，本页讲它们周边的事：
 
 - [**写第一个扩展**](/zh/reference/extensions/first-extension)——一步步把一个小扩展从空文件夹做成一个包。
-- [**SDK**](/zh/reference/extensions/sdk)——`@spacering-net/codeg-extension`：`codeg` 对象、面板构造辅助、iframe 桥和测试宿主。
+- [**SDK**](/zh/reference/extensions/sdk)——`@spacering-net/codeg-extension`：`codeg` 对象、面板构造辅助、iframe 桥、UI 套件和测试宿主。
 - [**清单**](/zh/reference/extensions/manifest)——`codeg-extension.json`：每个字段、包的目录结构、capability、包必须通过的规则和大小限制。
 - [**进程协议**](/zh/reference/extensions/protocol)——Codeg 和扩展进程怎样通信：基于 stdio 的 JSON-RPC 2.0、握手、钩子和事件、取消、超时和错误码。
 - [**宿主 API**](/zh/reference/extensions/host-api)——扩展能调用的每个 Codeg 方法，由 Codeg 的方法表生成。
@@ -72,13 +72,14 @@ Codeg 自带一个技能 **`codeg-extension-authoring`**，把这几页的内容
 
 ## SDK {#the-sdk}
 
-SDK 是 `@spacering-net/codeg-extension`，有四个入口：
+SDK 是 `@spacering-net/codeg-extension`，有这些入口：
 
 | 导入 | 运行在 | 内容 |
 | --- | --- | --- |
 | `@spacering-net/codeg-extension` | 扩展进程（Node 20 及以上） | `defineExtension`、`codeg` 对象——按命名空间分组的宿主 API，以及 `hooks`、`events`、`commands`、`panels`、`tools`、`statusBar`、`nav`、`settings`、`log`——错误类型和生成的线上类型 |
-| `@spacering-net/codeg-extension/frame` | iframe 面板 | 和 Codeg 的桥接：握手、`request(name, input)`、面板可以调用的宿主方法、上下文更新、调整尺寸 |
-| `@spacering-net/codeg-extension/spec` | 任何地方 | json-render 面板 spec 的类型和构造辅助，以及面板动作 `codeg.request`、`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`、`codeg.openUrl`、`codeg.copy` |
+| `@spacering-net/codeg-extension/frame` | iframe 面板 | 和 Codeg 的桥接：握手、`request(name, input)`、面板可以调用的宿主方法、窗口方法（打开链接，显示对话、任务或文件夹，或打开它的另一个面板）、上下文更新、主题、调整尺寸 |
+| `@spacering-net/codeg-extension/ui`、`/ui/markdown`，以及 CSS `/ui/styles.css`、`/ui/theme.css`、`/ui/fonts.css` | iframe 面板（React 19） | UI 套件：Codeg 自己的组件和 `Markdown`，带 Codeg 的主题和字体 |
+| `@spacering-net/codeg-extension/spec` | 任何地方 | json-render 面板 spec 的类型和构造辅助，以及面板动作 `codeg.request`、`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`、`codeg.openUrl`、`codeg.copy`、`codeg.launchPanel` |
 | `@spacering-net/codeg-extension/testing` | 测试 | `createTestHost()`：一个假的 Codeg，能运行你的钩子、事件、命令、面板请求和工具，伪造宿主方法并记录调用 |
 
 入口模块的默认导出是 `defineExtension(…)` 的返回值。清单是这样时：
@@ -157,11 +158,12 @@ export default defineExtension({
 - **同意过的就是运行的。**已安装的包运行之前都会核对树哈希；代码类扩展的同意指纹覆盖每一个字节，有变化就要用户重新同意。[本地开发链接](/zh/guide/extensions#develop-locally)不一样：用户同意的是运行这个文件夹，所以改代码直接重载、不再询问，只有授权集合——capability、钩子、事件、执行面、MCP 服务器、智能体、工具——变了才会再问。
 - **密钥。**凭据请用 `secrets/*` 或 `secret` 设置项保存，它们存进系统密钥环（服务器上是只有所有者能访问的文件）。`storage/*` 的值不加密地放在 Codeg 的数据库里。MCP 服务器 `env` 里的 `${setting:<key>}` 会把这个值——包括密钥——交给那个服务器的进程。
 - **权限应答。**钩子链上任何一个扩展出错、超时或返回无效结果，以及请求的输入被截断时，扩展的*允许*都不被接受；*拒绝*照常生效。用户可以按扩展关掉**自动应答权限**。
-- **iframe 面板。**Codeg 从不让窗口导航到扩展的 HTML：它取回面板文档，作为 iframe 的 `srcdoc` 放进去，带 `sandbox="allow-scripts allow-forms"`——不同源、不能导航顶层、不能弹窗——以及它注入的 Content Security Policy。面板经桥接只能调用 `request(name, input)` 和[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，一律经过网关。面板在文档之外加载的文件，地址里都带着一个只属于那一个打开的面板的短期能力凭证：它只能读那个修订 `ui/` 下的文件，面板关掉、扩展停用、更新或重新加载时就失效；每个响应都是一个沙箱文档，直接打开时什么也不会运行。面板不能导航，导航到这些文件也不行。
+- **iframe 面板。**Codeg 从不让窗口导航到扩展的 HTML：它取回面板文档，作为 iframe 的 `srcdoc` 放进去，带 `sandbox="allow-scripts allow-forms"`——不同源、不能导航顶层、不能弹窗——和 `allow="clipboard-write"`（因此能在点击时复制），以及它注入的 Content Security Policy。面板经桥接只能调用 `request(name, input)` 和[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，一律经过网关；另外还有三个由窗口自己应答的[窗口方法](/zh/reference/extensions/sdk#window-methods)：打开链接——只在用户同意后，或者是用户为这个扩展设为总是允许的网站——以及显示对话、任务、文件夹或扩展自己的另一个面板。面板在文档之外加载的文件，地址里都带着一个只属于那一个打开的面板的短期能力凭证：它只能读那个修订 `ui/` 下的文件，面板关掉、扩展停用、更新或重新加载时就失效；每个响应都是一个沙箱文档，直接打开时什么也不会运行。面板不能导航，导航到这些文件也不行。
 - **Windows 上的 iframe 面板。**Codeg 桌面应用在 Windows 上使用的 WebView 会把桌面应用的 IPC 也注入子 frame，所以在 **Windows 桌面应用**里，iframe 面板有可能绕过网关直接调用 Codeg 的命令——不管这个扩展有没有进程。对本机的工作区，这是接受的：iframe 面板是用户同意运行的代码（有它就算代码类扩展），以用户身份运行在用户自己的机器上，而 capability 本来就不是隔离边界。**远程工作区**不一样——它的扩展来自服务器，面板却由桌面客户端画出来，而客户端的 IPC 可能够得着它为其他远程工作区保存的令牌——所以在确认这条路被挡住之前，Windows 桌面应用不显示远程工作区的 iframe 面板，改为提示在浏览器里打开这个工作区。声明式面板、浏览器，以及 macOS 和 Linux 的桌面应用都不受影响。
 
 ## 版本与兼容 {#versions-and-compatibility}
 
 - **清单**声明 `format: 1` 和 `api: 1`，并在 `codeg` 里写明适用的 Codeg 版本。凡是 Codeg 不认识的——更新的 format 或 API 版本、贡献类型、capability、钩子、事件或平台——都会让它拒绝安装，并提示需要更新的 Codeg。
-- **宿主 API** 的版本是 **1.0**。主版本 1 之内，方法和字段只增不改；方法的 `since` 是加入它的那个小版本。不认识的字段忽略，不认识的枚举值当作「其他」，依赖比 1.0 新的方法之前先用 `codeg.has(method)` 确认。
-- **SDK** 的主版本号跟随 API 的主版本号。
+- **宿主 API** 的版本是 **1.2**，由 Codeg **0.54.0**<!-- TODO(version) --> 及以后的版本提供。主版本 1 之内，方法和字段只增不改；方法的 `since` 是加入它的那个小版本。不认识的字段忽略，不认识的枚举值当作「其他」，依赖比 1.0 新的方法之前先用 `codeg.has(method)` 确认——在 iframe 面板里用 frame 客户端的 `has(method)`。
+- **1.2 新增的**：iframe 面板的[窗口方法](/zh/reference/extensions/sdk#window-methods) `ui/openUrl`、`ui/open` 和 `ui/launchPanel`，启动数据（`FrameContext.launch`）和声明式动作 `codeg.launchPanel`，面板主题里 Codeg 的缩放（`FrameTheme.zoom`），以及看板任务方面 [`tasks/create`](/zh/reference/extensions/host-api#tasks-create) 的 `source`、`branchHint` 和 `deliverable`、`Task` 的新字段和 [`task.changed`](/zh/reference/extensions/protocol#events) 的 `source` 与 `createdBy`。需要它们的扩展在清单的 `codeg` 里写明具备它们的 Codeg 版本（`>=0.54.0`<!-- TODO(version) -->），或者先检查：窗口方法用 `has`，字段则看 API 版本——`codeg.api`，或 frame 客户端的 `api`——因为旧版 Codeg 会忽略 `tasks/create` 里它不认识的字段（`deliverable: "report"` 的任务在那里会变成普通任务），它的 `Task` 也没有这些新字段。
+- **SDK** 的主版本号跟随 API 的主版本号；SDK **1.2.0** 带来 API 1.2 的类型和 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)。

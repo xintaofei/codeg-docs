@@ -140,6 +140,8 @@ Each row of the **Extensions** section shows the extension's source and version,
 
 **Logs.** The latest 500 lines (256 KiB) are kept in memory. Every line also goes to Codeg's own [runtime log](/reference/settings/logs), under the target `codeg_lib::extensions::ext` with the extension's id in an `ext_id` field.
 
+**Allowed sites.** An iframe panel can't open a link by itself: it asks Codeg, and Codeg asks you first, naming the extension and showing the whole address. For a web address the question has **Always allow opening** that site, for this extension only; after that, its links to the site open without asking. Email and phone links are asked about every time. The extension's detail page lists the sites you always allow under **Allowed sites**, each with a button to stop allowing it; the extension itself can't see or change the list.
+
 **Turning off or uninstalling** takes effect before Codeg waits for anything: the extension's hooks stop, its panels, status bar items and sidebar row go, new sessions no longer get its tools or MCP servers, the MCP servers it started are stopped, and its agents' sessions disconnect. A session already running that calls one of its tools is told the extension is off. Past conversations stay readable.
 
 ## Extension sources {#extension-sources}
@@ -216,7 +218,7 @@ This is the first version of extensions. Things that don't work yet, or work dif
 - **iframe panels** are a web page each, with any files it loads from the extension's `ui/` folder. In a browser behind a sign-in proxy, a panel that loads files needs the proxy to let `GET /api/extensions/frame/*` through — see [Deployment](/getting-started/deployment#access-it-securely). On **Windows**, in a desktop window attached to a **remote workspace**, they aren't shown — the panel asks you to open the workspace in a browser — and in a desktop window on this computer an iframe panel's code may be able to call Codeg directly rather than through the extension's granted capabilities. See [Security notes](/reference/extensions/#security-notes).
 - **Status bar items all sit on the right**, whatever their `alignment` says.
 - **Extension themes and terminal colours** are chosen per device and aren't synced; your own custom style still applies on top of an extension's theme. **Quick messages** from extensions appear in the composer's **+** menu, not on the Quick Messages settings screen.
-- **A steer or a pulled feedback that an extension rewrote** keeps no original: unlike a prompt, its history has no *view original*. Board tasks an extension creates don't record which extension created them.
+- **A steer or a pulled feedback that an extension rewrote** keeps no original: unlike a prompt, its history has no *view original*.
 - **`agents/list`** knows an agent's models only from conversations that used them, so an agent you haven't used lists none. There are no streaming message events.
 
 ## Next steps {#next-steps}

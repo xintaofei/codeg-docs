@@ -1,11 +1,11 @@
 ---
 title: SDK
-description: The @spacering-net/codeg-extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge and the test host.
+description: The @spacering-net/codeg-extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge and its window methods, the UI kit for iframe panels and the test host.
 ---
 
 # SDK
 
-`@spacering-net/codeg-extension` is the SDK for writing an extension's code in TypeScript or JavaScript. It speaks the [process protocol](/reference/extensions/protocol) for you, gives you the [host API](/reference/extensions/host-api) as typed methods, and comes with builders for panels, the bridge for iframe panels and a fake Codeg for tests. This page lists what each of its four entry points offers; [Write your first extension](/reference/extensions/first-extension) uses most of it in one small extension.
+`@spacering-net/codeg-extension` is the SDK for writing an extension's code in TypeScript or JavaScript. It speaks the [process protocol](/reference/extensions/protocol) for you, gives you the [host API](/reference/extensions/host-api) as typed methods, and comes with builders for panels, the bridge for iframe panels, Codeg's own components for iframe panels and a fake Codeg for tests. This page lists what each of its entry points offers; [Write your first extension](/reference/extensions/first-extension) uses most of it in one small extension.
 
 Every wire type — the manifest, the hooks' inputs and outputs, the events' payloads, every host method's params and result — is exported from `@spacering-net/codeg-extension` under the name it has in Codeg's source (`PromptBeforeInput`, `SessionOpenOutput`, `TurnCompletedEvent`, `CreateConversationParams`, …), generated from Codeg's schemas. When a field isn't described here, the types are the reference.
 
@@ -134,7 +134,7 @@ Types and builders for [declarative panels](/reference/extensions/manifest#contr
 | `panelPost(panel, update)` | The checked `ui/panelPost` params |
 
 - **Components** (`KnownComponent`): `Accordion`, `Alert`, `Avatar`, `Badge`, `Button`, `ButtonGroup`, `Card`, `Carousel`, `Checkbox`, `Collapsible`, `Dialog`, `Drawer`, `DropdownMenu`, `Grid`, `Heading`, `Image`, `Input`, `Link`, `Pagination`, `Popover`, `Progress`, `Radio`, `Select`, `Separator`, `Skeleton`, `Slider`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `Text`, `Textarea`, `Toggle`, `ToggleGroup`, `Tooltip`, and the charts `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`, `ScatterChart`.
-- **Codeg's actions** (`HostAction`): `codeg.request` (`{ name, input?, resultPath? }` — `resultPath` is a JSON Pointer where the answer is written), `codeg.openConversation` (`conversationId`), `codeg.openFolder` (`folderId`), `codeg.openTask` (`taskId`), `codeg.draftMessage` (`text`, `conversationId?` — fills the composer without sending), `codeg.openUrl` (`url`, in the system browser) and `codeg.copy` (`text`). Their params may be state or item references.
+- **Codeg's actions** (`HostAction`): `codeg.request` (`{ name, input?, resultPath? }` — `resultPath` is a JSON Pointer where the answer is written), `codeg.openConversation` (`conversationId`), `codeg.openFolder` (`folderId`), `codeg.openTask` (`taskId`), `codeg.draftMessage` (`text`, `conversationId?` — fills the composer without sending), `codeg.openUrl` (`url`, in the system browser), `codeg.copy` (`text`) and, since API 1.2, `codeg.launchPanel` (`panel`, `placement?`, `launch?` — opens one of the extension's own panels in this window, as [`ui/launchPanel`](#window-methods) does). Their params may be state or item references. `codeg.launchPanel` runs only when it's bound to an element's `press`: bound to a `watch`, another event or an `onSuccess` / `onError` follow-up, Codeg refuses it, so a state change never opens a panel.
 
 ```ts
 import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
@@ -178,15 +178,113 @@ void main()
 | Member | What it is |
 | --- | --- |
 | `request(name, input?, options?)` | Sends a named request to the extension's process, answered by `codeg.panels.handle(<this panel>, name, …)` |
-| `call(method, params, options?)` | Calls a host method marked for iframes, through the same checks as the process's calls |
-| `has(method)` / `methods` | Whether this frame may call a method / every method it may call (frame-callable and granted) |
-| `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?`, `conversation?` — and its changes |
+| `call(method, params, options?)` | Calls a host method marked for iframes, through the same checks as the process's calls, or one of the [window methods](#window-methods) |
+| `has(method)` / `methods` | Whether this frame may call a method / every method it may call: the frame-callable methods it was granted, and the window methods this Codeg answers |
+| `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?`, `conversation?`, `launch?` — and its changes |
 | `onRevoked(listener)` / `revoked` | When Codeg revokes the bridge (the extension stopped or was reloaded); calls fail from then on |
 | `requestResize(height)` / `autoResize(element?)` | Asks for a height in CSS pixels, once or following the content. `autoResize()` follows the page's `<body>`, growing and shrinking with it, so keep the body at its natural height (no `height: 100%` or `vh` sizes); pass an element to follow that one instead |
 | `api`, `instance`, `panel`, `frameId` | The API version, the extension instance, the panel's id, this iframe's id |
 | `close()` | Closes the bridge |
 
 `readBootstrap(document?)` reads what Codeg injected into the page, and `applyTheme(context, element?)` applies a context's theme by hand.
+
+### Window methods {#window-methods}
+
+Since API 1.2 a frame can also `call` three methods that the Codeg window showing it answers itself. They aren't host API methods — they never reach the extension's process or Codeg's backend, and need no capability — and they act on that window only. `frame/ready` lists them in `methods` beside the host methods, and `FRAME_WINDOW_METHODS` lists them in the SDK.
+
+| Method | Params | Result | What it does |
+| --- | --- | --- | --- |
+| `ui/openUrl` | `{ url }` | `{ opened }` | Opens an `http`, `https`, `mailto:` or `tel:` address outside Codeg, once the user agrees; other schemes fail with `invalid_params` |
+| `ui/open` | `{ kind, id }` | `{}` | Shows a conversation (`kind: "conversation"`, in its folder's tab), a board task (`"task"`, with its detail open) or a folder (`"folder"`, with a new conversation in it); `id` is its id |
+| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | Opens one of the extension's **own** panels in this window: `panel` is its id in the manifest, `placement` one of its placements (omitted = its first), and `launch` a JSON value of at most 4096 bytes (`FRAME.maxLaunchBytes`) handed to an iframe panel as [`context.launch`](#launch-data) |
+
+- **`ui/openUrl` asks first.** A sandboxed panel can't open a window of its own, so Codeg does: it shows its own dialog naming the extension and the whole address, with **Open** and **Cancel**. For a web address the dialog also offers **Always allow opening** that site — its origin, such as `https://acme.atlassian.net` — for this extension; from then on links to that origin open without asking. `mailto:` and `tel:` addresses have no site to remember and are asked about every time. The user sees and removes the always-allowed sites on the extension's detail page ([Manage extensions](/guide/extensions#manage-extensions)); the extension can't read or change them. The result is `{ opened: true }`, or `{ opened: false }` when the user cancelled — or when a newer `ui/openUrl` from the same frame took the question's place: one frame has at most one question on screen.
+- **`ui/open` and `ui/launchPanel` don't ask**: they only change what the window shows. `ui/launchPanel` fails with `not_found` for a panel the extension doesn't have, `invalid_params` for a `launch` that's too large, and `unavailable` when the panel can't open there in this window. Unlike [`ui/openPanel`](/reference/extensions/host-api#ui-openpanel), which opens a panel in every Codeg window, it opens it in the window the frame is in, and can hand it `launch`.
+- **On an older Codeg** these methods aren't in `methods`: `has("ui/openUrl")` is `false` and a call fails with `capability_denied`. Check `has` before offering what needs them.
+- Once the frame is revoked, every call fails.
+
+### Launch data {#launch-data}
+
+A panel opened by `ui/launchPanel` or the declarative `codeg.launchPanel` action finds the `launch` value in `context.launch`, as `{ id, data }`: in the first context when the launch opened it, or in a `frame/context` update when it was open already. Every launch has a new `id`, and the same launch may come again in later context updates, so act on each `id` once:
+
+```ts
+let handled: string | undefined
+const onLaunch = (launch: FrameContext["launch"]) => {
+  if (!launch || launch.id === handled) return
+  handled = launch.id
+  openIssue(launch.data)
+}
+onLaunch(codeg.context.launch)
+codeg.onContext((context) => onLaunch(context.launch))
+```
+
+### Copying to the clipboard {#copying-to-the-clipboard}
+
+Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel copies with `navigator.clipboard.writeText(text)` itself — there's no host method for it. The browser allows it only during a user action, so call it from a click handler; a copy started any other way is refused.
+
+### Theme {#theme}
+
+`connect()` applies Codeg's appearance to the page and keeps it current, unless you pass `applyTheme: false`; `applyTheme(context, element?)` does the same by hand. It sets, on `<html>` by default:
+
+- **the CSS variables** in `context.theme.variables` — Codeg's colours, `--radius`, and `--font-sans`, the interface font — removing the ones Codeg no longer sends;
+- **light or dark**: the `dark` class and `color-scheme`, from `theme.mode`;
+- **the root font size** from `theme.zoom`, Codeg's zoom in percent (80–300): `16px × zoom / 100`, so `rem` sizes follow Codeg's zoom. An older Codeg doesn't send `zoom`; then the page keeps its own size (16px by default). A font size the page set itself afterwards isn't touched when `zoom` goes away;
+- **`data-ws-surface`** on the element while Codeg shows a workspace background, which is when the variables include `--ws-surface-alpha` (the panels' opacity, 0.3–1); it's removed when the background is turned off. The [UI kit](#codeg-extension-ui)'s styles use it: the page turns transparent so Codeg's panel and the picture behind it show through, and cards become as translucent as Codeg's own panels; popovers, menus and dialogs stay opaque.
+
+## `@spacering-net/codeg-extension/ui` {#codeg-extension-ui}
+
+The UI kit, new in SDK 1.2.0: Codeg's own React components — the same markup and Tailwind classes as Codeg's interface — so an iframe panel looks like the rest of Codeg and follows its appearance: theme colours, light or dark, the interface font, zoom and the workspace background, all applied by `connect()` (see [Theme](#theme)). React 19 (`react` and `react-dom`) is an optional peer dependency: install it for panels that use the kit; an extension without such a panel doesn't need it.
+
+| Import | What |
+| --- | --- |
+| `@spacering-net/codeg-extension/ui` | The components, and `cn` for joining class names |
+| `@spacering-net/codeg-extension/ui/markdown` | `Markdown`, in an entry of its own so a panel without it doesn't bundle the parser |
+| `@spacering-net/codeg-extension/ui/styles.css` | The compiled CSS: Tailwind's preflight, Codeg's theme and the classes the components use — for a panel that doesn't run Tailwind itself |
+| `@spacering-net/codeg-extension/ui/theme.css` | Codeg's theme for a panel that runs Tailwind CSS v4 itself: `@theme`, the dark variant, shadcn's custom variants, default colours, base styles and scrollbars; no preflight, no utilities |
+| `@spacering-net/codeg-extension/ui/fonts.css` | Codeg's five built-in interface fonts, inlined |
+
+**Components**: `AlertDialog`, `Avatar`, `Badge`, `Button`, `ButtonGroup`, `Card`, `Checkbox`, `Collapsible`, `Command`, `Dialog`, `Drawer`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Item`, `Label`, `Pagination`, `Popover`, `Progress`, `RadioGroup`, `Select`, `Separator`, `Skeleton`, `Switch`, `Table`, `Tabs`, `Textarea` and `Tooltip`, each with its parts as in shadcn/ui (`Card`, `CardHeader`, `CardContent`, …).
+
+```tsx
+import { connect } from "@spacering-net/codeg-extension/frame"
+import { Badge, Button, Card, CardContent } from "@spacering-net/codeg-extension/ui"
+import { Markdown } from "@spacering-net/codeg-extension/ui/markdown"
+import "@spacering-net/codeg-extension/ui/styles.css"
+import "@spacering-net/codeg-extension/ui/fonts.css" // optional
+
+const codeg = await connect()
+
+function Issue({ issue }: { issue: { key: string; body: string } }) {
+  return (
+    <Card>
+      <CardContent>
+        <Badge variant="secondary">{issue.key}</Badge>
+        <Markdown onOpenLink={(url) => void codeg.call("ui/openUrl", { url })}>
+          {issue.body}
+        </Markdown>
+        <Button onClick={() => codeg.request("start", { key: issue.key })}>Start</Button>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+The example uses top-level `await`, so it suits a panel bundled as an ES module; in an IIFE bundle, wrap it in a function as in [the frame example](#codeg-extension-frame).
+
+- **The CSS: one of two.** Without a Tailwind build of your own, import `ui/styles.css` and write the page's own layout in plain CSS — it holds only the classes the kit's components use. To write the layout with Tailwind classes as Codeg does, run Tailwind CSS v4 yourself on an entry that imports `ui/theme.css` instead, and let Tailwind scan the kit's components too, since their classes come from your build:
+
+  ```css
+  @import "tailwindcss";
+  @import "tw-animate-css";
+  @import "@spacering-net/codeg-extension/ui/theme.css";
+
+  /* relative to this CSS file */
+  @source "../node_modules/@spacering-net/codeg-extension/dist/ui/components";
+  ```
+
+- **Fonts.** A sandboxed iframe doesn't have the fonts Codeg loads. `ui/fonts.css` (about 250 KB) inlines Codeg's five built-in interface fonts — Inter, Geist, JetBrains Mono, Fira Code and Geist Mono, Latin subset — under Codeg's family names, so the `--font-sans` Codeg sends works in the panel. A system font the user picked works without it; Chinese, Japanese and Korean text falls back to the system's fonts, as in Codeg.
+- **`Markdown`** renders GitHub-flavoured Markdown as Codeg's messages do — no raw HTML, syntax highlighting, math or diagrams. Images are drawn only from `data:` URLs; any other image becomes a link. A sandboxed panel can't follow a link itself: pass `onOpenLink` to open it through Codeg, as above.
+- **Not in the kit**: toasts — call [`notify/toast`](/reference/extensions/host-api#notify-toast) (with the `notify` capability); local storage — an iframe panel has no origin of its own, so `localStorage` throws there: keep values with [`storage/*`](/reference/extensions/host-api#storage-get), through the process or with `call`; overlay scrollbars — the native ones are styled like Codeg's; a combobox — put a `Command` in a `Popover`.
 
 ## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}
 

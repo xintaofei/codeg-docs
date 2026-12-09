@@ -346,4 +346,4 @@ codeg-cli extension pack dist
 - [SDK](/reference/extensions/sdk) — everything the `codeg` object, the panel builders, the iframe bridge and the test host offer.
 - [Manifest](/reference/extensions/manifest) — the other contributions: iframe panels, MCP servers, agents, themes, quick messages, automation templates.
 - [Process protocol](/reference/extensions/protocol) — the four hooks and the fourteen events in full.
-- [Official examples](https://github.com/spacering-net/codeg-extension-examples) — Jira, command guard, Sentry and a theme.
+- [Official examples](https://github.com/spacering-net/codeg-extension-examples) — Jira, command guard, Sentry and a theme. Jira 0.2.0 shows a full page built with React and the [UI kit](/reference/extensions/sdk#codeg-extension-ui): Jira Cloud and Data Center issues as a list or a board, an issue started as a Codeg board task, its status kept in step with the task, comments and status changes waiting in a writeback queue until you publish them, tools for agents, and a panel beside the chat for the current issue.

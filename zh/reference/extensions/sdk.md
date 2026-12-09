@@ -1,11 +1,11 @@
 ---
 title: SDK
-description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥和测试宿主。
+description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥及其窗口方法、iframe 面板用的 UI 套件和测试宿主。
 ---
 
 # SDK
 
-`@spacering-net/codeg-extension` 是用 TypeScript 或 JavaScript 写扩展代码的 SDK。它替你讲[进程协议](/zh/reference/extensions/protocol)，把[宿主 API](/zh/reference/extensions/host-api) 变成带类型的方法，还带有面板的构造辅助、iframe 面板用的桥和测试用的假 Codeg。本页列出它四个入口各提供什么；[写第一个扩展](/zh/reference/extensions/first-extension)在一个小扩展里用到了其中大部分。
+`@spacering-net/codeg-extension` 是用 TypeScript 或 JavaScript 写扩展代码的 SDK。它替你讲[进程协议](/zh/reference/extensions/protocol)，把[宿主 API](/zh/reference/extensions/host-api) 变成带类型的方法，还带有面板的构造辅助、iframe 面板用的桥、iframe 面板用的 Codeg 自己的组件和测试用的假 Codeg。本页列出它各个入口提供什么；[写第一个扩展](/zh/reference/extensions/first-extension)在一个小扩展里用到了其中大部分。
 
 每个线上类型——清单、钩子的输入和输出、事件的载荷、每个宿主方法的参数和结果——都从 `@spacering-net/codeg-extension` 导出，名字和 Codeg 源码里的一样（`PromptBeforeInput`、`SessionOpenOutput`、`TurnCompletedEvent`、`CreateConversationParams`……），由 Codeg 的 schema 生成。本页没讲到的字段，以这些类型为准。
 
@@ -134,7 +134,7 @@ codeg.log({ level: "debug", message: "fetched", data: { bytes: 512 } })
 | `panelPost(panel, update)` | 检查过的 `ui/panelPost` 参数 |
 
 - **组件**（`KnownComponent`）：`Accordion`、`Alert`、`Avatar`、`Badge`、`Button`、`ButtonGroup`、`Card`、`Carousel`、`Checkbox`、`Collapsible`、`Dialog`、`Drawer`、`DropdownMenu`、`Grid`、`Heading`、`Image`、`Input`、`Link`、`Pagination`、`Popover`、`Progress`、`Radio`、`Select`、`Separator`、`Skeleton`、`Slider`、`Spinner`、`Stack`、`Switch`、`Table`、`Tabs`、`Text`、`Textarea`、`Toggle`、`ToggleGroup`、`Tooltip`，以及图表 `AreaChart`、`BarChart`、`LineChart`、`PieChart`、`RadarChart`、`RadialChart`、`ScatterChart`。
-- **Codeg 的动作**（`HostAction`）：`codeg.request`（`{ name, input?, resultPath? }`——`resultPath` 是写入应答的 JSON Pointer）、`codeg.openConversation`（`conversationId`）、`codeg.openFolder`（`folderId`）、`codeg.openTask`（`taskId`）、`codeg.draftMessage`（`text`、`conversationId?`——填进输入框，不发送）、`codeg.openUrl`（`url`，在系统浏览器里打开）和 `codeg.copy`（`text`）。它们的参数可以是状态引用或条目引用。
+- **Codeg 的动作**（`HostAction`）：`codeg.request`（`{ name, input?, resultPath? }`——`resultPath` 是写入应答的 JSON Pointer）、`codeg.openConversation`（`conversationId`）、`codeg.openFolder`（`folderId`）、`codeg.openTask`（`taskId`）、`codeg.draftMessage`（`text`、`conversationId?`——填进输入框，不发送）、`codeg.openUrl`（`url`，在系统浏览器里打开）、`codeg.copy`（`text`），以及自 API 1.2 起的 `codeg.launchPanel`（`panel`、`placement?`、`launch?`——在当前窗口打开扩展自己的某个面板，和 [`ui/launchPanel`](#window-methods) 一样）。它们的参数可以是状态引用或条目引用。`codeg.launchPanel` 只有绑定在元素的 `press` 上才会执行：绑定在 `watch`、别的事件或 `onSuccess` / `onError` 后续动作上时，Codeg 会拒绝它，所以状态变化永远不会打开面板。
 
 ```ts
 import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
@@ -178,15 +178,113 @@ void main()
 | 成员 | 是什么 |
 | --- | --- |
 | `request(name, input?, options?)` | 向扩展进程发一个具名请求，由 `codeg.panels.handle(<this panel>, name, …)` 应答 |
-| `call(method, params, options?)` | 调用标为 iframe 可用的宿主方法，检查和进程的调用相同 |
-| `has(method)` / `methods` | 这个 frame 能否调用某个方法 / 它能调用的全部方法（iframe 可用且已授权） |
-| `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`、`conversation?`——和它的变化 |
+| `call(method, params, options?)` | 调用标为 iframe 可用的宿主方法，检查和进程的调用相同；或者调用某个[窗口方法](#window-methods) |
+| `has(method)` / `methods` | 这个 frame 能否调用某个方法 / 它能调用的全部方法：已授权的 iframe 可用方法，加上这个 Codeg 应答的窗口方法 |
+| `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`、`conversation?`、`launch?`——和它的变化 |
 | `onRevoked(listener)` / `revoked` | Codeg 撤销桥的时候（扩展停止或重新加载）；之后的调用都会失败 |
 | `requestResize(height)` / `autoResize(element?)` | 请求一个以 CSS 像素计的高度，一次性的或跟随内容。`autoResize()` 跟随页面的 `<body>`，随它变高也随它变矮，所以 body 要保持自然高度（别给它 `height: 100%` 或 `vh` 尺寸）；想跟随别的元素就把它传进来 |
 | `api`、`instance`、`panel`、`frameId` | API 版本、扩展实例、面板 id、这个 iframe 的 id |
 | `close()` | 关闭桥 |
 
 `readBootstrap(document?)` 读取 Codeg 注入页面的内容，`applyTheme(context, element?)` 手动套用一个上下文的主题。
+
+### 窗口方法 {#window-methods}
+
+自 API 1.2 起，frame 还能 `call` 三个由显示它的 Codeg 窗口自己应答的方法。它们不是宿主 API 方法——既不会到达扩展进程，也不会到达 Codeg 的后端，也不需要 capability——而且只作用于那一个窗口。`frame/ready` 把它们和宿主方法一起列在 `methods` 里，SDK 里则由 `FRAME_WINDOW_METHODS` 列出。
+
+| 方法 | 参数 | 结果 | 作用 |
+| --- | --- | --- | --- |
+| `ui/openUrl` | `{ url }` | `{ opened }` | 在用户同意后，在 Codeg 之外打开一个 `http`、`https`、`mailto:` 或 `tel:` 地址；其他协议以 `invalid_params` 失败 |
+| `ui/open` | `{ kind, id }` | `{}` | 显示一个对话（`kind: "conversation"`，在它所属文件夹的标签页里）、一个看板任务（`"task"`，并打开它的详情）或一个文件夹（`"folder"`，并在其中新建一个对话）；`id` 是它的 id |
+| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | 在这个窗口打开扩展**自己的**某个面板：`panel` 是它在清单里的 id，`placement` 是它的某个位置（省略时用第一个），`launch` 是最多 4096 字节的 JSON 值（`FRAME.maxLaunchBytes`），作为 [`context.launch`](#launch-data) 交给 iframe 面板 |
+
+- **`ui/openUrl` 会先询问。** 沙箱里的面板自己打不开窗口，所以由 Codeg 来打开：它弹出自己的对话框，写明扩展名和完整地址，按钮是**打开**和**取消**。对网页地址，对话框还提供「**总是允许打开**」这个网站——即它的 origin，例如 `https://acme.atlassian.net`——只对这个扩展有效；之后指向这个 origin 的链接直接打开，不再询问。`mailto:` 和 `tel:` 地址没有可记住的网站，每次都会询问。用户可以在扩展的详情页查看并移除这些总是允许的网站（[管理扩展](/zh/guide/extensions#manage-extensions)）；扩展自己读不到也改不了。结果是 `{ opened: true }`；用户取消时是 `{ opened: false }`——同一个 frame 又发来一个更新的 `ui/openUrl`、取代了这次询问时也是：一个 frame 同时最多只有一个询问在屏幕上。
+- **`ui/open` 和 `ui/launchPanel` 不询问**：它们只改变窗口显示的内容。`ui/launchPanel` 在扩展没有这个面板时以 `not_found` 失败，`launch` 太大时以 `invalid_params` 失败，面板在这个窗口里没法在那个位置打开时以 `unavailable` 失败。[`ui/openPanel`](/zh/reference/extensions/host-api#ui-openpanel) 会在每个 Codeg 窗口里打开面板，而它不同：它只在 frame 所在的窗口打开，还能交给面板一个 `launch`。
+- **在旧版 Codeg 上**这几个方法不在 `methods` 里：`has("ui/openUrl")` 为 `false`，调用以 `capability_denied` 失败。提供依赖它们的功能之前，先用 `has` 检查。
+- frame 被撤销之后，所有调用都会失败。
+
+### 启动数据 {#launch-data}
+
+被 `ui/launchPanel` 或声明式动作 `codeg.launchPanel` 打开的面板，会在 `context.launch` 里拿到 `launch` 值，形如 `{ id, data }`：如果是这次启动打开了面板，就在第一个上下文里；如果面板已经开着，就在一次 `frame/context` 更新里。每次启动都有新的 `id`，同一次启动也可能在之后的上下文更新里再次出现，所以每个 `id` 只处理一次：
+
+```ts
+let handled: string | undefined
+const onLaunch = (launch: FrameContext["launch"]) => {
+  if (!launch || launch.id === handled) return
+  handled = launch.id
+  openIssue(launch.data)
+}
+onLaunch(codeg.context.launch)
+codeg.onContext((context) => onLaunch(context.launch))
+```
+
+### 复制到剪贴板 {#copying-to-the-clipboard}
+
+自 API 1.2 起，iframe 创建时带有 `allow="clipboard-write"`，所以面板自己用 `navigator.clipboard.writeText(text)` 复制——没有对应的宿主方法。浏览器只在用户操作期间允许复制，所以要在点击处理函数里调用；其他方式发起的复制会被拒绝。
+
+### 主题 {#theme}
+
+`connect()` 把 Codeg 的外观套用到页面上并保持更新，除非你传入 `applyTheme: false`；`applyTheme(context, element?)` 则是手动做同样的事。它默认在 `<html>` 上设置：
+
+- **CSS 变量**：`context.theme.variables` 里的变量——Codeg 的颜色、`--radius`，以及界面字体 `--font-sans`——并移除 Codeg 不再发送的那些；
+- **浅色或深色**：根据 `theme.mode` 设置 `dark` class 和 `color-scheme`；
+- **根字号**：根据 `theme.zoom`，即 Codeg 的缩放百分比（80–300），设为 `16px × zoom / 100`，这样 `rem` 尺寸会跟着 Codeg 的缩放变化。旧版 Codeg 不发送 `zoom`，这时页面保持自己的字号（默认 16px）。页面在那之后自己设置的字号，在 `zoom` 消失时不会被动；
+- **`data-ws-surface`**：Codeg 显示工作区背景时设在元素上，也就是变量里有 `--ws-surface-alpha`（面板的不透明度，0.3–1）的时候；关掉背景后会被移除。[UI 套件](#codeg-extension-ui)的样式会用到它：页面变为透明，让 Codeg 的面板和后面的图片透出来，卡片也变得和 Codeg 自己的面板一样半透明；弹出层、菜单和对话框仍保持不透明。
+
+## `@spacering-net/codeg-extension/ui` {#codeg-extension-ui}
+
+UI 套件，SDK 1.2.0 新增：Codeg 自己的 React 组件——和 Codeg 界面相同的结构和 Tailwind class——让 iframe 面板看起来和 Codeg 的其他部分一样，并跟随它的外观：主题颜色、浅色或深色、界面字体、缩放和工作区背景，全部由 `connect()` 套用（见[主题](#theme)）。React 19（`react` 和 `react-dom`）是可选的 peer 依赖：用到套件的面板需要安装；没有这类面板的扩展不需要。
+
+| 导入 | 内容 |
+| --- | --- |
+| `@spacering-net/codeg-extension/ui` | 组件，以及拼接 class 名用的 `cn` |
+| `@spacering-net/codeg-extension/ui/markdown` | `Markdown`，单独一个入口，这样不用它的面板就不会打包解析器 |
+| `@spacering-net/codeg-extension/ui/styles.css` | 编译好的 CSS：Tailwind 的 preflight、Codeg 的主题和组件用到的 class——给自己不跑 Tailwind 的面板用 |
+| `@spacering-net/codeg-extension/ui/theme.css` | 给自己跑 Tailwind CSS v4 的面板用的 Codeg 主题：`@theme`、dark variant、shadcn 的自定义 variant、默认颜色、基础样式和滚动条；不含 preflight，也不含 utility |
+| `@spacering-net/codeg-extension/ui/fonts.css` | Codeg 的五款内置界面字体，内联 |
+
+**组件**：`AlertDialog`、`Avatar`、`Badge`、`Button`、`ButtonGroup`、`Card`、`Checkbox`、`Collapsible`、`Command`、`Dialog`、`Drawer`、`DropdownMenu`、`Empty`、`Field`、`Input`、`InputGroup`、`Item`、`Label`、`Pagination`、`Popover`、`Progress`、`RadioGroup`、`Select`、`Separator`、`Skeleton`、`Switch`、`Table`、`Tabs`、`Textarea` 和 `Tooltip`，各自带有 shadcn/ui 那样的组成部分（`Card`、`CardHeader`、`CardContent`……）。
+
+```tsx
+import { connect } from "@spacering-net/codeg-extension/frame"
+import { Badge, Button, Card, CardContent } from "@spacering-net/codeg-extension/ui"
+import { Markdown } from "@spacering-net/codeg-extension/ui/markdown"
+import "@spacering-net/codeg-extension/ui/styles.css"
+import "@spacering-net/codeg-extension/ui/fonts.css" // optional
+
+const codeg = await connect()
+
+function Issue({ issue }: { issue: { key: string; body: string } }) {
+  return (
+    <Card>
+      <CardContent>
+        <Badge variant="secondary">{issue.key}</Badge>
+        <Markdown onOpenLink={(url) => void codeg.call("ui/openUrl", { url })}>
+          {issue.body}
+        </Markdown>
+        <Button onClick={() => codeg.request("start", { key: issue.key })}>Start</Button>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+这个例子用了顶层 `await`，适合打包成 ES module 的面板；打包成 IIFE 时，像 [frame 的例子](#codeg-extension-frame)那样把它包进一个函数。
+
+- **CSS：二选一。** 自己不跑 Tailwind 构建时，导入 `ui/styles.css`，页面自己的布局用普通 CSS 写——它只含套件组件用到的 class。想像 Codeg 那样用 Tailwind class 写布局，就自己跑 Tailwind CSS v4，入口改为导入 `ui/theme.css`，并让 Tailwind 也扫描套件的组件，因为它们的 class 要由你的构建生成：
+
+  ```css
+  @import "tailwindcss";
+  @import "tw-animate-css";
+  @import "@spacering-net/codeg-extension/ui/theme.css";
+
+  /* relative to this CSS file */
+  @source "../node_modules/@spacering-net/codeg-extension/dist/ui/components";
+  ```
+
+- **字体。** 沙箱 iframe 里没有 Codeg 加载的字体。`ui/fonts.css`（约 250 KB）内联了 Codeg 的五款内置界面字体——Inter、Geist、JetBrains Mono、Fira Code 和 Geist Mono，拉丁子集——字体族名和 Codeg 相同，所以 Codeg 发来的 `--font-sans` 在面板里可以直接用。用户选的如果是系统字体，不引入它也能用；中日韩文字和 Codeg 一样落到系统字体。
+- **`Markdown`** 像 Codeg 的消息那样渲染 GitHub 风格的 Markdown——不支持原始 HTML、语法高亮、公式和图表。图片只画 `data:` URL 的；其他图片变成链接。沙箱里的面板自己打不开链接：像上面那样传入 `onOpenLink`，经 Codeg 打开。
+- **套件里没有的**：toast——调用 [`notify/toast`](/zh/reference/extensions/host-api#notify-toast)（需要 `notify` capability）；本地存储——iframe 面板没有自己的源，`localStorage` 在里面会抛错：用 [`storage/*`](/zh/reference/extensions/host-api#storage-get) 保存，经进程或用 `call`；覆盖式滚动条——用原生滚动条，画成 Codeg 的样子；combobox——把 `Command` 放进 `Popover`。
 
 ## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}
 
