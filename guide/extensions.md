@@ -49,7 +49,7 @@ What an extension can contribute:
 - **Tools for agents** — methods of its process offered to every session's agent, and **MCP servers** in its package.
 - **Agents** — declared in the [ACP registry's format](/guide/custom-agents#the-distribution-json), started like a custom agent.
 
-An extension's process, MCP servers and agents run on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Its panels and its other on-screen contributions — status bar items, sidebar rows, commands, themes — are drawn by the window that shows them, and an iframe panel's script runs there too. Authors write extensions with the SDK, `@codeg/extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
+An extension's process, MCP servers and agents run on the backend — the desktop app, or `codeg-server` — so a browser, a remote-workspace window and the desktop all see the same extensions. Its panels and its other on-screen contributions — status bar items, sidebar rows, commands, themes — are drawn by the window that shows them, and an iframe panel's script runs there too. Authors write extensions with the SDK, `@spacering-net/codeg-extension`; the [extensions reference](/reference/extensions/) has the manifest, the protocol and the host API.
 
 ## Turn extensions on {#turn-extensions-on}
 
@@ -223,7 +223,7 @@ This is the first version of extensions. Things that don't work yet, or work dif
 
 - [Extensions reference](/reference/extensions/) — start an extension, the SDK, the command line and the security notes.
 - [Write your first extension](/reference/extensions/first-extension) — a small extension from an empty folder to a package.
-- [SDK](/reference/extensions/sdk) — everything `@codeg/extension` offers an extension's code.
+- [SDK](/reference/extensions/sdk) — everything `@spacering-net/codeg-extension` offers an extension's code.
 - [Manifest](/reference/extensions/manifest) — every field of `codeg-extension.json`.
 - [Process protocol](/reference/extensions/protocol) — the handshake, hooks and events on the wire.
 - [Host API](/reference/extensions/host-api) — every method an extension can call.

@@ -49,7 +49,7 @@ Codeg 已经有好几种方式给智能体加装备。扩展是其中改变 **Co
 - **给智能体的工具**——把进程里的方法提供给每个会话的智能体，以及包里的 **MCP 服务器**。
 - **智能体**——用 [ACP 注册表的格式](/zh/guide/custom-agents#the-distribution-json)声明，像自定义智能体一样启动。
 
-扩展的进程、MCP 服务器和智能体都在后端运行——桌面应用或 `codeg-server`——所以浏览器、远程工作区窗口和桌面看到的是同一套扩展。它的面板和其他界面上的贡献——状态栏项、侧边栏入口、命令、主题——由显示它们的窗口绘制，iframe 面板的脚本也在那里运行。作者用 SDK `@codeg/extension` 写扩展；清单、协议和宿主 API 见[扩展参考](/zh/reference/extensions/)。
+扩展的进程、MCP 服务器和智能体都在后端运行——桌面应用或 `codeg-server`——所以浏览器、远程工作区窗口和桌面看到的是同一套扩展。它的面板和其他界面上的贡献——状态栏项、侧边栏入口、命令、主题——由显示它们的窗口绘制，iframe 面板的脚本也在那里运行。作者用 SDK `@spacering-net/codeg-extension` 写扩展；清单、协议和宿主 API 见[扩展参考](/zh/reference/extensions/)。
 
 ## 打开扩展 {#turn-extensions-on}
 
@@ -223,7 +223,7 @@ extensions/records.json                  what is installed, from where, and what
 
 - [扩展参考](/zh/reference/extensions/)——新建扩展、SDK、命令行和安全说明。
 - [写第一个扩展](/zh/reference/extensions/first-extension)——从空文件夹到一个包的小扩展。
-- [SDK](/zh/reference/extensions/sdk)——`@codeg/extension` 给扩展代码提供的一切。
+- [SDK](/zh/reference/extensions/sdk)——`@spacering-net/codeg-extension` 给扩展代码提供的一切。
 - [清单](/zh/reference/extensions/manifest)——`codeg-extension.json` 的每个字段。
 - [进程协议](/zh/reference/extensions/protocol)——线上的握手、钩子和事件。
 - [宿主 API](/zh/reference/extensions/host-api)——扩展能调用的每个方法。

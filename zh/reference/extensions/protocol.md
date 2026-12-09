@@ -5,7 +5,7 @@ description: Codeg 和扩展进程怎样通信——基于 stdio 的 JSON-RPC 2.
 
 # 进程协议
 
-带 [`runtime`](/zh/reference/extensions/manifest#runtime) 的扩展有自己的进程，由 Codeg 在后端那台机器上启动。Codeg 和这个进程通过进程的标准输入输出，用 **JSON-RPC 2.0** 通信。SDK `@codeg/extension` 替你处理这套协议；本页用来核对线上到底传了什么，也供用其他语言写扩展的人参考。
+带 [`runtime`](/zh/reference/extensions/manifest#runtime) 的扩展有自己的进程，由 Codeg 在后端那台机器上启动。Codeg 和这个进程通过进程的标准输入输出，用 **JSON-RPC 2.0** 通信。SDK `@spacering-net/codeg-extension` 替你处理这套协议；本页用来核对线上到底传了什么，也供用其他语言写扩展的人参考。
 
 Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/reference/extensions/manifest)、[宿主 API](/zh/reference/extensions/host-api) 的 schema 放在一起。主版本 1 之内，消息只会增加方法和字段：不认识的字段忽略，不认识的枚举值当作「其他」。
 

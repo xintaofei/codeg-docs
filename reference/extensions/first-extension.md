@@ -16,7 +16,6 @@ Codeg comes with a skill that teaches agents all of this: [the authoring skill](
 - **Node.js 20 or later** on the machine Codeg's backend runs on, and npm.
 - **`codeg-cli`** on your PATH — see [Get the command](/guide/command-line#get-the-command). In Codeg's own terminals it's already there.
 - **Extensions on** (the default): Settings → General → Experimental → **Extensions**. And [Command-line access](/reference/settings/system#command-line-access) on, which `codeg-cli extension dev` needs.
-- **The SDK**: until `@codeg/extension` is on npm, build its tarball as described in [Start an extension](/reference/extensions/#start-an-extension) and set `CODEG_EXT_SDK_SPEC` for the next step.
 
 ## Create the project {#create-the-project}
 
@@ -121,7 +120,7 @@ Create `panels/log.json`, a json-render spec. The list repeats one row per item 
 Replace `src/index.ts`:
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 interface Turn {
   at: string
@@ -289,7 +288,7 @@ codeg-cli extension logs dev:acme.turn-log
 
 ## Test it {#test-it}
 
-`@codeg/extension/testing` runs the extension against a fake Codeg, with no Codeg running. Add vitest and a test script:
+`@spacering-net/codeg-extension/testing` runs the extension against a fake Codeg, with no Codeg running. Add vitest and a test script:
 
 ```sh
 npm install --save-dev vitest
@@ -299,8 +298,8 @@ npm pkg set scripts.test="vitest run"
 Create `test/turn-log.test.ts`:
 
 ```ts
-import type { Capability } from "@codeg/extension"
-import { createTestHost } from "@codeg/extension/testing"
+import type { Capability } from "@spacering-net/codeg-extension"
+import { createTestHost } from "@spacering-net/codeg-extension/testing"
 import { describe, expect, it, vi } from "vitest"
 
 import extension from "../src/index.js"

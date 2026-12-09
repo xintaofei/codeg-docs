@@ -1,24 +1,24 @@
 ---
 title: SDK
-description: 写给扩展作者的 @codeg/extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥和测试宿主。
+description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥和测试宿主。
 ---
 
 # SDK
 
-`@codeg/extension` 是用 TypeScript 或 JavaScript 写扩展代码的 SDK。它替你讲[进程协议](/zh/reference/extensions/protocol)，把[宿主 API](/zh/reference/extensions/host-api) 变成带类型的方法，还带有面板的构造辅助、iframe 面板用的桥和测试用的假 Codeg。本页列出它四个入口各提供什么；[写第一个扩展](/zh/reference/extensions/first-extension)在一个小扩展里用到了其中大部分。
+`@spacering-net/codeg-extension` 是用 TypeScript 或 JavaScript 写扩展代码的 SDK。它替你讲[进程协议](/zh/reference/extensions/protocol)，把[宿主 API](/zh/reference/extensions/host-api) 变成带类型的方法，还带有面板的构造辅助、iframe 面板用的桥和测试用的假 Codeg。本页列出它四个入口各提供什么；[写第一个扩展](/zh/reference/extensions/first-extension)在一个小扩展里用到了其中大部分。
 
 ::: info 还没发布到 npm
-在 `@codeg/extension` 发布之前，从它的仓库构建并安装 tarball——见[新建扩展](/zh/reference/extensions/#start-an-extension)。
+在 `@spacering-net/codeg-extension` 发布之前，从它的仓库构建并安装 tarball——见[新建扩展](/zh/reference/extensions/#start-an-extension)。
 :::
 
-每个线上类型——清单、钩子的输入和输出、事件的载荷、每个宿主方法的参数和结果——都从 `@codeg/extension` 导出，名字和 Codeg 源码里的一样（`PromptBeforeInput`、`SessionOpenOutput`、`TurnCompletedEvent`、`CreateConversationParams`……），由 Codeg 的 schema 生成。本页没讲到的字段，以这些类型为准。
+每个线上类型——清单、钩子的输入和输出、事件的载荷、每个宿主方法的参数和结果——都从 `@spacering-net/codeg-extension` 导出，名字和 Codeg 源码里的一样（`PromptBeforeInput`、`SessionOpenOutput`、`TurnCompletedEvent`、`CreateConversationParams`……），由 Codeg 的 schema 生成。本页没讲到的字段，以这些类型为准。
 
 ## `defineExtension` {#defineextension}
 
 入口模块——清单里的 `runtime.main`，通常是由 `src/index.ts` 构建出的 `dist/index.js`——默认导出 `defineExtension` 的返回值：
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 export default defineExtension({
   activate(codeg) {
@@ -119,7 +119,7 @@ codeg.log({ level: "debug", message: "fetched", data: { bytes: 512 } })
 - **以错误应答。** 处理函数抛出 `CodegError` 时，以它的错误码和消息应答——`throw new CodegError(ErrorCode.NotFound, "no such issue")`；抛出别的都应答 `internal_error`。
 - **较新的方法。** 在主版本 1 之内，方法只增不减。依赖 `since` 高于 `1.0` 的方法之前，先查 `codeg.has(method)`。
 
-## `@codeg/extension/spec` {#codeg-extension-spec}
+## `@spacering-net/codeg-extension/spec` {#codeg-extension-spec}
 
 [声明式面板](/zh/reference/extensions/manifest#contributes-panels)的类型和构造辅助：json-render spec 是 `{ root, elements, state? }`，每个元素是 `{ type, props, children?, slots?, visible?, on?, repeat?, watch? }`。
 
@@ -140,7 +140,7 @@ codeg.log({ level: "debug", message: "fetched", data: { bytes: 512 } })
 - **Codeg 的动作**（`HostAction`）：`codeg.request`（`{ name, input?, resultPath? }`——`resultPath` 是写入应答的 JSON Pointer）、`codeg.openConversation`（`conversationId`）、`codeg.openFolder`（`folderId`）、`codeg.openTask`（`taskId`）、`codeg.draftMessage`（`text`、`conversationId?`——填进输入框，不发送）、`codeg.openUrl`（`url`，在系统浏览器里打开）和 `codeg.copy`（`text`）。它们的参数可以是状态引用或条目引用。
 
 ```ts
-import { element, item, request, spec } from "@codeg/extension/spec"
+import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
 
 const board = spec(
   "list",
@@ -153,12 +153,12 @@ const board = spec(
 codeg.panels.post("board", { spec: board })
 ```
 
-## `@codeg/extension/frame` {#codeg-extension-frame}
+## `@spacering-net/codeg-extension/frame` {#codeg-extension-frame}
 
 [iframe 面板](/zh/reference/extensions/manifest#contributes-panels)用的桥。把它打包进面板那个单独的 HTML 文件——通常打成 IIFE 脚本内联进页面，所以不能用顶层 `await`。用 `codeg-cli extension init` 建的工程开箱就这样构建：对 `"entry": "ui/board.html"`，`npm run build` 把 `src/ui/board.ts` 按浏览器打包，内联到 `src/ui/board.html` 的 `</body>` 之前（这个文件不存在时用一个带 `<div id="root"></div>` 的空白页），写成 `dist/ui/board.html`。
 
 ```ts
-import { connect, type FrameContext } from "@codeg/extension/frame"
+import { connect, type FrameContext } from "@spacering-net/codeg-extension/frame"
 
 function render(issues: unknown, context: FrameContext): void {
   const root = document.getElementById("root")
@@ -191,12 +191,12 @@ void main()
 
 `readBootstrap(document?)` 读取 Codeg 注入页面的内容，`applyTheme(context, element?)` 手动套用一个上下文的主题。
 
-## `@codeg/extension/testing` {#codeg-extension-testing}
+## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}
 
 `createTestHost(options?)` 是一个假 Codeg：它在内存连接上运行真正的 SDK 运行时，并像 Codeg 那样检查宿主调用：迁移模式、方法能从哪里调用、capability，以及钩子期间的调用规则。
 
 ```ts
-import { createTestHost } from "@codeg/extension/testing"
+import { createTestHost } from "@spacering-net/codeg-extension/testing"
 import extension from "../src/index.js"
 
 const host = createTestHost({ grantedCapabilities: ["hooks:prompt"], settings: { limit: 5 } })

@@ -5,7 +5,7 @@ description: How Codeg and an extension's process talk — JSON-RPC 2.0 over std
 
 # Process protocol
 
-An extension with a [`runtime`](/reference/extensions/manifest#runtime) has a process of its own, started by Codeg on the backend's machine. Codeg and the process talk **JSON-RPC 2.0** over the process's standard input and output. The SDK, `@codeg/extension`, speaks this protocol for you; this page is for checking what goes over the wire, and for writing an extension in another language.
+An extension with a [`runtime`](/reference/extensions/manifest#runtime) has a process of its own, started by Codeg on the backend's machine. Codeg and the process talk **JSON-RPC 2.0** over the process's standard input and output. The SDK, `@spacering-net/codeg-extension`, speaks this protocol for you; this page is for checking what goes over the wire, and for writing an extension in another language.
 
 Codeg publishes the protocol as a JSON Schema, `protocol.schema.json`, beside the [manifest](/reference/extensions/manifest) and [host API](/reference/extensions/host-api) schemas. Within major version 1, messages only gain methods and fields: ignore fields you don't know, and treat an enum value you don't know as "other".
 

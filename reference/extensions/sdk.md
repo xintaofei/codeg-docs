@@ -1,24 +1,24 @@
 ---
 title: SDK
-description: The @codeg/extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge and the test host.
+description: The @spacering-net/codeg-extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge and the test host.
 ---
 
 # SDK
 
-`@codeg/extension` is the SDK for writing an extension's code in TypeScript or JavaScript. It speaks the [process protocol](/reference/extensions/protocol) for you, gives you the [host API](/reference/extensions/host-api) as typed methods, and comes with builders for panels, the bridge for iframe panels and a fake Codeg for tests. This page lists what each of its four entry points offers; [Write your first extension](/reference/extensions/first-extension) uses most of it in one small extension.
+`@spacering-net/codeg-extension` is the SDK for writing an extension's code in TypeScript or JavaScript. It speaks the [process protocol](/reference/extensions/protocol) for you, gives you the [host API](/reference/extensions/host-api) as typed methods, and comes with builders for panels, the bridge for iframe panels and a fake Codeg for tests. This page lists what each of its four entry points offers; [Write your first extension](/reference/extensions/first-extension) uses most of it in one small extension.
 
 ::: info Not on npm yet
-Until `@codeg/extension` is published, build it from its repository and install the tarball — see [Start an extension](/reference/extensions/#start-an-extension).
+Until `@spacering-net/codeg-extension` is published, build it from its repository and install the tarball — see [Start an extension](/reference/extensions/#start-an-extension).
 :::
 
-Every wire type — the manifest, the hooks' inputs and outputs, the events' payloads, every host method's params and result — is exported from `@codeg/extension` under the name it has in Codeg's source (`PromptBeforeInput`, `SessionOpenOutput`, `TurnCompletedEvent`, `CreateConversationParams`, …), generated from Codeg's schemas. When a field isn't described here, the types are the reference.
+Every wire type — the manifest, the hooks' inputs and outputs, the events' payloads, every host method's params and result — is exported from `@spacering-net/codeg-extension` under the name it has in Codeg's source (`PromptBeforeInput`, `SessionOpenOutput`, `TurnCompletedEvent`, `CreateConversationParams`, …), generated from Codeg's schemas. When a field isn't described here, the types are the reference.
 
 ## `defineExtension` {#defineextension}
 
 The entry module — `runtime.main` in the manifest, usually `dist/index.js` built from `src/index.ts` — default-exports what `defineExtension` returns:
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 export default defineExtension({
   activate(codeg) {
@@ -119,7 +119,7 @@ Every host API request is a method of its namespace — `codeg.conversations`, `
 - **Answering with an error.** A handler that throws a `CodegError` answers with its code and message — `throw new CodegError(ErrorCode.NotFound, "no such issue")`; any other throw answers `internal_error`.
 - **Newer methods.** Within major version 1, methods are only added. Check `codeg.has(method)` before relying on one whose `since` is above `1.0`.
 
-## `@codeg/extension/spec` {#codeg-extension-spec}
+## `@spacering-net/codeg-extension/spec` {#codeg-extension-spec}
 
 Types and builders for [declarative panels](/reference/extensions/manifest#contributes-panels): a json-render spec is `{ root, elements, state? }`, each element `{ type, props, children?, slots?, visible?, on?, repeat?, watch? }`.
 
@@ -140,7 +140,7 @@ Types and builders for [declarative panels](/reference/extensions/manifest#contr
 - **Codeg's actions** (`HostAction`): `codeg.request` (`{ name, input?, resultPath? }` — `resultPath` is a JSON Pointer where the answer is written), `codeg.openConversation` (`conversationId`), `codeg.openFolder` (`folderId`), `codeg.openTask` (`taskId`), `codeg.draftMessage` (`text`, `conversationId?` — fills the composer without sending), `codeg.openUrl` (`url`, in the system browser) and `codeg.copy` (`text`). Their params may be state or item references.
 
 ```ts
-import { element, item, request, spec } from "@codeg/extension/spec"
+import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
 
 const board = spec(
   "list",
@@ -153,12 +153,12 @@ const board = spec(
 codeg.panels.post("board", { spec: board })
 ```
 
-## `@codeg/extension/frame` {#codeg-extension-frame}
+## `@spacering-net/codeg-extension/frame` {#codeg-extension-frame}
 
 The bridge an [iframe panel](/reference/extensions/manifest#contributes-panels) uses. Bundle it into the panel's single HTML file — typically as an IIFE script inlined into the page, which rules out top-level `await`. A project made with `codeg-cli extension init` does this out of the box: for `"entry": "ui/board.html"`, `npm run build` bundles `src/ui/board.ts` for the browser and inlines it before `</body>` of `src/ui/board.html` (a bare page with `<div id="root"></div>` when that file is missing), writing `dist/ui/board.html`.
 
 ```ts
-import { connect, type FrameContext } from "@codeg/extension/frame"
+import { connect, type FrameContext } from "@spacering-net/codeg-extension/frame"
 
 function render(issues: unknown, context: FrameContext): void {
   const root = document.getElementById("root")
@@ -191,12 +191,12 @@ void main()
 
 `readBootstrap(document?)` reads what Codeg injected into the page, and `applyTheme(context, element?)` applies a context's theme by hand.
 
-## `@codeg/extension/testing` {#codeg-extension-testing}
+## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}
 
 `createTestHost(options?)` is a fake Codeg that runs the real SDK runtime over an in-memory connection, and checks host calls the way Codeg does: migration mode, where the method may be called from, capabilities, and the rule for calls during hooks.
 
 ```ts
-import { createTestHost } from "@codeg/extension/testing"
+import { createTestHost } from "@spacering-net/codeg-extension/testing"
 import extension from "../src/index.js"
 
 const host = createTestHost({ grantedCapabilities: ["hooks:prompt"], settings: { limit: 5 } })

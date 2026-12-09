@@ -8,7 +8,7 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 本节讲怎样写一个[扩展](/zh/guide/extensions)。两个页面帮你动手写，三个页面描述扩展和 Codeg 之间的契约，本页讲它们周边的事：
 
 - [**写第一个扩展**](/zh/reference/extensions/first-extension)——一步步把一个小扩展从空文件夹做成一个包。
-- [**SDK**](/zh/reference/extensions/sdk)——`@codeg/extension`：`codeg` 对象、面板构造辅助、iframe 桥和测试宿主。
+- [**SDK**](/zh/reference/extensions/sdk)——`@spacering-net/codeg-extension`：`codeg` 对象、面板构造辅助、iframe 桥和测试宿主。
 - [**清单**](/zh/reference/extensions/manifest)——`codeg-extension.json`：每个字段、包的目录结构、capability、包必须通过的规则和大小限制。
 - [**进程协议**](/zh/reference/extensions/protocol)——Codeg 和扩展进程怎样通信：基于 stdio 的 JSON-RPC 2.0、握手、钩子和事件、取消、超时和错误码。
 - [**宿主 API**](/zh/reference/extensions/host-api)——扩展能调用的每个 Codeg 方法，由 Codeg 的方法表生成。
@@ -19,11 +19,10 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 
 ## 新建扩展 {#start-an-extension}
 
-`codeg-cli extension init` 按模板生成一个工程——`panel`（默认）、`hook`、`mcp` 或 `theme`。`@codeg/extension` 发布到 npm 之前，`npm install` 从 npm 取不到它，所以要先从 SDK 的仓库构建——`pnpm install`、`pnpm build`，再 `npm pack`，生成 `codeg-extension-1.0.0-alpha.0.tgz`——然后像下面这样，用 `CODEG_EXT_SDK_SPEC` 把这个 tarball 的路径交给 `init`：
+`codeg-cli extension init` 按模板生成一个工程——`panel`（默认）、`hook`、`mcp` 或 `theme`——工程的 `package.json` 从 npm 取 SDK `@spacering-net/codeg-extension`：
 
 ```sh
-CODEG_EXT_SDK_SPEC="file:/absolute/path/to/codeg-extension-1.0.0-alpha.0.tgz" \
-  codeg-cli extension init my-board --template panel --id acme.my-board
+codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
 npm run build
@@ -32,7 +31,7 @@ codeg-cli extension dev dist
 
 最后一行把包[以本地开发方式加载](/zh/guide/extensions#develop-locally)进正在运行的 Codeg，并跟随它的日志；重新构建后 Codeg 会自动重载。`dev` 和所有作用于正在运行的 Codeg 的 `codeg-cli extension` 命令一样，必须在 Codeg 运行的那台机器上执行：它走 Codeg 的本机通道，不走 `--url` 或 `CODEG_URL`，并且要求**扩展**开关和[命令行访问](/zh/reference/settings/system#command-line-access)都已打开。
 
-`init` 在写工程的 `package.json` 时读取 `CODEG_EXT_SDK_SPEC`，用它代替 npm 的版本范围。SDK 发布到 npm 之后，去掉这个变量，直接运行 `codeg-cli extension init my-board --template panel --id acme.my-board` 即可。
+要用自己构建的 SDK，运行 `init` 时设置 `CODEG_EXT_SDK_SPEC`——比如设成 SDK 仓库里 `npm pack` 生成的 `file:/absolute/path/to/the.tgz`——它会代替 `package.json` 里 npm 的版本范围。
 
 工程和包是两个不同的文件夹：
 
@@ -73,14 +72,14 @@ Codeg 自带一个技能 **`codeg-extension-authoring`**，把这几页的内容
 
 ## SDK {#the-sdk}
 
-SDK 是 `@codeg/extension`，有四个入口：
+SDK 是 `@spacering-net/codeg-extension`，有四个入口：
 
 | 导入 | 运行在 | 内容 |
 | --- | --- | --- |
-| `@codeg/extension` | 扩展进程（Node 20 及以上） | `defineExtension`、`codeg` 对象——按命名空间分组的宿主 API，以及 `hooks`、`events`、`commands`、`panels`、`tools`、`statusBar`、`nav`、`settings`、`log`——错误类型和生成的线上类型 |
-| `@codeg/extension/frame` | iframe 面板 | 和 Codeg 的桥接：握手、`request(name, input)`、面板可以调用的宿主方法、上下文更新、调整尺寸 |
-| `@codeg/extension/spec` | 任何地方 | json-render 面板 spec 的类型和构造辅助，以及面板动作 `codeg.request`、`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`、`codeg.openUrl`、`codeg.copy` |
-| `@codeg/extension/testing` | 测试 | `createTestHost()`：一个假的 Codeg，能运行你的钩子、事件、命令、面板请求和工具，伪造宿主方法并记录调用 |
+| `@spacering-net/codeg-extension` | 扩展进程（Node 20 及以上） | `defineExtension`、`codeg` 对象——按命名空间分组的宿主 API，以及 `hooks`、`events`、`commands`、`panels`、`tools`、`statusBar`、`nav`、`settings`、`log`——错误类型和生成的线上类型 |
+| `@spacering-net/codeg-extension/frame` | iframe 面板 | 和 Codeg 的桥接：握手、`request(name, input)`、面板可以调用的宿主方法、上下文更新、调整尺寸 |
+| `@spacering-net/codeg-extension/spec` | 任何地方 | json-render 面板 spec 的类型和构造辅助，以及面板动作 `codeg.request`、`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`、`codeg.openUrl`、`codeg.copy` |
+| `@spacering-net/codeg-extension/testing` | 测试 | `createTestHost()`：一个假的 Codeg，能运行你的钩子、事件、命令、面板请求和工具，伪造宿主方法并记录调用 |
 
 入口模块的默认导出是 `defineExtension(…)` 的返回值。清单是这样时：
 
@@ -104,7 +103,7 @@ SDK 是 `@codeg/extension`，有四个入口：
 进程可以这样写：
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 export default defineExtension({
   activate(codeg) {

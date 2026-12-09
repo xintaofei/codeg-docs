@@ -8,7 +8,7 @@ description: For extension authors — start an extension from a template, build
 This section is for writing an [extension](/guide/extensions). Two pages help you write one, three describe the contract between an extension and Codeg, and this one covers what's around them:
 
 - [**Write your first extension**](/reference/extensions/first-extension) — one small extension from an empty folder to a package, step by step.
-- [**SDK**](/reference/extensions/sdk) — `@codeg/extension`: the `codeg` object, the panel builders, the iframe bridge and the test host.
+- [**SDK**](/reference/extensions/sdk) — `@spacering-net/codeg-extension`: the `codeg` object, the panel builders, the iframe bridge and the test host.
 - [**Manifest**](/reference/extensions/manifest) — `codeg-extension.json`: every field, the package layout, the capabilities, the rules a package must pass and its size limits.
 - [**Process protocol**](/reference/extensions/protocol) — how Codeg and an extension's process talk: JSON-RPC 2.0 over stdio, the handshake, hooks and events, cancellation, timeouts and error codes.
 - [**Host API**](/reference/extensions/host-api) — every method an extension can call on Codeg, generated from Codeg's method table.
@@ -19,11 +19,10 @@ Extensions are experimental and on by default ([the switch](/guide/extensions#tu
 
 ## Start an extension {#start-an-extension}
 
-`codeg-cli extension init` writes a project from a template — `panel` (the default), `hook`, `mcp` or `theme`. Until `@codeg/extension` is published on npm, `npm install` can't fetch it from there, so build the SDK from its repository first — `pnpm install`, `pnpm build`, then `npm pack`, which writes `codeg-extension-1.0.0-alpha.0.tgz` — and pass that tarball's path to `init` in `CODEG_EXT_SDK_SPEC`, as below:
+`codeg-cli extension init` writes a project from a template — `panel` (the default), `hook`, `mcp` or `theme` — whose `package.json` takes the SDK, `@spacering-net/codeg-extension`, from npm:
 
 ```sh
-CODEG_EXT_SDK_SPEC="file:/absolute/path/to/codeg-extension-1.0.0-alpha.0.tgz" \
-  codeg-cli extension init my-board --template panel --id acme.my-board
+codeg-cli extension init my-board --template panel --id acme.my-board
 cd my-board
 npm install
 npm run build
@@ -32,7 +31,7 @@ codeg-cli extension dev dist
 
 The last line [loads the package for development](/guide/extensions#develop-locally) into the running Codeg and follows its log; rebuild and Codeg reloads it. `dev`, like every `codeg-cli extension` command that acts on a running Codeg, has to run on the machine Codeg runs on: it uses Codeg's local channel, not `--url` or `CODEG_URL`, and needs the **Extensions** switch and [Command-line access](/reference/settings/system#command-line-access) both on.
 
-`init` reads `CODEG_EXT_SDK_SPEC` while it writes the project's `package.json`, and puts it in place of the npm version range. Once the SDK is on npm, leave the variable out and run `codeg-cli extension init my-board --template panel --id acme.my-board` alone.
+To build against an SDK you built yourself, set `CODEG_EXT_SDK_SPEC` when you run `init` — for example to `file:/absolute/path/to/the.tgz` that `npm pack` wrote in the SDK's repository — and it takes the place of the npm version range in `package.json`.
 
 The project and the package are two different folders:
 
@@ -73,14 +72,14 @@ Every way to [install an extension](/guide/extensions#install-an-extension) is a
 
 ## The SDK {#the-sdk}
 
-`@codeg/extension` is the SDK, with four entry points:
+`@spacering-net/codeg-extension` is the SDK, with four entry points:
 
 | Import | Runs in | What |
 | --- | --- | --- |
-| `@codeg/extension` | the extension's process (Node 20 or later) | `defineExtension`, the `codeg` object — the host API by namespace, `hooks`, `events`, `commands`, `panels`, `tools`, `statusBar`, `nav`, `settings`, `log` — errors and the generated wire types |
-| `@codeg/extension/frame` | an iframe panel | the bridge to Codeg: the handshake, `request(name, input)`, the host methods a panel may call, context updates, resizing |
-| `@codeg/extension/spec` | anywhere | json-render panel spec types and builders, and the panel actions `codeg.request`, `codeg.openConversation`, `codeg.openFolder`, `codeg.openTask`, `codeg.draftMessage`, `codeg.openUrl`, `codeg.copy` |
-| `@codeg/extension/testing` | tests | `createTestHost()`: a fake Codeg that runs your hooks, events, commands, panel requests and tools, fakes host methods and records calls |
+| `@spacering-net/codeg-extension` | the extension's process (Node 20 or later) | `defineExtension`, the `codeg` object — the host API by namespace, `hooks`, `events`, `commands`, `panels`, `tools`, `statusBar`, `nav`, `settings`, `log` — errors and the generated wire types |
+| `@spacering-net/codeg-extension/frame` | an iframe panel | the bridge to Codeg: the handshake, `request(name, input)`, the host methods a panel may call, context updates, resizing |
+| `@spacering-net/codeg-extension/spec` | anywhere | json-render panel spec types and builders, and the panel actions `codeg.request`, `codeg.openConversation`, `codeg.openFolder`, `codeg.openTask`, `codeg.draftMessage`, `codeg.openUrl`, `codeg.copy` |
+| `@spacering-net/codeg-extension/testing` | tests | `createTestHost()`: a fake Codeg that runs your hooks, events, commands, panel requests and tools, fakes host methods and records calls |
 
 The entry module's default export is what `defineExtension(…)` returns. With this manifest:
 
@@ -104,7 +103,7 @@ The entry module's default export is what `defineExtension(…)` returns. With t
 the process can be:
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 export default defineExtension({
   activate(codeg) {

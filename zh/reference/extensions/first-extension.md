@@ -16,7 +16,6 @@ Codeg 自带一个把这些都教给智能体的技能：[编写扩展技能](/z
 - Codeg 后端所在机器上有 **Node.js 20 或更新版本**，以及 npm。
 - PATH 上有 **`codeg-cli`**——见[获取命令](/zh/guide/command-line#get-the-command)。在 Codeg 自己的终端里它已经在了。
 - **扩展已打开**（默认就是开的）：设置 → 常规 → 实验性 → **扩展**。还要打开 `codeg-cli extension dev` 需要的[命令行访问](/zh/reference/settings/system#command-line-access)。
-- **SDK**：在 `@codeg/extension` 发布到 npm 之前，照[新建扩展](/zh/reference/extensions/#start-an-extension)里说的构建它的 tarball，并为下一步设置 `CODEG_EXT_SDK_SPEC`。
 
 ## 创建工程 {#create-the-project}
 
@@ -121,7 +120,7 @@ npm install
 替换 `src/index.ts`：
 
 ```ts
-import { defineExtension } from "@codeg/extension"
+import { defineExtension } from "@spacering-net/codeg-extension"
 
 interface Turn {
   at: string
@@ -289,7 +288,7 @@ codeg-cli extension logs dev:acme.turn-log
 
 ## 测试 {#test-it}
 
-`@codeg/extension/testing` 让扩展跑在一个假 Codeg 上，不需要 Codeg 在运行。加上 vitest 和一个测试脚本：
+`@spacering-net/codeg-extension/testing` 让扩展跑在一个假 Codeg 上，不需要 Codeg 在运行。加上 vitest 和一个测试脚本：
 
 ```sh
 npm install --save-dev vitest
@@ -299,8 +298,8 @@ npm pkg set scripts.test="vitest run"
 新建 `test/turn-log.test.ts`：
 
 ```ts
-import type { Capability } from "@codeg/extension"
-import { createTestHost } from "@codeg/extension/testing"
+import type { Capability } from "@spacering-net/codeg-extension"
+import { createTestHost } from "@spacering-net/codeg-extension/testing"
 import { describe, expect, it, vi } from "vitest"
 
 import extension from "../src/index.js"
