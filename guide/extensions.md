@@ -8,7 +8,7 @@ description: Add to Codeg itself — panels, a page and a sidebar row, status ba
 An **extension** adds to Codeg itself. A declarative one brings a theme, terminal colours, quick messages, automation templates or a panel drawn from a JSON spec. One that runs code can do much more: answer its panels and commands from a process of its own, step in before a session opens, a prompt is sent, a permission is answered or a file is written, hear what happened afterwards, give your agents tools and MCP servers, and bring agents of its own. You install and manage extensions in the **Extensions** section of [Harness Engineering](/guide/harness).
 
 ::: warning Experimental
-Extensions are an experimental feature: on by default, with a switch in **Settings → General → Experimental** that turns them all off. What this page describes may change in later versions.
+Extensions are an experimental feature, new in **0.54.0**: on by default, with a switch in **Settings → General → Experimental** that turns them all off. What this page describes may change in later versions.
 :::
 
 ## What an extension is {#what-an-extension-is}
