@@ -7,10 +7,6 @@ description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defin
 
 `@spacering-net/codeg-extension` 是用 TypeScript 或 JavaScript 写扩展代码的 SDK。它替你讲[进程协议](/zh/reference/extensions/protocol)，把[宿主 API](/zh/reference/extensions/host-api) 变成带类型的方法，还带有面板的构造辅助、iframe 面板用的桥和测试用的假 Codeg。本页列出它四个入口各提供什么；[写第一个扩展](/zh/reference/extensions/first-extension)在一个小扩展里用到了其中大部分。
 
-::: info 还没发布到 npm
-在 `@spacering-net/codeg-extension` 发布之前，从它的仓库构建并安装 tarball——见[新建扩展](/zh/reference/extensions/#start-an-extension)。
-:::
-
 每个线上类型——清单、钩子的输入和输出、事件的载荷、每个宿主方法的参数和结果——都从 `@spacering-net/codeg-extension` 导出，名字和 Codeg 源码里的一样（`PromptBeforeInput`、`SessionOpenOutput`、`TurnCompletedEvent`、`CreateConversationParams`……），由 Codeg 的 schema 生成。本页没讲到的字段，以这些类型为准。
 
 ## `defineExtension` {#defineextension}

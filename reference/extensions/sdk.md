@@ -7,10 +7,6 @@ description: The @spacering-net/codeg-extension SDK for extension authors — de
 
 `@spacering-net/codeg-extension` is the SDK for writing an extension's code in TypeScript or JavaScript. It speaks the [process protocol](/reference/extensions/protocol) for you, gives you the [host API](/reference/extensions/host-api) as typed methods, and comes with builders for panels, the bridge for iframe panels and a fake Codeg for tests. This page lists what each of its four entry points offers; [Write your first extension](/reference/extensions/first-extension) uses most of it in one small extension.
 
-::: info Not on npm yet
-Until `@spacering-net/codeg-extension` is published, build it from its repository and install the tarball — see [Start an extension](/reference/extensions/#start-an-extension).
-:::
-
 Every wire type — the manifest, the hooks' inputs and outputs, the events' payloads, every host method's params and result — is exported from `@spacering-net/codeg-extension` under the name it has in Codeg's source (`PromptBeforeInput`, `SessionOpenOutput`, `TurnCompletedEvent`, `CreateConversationParams`, …), generated from Codeg's schemas. When a field isn't described here, the types are the reference.
 
 ## `defineExtension` {#defineextension}
