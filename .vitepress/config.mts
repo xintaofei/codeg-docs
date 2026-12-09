@@ -157,7 +157,8 @@ export default defineConfig({
                 { text: 'Computer Use', link: '/guide/computer-use' },
                 { text: 'Harness Engineering', link: '/guide/harness' },
                 { text: 'MCP Servers', link: '/guide/mcp' },
-                { text: 'Skills', link: '/guide/skills' }
+                { text: 'Skills', link: '/guide/skills' },
+                { text: 'Extensions', link: '/guide/extensions' }
               ]
             },
             {
@@ -203,6 +204,17 @@ export default defineConfig({
               items: [
                 { text: 'Architecture', link: '/reference/architecture' },
                 { text: 'Privacy & Security', link: '/reference/privacy' }
+              ]
+            },
+            {
+              text: 'Extensions',
+              items: [
+                { text: 'Overview', link: '/reference/extensions/' },
+                { text: 'Your First Extension', link: '/reference/extensions/first-extension' },
+                { text: 'SDK', link: '/reference/extensions/sdk' },
+                { text: 'Manifest', link: '/reference/extensions/manifest' },
+                { text: 'Process Protocol', link: '/reference/extensions/protocol' },
+                { text: 'Host API', link: '/reference/extensions/host-api' }
               ]
             },
             {
@@ -287,7 +299,8 @@ export default defineConfig({
                 { text: '电脑操作', link: '/zh/guide/computer-use' },
                 { text: '驾驭工程', link: '/zh/guide/harness' },
                 { text: 'MCP 服务器', link: '/zh/guide/mcp' },
-                { text: '技能', link: '/zh/guide/skills' }
+                { text: '技能', link: '/zh/guide/skills' },
+                { text: '扩展', link: '/zh/guide/extensions' }
               ]
             },
             {
@@ -333,6 +346,17 @@ export default defineConfig({
               items: [
                 { text: '架构', link: '/zh/reference/architecture' },
                 { text: '隐私与安全', link: '/zh/reference/privacy' }
+              ]
+            },
+            {
+              text: '扩展',
+              items: [
+                { text: '概览', link: '/zh/reference/extensions/' },
+                { text: '写第一个扩展', link: '/zh/reference/extensions/first-extension' },
+                { text: 'SDK', link: '/zh/reference/extensions/sdk' },
+                { text: '清单', link: '/zh/reference/extensions/manifest' },
+                { text: '进程协议', link: '/zh/reference/extensions/protocol' },
+                { text: '宿主 API', link: '/zh/reference/extensions/host-api' }
               ]
             },
             {

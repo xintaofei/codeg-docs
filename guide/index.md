@@ -51,6 +51,7 @@ Give your agents more to work with.
 - [**Harness Engineering**](/guide/harness) — one page for what your agents are equipped with: browse the SRN Harness catalog, and install, update or remove MCP servers, skills and plugins for each agent.
 - [**MCP Servers**](/guide/mcp) — every agent's Model Context Protocol servers in one list: add, edit and assign them without losing each config file's own format.
 - [**Skills**](/guide/skills) — install reusable skill packs into a shared store and enable them for the agents you choose, at global or project scope.
+- [**Extensions**](/guide/extensions) — add panels, commands, themes, hooks and tools for your agents to Codeg itself, from the official extension center, npm, GitHub, a folder or an index of your own. Experimental.
 
 ## Channels & Automation
 

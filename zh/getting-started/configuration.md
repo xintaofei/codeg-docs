@@ -37,7 +37,7 @@ Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 
 | `CODEG_BRIDGE_PUBLIC_HOST` | *（未设置）* | 工作台访问桥端口时应使用的主机名（代替加载工作台所用的主机）——给把它们命名成别的名字的反向代理用。 |
 | `CODEG_BRIDGE_HOST_PATTERN` | *（未设置）* | 在 Codeg 自己的端口上按**主机名**访问开发服务器，而不是绑定一段端口：`auto`（把端口放在工作台主机名的前面——`3000.codeg.example.com`），或一个恰好含一次 `{port}` 的模板，例如 `{port}.preview.example.com`。需要一条泛域名 DNS 记录，前面若有代理，还要在代理上配置泛域名虚拟主机。解析不了的值会关闭端口桥。→ [按主机名](/zh/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为[远程工作区](/zh/guide/browser#in-a-remote-workspace-window)连接到本服务器的桌面应用，能通过其内置浏览器访问什么：`all`、`private`（回环、私有和链路本地地址）或 `off`，不区分大小写。未设置或为空即 `all`；其他任何值都会将其关闭。 |
-| `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，会为不应访问互联网的部署关闭 [SRN Harness](/zh/guide/harness) 目录：**发现**分区消失，从目录安装或更新会被拒绝，每日的更新检查也不再运行，于是不会有任何东西发往目录。**MCP**、**技能**、**插件**和**技能包**分区照常处理已安装的内容。其他任何值，包括拼错的，都会让它保持开启。桌面应用和服务器都会读取这个变量。 |
+| `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，会为不应访问互联网的部署关闭 [SRN Harness](/zh/guide/harness) 目录：**发现**分区消失，从目录安装或更新会被拒绝，每日的更新检查也不再运行，于是不会有任何东西发往目录。**MCP**、**技能**、**插件**和**技能包**分区照常处理已安装的内容。[扩展](/zh/guide/extensions)只随之关闭官方中心：打开了扩展时，「发现」会保留下来浏览扩展索引，来自 npm、GitHub、压缩包 URL、索引和本机目录的扩展照常可用。其他任何值，包括拼错的，都会让它保持开启。桌面应用和服务器都会读取这个变量。 |
 | `CODEG_PUBLIC_URL`、`CODEG_SRN_CLIENT_ID`、`CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | 三者一起，开启在浏览器中用 SRN 账号登录。→ [在浏览器中登录 SRN](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1`、`true`、`yes` 或 `on` 时，通过安装在服务器旁边的 `codeg-computer-helper`，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server)。在 Linux 上，若没有 `DISPLAY` 或 `WAYLAND_DISPLAY`，它会发出警告。桌面应用不读取这个变量。 |
 
@@ -78,6 +78,8 @@ export CODEG_PROXY_AUTH_AUDIENCE='<AUD tag>'
 ```
 
 将服务器绑定到回环地址（`CODEG_HOST=127.0.0.1`），只通过隧道访问它，这样每个浏览器请求都会经过 Access。通过这种方式打开时，Web 应用会跳过令牌提示。Access 会话过期时，应用会显示**登录已过期**和**刷新**。重新加载会让 Access 再次运行登录。
+
+如果你用的扩展有会加载自己文件的 iframe 面板，还要用 *Bypass* 策略把 `GET /api/extensions/frame/*` 排除在 Access 之外：这些请求来自沙箱面板，永远不会带上 Access 的 cookie。→ [安全访问](/zh/getting-started/deployment#access-it-securely)
 
 ### 谁能进入 {#who-gets-in}
 

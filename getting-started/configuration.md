@@ -37,7 +37,7 @@ The variables you're most likely to set on a server:
 | `CODEG_BRIDGE_PUBLIC_HOST` | *(unset)* | Hostname the workbench should use for the bridge ports instead of the one it was loaded from — for a reverse proxy that names them differently. |
 | `CODEG_BRIDGE_HOST_PATTERN` | *(unset)* | Reach dev servers by **hostname** on Codeg's own port instead of binding a port range: `auto` (the port in front of the workbench's host — `3000.codeg.example.com`) or a template with `{port}` in it once, such as `{port}.preview.example.com`. Needs a wildcard DNS record, and a wildcard virtual host on any proxy in front. A value that doesn't parse turns the bridge off. → [By hostname](/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | What a desktop app attached to this server as a [remote workspace](/guide/browser#in-a-remote-workspace-window) may reach through its built-in browser: `all`, `private` (loopback, private and link-local addresses), or `off`, in any case. Unset or blank means `all`; any other value turns it off. |
-| `CODEG_HARNESS` | *(on)* | `off`, `0`, `false` or `no`, in any case, switches off the [SRN Harness](/guide/harness) catalog for a deployment that shouldn't reach the internet: the **Discover** section disappears, installing or updating from the catalog is refused, and the daily update check doesn't run, so nothing goes to the catalog at all. The MCP, Skills, Plugins and Skill Packs sections keep working on what's installed. Anything else, a typo included, leaves it on. Read by the desktop app as well as the server. |
+| `CODEG_HARNESS` | *(on)* | `off`, `0`, `false` or `no`, in any case, switches off the [SRN Harness](/guide/harness) catalog for a deployment that shouldn't reach the internet: the **Discover** section disappears, installing or updating from the catalog is refused, and the daily update check doesn't run, so nothing goes to the catalog at all. The MCP, Skills, Plugins and Skill Packs sections keep working on what's installed. Only the official [extension](/guide/extensions) center closes with it: with Extensions on, Discover stays for extension indexes, and extensions from npm, GitHub, archive URLs, indexes and folders work as usual. Anything else, a typo included, leaves it on. Read by the desktop app as well as the server. |
 | `CODEG_PUBLIC_URL`, `CODEG_SRN_CLIENT_ID`, `CODEG_SRN_CLIENT_SECRET_FILE` | *(unset)* | Together, turn on signing in with an SRN account in a browser. → [SRN sign-in in a browser](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *(off)* | `1`, `true`, `yes` or `on` offers [computer use](/guide/computer-use#on-a-server) on the server machine's own desktop, through the `codeg-computer-helper` installed beside the server. On Linux it warns when there's no `DISPLAY` or `WAYLAND_DISPLAY`. The desktop app doesn't read it. |
 
@@ -78,6 +78,8 @@ export CODEG_PROXY_AUTH_AUDIENCE='<AUD tag>'
 ```
 
 Bind the server to loopback (`CODEG_HOST=127.0.0.1`) and reach it only through the tunnel, so that every browser request passes Access. Opened that way, the web app skips the token prompt. When the Access session expires, the app shows **Sign-in expired** with **Reload**. Reloading lets Access run its login again.
+
+If you use extensions whose iframe panels load files of their own, also exempt `GET /api/extensions/frame/*` from Access with a *Bypass* policy: those requests come from a sandboxed panel and never carry the Access cookie. → [Access it securely](/getting-started/deployment#access-it-securely)
 
 ### Who gets in {#who-gets-in}
 

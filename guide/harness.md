@@ -33,6 +33,8 @@ The section tabs sit beside the page title, in this order. Each local section sh
 | **Plugins** | Plugins installed from SRN Harness, and how each agent has them. | Plugins installed | [Below](#plugins) |
 | **Skill Packs** | The packs Codeg ships: **Experts**, **Science**, **Office** and **UI**. | Packs with a skill in the store | [Skills](/guide/skills#enable-a-curated-skill-pack) |
 
+With the experimental [Extensions](/guide/extensions) switch on, a sixth section, **Extensions**, follows **Skill Packs**.
+
 One **Refresh** button serves every section, in the window's top-right corner beside the Settings gear: its tooltip says what it re-reads — *Load the catalog again*, *Read the configuration again*, *Read the skills again*, and so on. Arrow keys, Home and End move between the tabs, and in a narrow window the tab strip scrolls sideways.
 
 ## Which machine it works on {#which-machine-it-works-on}
@@ -160,6 +162,8 @@ CODEG_HARNESS=off
 - the **Discover** section is gone, and a page that would have opened on it opens on **MCP**;
 - no request goes to SRN Harness — no browsing, no update check, and so no plugin guard;
 - installing and updating are refused (*Discover is switched off on this Codeg.*), and **Find on SRN Harness**, **View on SRN Harness** and the **Update** buttons are hidden.
+
+With [Extensions](/guide/extensions) on, the switch closes only their official center: **Discover** stays, for the extension indexes you added, and says the catalog is switched off where it would list it; extensions from npm, GitHub, archive URLs, indexes and folders install, update and are checked for updates as usual.
 
 **MCP**, **Skills**, **Plugins** and **Skill Packs** keep working on local files: you can still edit servers, enable skills, and uninstall, turn off or repair what came from SRN Harness. Repair then works from the files on disk only: an agent with a plugin **as a plugin** is switched off rather than put back, since nothing runs again without SRN Harness vouching for it, and an agent with **Skills only** stays **Needs repair** while the revision's files are missing.
 
