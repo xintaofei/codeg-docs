@@ -78,7 +78,7 @@ SDK 是 `@spacering-net/codeg-extension`，有这些入口：
 | --- | --- | --- |
 | `@spacering-net/codeg-extension` | 扩展进程（Node 20 及以上） | `defineExtension`、`codeg` 对象——按命名空间分组的宿主 API，以及 `hooks`、`events`、`commands`、`panels`、`tools`、`statusBar`、`nav`、`settings`、`log`——错误类型和生成的线上类型 |
 | `@spacering-net/codeg-extension/frame` | iframe 面板 | 和 Codeg 的桥接：握手、`request(name, input)`、面板可以调用的宿主方法、窗口方法（打开链接，显示对话、任务或文件夹，或打开它的另一个面板）、上下文更新、主题、调整尺寸 |
-| `@spacering-net/codeg-extension/ui`、`/ui/markdown`，以及 CSS `/ui/styles.css`、`/ui/theme.css`、`/ui/fonts.css` | iframe 面板（React 19） | UI 套件：Codeg 自己的组件和 `Markdown`，带 Codeg 的主题和字体 |
+| `@spacering-net/codeg-extension/ui`、`/ui/markdown`，以及 CSS `/ui/styles.css`、`/ui/theme.css` | iframe 面板（React 19） | UI 套件：Codeg 自己的组件和 `Markdown`，带 Codeg 的主题和字体 |
 | `@spacering-net/codeg-extension/spec` | 任何地方 | json-render 面板 spec 的类型和构造辅助，以及面板动作 `codeg.request`、`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`、`codeg.openUrl`、`codeg.copy`、`codeg.launchPanel` |
 | `@spacering-net/codeg-extension/testing` | 测试 | `createTestHost()`：一个假的 Codeg，能运行你的钩子、事件、命令、面板请求和工具，伪造宿主方法并记录调用 |
 
@@ -165,5 +165,5 @@ export default defineExtension({
 
 - **清单**声明 `format: 1` 和 `api: 1`，并在 `codeg` 里写明适用的 Codeg 版本。凡是 Codeg 不认识的——更新的 format 或 API 版本、贡献类型、capability、钩子、事件或平台——都会让它拒绝安装，并提示需要更新的 Codeg。
 - **宿主 API** 的版本是 **1.2**，由 Codeg **0.54.0**<!-- TODO(version) --> 及以后的版本提供。主版本 1 之内，方法和字段只增不改；方法的 `since` 是加入它的那个小版本。不认识的字段忽略，不认识的枚举值当作「其他」，依赖比 1.0 新的方法之前先用 `codeg.has(method)` 确认——在 iframe 面板里用 frame 客户端的 `has(method)`。
-- **1.2 新增的**：iframe 面板的[窗口方法](/zh/reference/extensions/sdk#window-methods) `ui/openUrl`、`ui/open` 和 `ui/launchPanel`，启动数据（`FrameContext.launch`）和声明式动作 `codeg.launchPanel`，面板主题里 Codeg 的缩放（`FrameTheme.zoom`），以及看板任务方面 [`tasks/create`](/zh/reference/extensions/host-api#tasks-create) 的 `source`、`branchHint` 和 `deliverable`、`Task` 的新字段和 [`task.changed`](/zh/reference/extensions/protocol#events) 的 `source` 与 `createdBy`。需要它们的扩展在清单的 `codeg` 里写明具备它们的 Codeg 版本（`>=0.54.0`<!-- TODO(version) -->），或者先检查：窗口方法用 `has`，字段则看 API 版本——`codeg.api`，或 frame 客户端的 `api`——因为旧版 Codeg 会忽略 `tasks/create` 里它不认识的字段（`deliverable: "report"` 的任务在那里会变成普通任务），它的 `Task` 也没有这些新字段。
+- **1.2 新增的**：iframe 面板的[窗口方法](/zh/reference/extensions/sdk#window-methods) `ui/openUrl`、`ui/open` 和 `ui/launchPanel`，启动数据（`FrameContext.launch`）和声明式动作 `codeg.launchPanel`，面板主题里 Codeg 的缩放和界面字体文件（`FrameTheme.zoom`、`FrameTheme.font`），以及看板任务方面 [`tasks/create`](/zh/reference/extensions/host-api#tasks-create) 的 `source`、`branchHint` 和 `deliverable`、`Task` 的新字段和 [`task.changed`](/zh/reference/extensions/protocol#events) 的 `source` 与 `createdBy`。需要它们的扩展在清单的 `codeg` 里写明具备它们的 Codeg 版本（`>=0.54.0`<!-- TODO(version) -->），或者先检查：窗口方法用 `has`，字段则看 API 版本——`codeg.api`，或 frame 客户端的 `api`——因为旧版 Codeg 会忽略 `tasks/create` 里它不认识的字段（`deliverable: "report"` 的任务在那里会变成普通任务），它的 `Task` 也没有这些新字段。
 - **SDK** 的主版本号跟随 API 的主版本号；SDK **1.2.0** 带来 API 1.2 的类型和 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)。

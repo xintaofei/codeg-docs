@@ -229,7 +229,8 @@ Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel c
 - **the CSS variables** in `context.theme.variables` — Codeg's colours, `--radius`, and `--font-sans`, the interface font — removing the ones Codeg no longer sends;
 - **light or dark**: the `dark` class and `color-scheme`, from `theme.mode`;
 - **the root font size** from `theme.zoom`, Codeg's zoom in percent (80–300): `16px × zoom / 100`, so `rem` sizes follow Codeg's zoom. An older Codeg doesn't send `zoom`; then the page keeps its own size (16px by default). A font size the page set itself afterwards isn't touched when `zoom` goes away;
-- **`data-ws-surface`** on the element while Codeg shows a workspace background, which is when the variables include `--ws-surface-alpha` (the panels' opacity, 0.3–1); it's removed when the background is turned off. The [UI kit](#codeg-extension-ui)'s styles use it: the page turns transparent so Codeg's panel and the picture behind it show through, and cards become as translucent as Codeg's own panels; popovers, menus and dialogs stay opaque.
+- **`data-ws-surface`** on the element while Codeg shows a workspace background, which is when the variables include `--ws-surface-alpha` (the panels' opacity, 0.3–1); it's removed when the background is turned off. The [UI kit](#codeg-extension-ui)'s styles use it: the page turns transparent so Codeg's panel and the picture behind it show through, and cards become as translucent as Codeg's own panels; popovers, menus and dialogs stay opaque;
+- **the interface font** from `theme.font`. A sandboxed iframe can't load the fonts Codeg bundles, so when the interface font is one of them (Inter, Geist, …), Codeg sends its file: `theme.font` is `{ family, data }`, the family name `--font-sans` starts with (such as `Inter Variable`) and the font's Latin subset as a `data:font/woff2;base64,…` URL. It's registered in the page's document with `FontFace`, once per font, so `--font-sans` finds it. A system or user-installed font the user picked has no `font` — the panel has it already — and an older Codeg doesn't send it. Chinese, Japanese and Korean text falls back to the system's fonts, as in Codeg.
 
 ## `@spacering-net/codeg-extension/ui` {#codeg-extension-ui}
 
@@ -241,7 +242,6 @@ The UI kit, new in SDK 1.2.0: Codeg's own React components — the same markup a
 | `@spacering-net/codeg-extension/ui/markdown` | `Markdown`, in an entry of its own so a panel without it doesn't bundle the parser |
 | `@spacering-net/codeg-extension/ui/styles.css` | The compiled CSS: Tailwind's preflight, Codeg's theme and the classes the components use — for a panel that doesn't run Tailwind itself |
 | `@spacering-net/codeg-extension/ui/theme.css` | Codeg's theme for a panel that runs Tailwind CSS v4 itself: `@theme`, the dark variant, shadcn's custom variants, default colours, base styles and scrollbars; no preflight, no utilities |
-| `@spacering-net/codeg-extension/ui/fonts.css` | Codeg's five built-in interface fonts, inlined |
 
 **Components**: `AlertDialog`, `Avatar`, `Badge`, `Button`, `ButtonGroup`, `Card`, `Checkbox`, `Collapsible`, `Command`, `Dialog`, `Drawer`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Item`, `Label`, `Pagination`, `Popover`, `Progress`, `RadioGroup`, `Select`, `Separator`, `Skeleton`, `Switch`, `Table`, `Tabs`, `Textarea` and `Tooltip`, each with its parts as in shadcn/ui (`Card`, `CardHeader`, `CardContent`, …).
 
@@ -250,7 +250,6 @@ import { connect } from "@spacering-net/codeg-extension/frame"
 import { Badge, Button, Card, CardContent } from "@spacering-net/codeg-extension/ui"
 import { Markdown } from "@spacering-net/codeg-extension/ui/markdown"
 import "@spacering-net/codeg-extension/ui/styles.css"
-import "@spacering-net/codeg-extension/ui/fonts.css" // optional
 
 const codeg = await connect()
 
@@ -293,7 +292,7 @@ The example uses top-level `await`, so it suits a panel bundled as an ES module;
   @source "../node_modules/@spacering-net/codeg-extension/dist/ui/components";
   ```
 
-- **Fonts.** A sandboxed iframe doesn't have the fonts Codeg loads. `ui/fonts.css` (about 250 KB) inlines Codeg's five built-in interface fonts — Inter, Geist, JetBrains Mono, Fira Code and Geist Mono, Latin subset — under Codeg's family names, so the `--font-sans` Codeg sends works in the panel. A system font the user picked works without it; Chinese, Japanese and Korean text falls back to the system's fonts, as in Codeg.
+- **Fonts** need nothing from you: Codeg sends the interface font with the theme and `connect()` registers it (see [Theme](#theme)).
 - **`Markdown`** renders GitHub-flavoured Markdown as Codeg's messages do — no raw HTML, syntax highlighting, math or diagrams. Images are drawn only from `data:` URLs; any other image becomes a link. A sandboxed panel can't follow a link itself: pass `onOpenLink` to open it through Codeg, as above. `onOpenLink` gets the link's `href` as written — a relative one such as `/browse/WEB-142` too — while `ui/openUrl` takes only an absolute address and rejects anything else with `invalid_params`: resolve it against the source system's address first, and handle the rejection.
 - **Not in the kit**: toasts — call [`notify/toast`](/reference/extensions/host-api#notify-toast) (with the `notify` capability); local storage — an iframe panel has no origin of its own, so `localStorage` throws there: keep values with [`storage/*`](/reference/extensions/host-api#storage-get), through the process or with `call`; overlay scrollbars — the native ones are styled like Codeg's; a combobox — put a `Command` in a `Popover`.
 

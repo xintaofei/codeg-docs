@@ -229,7 +229,8 @@ codeg.onContext((context) => onLaunch(context.launch))
 - **CSS 变量**：`context.theme.variables` 里的变量——Codeg 的颜色、`--radius`，以及界面字体 `--font-sans`——并移除 Codeg 不再发送的那些；
 - **浅色或深色**：根据 `theme.mode` 设置 `dark` class 和 `color-scheme`；
 - **根字号**：根据 `theme.zoom`，即 Codeg 的缩放百分比（80–300），设为 `16px × zoom / 100`，这样 `rem` 尺寸会跟着 Codeg 的缩放变化。旧版 Codeg 不发送 `zoom`，这时页面保持自己的字号（默认 16px）。页面在那之后自己设置的字号，在 `zoom` 消失时不会被动；
-- **`data-ws-surface`**：Codeg 显示工作区背景时设在元素上，也就是变量里有 `--ws-surface-alpha`（面板的不透明度，0.3–1）的时候；关掉背景后会被移除。[UI 套件](#codeg-extension-ui)的样式会用到它：页面变为透明，让 Codeg 的面板和后面的图片透出来，卡片也变得和 Codeg 自己的面板一样半透明；弹出层、菜单和对话框仍保持不透明。
+- **`data-ws-surface`**：Codeg 显示工作区背景时设在元素上，也就是变量里有 `--ws-surface-alpha`（面板的不透明度，0.3–1）的时候；关掉背景后会被移除。[UI 套件](#codeg-extension-ui)的样式会用到它：页面变为透明，让 Codeg 的面板和后面的图片透出来，卡片也变得和 Codeg 自己的面板一样半透明；弹出层、菜单和对话框仍保持不透明；
+- **界面字体**：根据 `theme.font`。沙箱 iframe 加载不了 Codeg 自带的字体，所以界面字体是其中之一（Inter、Geist……）时，Codeg 会把字体文件发过来：`theme.font` 是 `{ family, data }`，即 `--font-sans` 开头的字体族名（如 `Inter Variable`），以及该字体拉丁子集的 `data:font/woff2;base64,…` URL。它会以 `FontFace` 注册到页面的 document 里，每款字体一次，这样 `--font-sans` 就能用上。用户选的是系统字体或自己安装的字体时没有 `font`——面板里本来就有——旧版 Codeg 也不发送它。中日韩文字和 Codeg 一样落到系统字体。
 
 ## `@spacering-net/codeg-extension/ui` {#codeg-extension-ui}
 
@@ -241,7 +242,6 @@ UI 套件，SDK 1.2.0 新增：Codeg 自己的 React 组件——和 Codeg 界�
 | `@spacering-net/codeg-extension/ui/markdown` | `Markdown`，单独一个入口，这样不用它的面板就不会打包解析器 |
 | `@spacering-net/codeg-extension/ui/styles.css` | 编译好的 CSS：Tailwind 的 preflight、Codeg 的主题和组件用到的 class——给自己不跑 Tailwind 的面板用 |
 | `@spacering-net/codeg-extension/ui/theme.css` | 给自己跑 Tailwind CSS v4 的面板用的 Codeg 主题：`@theme`、dark variant、shadcn 的自定义 variant、默认颜色、基础样式和滚动条；不含 preflight，也不含 utility |
-| `@spacering-net/codeg-extension/ui/fonts.css` | Codeg 的五款内置界面字体，内联 |
 
 **组件**：`AlertDialog`、`Avatar`、`Badge`、`Button`、`ButtonGroup`、`Card`、`Checkbox`、`Collapsible`、`Command`、`Dialog`、`Drawer`、`DropdownMenu`、`Empty`、`Field`、`Input`、`InputGroup`、`Item`、`Label`、`Pagination`、`Popover`、`Progress`、`RadioGroup`、`Select`、`Separator`、`Skeleton`、`Switch`、`Table`、`Tabs`、`Textarea` 和 `Tooltip`，各自带有 shadcn/ui 那样的组成部分（`Card`、`CardHeader`、`CardContent`……）。
 
@@ -250,7 +250,6 @@ import { connect } from "@spacering-net/codeg-extension/frame"
 import { Badge, Button, Card, CardContent } from "@spacering-net/codeg-extension/ui"
 import { Markdown } from "@spacering-net/codeg-extension/ui/markdown"
 import "@spacering-net/codeg-extension/ui/styles.css"
-import "@spacering-net/codeg-extension/ui/fonts.css" // optional
 
 const codeg = await connect()
 
@@ -293,7 +292,7 @@ function Issue({ issue }: { issue: { key: string; body: string; siteUrl: string 
   @source "../node_modules/@spacering-net/codeg-extension/dist/ui/components";
   ```
 
-- **字体。** 沙箱 iframe 里没有 Codeg 加载的字体。`ui/fonts.css`（约 250 KB）内联了 Codeg 的五款内置界面字体——Inter、Geist、JetBrains Mono、Fira Code 和 Geist Mono，拉丁子集——字体族名和 Codeg 相同，所以 Codeg 发来的 `--font-sans` 在面板里可以直接用。用户选的如果是系统字体，不引入它也能用；中日韩文字和 Codeg 一样落到系统字体。
+- **字体**不用你操心：Codeg 随主题发来界面字体，由 `connect()` 注册（见[主题](#theme)）。
 - **`Markdown`** 像 Codeg 的消息那样渲染 GitHub 风格的 Markdown——不支持原始 HTML、语法高亮、公式和图表。图片只画 `data:` URL 的；其他图片变成链接。沙箱里的面板自己打不开链接：像上面那样传入 `onOpenLink`，经 Codeg 打开。`onOpenLink` 拿到的是链接里原样写的 `href`——包括 `/browse/WEB-142` 这样的相对地址——而 `ui/openUrl` 只接受绝对地址，其他的会以 `invalid_params` 拒绝：先按来源系统的地址把它解析成绝对地址，并处理被拒绝的情况。
 - **套件里没有的**：toast——调用 [`notify/toast`](/zh/reference/extensions/host-api#notify-toast)（需要 `notify` capability）；本地存储——iframe 面板没有自己的源，`localStorage` 在里面会抛错：用 [`storage/*`](/zh/reference/extensions/host-api#storage-get) 保存，经进程或用 `call`；覆盖式滚动条——用原生滚动条，画成 Codeg 的样子；combobox——把 `Command` 放进 `Popover`。
 
