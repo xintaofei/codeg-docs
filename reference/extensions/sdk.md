@@ -220,7 +220,7 @@ codeg.onContext((context) => onLaunch(context.launch))
 
 ### Copying to the clipboard {#copying-to-the-clipboard}
 
-Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel copies with `navigator.clipboard.writeText(text)` itself — there's no host method for it. The browser allows it only during a user action, so call it from a click handler; a copy started any other way is refused. `navigator.clipboard` also needs a secure context: it works in the desktop app and in a browser that reached Codeg over HTTPS or at `localhost`, but not over plain HTTP at any other address — a server reached by its LAN address, say.
+Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel copies with `navigator.clipboard.writeText(text)` itself — there's no host method for it. The browser allows it only during a user action, so call it from a click handler; a copy started any other way is refused. `navigator.clipboard` also needs a secure context: it works in the desktop app and in a browser that reached Codeg over HTTPS or at a loopback address (`localhost`, `127.0.0.1` — what **This computer only** shows), but not over plain HTTP at any other address — a server reached by its LAN address, say.
 
 ### Theme {#theme}
 

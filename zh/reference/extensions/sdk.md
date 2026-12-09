@@ -220,7 +220,7 @@ codeg.onContext((context) => onLaunch(context.launch))
 
 ### 复制到剪贴板 {#copying-to-the-clipboard}
 
-自 API 1.2 起，iframe 创建时带有 `allow="clipboard-write"`，所以面板自己用 `navigator.clipboard.writeText(text)` 复制——没有对应的宿主方法。浏览器只在用户操作期间允许复制，所以要在点击处理函数里调用；其他方式发起的复制会被拒绝。`navigator.clipboard` 还需要安全上下文：在桌面应用里、以及浏览器经 HTTPS 或 `localhost` 访问 Codeg 时可用，但经普通 HTTP 用其他地址访问时不可用——例如用局域网地址访问的服务器。
+自 API 1.2 起，iframe 创建时带有 `allow="clipboard-write"`，所以面板自己用 `navigator.clipboard.writeText(text)` 复制——没有对应的宿主方法。浏览器只在用户操作期间允许复制，所以要在点击处理函数里调用；其他方式发起的复制会被拒绝。`navigator.clipboard` 还需要安全上下文：在桌面应用里、以及浏览器经 HTTPS 或本机回环地址（`localhost`、`127.0.0.1`，即「仅本机」模式显示的地址）访问 Codeg 时可用，但经普通 HTTP 用其他地址访问时不可用——例如用局域网地址访问的服务器。
 
 ### 主题 {#theme}
 
