@@ -11,7 +11,7 @@ description: 扩展能调用的每一个 Codeg 方法：参数和返回值、所
 
 本页由 Codeg 契约包导出的方法表（`api.schema.json`）生成，Codeg 的网关也按这张表检查每一次调用。所有检查都在方法执行之前完成：方法存在、且允许从调用所在的地方调用（`method_not_found`），capability 已授予（`capability_denied`），[钩子处理期间](/zh/reference/extensions/protocol#calls-during-hooks)和[迁移模式](/zh/reference/extensions/protocol#migration-mode)下允许调用（`invalid_state`），最后才读参数（`invalid_params`）。扩展开关关着时，所有调用都返回 `unavailable`。
 
-当前 Codeg 提供的宿主 API 是 **1.0**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
+当前 Codeg 提供的宿主 API 是 **1.2**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
 
 ## 全部方法 {#all-methods}
 
@@ -23,6 +23,8 @@ description: 扩展能调用的每一个 Codeg 方法：参数和返回值、所
 | [`conversations/create`](#conversations-create) | 请求 | `conversations:write` | 不可以 | 可以 |
 | [`conversations/sendPrompt`](#conversations-sendprompt) | 请求 | `conversations:write` | 不可以 | 可以 |
 | [`conversations/cancel`](#conversations-cancel) | 请求 | `conversations:write` | 不可以 | 可以 |
+| [`conversations/appendTimelineItem`](#conversations-appendtimelineitem) | 请求 | `timeline:write` | 不可以 | 不可以 |
+| [`conversations/removeTimelineItem`](#conversations-removetimelineitem) | 请求 | `timeline:write` | 不可以 | 不可以 |
 | [`permissions/respond`](#permissions-respond) | 请求 | `permissions:respond` | 不可以 | 不可以 |
 | [`folders/list`](#folders-list) | 请求 | `folders:read` | 可以 | 可以 |
 | [`folders/get`](#folders-get) | 请求 | `folders:read` | 可以 | 可以 |
@@ -216,6 +218,7 @@ Reads a conversation's messages, newest page first.
 | `durationMs` | `integer` 或 `null` | 否 | How long it took to generate, in milliseconds, when known. |
 | `text` | `string` | 是 | Its text blocks joined with a blank line: the quickest way to read what was said. |
 | `blocks` | `MessageBlock[]` | 是 | Its content, block by block. |
+| `truncated` | `boolean` | 否 | Whether the host cut this message's text to fit the protocol's message limit: its text, thinking and error blocks and tool previews share 1 MB, and `text` is cut to 1 MB on its own (both on character boundaries). The 16 KB cut of each tool preview alone does not set it. |
 
 ### `conversations/create` {#conversations-create}
 
@@ -354,6 +357,67 @@ Cancels the turn a conversation's agent is running.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `cancelled` | `boolean` | 是 | `true` when a running turn was cancelled; `false` when none was running. |
+
+### `conversations/appendTimelineItem` {#conversations-appendtimelineitem}
+
+Adds one of the extension's own items to a conversation's timeline, or replaces its data.
+
+- **类型**：请求——Codeg 返回结果或错误
+- **所需 capability**：`timeline:write`
+- **有副作用**：是
+- **钩子处理期间**：拒绝，返回 `invalid_state`
+- **迁移模式**：拒绝，返回 `invalid_state`
+- **可从哪里调用**：扩展进程
+- **起始版本**：API 1.1
+
+**参数**
+
+`AppendTimelineItemParams` — Params of `conversations/appendTimelineItem`.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `conversationId` | `string` | 是 | The conversation. |
+| `kind` | `string` | 是 | Which of the extension's `contributes.timelineItems` draws it. |
+| `id` | `string` | 是 | The item's id, chosen by the extension (1–128 bytes). Appending an id that exists replaces that item's data. |
+| `data` | 任意 JSON | 是 | What the renderer shows: the declarative spec's state, or the frame panel's input. At most 64 KiB of JSON. |
+
+**返回值**
+
+`AppendTimelineItemResult` — Result of `conversations/appendTimelineItem`.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `created` | `boolean` | 是 | `true` when the item is new, `false` when an existing one was replaced. |
+
+### `conversations/removeTimelineItem` {#conversations-removetimelineitem}
+
+Removes one of the extension's own items from a conversation's timeline.
+
+- **类型**：请求——Codeg 返回结果或错误
+- **所需 capability**：`timeline:write`
+- **有副作用**：是
+- **钩子处理期间**：拒绝，返回 `invalid_state`
+- **迁移模式**：拒绝，返回 `invalid_state`
+- **可从哪里调用**：扩展进程
+- **起始版本**：API 1.1
+
+**参数**
+
+`RemoveTimelineItemParams` — Params of `conversations/removeTimelineItem`.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `conversationId` | `string` | 是 | The conversation. |
+| `kind` | `string` | 是 | The item's kind. |
+| `id` | `string` | 是 | The item's id. |
+
+**返回值**
+
+`DeleteResult` — Whether a delete found something to delete.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `deleted` | `boolean` | 是 | `true` when the entry existed and is gone now; `false` when there was nothing to delete. |
 
 ## 权限 {#permissions-methods}
 
@@ -610,6 +674,12 @@ Lists board tasks, a page at a time.
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` 或 `null` | 否 | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` 或 `null` | 否 | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` 或 `null` | 否 | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` 或 `null` | 否 | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` 或 `null` | 否 | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | 否 | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 ### `tasks/get` {#tasks-get}
 
@@ -658,6 +728,12 @@ Reads one board task.
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` 或 `null` | 否 | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` 或 `null` | 否 | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` 或 `null` | 否 | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` 或 `null` | 否 | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` 或 `null` | 否 | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | 否 | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 上面用到的类型：
 
@@ -675,6 +751,43 @@ Reads one board task.
 - `"done"` — Done.
 - `"failed"` — Failed.
 - `"cancelled"` — Cancelled; it can be queued again.
+
+`TaskSource` — What a task created by an extension is about: an item in another system (`WEB-142` in Jira). Shown on the task's card and detail, and named in the description of a pull request its delivery opens.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 | What the system is called (`Jira`), 1 to 40 characters. |
+| `key` | `string` | 是 | The item's key there (`WEB-142`), 1 to 80 printable characters. |
+| `url` | `string` 或 `null` | 否 | Where the item is: an `http` or `https` URL of at most 2048 bytes. |
+
+`TaskCreatedBy` — The extension that created a task.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `extension` | `ExtensionId` | 是 | The extension's id. |
+| `instance` | `InstanceId` | 是 | Which copy of it: the installed one, or the development link. |
+
+`TaskPullRequest` — A pull request (or merge request) a task's work went into.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `url` | `string` | 是 | Its web address. |
+| `number` | `integer` 或 `null` | 否 | Its number, when Codeg recorded it. |
+
+`TaskCompletion` — How a task was completed.
+
+下面这些字符串之一：
+
+- `"merged"` — Its work was merged into the base branch in Codeg.
+- `"deliveredPr"` — Its work was delivered as a pull request.
+- `"acceptedWithoutMerge"` — Accepted without anything merged.
+
+`TaskDeliverable` — What a task's work order produces.
+
+下面这些字符串之一：
+
+- `"changes"` — Code changes, committed on its branch.
+- `"report"` — A report in the agent's reply: the agent is told not to commit.
 
 ### `tasks/create` {#tasks-create}
 
@@ -701,6 +814,9 @@ Creates a board task in the to-do column.
 | `model` | `string` 或 `null` | 否 | The model, as the agent names it; omitted = the default. |
 | `mode` | `string` 或 `null` | 否 | The agent mode; omitted = the default. |
 | `baseBranch` | `string` 或 `null` | 否 | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
+| `source` | `TaskSource` 或 `null` | 否 | What the task is about (an issue in another system), shown on its card and detail and named in the pull request its delivery opens. Codeg records which extension created the task either way (`Task.createdBy`). |
+| `branchHint` | `string` 或 `null` | 否 | The start of its work branch's name, at most 80 characters, only ASCII letters, digits, `.`, `_`, `/` and `-`, and valid in a git branch name. Codeg appends `-` and six random characters (`WEB-142-fix-login-k3x9qa`), drawn once and kept, so another Codeg handling the same issue never pushes the same branch. The name used is `Task.workBranch`. Omitted = `task/<id>`. |
+| `deliverable` | `TaskDeliverable` 或 `null` | 否 | What its work order produces; omitted = `changes`. A `report` task's agent is told to answer in its reply and not to commit. |
 
 **返回值**
 
@@ -729,8 +845,29 @@ Creates a board task in the to-do column.
 | `updatedAt` | `integer` | 是 | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` 或 `null` | 否 | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` 或 `null` | 否 | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` 或 `null` | 否 | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` 或 `null` | 否 | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` 或 `null` | 否 | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` 或 `null` | 否 | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` 或 `null` | 否 | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | 否 | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 上面用到的类型：
+
+`TaskSource` — What a task created by an extension is about: an item in another system (`WEB-142` in Jira). Shown on the task's card and detail, and named in the description of a pull request its delivery opens.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 | What the system is called (`Jira`), 1 to 40 characters. |
+| `key` | `string` | 是 | The item's key there (`WEB-142`), 1 to 80 printable characters. |
+| `url` | `string` 或 `null` | 否 | Where the item is: an `http` or `https` URL of at most 2048 bytes. |
+
+`TaskDeliverable` — What a task's work order produces.
+
+下面这些字符串之一：
+
+- `"changes"` — Code changes, committed on its branch.
+- `"report"` — A report in the agent's reply: the agent is told not to commit.
 
 `TaskStatus` — Where a board task stands.
 
@@ -746,6 +883,28 @@ Creates a board task in the to-do column.
 - `"done"` — Done.
 - `"failed"` — Failed.
 - `"cancelled"` — Cancelled; it can be queued again.
+
+`TaskCreatedBy` — The extension that created a task.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `extension` | `ExtensionId` | 是 | The extension's id. |
+| `instance` | `InstanceId` | 是 | Which copy of it: the installed one, or the development link. |
+
+`TaskPullRequest` — A pull request (or merge request) a task's work went into.
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `url` | `string` | 是 | Its web address. |
+| `number` | `integer` 或 `null` | 否 | Its number, when Codeg recorded it. |
+
+`TaskCompletion` — How a task was completed.
+
+下面这些字符串之一：
+
+- `"merged"` — Its work was merged into the base branch in Codeg.
+- `"deliveredPr"` — Its work was delivered as a pull request.
+- `"acceptedWithoutMerge"` — Accepted without anything merged.
 
 ### `tasks/start` {#tasks-start}
 
@@ -1648,7 +1807,7 @@ Sums the token usage recorded in a time range.
 | `totals` | `UsageTotals` | 是 | The totals. |
 | `byAgent` | `UsageBreakdown[]` | 是 | The totals per agent, largest first. |
 | `byModel` | `UsageBreakdown[]` | 是 | The totals per model, largest first. |
-| `truncated` | `boolean` | 是 | Whether the range held more records than one query sums: the numbers then cover only the start of the range. |
+| `truncated` | `boolean` | 是 | Whether the range held more records than one query sums: the numbers then cover only the most recent part of the range, `range.start` is the earliest turn summed, and other turns at that same millisecond may be left out. |
 
 上面用到的类型：
 

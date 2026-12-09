@@ -11,7 +11,7 @@ The host API is what an extension asks Codeg to do: read conversations, send a p
 
 This page is generated from the method table Codeg's contract crate exports (`api.schema.json`), the same table Codeg's gateway checks calls against. Every check happens before the method runs: the method exists and may be called from where it was called (`method_not_found`), the capability was granted (`capability_denied`), the call is allowed [during a hook](/reference/extensions/protocol#calls-during-hooks) and in [migration mode](/reference/extensions/protocol#migration-mode) (`invalid_state`), and only then the params are read (`invalid_params`). With extensions switched off, every call fails with `unavailable`.
 
-This Codeg serves host API **1.0**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
+This Codeg serves host API **1.2**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
 
 ## All methods {#all-methods}
 
@@ -23,6 +23,8 @@ This Codeg serves host API **1.0**. Within major version 1 methods and fields ar
 | [`conversations/create`](#conversations-create) | Request | `conversations:write` | no | yes |
 | [`conversations/sendPrompt`](#conversations-sendprompt) | Request | `conversations:write` | no | yes |
 | [`conversations/cancel`](#conversations-cancel) | Request | `conversations:write` | no | yes |
+| [`conversations/appendTimelineItem`](#conversations-appendtimelineitem) | Request | `timeline:write` | no | no |
+| [`conversations/removeTimelineItem`](#conversations-removetimelineitem) | Request | `timeline:write` | no | no |
 | [`permissions/respond`](#permissions-respond) | Request | `permissions:respond` | no | no |
 | [`folders/list`](#folders-list) | Request | `folders:read` | yes | yes |
 | [`folders/get`](#folders-get) | Request | `folders:read` | yes | yes |
@@ -216,6 +218,7 @@ Types used above:
 | `durationMs` | `integer` or `null` | no | How long it took to generate, in milliseconds, when known. |
 | `text` | `string` | yes | Its text blocks joined with a blank line: the quickest way to read what was said. |
 | `blocks` | `MessageBlock[]` | yes | Its content, block by block. |
+| `truncated` | `boolean` | no | Whether the host cut this message's text to fit the protocol's message limit: its text, thinking and error blocks and tool previews share 1 MB, and `text` is cut to 1 MB on its own (both on character boundaries). The 16 KB cut of each tool preview alone does not set it. |
 
 ### `conversations/create` {#conversations-create}
 
@@ -354,6 +357,67 @@ Cancels the turn a conversation's agent is running.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cancelled` | `boolean` | yes | `true` when a running turn was cancelled; `false` when none was running. |
+
+### `conversations/appendTimelineItem` {#conversations-appendtimelineitem}
+
+Adds one of the extension's own items to a conversation's timeline, or replaces its data.
+
+- **Kind**: request — Codeg answers with a result or an error
+- **Capability**: `timeline:write`
+- **Side effects**: yes
+- **During a hook**: refused with `invalid_state`
+- **In migration mode**: refused with `invalid_state`
+- **Callable from**: the extension's process
+- **Since**: API 1.1
+
+**Params**
+
+`AppendTimelineItemParams` — Params of `conversations/appendTimelineItem`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `conversationId` | `string` | yes | The conversation. |
+| `kind` | `string` | yes | Which of the extension's `contributes.timelineItems` draws it. |
+| `id` | `string` | yes | The item's id, chosen by the extension (1–128 bytes). Appending an id that exists replaces that item's data. |
+| `data` | any JSON | yes | What the renderer shows: the declarative spec's state, or the frame panel's input. At most 64 KiB of JSON. |
+
+**Result**
+
+`AppendTimelineItemResult` — Result of `conversations/appendTimelineItem`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `created` | `boolean` | yes | `true` when the item is new, `false` when an existing one was replaced. |
+
+### `conversations/removeTimelineItem` {#conversations-removetimelineitem}
+
+Removes one of the extension's own items from a conversation's timeline.
+
+- **Kind**: request — Codeg answers with a result or an error
+- **Capability**: `timeline:write`
+- **Side effects**: yes
+- **During a hook**: refused with `invalid_state`
+- **In migration mode**: refused with `invalid_state`
+- **Callable from**: the extension's process
+- **Since**: API 1.1
+
+**Params**
+
+`RemoveTimelineItemParams` — Params of `conversations/removeTimelineItem`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `conversationId` | `string` | yes | The conversation. |
+| `kind` | `string` | yes | The item's kind. |
+| `id` | `string` | yes | The item's id. |
+
+**Result**
+
+`DeleteResult` — Whether a delete found something to delete.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `deleted` | `boolean` | yes | `true` when the entry existed and is gone now; `false` when there was nothing to delete. |
 
 ## Permissions {#permissions-methods}
 
@@ -610,6 +674,12 @@ Types used above:
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` or `null` | no | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` or `null` | no | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` or `null` | no | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` or `null` | no | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` or `null` | no | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | no | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 ### `tasks/get` {#tasks-get}
 
@@ -658,6 +728,12 @@ Reads one board task.
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` or `null` | no | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` or `null` | no | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` or `null` | no | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` or `null` | no | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` or `null` | no | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | no | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 Types used above:
 
@@ -675,6 +751,43 @@ One of these strings:
 - `"done"` — Done.
 - `"failed"` — Failed.
 - `"cancelled"` — Cancelled; it can be queued again.
+
+`TaskSource` — What a task created by an extension is about: an item in another system (`WEB-142` in Jira). Shown on the task's card and detail, and named in the description of a pull request its delivery opens.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | yes | What the system is called (`Jira`), 1 to 40 characters. |
+| `key` | `string` | yes | The item's key there (`WEB-142`), 1 to 80 printable characters. |
+| `url` | `string` or `null` | no | Where the item is: an `http` or `https` URL of at most 2048 bytes. |
+
+`TaskCreatedBy` — The extension that created a task.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `extension` | `ExtensionId` | yes | The extension's id. |
+| `instance` | `InstanceId` | yes | Which copy of it: the installed one, or the development link. |
+
+`TaskPullRequest` — A pull request (or merge request) a task's work went into.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | yes | Its web address. |
+| `number` | `integer` or `null` | no | Its number, when Codeg recorded it. |
+
+`TaskCompletion` — How a task was completed.
+
+One of these strings:
+
+- `"merged"` — Its work was merged into the base branch in Codeg.
+- `"deliveredPr"` — Its work was delivered as a pull request.
+- `"acceptedWithoutMerge"` — Accepted without anything merged.
+
+`TaskDeliverable` — What a task's work order produces.
+
+One of these strings:
+
+- `"changes"` — Code changes, committed on its branch.
+- `"report"` — A report in the agent's reply: the agent is told not to commit.
 
 ### `tasks/create` {#tasks-create}
 
@@ -701,6 +814,9 @@ Creates a board task in the to-do column.
 | `model` | `string` or `null` | no | The model, as the agent names it; omitted = the default. |
 | `mode` | `string` or `null` | no | The agent mode; omitted = the default. |
 | `baseBranch` | `string` or `null` | no | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
+| `source` | `TaskSource` or `null` | no | What the task is about (an issue in another system), shown on its card and detail and named in the pull request its delivery opens. Codeg records which extension created the task either way (`Task.createdBy`). |
+| `branchHint` | `string` or `null` | no | The start of its work branch's name, at most 80 characters, only ASCII letters, digits, `.`, `_`, `/` and `-`, and valid in a git branch name. Codeg appends `-` and six random characters (`WEB-142-fix-login-k3x9qa`), drawn once and kept, so another Codeg handling the same issue never pushes the same branch. The name used is `Task.workBranch`. Omitted = `task/<id>`. |
+| `deliverable` | `TaskDeliverable` or `null` | no | What its work order produces; omitted = `changes`. A `report` task's agent is told to answer in its reply and not to commit. |
 
 **Result**
 
@@ -729,8 +845,29 @@ Creates a board task in the to-do column.
 | `updatedAt` | `integer` | yes | When it last changed (Unix epoch milliseconds). |
 | `startedAt` | `integer` or `null` | no | When its current run started (Unix epoch milliseconds). |
 | `finishedAt` | `integer` or `null` | no | When it finished (Unix epoch milliseconds). |
+| `source` | `TaskSource` or `null` | no | What the extension that created it said it is about (`tasks/create` `source`). |
+| `createdBy` | `TaskCreatedBy` or `null` | no | The extension that created it with `tasks/create`; absent for a task made any other way. Recorded by Codeg, not by the extension. |
+| `pullRequest` | `TaskPullRequest` or `null` | no | The pull request its work went into: for a task in review, the one its next delivery pushes into; for a finished one, the one it finished in (or opened before it was landed another way). |
+| `completion` | `TaskCompletion` or `null` | no | How it was completed (status `done`); absent while it is not, and on tasks completed before Codeg recorded it. |
+| `mergeCommit` | `string` or `null` | no | The commit its work was merged as (completion `merged`). |
+| `deliverable` | `TaskDeliverable` | no | What its work order produces: code changes, or a report in the reply. Older Codeg versions leave it out; read that as `changes`. |
 
 Types used above:
+
+`TaskSource` — What a task created by an extension is about: an item in another system (`WEB-142` in Jira). Shown on the task's card and detail, and named in the description of a pull request its delivery opens.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | yes | What the system is called (`Jira`), 1 to 40 characters. |
+| `key` | `string` | yes | The item's key there (`WEB-142`), 1 to 80 printable characters. |
+| `url` | `string` or `null` | no | Where the item is: an `http` or `https` URL of at most 2048 bytes. |
+
+`TaskDeliverable` — What a task's work order produces.
+
+One of these strings:
+
+- `"changes"` — Code changes, committed on its branch.
+- `"report"` — A report in the agent's reply: the agent is told not to commit.
 
 `TaskStatus` — Where a board task stands.
 
@@ -746,6 +883,28 @@ One of these strings:
 - `"done"` — Done.
 - `"failed"` — Failed.
 - `"cancelled"` — Cancelled; it can be queued again.
+
+`TaskCreatedBy` — The extension that created a task.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `extension` | `ExtensionId` | yes | The extension's id. |
+| `instance` | `InstanceId` | yes | Which copy of it: the installed one, or the development link. |
+
+`TaskPullRequest` — A pull request (or merge request) a task's work went into.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | yes | Its web address. |
+| `number` | `integer` or `null` | no | Its number, when Codeg recorded it. |
+
+`TaskCompletion` — How a task was completed.
+
+One of these strings:
+
+- `"merged"` — Its work was merged into the base branch in Codeg.
+- `"deliveredPr"` — Its work was delivered as a pull request.
+- `"acceptedWithoutMerge"` — Accepted without anything merged.
 
 ### `tasks/start` {#tasks-start}
 
@@ -1648,7 +1807,7 @@ Sums the token usage recorded in a time range.
 | `totals` | `UsageTotals` | yes | The totals. |
 | `byAgent` | `UsageBreakdown[]` | yes | The totals per agent, largest first. |
 | `byModel` | `UsageBreakdown[]` | yes | The totals per model, largest first. |
-| `truncated` | `boolean` | yes | Whether the range held more records than one query sums: the numbers then cover only the start of the range. |
+| `truncated` | `boolean` | yes | Whether the range held more records than one query sums: the numbers then cover only the most recent part of the range, `range.start` is the earliest turn summed, and other turns at that same millisecond may be left out. |
 
 Types used above:
 
