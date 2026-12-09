@@ -41,7 +41,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `grantedCapabilities` | string[] | 用户授予的 capability。 |
 | `settings` | object | 扩展的设置，按键——包括密钥，迁移模式除外。 |
 | `setSecretKeys` | string[] | 仅迁移模式：已经设置了值的密钥设置项；一个都没有时省略。 |
-| `locale` | string | Codeg 的界面语言，例如 `zh-CN`。 |
+| `locale` | string | Codeg 的界面语言，例如 `zh-CN`。语言设为跟随系统时，是 Codeg 窗口实际显示的语言（开了多个窗口时，取最后打开或最后切换语言的那个）。之后语言变了会发 `locale/changed`。 |
 | `platform` | string | 后端的[平台键](/zh/reference/extensions/manifest#package-layout)。 |
 | `mode` | string | `normal`，或者[设置迁移](#migration-mode)时的 `migrate`。 |
 
@@ -84,6 +84,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `initialized` | Codeg → 扩展 | 无；结束握手 |
 | `event/deliver` | Codeg → 扩展 | `{ event, payload }`：扩展订阅的某个[事件](#events) |
 | `settings/changed` | Codeg → 扩展 | `{ values }`：用户修改之后扩展的全部设置 |
+| `locale/changed` | Codeg → 扩展 | `{ locale }`：Codeg 的界面语言，和上次告诉进程的不同时发送。`migrate` 模式下不发 |
 | `exit` | Codeg → 扩展 | 无；进程应当立即退出，接着 stdin 会关闭 |
 | `log` | 扩展 → Codeg | `{ level, message, data? }`：写进扩展日志的一行 |
 | `ui/panelPost` | 扩展 → Codeg | 声明式面板新的 spec 和/或状态 |
@@ -184,6 +185,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 - **只采纳列出的输出字段。**钩子不认的字段丢弃并记日志；认的字段格式不对，算这个钩子失败。
 - **失败**——出错、超时、返回无效结果——按钩子的 `onError` 处理：`pass`（默认）当作这个扩展没有应答、继续，`deny` 让操作停下。对 `permission.request`，`deny` 用这次请求的拒绝选项来拒绝——恰好有一个 `reject_once` 就用它，否则用唯一的 `reject_always`——两者都对不上唯一一个选项时交给用户。
 - **时限**：每个钩子默认 3 秒、最多 10 秒，整条链 10 秒，等待还在启动的常驻进程最多 5 秒。
+- **`prompt.before` 运行期间点停止**立刻生效：什么都不发送，草稿还给用户，还在运行的钩子调用由 Codeg 取消（`$/cancelRequest`）。
 - **过期激活的应答会被丢弃**：钩子运行期间扩展被停用、重载或更新，它的应答不会改变任何东西。
 - **每次改动都看得见。**改写、拒绝和自动应答，都会在会话里留一条记录。
 

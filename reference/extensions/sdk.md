@@ -47,7 +47,8 @@ export default defineExtension({
 | `codeg.extension` | `id`, `instance` (`<id>`, or `dev:<id>` for a [development link](/guide/extensions#develop-locally)), `activation`, `name`, `version`, `dataDir` |
 | `codeg.api` | The host API version Codeg speaks, `{ major, minor }` |
 | `codeg.codegVersion` | Codeg's version |
-| `codeg.locale` | Codeg's interface language, such as `zh-CN` |
+| `codeg.locale` | Codeg's interface language, such as `zh-CN`: the one the process started in, then each change |
+| `codeg.onDidChangeLocale(listener)` | Called with the new language when the user changes Codeg's (from SDK 1.1.0). Say again what the process already wrote, such as status bar text |
 | `codeg.platform` | The backend's platform key, such as `linux-x86_64` |
 | `codeg.mode` | `normal`, or `migrate` |
 | `codeg.grantedCapabilities` | The capabilities the user granted |
@@ -215,6 +216,7 @@ Options: `extension` (default id `test.extension`), `grantedCapabilities` (defau
 | `emit(event, payload)` | Delivers an event and waits for its handlers |
 | `invokeCommand(id, args?)`, `requestPanel(panel, name, input?, context?)`, `callTool(tool, input, conversationId?)`, `requestContrib(kind, id, input?)` | Commands, panel requests, tools and mount point requests |
 | `setSettings(values)` / `migrateSettings(params)` | Changes the settings and sends `settings/changed`; runs a migration (load with `mode: "migrate"`) |
+| `setLocale(locale)` | Changes Codeg's interface language and sends `locale/changed` |
 | `mock(method, valueOrFunction)` | Fakes a host method's answer. `storage/*`, `settings/get` and `secrets/*` work in memory without one |
 | `calls(method?)`, `assertCalled(method, params?)`, `assertNotCalled(method)` | The host calls the extension made, each with its params, whether it was made during a hook, and how it ended |
 | `statusBar`, `navBadges`, `panelPosts`, `logs`, `storage`, `secrets` | What the extension set, posted, logged and stored |

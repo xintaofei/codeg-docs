@@ -41,7 +41,7 @@ Without a completed handshake within **10 seconds**, Codeg ends the process. Her
 | `grantedCapabilities` | string[] | The capabilities the user granted. |
 | `settings` | object | The extension's settings by key — secrets included, except in migration mode. |
 | `setSecretKeys` | string[] | Migration mode only: the secret settings that have a value; left out when there are none. |
-| `locale` | string | Codeg's interface language, such as `zh-CN`. |
+| `locale` | string | Codeg's interface language, such as `zh-CN`. When the language follows the system, the language the Codeg window shows (with several windows, the one that last opened or switched language). `locale/changed` follows when it changes. |
 | `platform` | string | The backend's [platform key](/reference/extensions/manifest#package-layout). |
 | `mode` | string | `normal`, or `migrate` for a [settings migration](#migration-mode). |
 
@@ -84,6 +84,7 @@ Notifications get no answer.
 | `initialized` | Codeg → extension | none; ends the handshake |
 | `event/deliver` | Codeg → extension | `{ event, payload }`: an [event](#events) the extension subscribed to |
 | `settings/changed` | Codeg → extension | `{ values }`: all of the extension's settings, after the user changed them |
+| `locale/changed` | Codeg → extension | `{ locale }`: Codeg's interface language, after it changed from the one the process was last told. Not sent in `migrate` mode |
 | `exit` | Codeg → extension | none; the process should exit now, and stdin closes next |
 | `log` | extension → Codeg | `{ level, message, data? }`: a line for the extension's log |
 | `ui/panelPost` | extension → Codeg | A declarative panel's new spec and/or state |
@@ -184,6 +185,7 @@ How a hook runs:
 - **Only the listed output fields count.** A field the hook doesn't take is dropped and logged; a field it takes in the wrong shape makes the hook fail.
 - **A failure** — an error, a timeout, an invalid answer — is handled by the hook's `onError`: `pass` (the default) carries on as if that extension hadn't answered, `deny` stops the action. For `permission.request`, `deny` rejects with the request's reject option — the one `reject_once` option if there's exactly one, else the one `reject_always` — and asks the user when neither matches a single option.
 - **Time limits**: 3 seconds per hook by default and at most 10, 10 seconds for the whole chain, and at most 5 seconds of waiting for a resident process that's still starting.
+- **Stopping a send** while `prompt.before` runs ends it at once: nothing is sent, the user gets the draft back, and Codeg cancels the hook calls still running (`$/cancelRequest`).
 - **Answers from a stale activation are dropped**: an extension turned off, reloaded or updated while its hook ran doesn't change anything.
 - **Every change shows.** A rewrite, a refusal or an automatic answer leaves a note in the session.
 

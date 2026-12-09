@@ -47,7 +47,8 @@ export default defineExtension({
 | `codeg.extension` | `id`、`instance`（`<id>`，[本地开发链接](/zh/guide/extensions#develop-locally)是 `dev:<id>`）、`activation`、`name`、`version`、`dataDir` |
 | `codeg.api` | Codeg 讲的宿主 API 版本，`{ major, minor }` |
 | `codeg.codegVersion` | Codeg 的版本 |
-| `codeg.locale` | Codeg 的界面语言，例如 `zh-CN` |
+| `codeg.locale` | Codeg 的界面语言，例如 `zh-CN`：进程启动时的语言，之后随每次切换更新 |
+| `codeg.onDidChangeLocale(listener)` | 用户切换 Codeg 的界面语言后，以新语言调用（SDK 1.1.0 起）。进程已经写出的文字（比如状态栏）要在这里用新语言重写一遍 |
 | `codeg.platform` | 后端的平台键，例如 `linux-x86_64` |
 | `codeg.mode` | `normal`，或 `migrate` |
 | `codeg.grantedCapabilities` | 用户授予的 capability |
@@ -215,6 +216,7 @@ await host.unload()
 | `emit(event, payload)` | 投递一个事件，并等它的处理函数跑完 |
 | `invokeCommand(id, args?)`、`requestPanel(panel, name, input?, context?)`、`callTool(tool, input, conversationId?)`、`requestContrib(kind, id, input?)` | 命令、面板请求、工具和挂载点请求 |
 | `setSettings(values)` / `migrateSettings(params)` | 改设置并发送 `settings/changed`；运行一次迁移（以 `mode: "migrate"` 加载） |
+| `setLocale(locale)` | 改 Codeg 的界面语言并发送 `locale/changed` |
 | `mock(method, valueOrFunction)` | 伪造一个宿主方法的应答。`storage/*`、`settings/get` 和 `secrets/*` 不用伪造，在内存里就能用 |
 | `calls(method?)`、`assertCalled(method, params?)`、`assertNotCalled(method)` | 扩展发起的宿主调用，每个都带参数、是否在钩子期间发起、以及结果 |
 | `statusBar`、`navBadges`、`panelPosts`、`logs`、`storage`、`secrets` | 扩展设置、推送、记录和存下的东西 |
