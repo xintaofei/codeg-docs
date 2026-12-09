@@ -151,7 +151,7 @@ Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿�
 | `tool.updated` | `events:tool` | `conversationId?`、`toolCallId`，以及变化了的 `title?`、`status?`、`locations?`、`rawInput?`，另有 `rawInputTruncated` |
 | `permission.requested` | `events:permission` | `conversationId?`、`folderId?`、`agent`、`requestId`、`toolCall`（原始输入截到 16 KiB）、`options` |
 | `permission.resolved` | `events:permission` | `conversationId?`、`requestId`、`optionId?`、`optionKind?`、`answeredBy?`——请求被撤回而不是被应答时，后三个缺省 |
-| `task.changed` | `events:task` | `taskId`、`folderId`、`change`（`updated` 或 `deleted`）、`status`、`previousStatus?`，以及自 API 1.2 起的 `source?` 和 `createdBy?`（`{ extension, instance }`）——扩展用 `tasks/create` 建的任务才有，和 [`Task`](/zh/reference/extensions/host-api#tasks-get) 里的一样，这样扩展不必每个事件都调一次 `tasks/get` 就能挑出自己建的任务 |
+| `task.changed` | `events:task` | `taskId`、`folderId`、`change`（`updated` 或 `deleted`）、`status`、`previousStatus?`，以及自 API 1.2 起的 `createdBy?`（`{ extension, instance }`）——扩展用 `tasks/create` 建的每个任务都有——和 `source?`——只在那个扩展给了来源时才有；两者都和 [`Task`](/zh/reference/extensions/host-api#tasks-get) 里的一样，这样扩展不必每个事件都调一次 `tasks/get` 就能挑出自己建的任务 |
 | `automation.run.started` | `events:automation` | `automationId`、`runId`、`trigger`（`schedule` 或 `manual`） |
 | `automation.run.finished` | `events:automation` | `automationId`、`runId`、`status`（`succeeded`、`failed` 或 `cancelled`）、`conversationId?`、`error?` |
 | `git.committed` | `events:git` | `folderId?`、`path`、`commit?`、`branch?`、`files`——Codeg 做的一次提交 |

@@ -815,7 +815,7 @@ Creates a board task in the to-do column.
 | `mode` | `string` or `null` | no | The agent mode; omitted = the default. |
 | `baseBranch` | `string` or `null` | no | The branch its worktree starts from and its work lands on; omitted = whatever the folder has checked out when the task starts. |
 | `source` | `TaskSource` or `null` | no | What the task is about (an issue in another system), shown on its card and detail and named in the pull request its delivery opens. Codeg records which extension created the task either way (`Task.createdBy`). |
-| `branchHint` | `string` or `null` | no | The start of its work branch's name, at most 80 characters, only ASCII letters, digits, `.`, `_`, `/` and `-`, and valid in a git branch name. Codeg appends `-` and six random characters (`WEB-142-fix-login-k3x9qa`), drawn once and kept, so another Codeg handling the same issue never pushes the same branch. The name used is `Task.workBranch`. Omitted = `task/<id>`. |
+| `branchHint` | `string` or `null` | no | The start of its work branch's name, at most 80 characters, only ASCII letters, digits, `.`, `_`, `/` and `-`, and valid in a git branch name. Codeg appends `-` and six random characters (`WEB-142-fix-login-k3x9qa`), drawn once and kept, so another Codeg handling the same issue is very unlikely to push the same branch. The name used is `Task.workBranch`. Omitted = `task/<id>`. |
 | `deliverable` | `TaskDeliverable` or `null` | no | What its work order produces; omitted = `changes`. A `report` task's agent is told to answer in its reply and not to commit. |
 
 **Result**

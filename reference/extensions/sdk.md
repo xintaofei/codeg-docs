@@ -196,16 +196,16 @@ Since API 1.2 a frame can also `call` three methods that the Codeg window showin
 | --- | --- | --- | --- |
 | `ui/openUrl` | `{ url }` | `{ opened }` | Opens an `http`, `https`, `mailto:` or `tel:` address outside Codeg, once the user agrees; other schemes fail with `invalid_params` |
 | `ui/open` | `{ kind, id }` | `{}` | Shows a conversation (`kind: "conversation"`, in its folder's tab), a board task (`"task"`, with its detail open) or a folder (`"folder"`, with a new conversation in it); `id` is its id |
-| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | Opens one of the extension's **own** panels in this window: `panel` is its id in the manifest, `placement` one of its placements (omitted = its first), and `launch` a JSON value of at most 4096 bytes (`FRAME.maxLaunchBytes`) handed to an iframe panel as [`context.launch`](#launch-data) |
+| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | Opens one of the extension's **own** panels in this window: `panel` is its id in the manifest, `placement` one of its placements (omitted = its first), and `launch` a JSON value of at most 4096 bytes (`FRAME.maxLaunchBytes`) handed to the iframe panel the launch opens as [`context.launch`](#launch-data); `null` counts as no launch |
 
-- **`ui/openUrl` asks first.** A sandboxed panel can't open a window of its own, so Codeg does: it shows its own dialog naming the extension and the whole address, with **Open** and **Cancel**. For a web address the dialog also offers **Always allow opening** that site — its origin, such as `https://acme.atlassian.net` — for this extension; from then on links to that origin open without asking. `mailto:` and `tel:` addresses have no site to remember and are asked about every time. The user sees and removes the always-allowed sites on the extension's detail page ([Manage extensions](/guide/extensions#manage-extensions)); the extension can't read or change them. The result is `{ opened: true }`, or `{ opened: false }` when the user cancelled — or when a newer `ui/openUrl` from the same frame took the question's place: one frame has at most one question on screen.
+- **`ui/openUrl` asks first.** A sandboxed panel can't open a window of its own, so Codeg does: it shows its own dialog naming the extension and the whole address, with **Open** and **Cancel**. For a web address the dialog also offers **Always allow opening** that site — its origin, such as `https://acme.atlassian.net` — for this extension; from then on links to that origin open without asking. `mailto:` and `tel:` addresses have no site to remember and are asked about every time. The user sees and removes the always-allowed sites on the extension's detail page ([Manage extensions](/guide/extensions#manage-extensions)); the extension can't read or change them through the extension API — though its process, like any extension's, runs with the user's own access to the backend machine's files (see [Security notes](/reference/extensions/#security-notes)). The result is `{ opened: true }`, or `{ opened: false }` when the user cancelled — or when a newer `ui/openUrl` from the same frame took the question's place: one frame has at most one question on screen. `opened: true` means Codeg had the address opened, not that a tab or program actually opened: in a browser, a site the user always allows is opened with `window.open` without Codeg's dialog, and the browser may still block that popup.
 - **`ui/open` and `ui/launchPanel` don't ask**: they only change what the window shows. `ui/launchPanel` fails with `not_found` for a panel the extension doesn't have, `invalid_params` for a `launch` that's too large, and `unavailable` when the panel can't open there in this window. Unlike [`ui/openPanel`](/reference/extensions/host-api#ui-openpanel), which opens a panel in every Codeg window, it opens it in the window the frame is in, and can hand it `launch`.
 - **On an older Codeg** these methods aren't in `methods`: `has("ui/openUrl")` is `false` and a call fails with `capability_denied`. Check `has` before offering what needs them.
 - Once the frame is revoked, every call fails.
 
 ### Launch data {#launch-data}
 
-A panel opened by `ui/launchPanel` or the declarative `codeg.launchPanel` action finds the `launch` value in `context.launch`, as `{ id, data }`: in the first context when the launch opened it, or in a `frame/context` update when it was open already. Every launch has a new `id`, and the same launch may come again in later context updates, so act on each `id` once:
+A panel opened by `ui/launchPanel` or the declarative `codeg.launchPanel` action finds the `launch` value in `context.launch`, as `{ id, data }` — only when the value isn't `null`. It goes to the panel the launch opened, in the side panel's tab or on the extension page of that placement, not to the same panel shown elsewhere: in the first context when the launch opened it, or in a `frame/context` update when it was open already. Every launch has a new `id`, and the same launch may come again in later context updates, so act on each `id` once:
 
 ```ts
 let handled: string | undefined
@@ -220,7 +220,7 @@ codeg.onContext((context) => onLaunch(context.launch))
 
 ### Copying to the clipboard {#copying-to-the-clipboard}
 
-Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel copies with `navigator.clipboard.writeText(text)` itself — there's no host method for it. The browser allows it only during a user action, so call it from a click handler; a copy started any other way is refused.
+Since API 1.2 the iframe is created with `allow="clipboard-write"`, so a panel copies with `navigator.clipboard.writeText(text)` itself — there's no host method for it. The browser allows it only during a user action, so call it from a click handler; a copy started any other way is refused. `navigator.clipboard` also needs a secure context: it works in the desktop app and in a browser that reached Codeg over HTTPS or at `localhost`, but not over plain HTTP at any other address — a server reached by its LAN address, say.
 
 ### Theme {#theme}
 
@@ -254,12 +254,23 @@ import "@spacering-net/codeg-extension/ui/fonts.css" // optional
 
 const codeg = await connect()
 
-function Issue({ issue }: { issue: { key: string; body: string } }) {
+function openLink(href: string, base: string): void {
+  let url: string
+  try {
+    // Links in the text may be relative (`/browse/WEB-142`); `ui/openUrl` needs an absolute URL.
+    url = new URL(href, base).href
+  } catch {
+    return
+  }
+  codeg.call("ui/openUrl", { url }).catch((error: unknown) => console.warn(error))
+}
+
+function Issue({ issue }: { issue: { key: string; body: string; siteUrl: string } }) {
   return (
     <Card>
       <CardContent>
         <Badge variant="secondary">{issue.key}</Badge>
-        <Markdown onOpenLink={(url) => void codeg.call("ui/openUrl", { url })}>
+        <Markdown onOpenLink={(href) => openLink(href, issue.siteUrl)}>
           {issue.body}
         </Markdown>
         <Button onClick={() => codeg.request("start", { key: issue.key })}>Start</Button>
@@ -271,7 +282,7 @@ function Issue({ issue }: { issue: { key: string; body: string } }) {
 
 The example uses top-level `await`, so it suits a panel bundled as an ES module; in an IIFE bundle, wrap it in a function as in [the frame example](#codeg-extension-frame).
 
-- **The CSS: one of two.** Without a Tailwind build of your own, import `ui/styles.css` and write the page's own layout in plain CSS — it holds only the classes the kit's components use. To write the layout with Tailwind classes as Codeg does, run Tailwind CSS v4 yourself on an entry that imports `ui/theme.css` instead, and let Tailwind scan the kit's components too, since their classes come from your build:
+- **The CSS: one of two.** Without a Tailwind build of your own, import `ui/styles.css` and write the page's own layout in plain CSS — it holds only the classes the kit's components use. To write the layout with Tailwind classes as Codeg does, run Tailwind CSS v4 yourself on an entry that imports `ui/theme.css` instead, and let Tailwind scan the kit's components too, since their classes come from your build. The SDK doesn't bring Tailwind with it: add `tailwindcss` and `@tailwindcss/cli` (or your bundler's Tailwind integration) and `tw-animate-css` to your own dev dependencies.
 
   ```css
   @import "tailwindcss";
@@ -283,7 +294,7 @@ The example uses top-level `await`, so it suits a panel bundled as an ES module;
   ```
 
 - **Fonts.** A sandboxed iframe doesn't have the fonts Codeg loads. `ui/fonts.css` (about 250 KB) inlines Codeg's five built-in interface fonts — Inter, Geist, JetBrains Mono, Fira Code and Geist Mono, Latin subset — under Codeg's family names, so the `--font-sans` Codeg sends works in the panel. A system font the user picked works without it; Chinese, Japanese and Korean text falls back to the system's fonts, as in Codeg.
-- **`Markdown`** renders GitHub-flavoured Markdown as Codeg's messages do — no raw HTML, syntax highlighting, math or diagrams. Images are drawn only from `data:` URLs; any other image becomes a link. A sandboxed panel can't follow a link itself: pass `onOpenLink` to open it through Codeg, as above.
+- **`Markdown`** renders GitHub-flavoured Markdown as Codeg's messages do — no raw HTML, syntax highlighting, math or diagrams. Images are drawn only from `data:` URLs; any other image becomes a link. A sandboxed panel can't follow a link itself: pass `onOpenLink` to open it through Codeg, as above. `onOpenLink` gets the link's `href` as written — a relative one such as `/browse/WEB-142` too — while `ui/openUrl` takes only an absolute address and rejects anything else with `invalid_params`: resolve it against the source system's address first, and handle the rejection.
 - **Not in the kit**: toasts — call [`notify/toast`](/reference/extensions/host-api#notify-toast) (with the `notify` capability); local storage — an iframe panel has no origin of its own, so `localStorage` throws there: keep values with [`storage/*`](/reference/extensions/host-api#storage-get), through the process or with `call`; overlay scrollbars — the native ones are styled like Codeg's; a combobox — put a `Command` in a `Popover`.
 
 ## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}

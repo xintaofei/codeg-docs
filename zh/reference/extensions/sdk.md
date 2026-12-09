@@ -196,16 +196,16 @@ void main()
 | --- | --- | --- | --- |
 | `ui/openUrl` | `{ url }` | `{ opened }` | 在用户同意后，在 Codeg 之外打开一个 `http`、`https`、`mailto:` 或 `tel:` 地址；其他协议以 `invalid_params` 失败 |
 | `ui/open` | `{ kind, id }` | `{}` | 显示一个对话（`kind: "conversation"`，在它所属文件夹的标签页里）、一个看板任务（`"task"`，并打开它的详情）或一个文件夹（`"folder"`，并在其中新建一个对话）；`id` 是它的 id |
-| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | 在这个窗口打开扩展**自己的**某个面板：`panel` 是它在清单里的 id，`placement` 是它的某个位置（省略时用第一个），`launch` 是最多 4096 字节的 JSON 值（`FRAME.maxLaunchBytes`），作为 [`context.launch`](#launch-data) 交给 iframe 面板 |
+| `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | 在这个窗口打开扩展**自己的**某个面板：`panel` 是它在清单里的 id，`placement` 是它的某个位置（省略时用第一个），`launch` 是最多 4096 字节的 JSON 值（`FRAME.maxLaunchBytes`），作为 [`context.launch`](#launch-data) 交给这次启动打开的 iframe 面板；`null` 视为没有启动数据 |
 
-- **`ui/openUrl` 会先询问。** 沙箱里的面板自己打不开窗口，所以由 Codeg 来打开：它弹出自己的对话框，写明扩展名和完整地址，按钮是**打开**和**取消**。对网页地址，对话框还提供「**总是允许打开**」这个网站——即它的 origin，例如 `https://acme.atlassian.net`——只对这个扩展有效；之后指向这个 origin 的链接直接打开，不再询问。`mailto:` 和 `tel:` 地址没有可记住的网站，每次都会询问。用户可以在扩展的详情页查看并移除这些总是允许的网站（[管理扩展](/zh/guide/extensions#manage-extensions)）；扩展自己读不到也改不了。结果是 `{ opened: true }`；用户取消时是 `{ opened: false }`——同一个 frame 又发来一个更新的 `ui/openUrl`、取代了这次询问时也是：一个 frame 同时最多只有一个询问在屏幕上。
+- **`ui/openUrl` 会先询问。** 沙箱里的面板自己打不开窗口，所以由 Codeg 来打开：它弹出自己的对话框，写明扩展名和完整地址，按钮是**打开**和**取消**。对网页地址，对话框还提供「**总是允许打开**」这个网站——即它的 origin，例如 `https://acme.atlassian.net`——只对这个扩展有效；之后指向这个 origin 的链接直接打开，不再询问。`mailto:` 和 `tel:` 地址没有可记住的网站，每次都会询问。用户可以在扩展的详情页查看并移除这些总是允许的网站（[管理扩展](/zh/guide/extensions#manage-extensions)）；扩展无法通过扩展 API 读取或修改它们——不过和所有扩展一样，它的进程以用户自己的身份运行，能访问后端机器上用户能访问的文件（见[安全说明](/zh/reference/extensions/#security-notes)）。结果是 `{ opened: true }`；用户取消时是 `{ opened: false }`——同一个 frame 又发来一个更新的 `ui/openUrl`、取代了这次询问时也是：一个 frame 同时最多只有一个询问在屏幕上。`opened: true` 表示 Codeg 已经让系统打开这个地址，并不保证真的打开了标签页或程序：在浏览器里，用户总是允许的网站会不经 Codeg 的对话框、直接用 `window.open` 打开，而浏览器仍可能拦下这个弹窗。
 - **`ui/open` 和 `ui/launchPanel` 不询问**：它们只改变窗口显示的内容。`ui/launchPanel` 在扩展没有这个面板时以 `not_found` 失败，`launch` 太大时以 `invalid_params` 失败，面板在这个窗口里没法在那个位置打开时以 `unavailable` 失败。[`ui/openPanel`](/zh/reference/extensions/host-api#ui-openpanel) 会在每个 Codeg 窗口里打开面板，而它不同：它只在 frame 所在的窗口打开，还能交给面板一个 `launch`。
 - **在旧版 Codeg 上**这几个方法不在 `methods` 里：`has("ui/openUrl")` 为 `false`，调用以 `capability_denied` 失败。提供依赖它们的功能之前，先用 `has` 检查。
 - frame 被撤销之后，所有调用都会失败。
 
 ### 启动数据 {#launch-data}
 
-被 `ui/launchPanel` 或声明式动作 `codeg.launchPanel` 打开的面板，会在 `context.launch` 里拿到 `launch` 值，形如 `{ id, data }`：如果是这次启动打开了面板，就在第一个上下文里；如果面板已经开着，就在一次 `frame/context` 更新里。每次启动都有新的 `id`，同一次启动也可能在之后的上下文更新里再次出现，所以每个 `id` 只处理一次：
+被 `ui/launchPanel` 或声明式动作 `codeg.launchPanel` 打开的面板，会在 `context.launch` 里拿到 `launch` 值，形如 `{ id, data }`——只在这个值不是 `null` 时才有。它交给这次启动打开的那个面板，也就是该位置的侧边面板标签页或扩展页面里的面板，而不是别处显示的同一个面板：如果是这次启动打开了面板，就在第一个上下文里；如果面板已经开着，就在一次 `frame/context` 更新里。每次启动都有新的 `id`，同一次启动也可能在之后的上下文更新里再次出现，所以每个 `id` 只处理一次：
 
 ```ts
 let handled: string | undefined
@@ -220,7 +220,7 @@ codeg.onContext((context) => onLaunch(context.launch))
 
 ### 复制到剪贴板 {#copying-to-the-clipboard}
 
-自 API 1.2 起，iframe 创建时带有 `allow="clipboard-write"`，所以面板自己用 `navigator.clipboard.writeText(text)` 复制——没有对应的宿主方法。浏览器只在用户操作期间允许复制，所以要在点击处理函数里调用；其他方式发起的复制会被拒绝。
+自 API 1.2 起，iframe 创建时带有 `allow="clipboard-write"`，所以面板自己用 `navigator.clipboard.writeText(text)` 复制——没有对应的宿主方法。浏览器只在用户操作期间允许复制，所以要在点击处理函数里调用；其他方式发起的复制会被拒绝。`navigator.clipboard` 还需要安全上下文：在桌面应用里、以及浏览器经 HTTPS 或 `localhost` 访问 Codeg 时可用，但经普通 HTTP 用其他地址访问时不可用——例如用局域网地址访问的服务器。
 
 ### 主题 {#theme}
 
@@ -254,12 +254,23 @@ import "@spacering-net/codeg-extension/ui/fonts.css" // optional
 
 const codeg = await connect()
 
-function Issue({ issue }: { issue: { key: string; body: string } }) {
+function openLink(href: string, base: string): void {
+  let url: string
+  try {
+    // Links in the text may be relative (`/browse/WEB-142`); `ui/openUrl` needs an absolute URL.
+    url = new URL(href, base).href
+  } catch {
+    return
+  }
+  codeg.call("ui/openUrl", { url }).catch((error: unknown) => console.warn(error))
+}
+
+function Issue({ issue }: { issue: { key: string; body: string; siteUrl: string } }) {
   return (
     <Card>
       <CardContent>
         <Badge variant="secondary">{issue.key}</Badge>
-        <Markdown onOpenLink={(url) => void codeg.call("ui/openUrl", { url })}>
+        <Markdown onOpenLink={(href) => openLink(href, issue.siteUrl)}>
           {issue.body}
         </Markdown>
         <Button onClick={() => codeg.request("start", { key: issue.key })}>Start</Button>
@@ -271,7 +282,7 @@ function Issue({ issue }: { issue: { key: string; body: string } }) {
 
 这个例子用了顶层 `await`，适合打包成 ES module 的面板；打包成 IIFE 时，像 [frame 的例子](#codeg-extension-frame)那样把它包进一个函数。
 
-- **CSS：二选一。** 自己不跑 Tailwind 构建时，导入 `ui/styles.css`，页面自己的布局用普通 CSS 写——它只含套件组件用到的 class。想像 Codeg 那样用 Tailwind class 写布局，就自己跑 Tailwind CSS v4，入口改为导入 `ui/theme.css`，并让 Tailwind 也扫描套件的组件，因为它们的 class 要由你的构建生成：
+- **CSS：二选一。** 自己不跑 Tailwind 构建时，导入 `ui/styles.css`，页面自己的布局用普通 CSS 写——它只含套件组件用到的 class。想像 Codeg 那样用 Tailwind class 写布局，就自己跑 Tailwind CSS v4，入口改为导入 `ui/theme.css`，并让 Tailwind 也扫描套件的组件，因为它们的 class 要由你的构建生成。SDK 不会替你带上 Tailwind：把 `tailwindcss` 和 `@tailwindcss/cli`（或你的打包工具的 Tailwind 集成）以及 `tw-animate-css` 加进你自己的开发依赖。
 
   ```css
   @import "tailwindcss";
@@ -283,7 +294,7 @@ function Issue({ issue }: { issue: { key: string; body: string } }) {
   ```
 
 - **字体。** 沙箱 iframe 里没有 Codeg 加载的字体。`ui/fonts.css`（约 250 KB）内联了 Codeg 的五款内置界面字体——Inter、Geist、JetBrains Mono、Fira Code 和 Geist Mono，拉丁子集——字体族名和 Codeg 相同，所以 Codeg 发来的 `--font-sans` 在面板里可以直接用。用户选的如果是系统字体，不引入它也能用；中日韩文字和 Codeg 一样落到系统字体。
-- **`Markdown`** 像 Codeg 的消息那样渲染 GitHub 风格的 Markdown——不支持原始 HTML、语法高亮、公式和图表。图片只画 `data:` URL 的；其他图片变成链接。沙箱里的面板自己打不开链接：像上面那样传入 `onOpenLink`，经 Codeg 打开。
+- **`Markdown`** 像 Codeg 的消息那样渲染 GitHub 风格的 Markdown——不支持原始 HTML、语法高亮、公式和图表。图片只画 `data:` URL 的；其他图片变成链接。沙箱里的面板自己打不开链接：像上面那样传入 `onOpenLink`，经 Codeg 打开。`onOpenLink` 拿到的是链接里原样写的 `href`——包括 `/browse/WEB-142` 这样的相对地址——而 `ui/openUrl` 只接受绝对地址，其他的会以 `invalid_params` 拒绝：先按来源系统的地址把它解析成绝对地址，并处理被拒绝的情况。
 - **套件里没有的**：toast——调用 [`notify/toast`](/zh/reference/extensions/host-api#notify-toast)（需要 `notify` capability）；本地存储——iframe 面板没有自己的源，`localStorage` 在里面会抛错：用 [`storage/*`](/zh/reference/extensions/host-api#storage-get) 保存，经进程或用 `call`；覆盖式滚动条——用原生滚动条，画成 Codeg 的样子；combobox——把 `Command` 放进 `Popover`。
 
 ## `@spacering-net/codeg-extension/testing` {#codeg-extension-testing}
