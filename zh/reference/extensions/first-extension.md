@@ -346,4 +346,4 @@ codeg-cli extension pack dist
 - [SDK](/zh/reference/extensions/sdk)——`codeg` 对象、面板构造辅助、iframe 桥和测试宿主提供的一切。
 - [清单](/zh/reference/extensions/manifest)——其他贡献：iframe 面板、MCP 服务器、智能体、主题、快捷消息、自动化模板。
 - [进程协议](/zh/reference/extensions/protocol)——四个钩子和十四个事件的完整说明。
-- [官方示例](https://github.com/spacering-net/codeg-extensions)——Jira、危险命令拦截、Sentry 和一个主题。
+- [官方示例](https://github.com/spacering-net/codeg-extension-examples)——Jira、危险命令拦截、Sentry 和一个主题。
