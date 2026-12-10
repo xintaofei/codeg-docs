@@ -64,7 +64,7 @@ export default defineExtension({
 | `codeg.hooks.on(event, handler)` | `(input, { event, signal }) => output` | 每个钩子一个处理函数，再注册会替换。返回空、`null` 或 `{}` 表示不改动；抛错算失败，由钩子的 `onError` 决定。钩子名不认识时抛错。 |
 | `codeg.events.on(event, handler)` | `(payload, event) => void` | 一个事件可以有多个处理函数。事件名不认识时抛错。 |
 | `codeg.commands.register(id, handler)` | `(args, { command, signal }) => result` | 结果交回运行命令的一方；命令面板忽略它。 |
-| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | 面板的一个具名请求：声明式面板的 `codeg.request` 动作，或 iframe 的 `request(name, input)`。`where` 里是窗口的 `folderId` 和 `conversationId`（聊天模式下 `folderId` 为 `null`）。 |
+| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | 面板的一个具名请求：声明式面板的 `codeg.request` 动作，或 iframe 的 `request(name, input)`。`where` 里是窗口的 `folderId` 和 `conversationId`（窗口没有显示的那一项不出现——聊天模式下没有 `folderId`）。 |
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | 一次处理面板的多个请求。 |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | 一个模型工具。输入已经符合工具的 `input` schema。字符串作为文本交给智能体；对象交出它的 JSON 文本加结构化内容。 |
 | `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | 应答第二阶段挂载点的 `contrib/request`——`kind` 是 `toolRender`、`slashCommand`、`attachmentSearch`、`attachmentResolve`、`workspaceBadges`、`newWorkspaceOptions`、`newWorkspaceApply` 或 `usageReport`，`id` 是贡献的 id。输入和结果按 kind 分别有类型（`ContribKinds`）；Codeg 会按该 kind 的 schema 检查结果。它们不在握手里列出，所以在 `activate` 之后注册也可以。 |
@@ -152,7 +152,7 @@ codeg.panels.post("board", { spec: board })
 
 ### 跟随窗口 {#following-the-window}
 
-自 API 1.3 起，Codeg 在每个声明式面板的状态里 `/codeg/context` 处放着窗口当前所在之处：`{ folderId, conversationId }`，和面板请求拿到的 `where` 是同一个值——各是一个字符串，窗口没有显示文件夹或会话时为 `null`。在[聊天模式](/zh/guide/conversations#start-a-session-—-the-composer)下——聊天会话或聊天草稿——`folderId` 为 `null`，会话照样给出。
+自 API 1.3 起，Codeg 在每个声明式面板的状态里 `/codeg/context` 处放着窗口当前所在之处：`{ folderId, conversationId }`，即面板请求拿到的 `where` 所说的位置——各是一个字符串，窗口没有显示文件夹或会话时为 `null`（`where` 里则是不带这个键）。在[聊天模式](/zh/guide/conversations#start-a-session-—-the-composer)下——聊天会话或聊天草稿——`folderId` 为 `null`，会话照样给出。
 
 - **什么时候变。** 面板第一次画到屏幕上时 Codeg 把它放进去，之后每切换一次就换成一个新对象——切到另一个文件夹和会话的标签页，只算一次切换——没有切换时始终是同一个对象。面板不在屏幕上时（它在右侧面板里的标签页不是当前显示的那个）不更新；面板重新显示时，如果期间位置变了，再换一次。`watch` 在它盯住的路径上的值变化时执行，所以盯住 `/codeg/context` 的 `watch` 会在面板出现时执行一次，之后每切换一次执行一次：
 
@@ -177,7 +177,7 @@ codeg.panels.post("board", { spec: board })
   }))
   ```
 
-- **只读。** `/codeg` 归 Codeg 所有：面板往里写——`setState`、绑定的输入框、`codeg.request` 的 `resultPath`——都会被拒绝；进程推送的或 spec 带来的整份状态，其中的 `codeg` 键会被换成 Codeg 自己的。
+- **只读。** `/codeg` 归 Codeg 所有：面板往里写——`setState`、绑定的输入框、`codeg.request` 的 `resultPath`——都会被拒绝；进程推送的、spec 带来的，或 `resultPath: ""` 的请求答复的整份状态，其中的 `codeg` 键会被换成 Codeg 自己的。
 - **为旧位置发出的请求，应答会被丢弃。** `codeg.request` 属于发出它时的文件夹和会话：应答回来时窗口如果已经换了地方，应答——或失败——就被丢弃，绑定的 `onSuccess` 和 `onError` 也不执行。位置变化或面板离开屏幕时，还开着的确认框（`confirm`）会被收起，不执行动作。窗口的位置还不确定时——Codeg 还在恢复标签页——面板里还没有 `/codeg/context`，动作不执行，这期间回来的应答也被丢弃。
 - **再次推送 spec**——比如换了语言——时，如果进程没有带状态，或带来的状态和它上次带来的按值相等，等待中的请求的应答照样写到 `resultPath`，只是旧 spec 的绑定接下来要做的（`onSuccess`、`onError`）不再执行。如果进程带来的状态不同，应答就被丢弃，免得盖掉更新的状态。
 
@@ -260,7 +260,7 @@ void codeg.call("ui/setPageAction", { id: "queue", badge: pending.length })
 
 - **点击。** 带 `command` 的按钮在进程里执行这个命令（[`command/invoke`](/zh/reference/extensions/protocol#requests-from-codeg)），frame 收不到任何东西。不带的按钮以 `frame/action { id }` 发给页面上的 iframe，由 `onAction` 转给你；那个 iframe 连上之前，按钮是禁用的。
 - **状态。** `ui/setPageAction` 只改给出的字段：`badge` 是计数——`0` 或 `null` 去掉它，超过 99 显示 `99+`；`disabled`；`busy` 把图标换成转圈，此时也不能点。它对面板的任何按钮都有效，带 `command` 的也一样。每个按钮一开始都没有计数、可用、不忙碌，frame 每次重建、被撤销或关闭后又回到这个样子：状态只存在那个窗口里，和 frame 同生同灭，从不保存——`connect()` 之后要重新设置。
-- **只有页面的 frame 能调用。** 从别的 frame——比如右侧面板里的同一个面板——调用会以 `unavailable` 失败；面板没有声明的 id 以 `not_found` 失败；计数不是非负整数、或开关不是布尔值时以 `invalid_params` 失败。在应答它的 Codeg 上，每个 frame 的 `has("ui/setPageAction")` 都是 `true`，所以不能用它判断这个 frame 是不是页面。
+- **只有页面的 frame 能调用。** 从别的 frame——比如右侧面板里的同一个面板——调用会以 `unavailable` 失败；面板没有声明的 id 以 `not_found` 失败；计数不是非负整数、或开关既不是布尔值也不是 `null` 时以 `invalid_params` 失败（`null` 和不写一样，保持原样）。在应答它的 Codeg 上，每个 frame 的 `has("ui/setPageAction")` 都是 `true`，所以不能用它判断这个 frame 是不是页面。
 
 ### 启动数据 {#launch-data}
 

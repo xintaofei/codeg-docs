@@ -70,7 +70,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `shutdown` | `{}` | `{}` | 2 秒 |
 
 - **`command/invoke`** 执行清单里的某个命令——来自命令面板、它的快捷键、状态栏项或页面的顶部按钮。
-- **`panel/request`** 来自声明式面板的 `codeg.request` 动作，或 iframe 面板的 `request(name, input)`。`name` 是请求名，由扩展自己定；`context` 说明窗口当前显示的文件夹和会话（`folderId`、`conversationId`）；自 API 1.3 起，在[聊天模式](/zh/guide/conversations#start-a-session-—-the-composer)下——即没有工作区文件夹的会话——`folderId` 为 `null`。
+- **`panel/request`** 来自声明式面板的 `codeg.request` 动作，或 iframe 面板的 `request(name, input)`。`name` 是请求名，由扩展自己定；`context` 说明窗口当前显示的文件夹和会话（`folderId`、`conversationId`）；自 API 1.3 起，在[聊天模式](/zh/guide/conversations#start-a-session-—-the-composer)下——即没有工作区文件夹的会话——不带 `folderId`（窗口没有显示文件夹或会话时，相应的键都不出现）。
 - **`tool/call`** 来自使用扩展[工具](/zh/reference/extensions/manifest#contributes-tools)的智能体；`input` 已经符合工具声明的输入 schema。
 - **`contrib/request`** 服务第二阶段需要数据的挂载点——工具输出渲染、斜杠命令、附件来源、工作区徽章、新建工作区表单项、额度来源。`kind` 是 `toolRender`、`slashCommand`、`attachmentSearch`、`attachmentResolve`、`workspaceBadges`、`newWorkspaceOptions`、`newWorkspaceApply`、`usageReport` 之一；`id` 是清单里贡献的 id；结果先按该 kind 的 schema 和上限检查，才会被使用。用 SDK 时：`codeg.contrib.handle(kind, id, handler)`。
 - **`shutdown`** 请进程在停止之前做清理。
