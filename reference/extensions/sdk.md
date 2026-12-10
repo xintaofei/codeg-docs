@@ -1,6 +1,6 @@
 ---
 title: SDK
-description: The @spacering-net/codeg-extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge and its window methods, the UI kit for iframe panels and the test host.
+description: The @spacering-net/codeg-extension SDK for extension authors — defineExtension, the codeg object and every registration helper, host calls and errors, the panel spec builders, the iframe bridge with its window methods and page header actions, the UI kit for iframe panels and the test host.
 ---
 
 # SDK
@@ -64,7 +64,7 @@ The registration helpers each return a `Disposable` whose `dispose()` removes th
 | `codeg.hooks.on(event, handler)` | `(input, { event, signal }) => output` | One handler per hook; registering again replaces it. Return nothing, `null` or `{}` to change nothing; a throw is a failure the hook's `onError` decides. An unknown hook name throws. |
 | `codeg.events.on(event, handler)` | `(payload, event) => void` | Several handlers per event are allowed. An unknown event name throws. |
 | `codeg.commands.register(id, handler)` | `(args, { command, signal }) => result` | The result goes back to whoever ran the command; the command palette ignores it. |
-| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | One named request of a panel: a declarative panel's `codeg.request` action or an iframe's `request(name, input)`. `where` holds the window's `folderId` and `conversationId`. |
+| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | One named request of a panel: a declarative panel's `codeg.request` action or an iframe's `request(name, input)`. `where` holds the window's `folderId` and `conversationId` (`folderId` is `null` in chat mode). |
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | Several requests of a panel at once. |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | A model tool. The input already matches the tool's `input` schema. A string goes to the agent as text; an object as its JSON text plus structured content. |
 | `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | Answers `contrib/request` for one of the second phase's mount points — `kind` is `toolRender`, `slashCommand`, `attachmentSearch`, `attachmentResolve`, `workspaceBadges`, `newWorkspaceOptions`, `newWorkspaceApply` or `usageReport`, `id` the contribution's id. Input and result are typed per kind (`ContribKinds`); Codeg checks the result against the kind's schema. These aren't part of the handshake, so they may be registered after `activate` too. |
@@ -134,7 +134,7 @@ Types and builders for [declarative panels](/reference/extensions/manifest#contr
 | `panelPost(panel, update)` | The checked `ui/panelPost` params |
 
 - **Components** (`KnownComponent`): `Accordion`, `Alert`, `Avatar`, `Badge`, `Button`, `ButtonGroup`, `Card`, `Carousel`, `Checkbox`, `Collapsible`, `Dialog`, `Drawer`, `DropdownMenu`, `Grid`, `Heading`, `Image`, `Input`, `Link`, `Pagination`, `Popover`, `Progress`, `Radio`, `Select`, `Separator`, `Skeleton`, `Slider`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `Text`, `Textarea`, `Toggle`, `ToggleGroup`, `Tooltip`, and the charts `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`, `ScatterChart`.
-- **Codeg's actions** (`HostAction`): `codeg.request` (`{ name, input?, resultPath? }` — `resultPath` is a JSON Pointer where the answer is written), `codeg.openConversation` (`conversationId`), `codeg.openFolder` (`folderId`), `codeg.openTask` (`taskId`), `codeg.draftMessage` (`text`, `conversationId?` — fills the composer without sending), `codeg.openUrl` (`url`, in the system browser), `codeg.copy` (`text`) and, since API 1.2, `codeg.launchPanel` (`panel`, `placement?`, `launch?` — opens one of the extension's own panels in this window, as [`ui/launchPanel`](#window-methods) does). Their params may be state or item references. `codeg.launchPanel` runs only when it's bound to an element's `press`: bound to a `watch`, another event or an `onSuccess` / `onError` follow-up, Codeg refuses it, so a state change never opens a panel.
+- **Codeg's actions** (`HostAction`): `codeg.request` (`{ name, input?, resultPath? }` — `resultPath` is a JSON Pointer where the answer is written, not under `/codeg`), `codeg.openConversation` (`conversationId`), `codeg.openFolder` (`folderId`), `codeg.openTask` (`taskId`), `codeg.draftMessage` (`text`, `conversationId?` — fills the composer without sending), `codeg.openUrl` (`url`, in the system browser), `codeg.copy` (`text`) and, since API 1.2, `codeg.launchPanel` (`panel`, `placement?`, `launch?` — opens one of the extension's own panels in this window, as [`ui/launchPanel`](#window-methods) does). Their params may be state or item references. `codeg.launchPanel` runs only when it's bound to an element's `press`: bound to a `watch`, another event or an `onSuccess` / `onError` follow-up, Codeg refuses it, so a state change never opens a panel.
 
 ```ts
 import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
@@ -149,6 +149,37 @@ const board = spec(
 )
 codeg.panels.post("board", { spec: board })
 ```
+
+### Following the window {#following-the-window}
+
+Since API 1.3 Codeg keeps the window's place in every declarative panel's state, at `/codeg/context`: `{ folderId, conversationId }`, the same value a panel request gets as `where` — each a string, or `null` when the window shows no folder or no conversation. In [chat mode](/guide/conversations#start-a-session-—-the-composer) — a chat conversation or a chat draft — `folderId` is `null` and the conversation is still given.
+
+- **When it changes.** Codeg puts it there when the panel is first drawn on screen, then replaces it with a new object once per switch — a switch to a tab of another folder and conversation counts once — and otherwise leaves the same object. While the panel isn't on screen (its tab in the side panel isn't the one shown) it isn't updated; when the panel shows again, it's replaced if the place changed meanwhile. A `watch` runs when the value at its path changes, so a `watch` on `/codeg/context` runs once when the panel appears and once per switch:
+
+  ```ts
+  import { element, hostAction, spec, state } from "@spacering-net/codeg-extension/spec"
+
+  const current = spec(
+    "issue",
+    {
+      issue: {
+        ...element("Text", { text: state("/issue/title") }),
+        watch: { "/codeg/context": hostAction("codeg.request", { name: "current", resultPath: "/issue" }) },
+      },
+    },
+    { issue: { title: "" } }
+  )
+  codeg.panels.post("current-issue", { spec: current })
+
+  // `where` is the place the request was made for, as /codeg/context had it.
+  codeg.panels.handle("current-issue", "current", async (_input, { where }) => ({
+    title: await issueTitleFor(where.conversationId),
+  }))
+  ```
+
+- **Read-only.** `/codeg` is Codeg's: a write into it from the panel — `setState`, a bound input, a `codeg.request`'s `resultPath` — is refused, and a whole state the process posts or a spec brings has its `codeg` key replaced by Codeg's.
+- **Answers for an earlier place are dropped.** A `codeg.request` belongs to the folder and conversation it was sent for: if the window has moved on when the answer comes, the answer — or the failure — is dropped, and so are the binding's `onSuccess` and `onError`. A confirmation (`confirm`) still open when the place changes or the panel leaves the screen is put away without running. Until the window's place is known — while Codeg is still restoring its tabs — the panel has no `/codeg/context` yet, its actions don't run and answers that arrive are dropped.
+- **Posting the spec again** — in another language, say — keeps a pending request's answer when the process brings no state with it, or a state equal by value to the one it brought last: the answer is still written at `resultPath`, while what the old spec's binding would do next (`onSuccess`, `onError`) is dropped. If the process brings a different state, the answer is dropped, so it never overwrites the newer state.
 
 ## `@spacering-net/codeg-extension/frame` {#codeg-extension-frame}
 
@@ -180,7 +211,8 @@ void main()
 | `request(name, input?, options?)` | Sends a named request to the extension's process, answered by `codeg.panels.handle(<this panel>, name, …)` |
 | `call(method, params, options?)` | Calls a host method marked for iframes, through the same checks as the process's calls, or one of the [window methods](#window-methods) |
 | `has(method)` / `methods` | Whether this frame may call a method / every method it may call: the frame-callable methods it was granted, and the window methods this Codeg answers |
-| `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?`, `conversation?`, `launch?` — and its changes |
+| `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?` (absent in chat mode), `conversation?`, `launch?` — and its changes |
+| `onAction(listener)` | Since SDK 1.3.0: called with an action's `id` when the user clicks one of the page's [header actions](#page-actions) without a `command` |
 | `onRevoked(listener)` / `revoked` | When Codeg revokes the bridge (the extension stopped or was reloaded); calls fail from then on |
 | `requestResize(height)` / `autoResize(element?)` | Asks for a height in CSS pixels, once or following the content. `autoResize()` follows the page's `<body>`, growing and shrinking with it, so keep the body at its natural height (no `height: 100%` or `vh` sizes); pass an element to follow that one instead |
 | `api`, `instance`, `panel`, `frameId` | The API version, the extension instance, the panel's id, this iframe's id |
@@ -190,18 +222,45 @@ void main()
 
 ### Window methods {#window-methods}
 
-Since API 1.2 a frame can also `call` three methods that the Codeg window showing it answers itself. They aren't host API methods — they never reach the extension's process or Codeg's backend, and need no capability — and they act on that window only. `frame/ready` lists them in `methods` beside the host methods, and `FRAME_WINDOW_METHODS` lists them in the SDK.
+A frame can also `call` methods that the Codeg window showing it answers itself: three since API 1.2, and `ui/setPageAction` since 1.3. They aren't host API methods — they never reach the extension's process or Codeg's backend, and need no capability — and they act on that window only. `frame/ready` lists them in `methods` beside the host methods, and `FRAME_WINDOW_METHODS` lists them in the SDK.
 
 | Method | Params | Result | What it does |
 | --- | --- | --- | --- |
 | `ui/openUrl` | `{ url }` | `{ opened }` | Opens an `http`, `https`, `mailto:` or `tel:` address outside Codeg, once the user agrees; other schemes fail with `invalid_params` |
 | `ui/open` | `{ kind, id }` | `{}` | Shows a conversation (`kind: "conversation"`, in its folder's tab), a board task (`"task"`, with its detail open) or a folder (`"folder"`, with a new conversation in it); `id` is its id |
 | `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | Opens one of the extension's **own** panels in this window: `panel` is its id in the manifest, `placement` one of its placements (omitted = its first), and `launch` a JSON value of at most 4096 bytes (`FRAME.maxLaunchBytes`) handed to the iframe panel the launch opens as [`context.launch`](#launch-data); `null` counts as no launch |
+| `ui/setPageAction` | `{ id, badge?, disabled?, busy? }` | `{}` | Since API 1.3: sets the count, disabled and busy state of one of the page's [header actions](#page-actions); only the frame shown as the extension's page may call it |
 
 - **`ui/openUrl` asks first.** A sandboxed panel can't open a window of its own, so Codeg does: it shows its own dialog naming the extension and the whole address, with **Open** and **Cancel**. For a web address the dialog also offers **Always allow opening** that site — its origin, such as `https://acme.atlassian.net` — for this extension; from then on links to that origin open without asking. `mailto:` and `tel:` addresses have no site to remember and are asked about every time. The user sees and removes the always-allowed sites on the extension's detail page ([Manage extensions](/guide/extensions#manage-extensions)); the extension can't read or change them through the extension API — though its process, like any extension's, runs with the user's own access to the backend machine's files (see [Security notes](/reference/extensions/#security-notes)). The result is `{ opened: true }`, or `{ opened: false }` when the user cancelled — or when a newer `ui/openUrl` from the same frame took the question's place: one frame has at most one question on screen. `opened: true` means Codeg had the address opened, not that a tab or program actually opened: in a browser, a site the user always allows is opened with `window.open` without Codeg's dialog, and the browser may still block that popup.
 - **`ui/open` and `ui/launchPanel` don't ask**: they only change what the window shows. `ui/launchPanel` fails with `not_found` for a panel the extension doesn't have, `invalid_params` for a `launch` that's too large, and `unavailable` when the panel can't open there in this window. Unlike [`ui/openPanel`](/reference/extensions/host-api#ui-openpanel), which opens a panel in every Codeg window, it opens it in the window the frame is in, and can hand it `launch`.
 - **On an older Codeg** these methods aren't in `methods`: `has("ui/openUrl")` is `false` and a call fails with `capability_denied`. Check `has` before offering what needs them.
 - Once the frame is revoked, every call fails.
+
+### Page header actions {#page-actions}
+
+A panel shown as a page can have up to three icon buttons in Codeg's top-right corner, declared in its manifest's [`actions`](/reference/extensions/manifest#contributes-panels) (since API 1.3). The iframe shown as the extension's page hears the clicks on the ones without a `command` with `onAction`, and sets any of them with `ui/setPageAction`:
+
+```ts
+codeg.onAction((id) => {
+  if (id === "refresh") void refresh()
+  if (id === "queue") showQueue()
+})
+
+async function refresh(): Promise<void> {
+  await codeg.call("ui/setPageAction", { id: "refresh", busy: true })
+  try {
+    render(await codeg.request("list"))
+  } finally {
+    await codeg.call("ui/setPageAction", { id: "refresh", busy: false })
+  }
+}
+
+void codeg.call("ui/setPageAction", { id: "queue", badge: pending.length })
+```
+
+- **Clicks.** An action with a `command` runs that command in the process ([`command/invoke`](/reference/extensions/protocol#requests-from-codeg)) and the frame hears nothing. One without is sent to the page's iframe as `frame/action { id }`, which `onAction` passes on; until that iframe has connected, the button is disabled.
+- **State.** `ui/setPageAction` changes only the fields it's given: `badge`, a count — `0` or `null` removes it, more than 99 shows `99+`; `disabled`; and `busy`, a spinner in place of the icon, which can't be clicked either. It works on any of the panel's actions, one with a `command` too. Every action starts with no badge, enabled and not busy, and starts so again whenever the frame is rebuilt, revoked or closed: the state lives in that window, as long as the frame does, and is never saved — set it again after `connect()`.
+- **Only the page's frame.** From any other frame — the same panel in the side panel, say — the call fails with `unavailable`; for an id the panel doesn't declare, with `not_found`; for a badge that isn't a non-negative integer, or flags that aren't booleans, with `invalid_params`. `has("ui/setPageAction")` is `true` in every frame of a Codeg that answers it, so it doesn't tell whether this frame is the page.
 
 ### Launch data {#launch-data}
 

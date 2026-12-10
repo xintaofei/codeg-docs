@@ -127,7 +127,7 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | `title` | 多语言文案 | 是 | 在命令面板里的名称。 |
 | `keybinding` | string | 否 | 快捷键，例如 `Mod+Shift+L`：修饰键（`Mod`、`Alt`、`Shift`）和一个键用 `+` 连接，必须有 `Mod` 或 `Alt`。`Mod` 在 macOS 上是 ⌘，在其他平台是 Ctrl。和 Codeg 自己的快捷键冲突时，Codeg 的优先。 |
 
-命令被执行时——从命令面板、快捷键或状态栏项——进程收到 [`command/invoke`](/zh/reference/extensions/protocol#requests-from-codeg)。
+命令被执行时——从命令面板、快捷键、状态栏项或页面的[顶部按钮](#contributes-panels)——进程收到 [`command/invoke`](/zh/reference/extensions/protocol#requests-from-codeg)。
 
 ### `panels` {#contributes-panels}
 
@@ -140,10 +140,12 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | `nav` | object | 否 | 侧边栏导航块里打开全页的一行：`{}`，或者 `{ "badge": true }` 让进程在这一行上显示计数。需要 `page` 位置。 |
 | `ui` | string | 是 | `declarative`（json-render spec）或 `frame`（沙箱 iframe）。 |
 | `entry` | string | `frame` 必填 | 面板的文件：`declarative` 用 `.json` spec（可选）；`frame` 用 `ui/` 下的一个 `.html` 文件（必填）。 |
+| `actions` | object[] | 否 | 自 API 1.3 起：面板以全页显示时，Codeg 右上角最多三个图标按钮，每个是 `{ id, title, icon, command? }`。需要 `page` 位置。 |
 
-- **声明式面板**按 json-render spec 画出来——`{ "root": …, "elements": { … }, "state": { … } }`，最大 256 KiB——spec 来自 `entry`，或者由进程用 [`ui/panelPost`](/zh/reference/extensions/host-api#ui-panelpost) 推送；`ui/panelPost` 也能写入面板的状态（最大 1 MiB）。写入状态只改它指名的那几处：面板自己在别处写下的内容——`codeg.request` 的 `resultPath`、绑定的输入框——都会保留。没有 `entry` 的面板需要 `runtime`。声明式面板里凡是 Codeg 有对应组件的，Codeg 都用自己的组件来画，所以它们看起来和 Codeg 的其他部分一样。它的动作有 `codeg.request`——由进程经 [`panel/request`](/zh/reference/extensions/protocol#requests-from-codeg) 应答——以及 Codeg 自己执行的动作：`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`（只填进输入框，不发送）、`codeg.openUrl`（用系统浏览器打开）、`codeg.copy`，以及自 API 1.2 起的 `codeg.launchPanel`（打开扩展自己的某个面板，并把[启动数据](/zh/reference/extensions/sdk#launch-data)交给 iframe 面板；只在按下时执行）。
+- **声明式面板**按 json-render spec 画出来——`{ "root": …, "elements": { … }, "state": { … } }`，最大 256 KiB——spec 来自 `entry`，或者由进程用 [`ui/panelPost`](/zh/reference/extensions/host-api#ui-panelpost) 推送；`ui/panelPost` 也能写入面板的状态（最大 1 MiB）。写入状态只改它指名的那几处：面板自己在别处写下的内容——`codeg.request` 的 `resultPath`、绑定的输入框——都会保留。没有 `entry` 的面板需要 `runtime`。声明式面板里凡是 Codeg 有对应组件的，Codeg 都用自己的组件来画，所以它们看起来和 Codeg 的其他部分一样。它的动作有 `codeg.request`——由进程经 [`panel/request`](/zh/reference/extensions/protocol#requests-from-codeg) 应答——以及 Codeg 自己执行的动作：`codeg.openConversation`、`codeg.openFolder`、`codeg.openTask`、`codeg.draftMessage`（只填进输入框，不发送）、`codeg.openUrl`（用系统浏览器打开）、`codeg.copy`，以及自 API 1.2 起的 `codeg.launchPanel`（打开扩展自己的某个面板，并把[启动数据](/zh/reference/extensions/sdk#launch-data)交给 iframe 面板；只在按下时执行）。自 API 1.3 起，它的状态里还有只读的 `/codeg/context`，即窗口当前的文件夹和会话，用 `watch` 盯住它，面板就能按窗口所在之处加载要显示的内容——见[跟随窗口](/zh/reference/extensions/sdk#following-the-window)。
 - **iframe 面板**（`frame`）是 `ui/` 下的一个 HTML 入口，显示在沙箱 iframe 里。入口可以把一切都内联，也可以用相对地址加载 `ui/` 下的其他文件——脚本（含 module）、样式、图片、字体、用 `fetch` 取的数据：文档的基址是入口所在的目录，经一个短期能力凭证提供，所以 `/app.js` 这样的绝对路径解析不到（比如 Vite 要设 `base: "./"`）。一个面板就是一个文档：它不能导航，导航到自己的另一个文件也不行。有两种情况只有自包含的单文件能用：前面的登录代理没有放行 `GET /api/extensions/frame/*`（见[部署](/zh/getting-started/deployment#access-it-securely)），以及浏览器用 IPv6 地址打开服务器，如 `http://[::1]:3080`——这时请改用主机名或 IPv4 地址。iframe 面板通过 `@spacering-net/codeg-extension/frame` 和 Codeg 通信：`request(name, input)` 交给进程处理——所以需要 `runtime`，不过没有 `runtime` 的面板照样能显示——[宿主 API](/zh/reference/extensions/host-api#all-methods) 里标明可从 iframe 调用的方法，和进程的调用经过同样的检查。自 API 1.2 起，面板还能请窗口打开链接——在用户同意之后——或者显示对话、任务、文件夹或扩展的另一个面板（即[窗口方法](/zh/reference/extensions/sdk#window-methods)），并能在点击时复制到剪贴板。想让它看起来像 Codeg，就用 SDK 的 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)来做。见[安全说明](/zh/reference/extensions/#security-notes)。
 - **导航行**排在 Codeg 自己的行之后，显示面板的图标和标题，后面用灰色小字写扩展名。每个扩展最多一个面板声明 `nav`。写了 `"badge": true`——需要 `runtime`——进程就用 [`ui/navBadge`](/zh/reference/extensions/host-api#ui-navbadge) 设置计数。
+- **顶部按钮**（`actions`，自 API 1.3 起）是面板以全页显示时，Codeg 按声明顺序画在右上角、设置按钮左边的图标按钮（手机上在标题栏里）；面板在工作区右侧面板里显示时没有这些按钮。`id` 在面板内唯一，`title` 是按钮的提示和无障碍名称，`icon` 和面板的一样，是包里的图片或 Lucide 图标名。带 `command`——扩展的某个[命令](#contributes-commands)——的按钮，点击时不带参数执行这个命令。不带的按钮需要 `frame` 面板：点击以 `frame/action` 发给页面上的 iframe，那个 iframe 连上之前按钮是禁用的。页面上的 iframe 可以用 [`ui/setPageAction`](/zh/reference/extensions/sdk#page-actions) 给任意一个按钮显示计数、禁用它或让它显示忙碌。
 
 ### `statusBar` {#contributes-statusbar}
 
@@ -319,7 +321,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 - **只有带 `runtime` 的扩展**才能声明钩子、事件、命令、工具、状态栏项、导航徽章、没有 `entry` 的声明式面板，或 `settings.migrate`。
 - **钩子和事件需要对应的 capability**：`prompt.before` 需要 `hooks:prompt`，`turn.completed` 需要 `events:turn`，以此类推。声明了却没用上的 `hooks:*` 或 `events:*` capability 只是警告。
 - **id 在同类里唯一**，设置键、钩子和事件也一样。
-- **面板**至少有一个位置，且不重复；`nav` 需要 `page` 位置，每个扩展最多一个面板声明它；`frame` 面板的 `entry` 是 `ui/` 下的 `.html` 文件，`declarative` 面板的是 `.json` 文件。
+- **面板**至少有一个位置，且不重复；`nav` 需要 `page` 位置，每个扩展最多一个面板声明它；`actions` 同样需要 `page` 位置，每个面板最多三个，id 在面板内不重复，`command` 必须是扩展的某个命令，不带 `command` 的按钮只能用在 `frame` 面板上；`frame` 面板的 `entry` 是 `ui/` 下的 `.html` 文件，`declarative` 面板的是 `.json` 文件。
 - **钩子时限**是 1 到 10000 毫秒；**状态栏项**最多三项。
 - **设置**：`version` 是正整数，键只用允许的字符，每个字段自洽（见 [`settings`](#contributes-settings)）。
 - **工具**的 `input` 和 `output` 是对象 schema。

@@ -346,4 +346,4 @@ codeg-cli extension pack dist
 - [SDK](/zh/reference/extensions/sdk)——`codeg` 对象、面板构造辅助、iframe 桥和测试宿主提供的一切。
 - [清单](/zh/reference/extensions/manifest)——其他贡献：iframe 面板、MCP 服务器、智能体、主题、快捷消息、自动化模板。
 - [进程协议](/zh/reference/extensions/protocol)——四个钩子和十四个事件的完整说明。
-- [官方示例](https://github.com/spacering-net/codeg-extension-examples)——Jira、危险命令拦截、Sentry 和一个主题。Jira 0.2.0 展示了一个用 React 和 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)做的整页面板：以列表或看板浏览 Jira Cloud 和 Data Center 的 issue，把 issue 作为 Codeg 看板任务开始处理，让它的状态和任务保持同步，评论和状态变更先进入待回写队列、等你确认后发布，给智能体的工具，以及聊天旁显示当前 issue 的面板。
+- [官方示例](https://github.com/spacering-net/codeg-extension-examples)——Jira、危险命令拦截、Sentry 和一个主题。Jira 0.2.1 展示了一个用 React 和 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)做的整页面板：以列表或看板浏览 Jira Cloud 和 Data Center 的 issue，把 issue 作为 Codeg 看板任务开始处理，让它的状态和任务保持同步，评论和状态变更先进入待回写队列、等你确认后发布，用[顶部按钮](/zh/reference/extensions/sdk#page-actions)刷新、打开带计数的待回写队列和打开设置，给智能体的工具，以及聊天旁一个[跟随窗口](/zh/reference/extensions/sdk#following-the-window)、显示当前 issue 的声明式面板。

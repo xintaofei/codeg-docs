@@ -1,6 +1,6 @@
 ---
 title: SDK
-description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥及其窗口方法、iframe 面板用的 UI 套件和测试宿主。
+description: 写给扩展作者的 @spacering-net/codeg-extension SDK——defineExtension、codeg 对象和每个注册辅助函数、宿主调用和错误、面板 spec 构造辅助、iframe 桥及其窗口方法和页面顶部按钮、iframe 面板用的 UI 套件和测试宿主。
 ---
 
 # SDK
@@ -64,7 +64,7 @@ export default defineExtension({
 | `codeg.hooks.on(event, handler)` | `(input, { event, signal }) => output` | 每个钩子一个处理函数，再注册会替换。返回空、`null` 或 `{}` 表示不改动；抛错算失败，由钩子的 `onError` 决定。钩子名不认识时抛错。 |
 | `codeg.events.on(event, handler)` | `(payload, event) => void` | 一个事件可以有多个处理函数。事件名不认识时抛错。 |
 | `codeg.commands.register(id, handler)` | `(args, { command, signal }) => result` | 结果交回运行命令的一方；命令面板忽略它。 |
-| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | 面板的一个具名请求：声明式面板的 `codeg.request` 动作，或 iframe 的 `request(name, input)`。`where` 里是窗口的 `folderId` 和 `conversationId`。 |
+| `codeg.panels.handle(panel, name, handler)` | `(input, { panel, name, where, signal }) => result` | 面板的一个具名请求：声明式面板的 `codeg.request` 动作，或 iframe 的 `request(name, input)`。`where` 里是窗口的 `folderId` 和 `conversationId`（聊天模式下 `folderId` 为 `null`）。 |
 | `codeg.panels.handle(panel, handlers)` | `{ [name]: handler }` | 一次处理面板的多个请求。 |
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | 一个模型工具。输入已经符合工具的 `input` schema。字符串作为文本交给智能体；对象交出它的 JSON 文本加结构化内容。 |
 | `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | 应答第二阶段挂载点的 `contrib/request`——`kind` 是 `toolRender`、`slashCommand`、`attachmentSearch`、`attachmentResolve`、`workspaceBadges`、`newWorkspaceOptions`、`newWorkspaceApply` 或 `usageReport`，`id` 是贡献的 id。输入和结果按 kind 分别有类型（`ContribKinds`）；Codeg 会按该 kind 的 schema 检查结果。它们不在握手里列出，所以在 `activate` 之后注册也可以。 |
@@ -134,7 +134,7 @@ codeg.log({ level: "debug", message: "fetched", data: { bytes: 512 } })
 | `panelPost(panel, update)` | 检查过的 `ui/panelPost` 参数 |
 
 - **组件**（`KnownComponent`）：`Accordion`、`Alert`、`Avatar`、`Badge`、`Button`、`ButtonGroup`、`Card`、`Carousel`、`Checkbox`、`Collapsible`、`Dialog`、`Drawer`、`DropdownMenu`、`Grid`、`Heading`、`Image`、`Input`、`Link`、`Pagination`、`Popover`、`Progress`、`Radio`、`Select`、`Separator`、`Skeleton`、`Slider`、`Spinner`、`Stack`、`Switch`、`Table`、`Tabs`、`Text`、`Textarea`、`Toggle`、`ToggleGroup`、`Tooltip`，以及图表 `AreaChart`、`BarChart`、`LineChart`、`PieChart`、`RadarChart`、`RadialChart`、`ScatterChart`。
-- **Codeg 的动作**（`HostAction`）：`codeg.request`（`{ name, input?, resultPath? }`——`resultPath` 是写入应答的 JSON Pointer）、`codeg.openConversation`（`conversationId`）、`codeg.openFolder`（`folderId`）、`codeg.openTask`（`taskId`）、`codeg.draftMessage`（`text`、`conversationId?`——填进输入框，不发送）、`codeg.openUrl`（`url`，在系统浏览器里打开）、`codeg.copy`（`text`），以及自 API 1.2 起的 `codeg.launchPanel`（`panel`、`placement?`、`launch?`——在当前窗口打开扩展自己的某个面板，和 [`ui/launchPanel`](#window-methods) 一样）。它们的参数可以是状态引用或条目引用。`codeg.launchPanel` 只有绑定在元素的 `press` 上才会执行：绑定在 `watch`、别的事件或 `onSuccess` / `onError` 后续动作上时，Codeg 会拒绝它，所以状态变化永远不会打开面板。
+- **Codeg 的动作**（`HostAction`）：`codeg.request`（`{ name, input?, resultPath? }`——`resultPath` 是写入应答的 JSON Pointer，不能在 `/codeg` 之下）、`codeg.openConversation`（`conversationId`）、`codeg.openFolder`（`folderId`）、`codeg.openTask`（`taskId`）、`codeg.draftMessage`（`text`、`conversationId?`——填进输入框，不发送）、`codeg.openUrl`（`url`，在系统浏览器里打开）、`codeg.copy`（`text`），以及自 API 1.2 起的 `codeg.launchPanel`（`panel`、`placement?`、`launch?`——在当前窗口打开扩展自己的某个面板，和 [`ui/launchPanel`](#window-methods) 一样）。它们的参数可以是状态引用或条目引用。`codeg.launchPanel` 只有绑定在元素的 `press` 上才会执行：绑定在 `watch`、别的事件或 `onSuccess` / `onError` 后续动作上时，Codeg 会拒绝它，所以状态变化永远不会打开面板。
 
 ```ts
 import { element, item, request, spec } from "@spacering-net/codeg-extension/spec"
@@ -149,6 +149,37 @@ const board = spec(
 )
 codeg.panels.post("board", { spec: board })
 ```
+
+### 跟随窗口 {#following-the-window}
+
+自 API 1.3 起，Codeg 在每个声明式面板的状态里 `/codeg/context` 处放着窗口当前所在之处：`{ folderId, conversationId }`，和面板请求拿到的 `where` 是同一个值——各是一个字符串，窗口没有显示文件夹或会话时为 `null`。在[聊天模式](/zh/guide/conversations#start-a-session-—-the-composer)下——聊天会话或聊天草稿——`folderId` 为 `null`，会话照样给出。
+
+- **什么时候变。** 面板第一次画到屏幕上时 Codeg 把它放进去，之后每切换一次就换成一个新对象——切到另一个文件夹和会话的标签页，只算一次切换——没有切换时始终是同一个对象。面板不在屏幕上时（它在右侧面板里的标签页不是当前显示的那个）不更新；面板重新显示时，如果期间位置变了，再换一次。`watch` 在它盯住的路径上的值变化时执行，所以盯住 `/codeg/context` 的 `watch` 会在面板出现时执行一次，之后每切换一次执行一次：
+
+  ```ts
+  import { element, hostAction, spec, state } from "@spacering-net/codeg-extension/spec"
+
+  const current = spec(
+    "issue",
+    {
+      issue: {
+        ...element("Text", { text: state("/issue/title") }),
+        watch: { "/codeg/context": hostAction("codeg.request", { name: "current", resultPath: "/issue" }) },
+      },
+    },
+    { issue: { title: "" } }
+  )
+  codeg.panels.post("current-issue", { spec: current })
+
+  // `where` 是发出请求时的位置，和当时的 /codeg/context 相同。
+  codeg.panels.handle("current-issue", "current", async (_input, { where }) => ({
+    title: await issueTitleFor(where.conversationId),
+  }))
+  ```
+
+- **只读。** `/codeg` 归 Codeg 所有：面板往里写——`setState`、绑定的输入框、`codeg.request` 的 `resultPath`——都会被拒绝；进程推送的或 spec 带来的整份状态，其中的 `codeg` 键会被换成 Codeg 自己的。
+- **为旧位置发出的请求，应答会被丢弃。** `codeg.request` 属于发出它时的文件夹和会话：应答回来时窗口如果已经换了地方，应答——或失败——就被丢弃，绑定的 `onSuccess` 和 `onError` 也不执行。位置变化或面板离开屏幕时，还开着的确认框（`confirm`）会被收起，不执行动作。窗口的位置还不确定时——Codeg 还在恢复标签页——面板里还没有 `/codeg/context`，动作不执行，这期间回来的应答也被丢弃。
+- **再次推送 spec**——比如换了语言——时，如果进程没有带状态，或带来的状态和它上次带来的按值相等，等待中的请求的应答照样写到 `resultPath`，只是旧 spec 的绑定接下来要做的（`onSuccess`、`onError`）不再执行。如果进程带来的状态不同，应答就被丢弃，免得盖掉更新的状态。
 
 ## `@spacering-net/codeg-extension/frame` {#codeg-extension-frame}
 
@@ -180,7 +211,8 @@ void main()
 | `request(name, input?, options?)` | 向扩展进程发一个具名请求，由 `codeg.panels.handle(<this panel>, name, …)` 应答 |
 | `call(method, params, options?)` | 调用标为 iframe 可用的宿主方法，检查和进程的调用相同；或者调用某个[窗口方法](#window-methods) |
 | `has(method)` / `methods` | 这个 frame 能否调用某个方法 / 它能调用的全部方法：已授权的 iframe 可用方法，加上这个 Codeg 应答的窗口方法 |
-| `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`、`conversation?`、`launch?`——和它的变化 |
+| `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`（聊天模式下没有）、`conversation?`、`launch?`——和它的变化 |
+| `onAction(listener)` | 自 SDK 1.3.0 起：用户点击页面上某个不带 `command` 的[顶部按钮](#page-actions)时，以按钮的 `id` 调用 |
 | `onRevoked(listener)` / `revoked` | Codeg 撤销桥的时候（扩展停止或重新加载）；之后的调用都会失败 |
 | `requestResize(height)` / `autoResize(element?)` | 请求一个以 CSS 像素计的高度，一次性的或跟随内容。`autoResize()` 跟随页面的 `<body>`，随它变高也随它变矮，所以 body 要保持自然高度（别给它 `height: 100%` 或 `vh` 尺寸）；想跟随别的元素就把它传进来 |
 | `api`、`instance`、`panel`、`frameId` | API 版本、扩展实例、面板 id、这个 iframe 的 id |
@@ -190,18 +222,45 @@ void main()
 
 ### 窗口方法 {#window-methods}
 
-自 API 1.2 起，frame 还能 `call` 三个由显示它的 Codeg 窗口自己应答的方法。它们不是宿主 API 方法——既不会到达扩展进程，也不会到达 Codeg 的后端，也不需要 capability——而且只作用于那一个窗口。`frame/ready` 把它们和宿主方法一起列在 `methods` 里，SDK 里则由 `FRAME_WINDOW_METHODS` 列出。
+frame 还能 `call` 由显示它的 Codeg 窗口自己应答的方法：三个自 API 1.2 起提供，`ui/setPageAction` 自 1.3 起提供。它们不是宿主 API 方法——既不会到达扩展进程，也不会到达 Codeg 的后端，也不需要 capability——而且只作用于那一个窗口。`frame/ready` 把它们和宿主方法一起列在 `methods` 里，SDK 里则由 `FRAME_WINDOW_METHODS` 列出。
 
 | 方法 | 参数 | 结果 | 作用 |
 | --- | --- | --- | --- |
 | `ui/openUrl` | `{ url }` | `{ opened }` | 在用户同意后，在 Codeg 之外打开一个 `http`、`https`、`mailto:` 或 `tel:` 地址；其他协议以 `invalid_params` 失败 |
 | `ui/open` | `{ kind, id }` | `{}` | 显示一个对话（`kind: "conversation"`，在它所属文件夹的标签页里）、一个看板任务（`"task"`，并打开它的详情）或一个文件夹（`"folder"`，并在其中新建一个对话）；`id` 是它的 id |
 | `ui/launchPanel` | `{ panel, placement?, launch? }` | `{}` | 在这个窗口打开扩展**自己的**某个面板：`panel` 是它在清单里的 id，`placement` 是它的某个位置（省略时用第一个），`launch` 是最多 4096 字节的 JSON 值（`FRAME.maxLaunchBytes`），作为 [`context.launch`](#launch-data) 交给这次启动打开的 iframe 面板；`null` 视为没有启动数据 |
+| `ui/setPageAction` | `{ id, badge?, disabled?, busy? }` | `{}` | 自 API 1.3 起：设置页面某个[顶部按钮](#page-actions)的计数、禁用和忙碌状态；只有作为扩展页面显示的那个 frame 能调用 |
 
 - **`ui/openUrl` 会先询问。** 沙箱里的面板自己打不开窗口，所以由 Codeg 来打开：它弹出自己的对话框，写明扩展名和完整地址，按钮是**打开**和**取消**。对网页地址，对话框还提供「**总是允许打开**」这个网站——即它的 origin，例如 `https://acme.atlassian.net`——只对这个扩展有效；之后指向这个 origin 的链接直接打开，不再询问。`mailto:` 和 `tel:` 地址没有可记住的网站，每次都会询问。用户可以在扩展的详情页查看并移除这些总是允许的网站（[管理扩展](/zh/guide/extensions#manage-extensions)）；扩展无法通过扩展 API 读取或修改它们——不过和所有扩展一样，它的进程以用户自己的身份运行，能访问后端机器上用户能访问的文件（见[安全说明](/zh/reference/extensions/#security-notes)）。结果是 `{ opened: true }`；用户取消时是 `{ opened: false }`——同一个 frame 又发来一个更新的 `ui/openUrl`、取代了这次询问时也是：一个 frame 同时最多只有一个询问在屏幕上。`opened: true` 表示 Codeg 已经让系统打开这个地址，并不保证真的打开了标签页或程序：在浏览器里，用户总是允许的网站会不经 Codeg 的对话框、直接用 `window.open` 打开，而浏览器仍可能拦下这个弹窗。
 - **`ui/open` 和 `ui/launchPanel` 不询问**：它们只改变窗口显示的内容。`ui/launchPanel` 在扩展没有这个面板时以 `not_found` 失败，`launch` 太大时以 `invalid_params` 失败，面板在这个窗口里没法在那个位置打开时以 `unavailable` 失败。[`ui/openPanel`](/zh/reference/extensions/host-api#ui-openpanel) 会在每个 Codeg 窗口里打开面板，而它不同：它只在 frame 所在的窗口打开，还能交给面板一个 `launch`。
 - **在旧版 Codeg 上**这几个方法不在 `methods` 里：`has("ui/openUrl")` 为 `false`，调用以 `capability_denied` 失败。提供依赖它们的功能之前，先用 `has` 检查。
 - frame 被撤销之后，所有调用都会失败。
+
+### 页面顶部按钮 {#page-actions}
+
+以全页显示的面板可以在 Codeg 右上角带最多三个图标按钮，在清单的 [`actions`](/zh/reference/extensions/manifest#contributes-panels) 里声明（自 API 1.3 起）。作为扩展页面显示的那个 iframe 用 `onAction` 收到不带 `command` 的按钮的点击，用 `ui/setPageAction` 设置任意一个按钮的状态：
+
+```ts
+codeg.onAction((id) => {
+  if (id === "refresh") void refresh()
+  if (id === "queue") showQueue()
+})
+
+async function refresh(): Promise<void> {
+  await codeg.call("ui/setPageAction", { id: "refresh", busy: true })
+  try {
+    render(await codeg.request("list"))
+  } finally {
+    await codeg.call("ui/setPageAction", { id: "refresh", busy: false })
+  }
+}
+
+void codeg.call("ui/setPageAction", { id: "queue", badge: pending.length })
+```
+
+- **点击。** 带 `command` 的按钮在进程里执行这个命令（[`command/invoke`](/zh/reference/extensions/protocol#requests-from-codeg)），frame 收不到任何东西。不带的按钮以 `frame/action { id }` 发给页面上的 iframe，由 `onAction` 转给你；那个 iframe 连上之前，按钮是禁用的。
+- **状态。** `ui/setPageAction` 只改给出的字段：`badge` 是计数——`0` 或 `null` 去掉它，超过 99 显示 `99+`；`disabled`；`busy` 把图标换成转圈，此时也不能点。它对面板的任何按钮都有效，带 `command` 的也一样。每个按钮一开始都没有计数、可用、不忙碌，frame 每次重建、被撤销或关闭后又回到这个样子：状态只存在那个窗口里，和 frame 同生同灭，从不保存——`connect()` 之后要重新设置。
+- **只有页面的 frame 能调用。** 从别的 frame——比如右侧面板里的同一个面板——调用会以 `unavailable` 失败；面板没有声明的 id 以 `not_found` 失败；计数不是非负整数、或开关不是布尔值时以 `invalid_params` 失败。在应答它的 Codeg 上，每个 frame 的 `has("ui/setPageAction")` 都是 `true`，所以不能用它判断这个 frame 是不是页面。
 
 ### 启动数据 {#launch-data}
 
