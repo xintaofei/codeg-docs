@@ -45,7 +45,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `platform` | string | 后端的[平台键](/zh/reference/extensions/manifest#package-layout)。 |
 | `mode` | string | `normal`，或者[设置迁移](#migration-mode)时的 `migrate`。 |
 
-应答里的 `handlers` 按种类列出进程能处理的 id：`commands`、`panels`（它应答哪些面板的请求）、`hooks`、`events` 和 `tools`。Codeg 只会把清单声明过、**并且** `handlers` 里列出的东西发给进程。`statusBar` 和 `navBadges` 的对象格式和 [`ui/statusBar`](/zh/reference/extensions/host-api#ui-statusbar)、[`ui/navBadge`](/zh/reference/extensions/host-api#ui-navbadge) 相同，扩展一激活就会显示。
+应答里的 `handlers` 按种类列出进程能处理的 id：`commands`、`panels`（它应答哪些面板的请求）、`hooks`、`events` 和 `tools`。Codeg 只会把清单声明过、**并且** `handlers` 里列出的东西发给进程。`statusBar` 和 `navBadges` 的对象格式和 [`ui/statusBar`](/zh/reference/extensions/host-api#ui-statusbar)、[`ui/navBadge`](/zh/reference/extensions/host-api#ui-navbadge) 相同，扩展一激活就会显示。`hookScopedCalls: true`（API 1.4 起；SDK 从 1.4.0 起发送）表示进程会给钩子处理函数发起的调用打标记——见[钩子处理期间的调用](#calls-during-hooks)。
 
 ## 迁移模式 {#migration-mode}
 
@@ -100,6 +100,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 
 - 握手完成后，Codeg 才处理宿主调用。更早发起的调用——在 `activate` 里发起的——由 SDK 先存着，到那时再发出。
 - 每个进程最多 **32** 个在途的宿主调用，另有 **256** 个排队；再多就以 `rate_limited` 失败。
+- `notify/toast`、`notify/system` 和 `notify/channel` 共用每个扩展一份的频率限制：一次最多连发 **5** 条，之后**每秒 1 条**；超出的调用以 `rate_limited` 失败，什么也不显示。
 - Codeg 分别应答每个调用；一个慢调用不会拖住其他调用的应答，也不会拖住 `$/cancelRequest`。
 - 调用发起的东西都以扩展为来源：它新建的会话、发出的提示词，都标记为来自 `extension:<instance>`。
 
@@ -127,7 +128,18 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 
 ## 钩子处理期间的调用 {#calls-during-hooks}
 
-Codeg 在等进程应答某个 `hook/run` 的期间，进程发起的每个宿主调用都按这条规则检查——不只是钩子处理函数发起的调用。允许的有：
+钩子处理期间发起的调用按这条规则检查。哪些调用算在内，取决于进程：
+
+- `initialize` 应答里声明了 `hookScopedCalls: true` 的进程——SDK 从 1.4.0 起——会在钩子处理函数应答之前，给它发起的每个宿主请求标上那个 `hook/run` 的 `id`，放在请求的 `hookRun` 成员里（和 `id`、`method` 并列，不在 `params` 里）。只有 `hookRun` 指向 Codeg 仍在等应答的 `hook/run` 时，调用才受检查；同时在运行的事件处理函数、命令或面板请求发起的调用不受检查。
+- 其他进程——包括 SDK 1.3 及更早版本——在 Codeg 等它应答某个 `hook/run` 的期间，发起的每个宿主调用都受检查，不只是钩子处理函数发起的调用。
+
+一个打了标记的调用，发于 Codeg 等待 `hook/run` 3 的应答期间：
+
+```json
+{"jsonrpc":"2.0","id":7,"method":"storage/get","params":{"key":"cache"},"hookRun":3}
+```
+
+允许的有：
 
 - 只读方法——`conversations/list`、`conversations/get`、`conversations/messages`、`folders/*`、`git/*`、`tasks/list`、`tasks/get`、`automations/list`、`agents/list`、`usage/summary`；
 - `log`、`notify/*` 和 `ui/*`；

@@ -55,7 +55,7 @@ export default defineExtension({
 | `codeg.<namespace>.<method>(params, options?)` | 一个宿主 API 请求，例如 `codeg.conversations.sendPrompt({ id, text })`——见[宿主调用](#host-calls) |
 | `codeg.has(method)` | Codeg 是否提供这个方法（`"tasks/addNote"`）：它在 Codeg 的方法表里，而且 API 的小版本不低于方法的 `since`。不检查 capability。 |
 | `codeg.call(method, params, options?)` | 按名字调用一个宿主请求 |
-| `codeg.notify` | `notify/*` 方法（`codeg.notify.toast({ message })`）；也可以写成 `codeg.notify(method, params)`，按名字发送任意宿主通知 |
+| `codeg.notify` | `notify/*` 方法（`codeg.notify.toast({ message })`），每个扩展一次最多连发 5 条、之后每秒 1 条（超出返回 `rate_limited`）；也可以写成 `codeg.notify(method, params)`，按名字发送任意宿主通知 |
 
 每个注册辅助函数都返回一个 `Disposable`，它的 `dispose()` 移除处理函数：
 
@@ -69,7 +69,7 @@ export default defineExtension({
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | 一个模型工具。输入已经符合工具的 `input` schema。字符串作为文本交给智能体；对象交出它的 JSON 文本加结构化内容。 |
 | `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | 应答第二阶段挂载点的 `contrib/request`——`kind` 是 `toolRender`、`slashCommand`、`attachmentSearch`、`attachmentResolve`、`workspaceBadges`、`newWorkspaceOptions`、`newWorkspaceApply` 或 `usageReport`，`id` 是贡献的 id。输入和结果按 kind 分别有类型（`ContribKinds`）；Codeg 会按该 kind 的 schema 检查结果。它们不在握手里列出，所以在 `activate` 之后注册也可以。 |
 
-钩子、命令、面板请求和工具处理函数的上下文里有一个 `signal`，会在 Codeg 放弃这个请求时被中止——时限到了、用户取消了，或者扩展正在停止；把它传给耗时的工作。事件处理函数没有上下文：事件不是请求。钩子运行期间只能调用部分宿主方法：见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。从钩子处理函数里调用其他方法时，SDK 自己就会拒绝。
+钩子、命令、面板请求和工具处理函数的上下文里有一个 `signal`，会在 Codeg 放弃这个请求时被中止——时限到了、用户取消了，或者扩展正在停止；把它传给耗时的工作。事件处理函数没有上下文：事件不是请求。钩子处理函数——以及它在返回之前发起的一切——只能调用部分宿主方法：见[钩子期间的调用](/zh/reference/extensions/protocol#calls-during-hooks)。从钩子处理函数里调用其他方法时，SDK 自己就会拒绝。SDK 1.4.0 起（宿主提供 API 1.4 及以上时）这条规则按调用判断：钩子运行期间，事件处理函数或命令照常调用（更早的 SDK 下，只要有钩子在运行，Codeg 就对整个进程拒绝这些方法）。
 
 ## 推送界面状态 {#pushing-ui-state}
 
@@ -89,7 +89,7 @@ export default defineExtension({
 | `codeg.settings.get()` | `{ values }`：现在的设置 |
 | `codeg.settings.onDidChange(listener)` | 用户改了设置之后，以 `{ values }`（全部设置）调用 |
 | `codeg.storage.get({ key })` | `{ found, value? }` |
-| `codeg.storage.set({ key, value })` / `delete({ key })` / `keys({ prefix? })` | JSON 值，单个不超过 256 KiB、每个扩展不超过 5 MiB，以明文存在 Codeg 的数据库里 |
+| `codeg.storage.set({ key, value })` / `delete({ key })` / `keys({ prefix? })` | JSON 值，单个不超过 256 KiB（超出返回 `invalid_params`）；每个扩展最多 5 MiB——键的字节数和值的 JSON 字节数合计——和 10,000 个键，超出任一项的 `set` 以 `rate_limited` 失败，什么也不改。以明文存在 Codeg 的数据库里 |
 | `codeg.secrets.get({ key })` | `{ value? }` |
 | `codeg.secrets.set({ key, value })` / `delete({ key })` | 不超过 2 KiB 的字符串，存在系统钥匙串里（服务器上是只有属主可读的文件） |
 

@@ -11,7 +11,7 @@ description: 扩展能调用的每一个 Codeg 方法：参数和返回值、所
 
 本页由 Codeg 契约包导出的方法表（`api.schema.json`）生成，Codeg 的网关也按这张表检查每一次调用。所有检查都在方法执行之前完成：方法存在、且允许从调用所在的地方调用（`method_not_found`），capability 已授予（`capability_denied`），[钩子处理期间](/zh/reference/extensions/protocol#calls-during-hooks)和[迁移模式](/zh/reference/extensions/protocol#migration-mode)下允许调用（`invalid_state`），最后才读参数（`invalid_params`）。扩展开关关着时，所有调用都返回 `unavailable`。
 
-当前 Codeg 提供的宿主 API 是 **1.3**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
+当前 Codeg 提供的宿主 API 是 **1.4**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
 
 ## 全部方法 {#all-methods}
 
@@ -571,7 +571,8 @@ Lists the changed and untracked files of a folder's git work tree.
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `isRepo` | `boolean` | 是 | Whether the folder is a git work tree. When `false`, `entries` is empty. |
-| `entries` | `GitStatusEntry[]` | 是 | The changed and untracked files. |
+| `entries` | `GitStatusEntry[]` | 是 | The changed and untracked files; at most 10,000 (see `truncated`). |
+| `truncated` | `boolean` | 是 | API 1.4: whether the work tree has more changed and untracked files than the 10,000 in `entries` (the rest are left out). |
 
 上面用到的类型：
 

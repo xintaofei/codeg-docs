@@ -45,7 +45,7 @@ Without a completed handshake within **10 seconds**, Codeg ends the process. Her
 | `platform` | string | The backend's [platform key](/reference/extensions/manifest#package-layout). |
 | `mode` | string | `normal`, or `migrate` for a [settings migration](#migration-mode). |
 
-The answer's `handlers` lists, by kind, the ids the process handles: `commands`, `panels` (whose requests it answers), `hooks`, `events` and `tools`. Codeg sends a process only what its manifest declares **and** its `handlers` list. `statusBar` and `navBadges` take the same objects as [`ui/statusBar`](/reference/extensions/host-api#ui-statusbar) and [`ui/navBadge`](/reference/extensions/host-api#ui-navbadge), and show as soon as the extension is active.
+The answer's `handlers` lists, by kind, the ids the process handles: `commands`, `panels` (whose requests it answers), `hooks`, `events` and `tools`. Codeg sends a process only what its manifest declares **and** its `handlers` list. `statusBar` and `navBadges` take the same objects as [`ui/statusBar`](/reference/extensions/host-api#ui-statusbar) and [`ui/navBadge`](/reference/extensions/host-api#ui-navbadge), and show as soon as the extension is active. `hookScopedCalls: true` (since API 1.4; the SDK sends it from 1.4.0) says the process tags the calls its hook handlers make — see [Calls during hooks](#calls-during-hooks).
 
 ## Migration mode {#migration-mode}
 
@@ -100,6 +100,7 @@ The process calls Codeg with ordinary JSON-RPC requests whose `method` is a host
 
 - Codeg serves host calls once the handshake is complete. The SDK holds calls made earlier — from `activate` — and sends them then.
 - A process may have **32** host calls in flight and **256** more waiting; beyond that, calls fail with `rate_limited`.
+- `notify/toast`, `notify/system` and `notify/channel` share one rate limit per extension: a burst of **5**, then **1 per second**; past it, a call fails with `rate_limited` and shows nothing.
 - Codeg answers every call on its own; one slow call never holds up the answers to others, or a `$/cancelRequest`.
 - What a call starts carries the extension as its origin: a conversation it creates or a prompt it sends is marked as coming from `extension:<instance>`.
 
@@ -127,7 +128,18 @@ A request that times out is cancelled, and its caller gets `timeout`.
 
 ## Calls during hooks {#calls-during-hooks}
 
-While Codeg is waiting for the process's answer to a `hook/run`, every host call the process makes is checked against this rule — not only the calls made by the hook's handler. Allowed:
+A call made while a hook is being handled is checked against this rule. Which calls those are depends on the process:
+
+- A process whose `initialize` answer says `hookScopedCalls: true` — the SDK, from 1.4.0 — tags every host request its hook handler makes, until the handler answers, with the `id` of that `hook/run`, in the request's `hookRun` member (beside `id` and `method`, not in `params`). Codeg checks a call only when its `hookRun` names a `hook/run` it is still waiting for; a call from an event handler, a command or a panel request running at the same time is not checked.
+- For any other process — SDK 1.3 and older among them — every host call the process makes while Codeg is waiting for its answer to a `hook/run` is checked, not only the calls made by the hook's handler.
+
+A tagged call, made while Codeg waits for the answer to `hook/run` 3:
+
+```json
+{"jsonrpc":"2.0","id":7,"method":"storage/get","params":{"key":"cache"},"hookRun":3}
+```
+
+Allowed:
 
 - read-only methods — `conversations/list`, `conversations/get`, `conversations/messages`, `folders/*`, `git/*`, `tasks/list`, `tasks/get`, `automations/list`, `agents/list`, `usage/summary`;
 - `log`, `notify/*` and `ui/*`;

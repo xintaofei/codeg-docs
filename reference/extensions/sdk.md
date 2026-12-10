@@ -55,7 +55,7 @@ export default defineExtension({
 | `codeg.<namespace>.<method>(params, options?)` | A host API request, such as `codeg.conversations.sendPrompt({ id, text })` — see [Host calls](#host-calls) |
 | `codeg.has(method)` | Whether Codeg offers the method (`"tasks/addNote"`): it's in Codeg's method table and the API's minor version is at least the method's `since`. Doesn't check capabilities. |
 | `codeg.call(method, params, options?)` | Calls a host request by name |
-| `codeg.notify` | The `notify/*` methods (`codeg.notify.toast({ message })`); also callable as `codeg.notify(method, params)` to send any host notification by name |
+| `codeg.notify` | The `notify/*` methods (`codeg.notify.toast({ message })`), at most 5 at once and then 1 per second per extension (past that, `rate_limited`); also callable as `codeg.notify(method, params)` to send any host notification by name |
 
 The registration helpers each return a `Disposable` whose `dispose()` removes the handler:
 
@@ -69,7 +69,7 @@ The registration helpers each return a `Disposable` whose `dispose()` removes th
 | `codeg.tools.handle(id, handler)` | `(input, { tool, conversationId, signal }) => result` | A model tool. The input already matches the tool's `input` schema. A string goes to the agent as text; an object as its JSON text plus structured content. |
 | `codeg.contrib.handle(kind, id, handler)` | `(input, { kind, id, signal }) => result` | Answers `contrib/request` for one of the second phase's mount points — `kind` is `toolRender`, `slashCommand`, `attachmentSearch`, `attachmentResolve`, `workspaceBadges`, `newWorkspaceOptions`, `newWorkspaceApply` or `usageReport`, `id` the contribution's id. Input and result are typed per kind (`ContribKinds`); Codeg checks the result against the kind's schema. These aren't part of the handshake, so they may be registered after `activate` too. |
 
-The context of a hook, command, panel request or tool handler carries a `signal`, aborted when Codeg gives up on the request — its time limit passed, the user cancelled, or the extension is being stopped; pass it on to long work. Event handlers get no context: events aren't requests. While a hook runs, only some host methods may be called: see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks). The SDK refuses the others by itself when they're called from inside a hook handler.
+The context of a hook, command, panel request or tool handler carries a `signal`, aborted when Codeg gives up on the request — its time limit passed, the user cancelled, or the extension is being stopped; pass it on to long work. Event handlers get no context: events aren't requests. A hook handler — and whatever it starts, until it returns — may call only some host methods: see [Calls during hooks](/reference/extensions/protocol#calls-during-hooks). The SDK refuses the others by itself when they're called from inside a hook handler. Since SDK 1.4.0, on hosts serving API 1.4 or later, the rule is per call: an event handler or a command running while a hook runs calls as usual (with older SDKs, Codeg refuses those methods to the whole process while any hook runs).
 
 ## Pushing UI state {#pushing-ui-state}
 
@@ -89,7 +89,7 @@ These send notifications and return nothing:
 | `codeg.settings.get()` | `{ values }`: the settings now |
 | `codeg.settings.onDidChange(listener)` | Called with `{ values }` — all of them — after the user changes the settings |
 | `codeg.storage.get({ key })` | `{ found, value? }` |
-| `codeg.storage.set({ key, value })` / `delete({ key })` / `keys({ prefix? })` | JSON values, at most 256 KiB each and 5 MiB per extension, kept unencrypted in Codeg's database |
+| `codeg.storage.set({ key, value })` / `delete({ key })` / `keys({ prefix? })` | JSON values, at most 256 KiB each (`invalid_params` past that); per extension at most 5 MiB — the bytes of the keys and of the values' JSON together — and 10,000 keys, and a `set` past either fails with `rate_limited` and changes nothing. Kept unencrypted in Codeg's database |
 | `codeg.secrets.get({ key })` | `{ value? }` |
 | `codeg.secrets.set({ key, value })` / `delete({ key })` | Strings of at most 2 KiB, in the OS keyring (an owner-only file on a server) |
 
