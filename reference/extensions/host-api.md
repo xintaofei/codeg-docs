@@ -11,7 +11,7 @@ The host API is what an extension asks Codeg to do: read conversations, send a p
 
 This page is generated from the method table Codeg's contract crate exports (`api.schema.json`), the same table Codeg's gateway checks calls against. Every check happens before the method runs: the method exists and may be called from where it was called (`method_not_found`), the capability was granted (`capability_denied`), the call is allowed [during a hook](/reference/extensions/protocol#calls-during-hooks) and in [migration mode](/reference/extensions/protocol#migration-mode) (`invalid_state`), and only then the params are read (`invalid_params`). With extensions switched off, every call fails with `unavailable`.
 
-This Codeg serves host API **1.2**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
+This Codeg serves host API **1.3**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
 
 ## All methods {#all-methods}
 
@@ -1388,9 +1388,9 @@ Types used above:
 | --- | --- | --- | --- |
 | `root` | `string` | yes | The key of the root element. |
 | `elements` | `object` | yes | The elements by key: `{type, props, children?, slots?, visible?, on?, repeat?, watch?}` as json-render defines them. |
-| `state` | `object` or `null` | no | The initial state the elements read and write. |
+| `state` | `object` or `null` | no | The initial state the elements read and write. Its `codeg` key is Codeg's: `/codeg/context` is the window's folder and conversation (`PanelContext`), read-only to the panel. |
 
-`PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key.
+`PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key. `/codeg` is Codeg's (`/codeg/context`, see the spec's `state`): the panel shows Codeg's value there whatever is written.
 
 ### `ui/statusBar` {#ui-statusbar}
 

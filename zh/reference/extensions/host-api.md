@@ -11,7 +11,7 @@ description: 扩展能调用的每一个 Codeg 方法：参数和返回值、所
 
 本页由 Codeg 契约包导出的方法表（`api.schema.json`）生成，Codeg 的网关也按这张表检查每一次调用。所有检查都在方法执行之前完成：方法存在、且允许从调用所在的地方调用（`method_not_found`），capability 已授予（`capability_denied`），[钩子处理期间](/zh/reference/extensions/protocol#calls-during-hooks)和[迁移模式](/zh/reference/extensions/protocol#migration-mode)下允许调用（`invalid_state`），最后才读参数（`invalid_params`）。扩展开关关着时，所有调用都返回 `unavailable`。
 
-当前 Codeg 提供的宿主 API 是 **1.2**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
+当前 Codeg 提供的宿主 API 是 **1.3**。主版本 1 之内只增不改：不认识的字段忽略，不认识的枚举值当作「其他」；依赖 1.0 之后新增的方法前，先用 `codeg.has(method)` 确认它存在。
 
 ## 全部方法 {#all-methods}
 
@@ -1388,9 +1388,9 @@ Replaces a declarative panel's spec and/or writes into its state.
 | --- | --- | --- | --- |
 | `root` | `string` | 是 | The key of the root element. |
 | `elements` | `object` | 是 | The elements by key: `{type, props, children?, slots?, visible?, on?, repeat?, watch?}` as json-render defines them. |
-| `state` | `object` 或 `null` | 否 | The initial state the elements read and write. |
+| `state` | `object` 或 `null` | 否 | The initial state the elements read and write. Its `codeg` key is Codeg's: `/codeg/context` is the window's folder and conversation (`PanelContext`), read-only to the panel. |
 
-`PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key.
+`PanelStatePatch` — Writes into a panel's state: each key is a JSON Pointer into the state (`/issues`, `/filter/status`, `/rows/0`), each value what to put there. The pointer `""` replaces the whole state (its value must be an object). Writes are applied in the byte order of their pointers, so a parent is written before its children. Missing objects on the way are created; an array is addressed by index, and the index equal to its length (or `-`) appends. `null` is stored as `null` (to remove a key, write its parent). No pointer may pass through `__proto__`, `constructor` or `prototype`, and no written value may contain a `__proto__` key. `/codeg` is Codeg's (`/codeg/context`, see the spec's `state`): the panel shows Codeg's value there whatever is written.
 
 ### `ui/statusBar` {#ui-statusbar}
 
