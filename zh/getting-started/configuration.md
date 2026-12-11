@@ -37,7 +37,7 @@ Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 
 | `CODEG_BRIDGE_PUBLIC_HOST` | *（未设置）* | 工作台访问桥端口时应使用的主机名（代替加载工作台所用的主机）——给把它们命名成别的名字的反向代理用。 |
 | `CODEG_BRIDGE_HOST_PATTERN` | *（未设置）* | 在 Codeg 自己的端口上按**主机名**访问开发服务器，而不是绑定一段端口：`auto`（把端口放在工作台主机名的前面——`3000.codeg.example.com`），或一个恰好含一次 `{port}` 的模板，例如 `{port}.preview.example.com`。需要一条泛域名 DNS 记录，前面若有代理，还要在代理上配置泛域名虚拟主机。解析不了的值会关闭端口桥。→ [按主机名](/zh/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为[远程工作区](/zh/guide/browser#in-a-remote-workspace-window)连接到本服务器的桌面应用，能通过其内置浏览器访问什么：`all`、`private`（回环、私有和链路本地地址）或 `off`，不区分大小写。未设置或为空即 `all`；其他任何值都会将其关闭。 |
-| `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，会为不应访问互联网的部署关闭 [SRN Harness](/zh/guide/harness) 目录：**发现**分区消失，从目录安装或更新会被拒绝，每日的更新检查也不再运行，于是不会有任何东西发往目录。**MCP**、**技能**、**插件**和**技能包**分区照常处理已安装的内容。[扩展](/zh/guide/extensions)只随之关闭官方中心：打开了扩展时，「发现」会保留下来浏览扩展索引，来自 npm、GitHub、压缩包 URL、索引和本机目录的扩展照常可用。其他任何值，包括拼错的，都会让它保持开启。桌面应用和服务器都会读取这个变量。 |
+| `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，关闭官方目录的浏览、安装和更新检查。首次进入驾驭工程时默认打开 **MCP**。扩展开启时，**发现**仍可用于浏览自定义索引。如果上次打开的是**发现**，回来时仍会打开它。自行安装的来源照常可用，支持更新的来源也会继续检查。桌面应用和服务器都会读取此变量。[关闭目录](/zh/guide/harness#turn-the-catalog-off) |
 | `CODEG_PUBLIC_URL`、`CODEG_SRN_CLIENT_ID`、`CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | 三者一起，开启在浏览器中用 SRN 账号登录。→ [在浏览器中登录 SRN](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1`、`true`、`yes` 或 `on` 时，通过安装在服务器旁边的 `codeg-computer-helper`，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server)。在 Linux 上，若没有 `DISPLAY` 或 `WAYLAND_DISPLAY`，它会发出警告。桌面应用不读取这个变量。 |
 
@@ -234,7 +234,7 @@ Codeg 会将按天轮转的日志写入数据目录中的 `logs/`，并将它们
 
 ## 代理支持 {#proxy-support}
 
-启动时，Codeg 会对标准的 `HTTP_PROXY`、`HTTPS_PROXY` 和 `ALL_PROXY` 变量（及其小写形式）拍下快照，并将它们传播给它启动的每一个智能体进程。因此，一处代理设置就同时覆盖了 Codeg *以及*它所驱动的智能体——这正是为企业网关设计的路径。自 **0.32.2** 起，每个带着代理启动的智能体，其 `NO_PROXY` 里还会被加入本机地址——`localhost`、`127.0.0.1`、`::1`——这样智能体连向自己本地服务的连接，永远不会被送到另一台机器上的代理那里；[设置 → 系统](/zh/reference/settings/system#network-proxy)里的**不走代理的地址**列表还可以加上你自己的地址。那份列表里、或你导出的 `NO_PROXY` 里的 `*`，会被单独传出去，表示*全部绕过代理*——而 Antigravity 旧版的独立服务器从 **1.3.0** 起不再完全遵守它；原因见同一页。关于 Codeg 如何处理网络访问，参见[隐私与安全](/zh/reference/privacy)。
+启动时，Codeg 会读取 `HTTP_PROXY`、`HTTPS_PROXY` 和 `ALL_PROXY` 及其小写形式，并把代理设置传给它启动的智能体。自 **0.32.2** 起，带代理启动智能体时，Codeg 会把 `localhost`、`127.0.0.1` 和 `::1` 加入代理绕过列表（`NO_PROXY` 和 `no_proxy`）。智能体的网络客户端决定如何应用这份列表。可以在**不走代理的地址**中添加其他地址。列表中有 `*` 时，Codeg 会单独传递 `*`。[网络代理](/zh/reference/settings/system#network-proxy) · [隐私与安全](/zh/reference/privacy)
 
 ## 高级调优 {#advanced-tuning}
 

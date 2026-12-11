@@ -209,8 +209,8 @@ void main()
 | Member | What it is |
 | --- | --- |
 | `request(name, input?, options?)` | Sends a named request to the extension's process, answered by `codeg.panels.handle(<this panel>, name, …)` |
-| `call(method, params, options?)` | Calls a host method marked for iframes, through the same checks as the process's calls, or one of the [window methods](#window-methods) |
-| `has(method)` / `methods` | Whether this frame may call a method / every method it may call: the frame-callable methods it was granted, and the window methods this Codeg answers |
+| `call(method, params, options?)` | Calls a host method granted to the iframe, a [window method](#window-methods) or a [mount point method](#mount-point-methods) |
+| `has(method)` / `methods` | Checks or lists the methods advertised to this frame. For mount points, the target determines which advertised methods can succeed |
 | `context` / `onContext(listener)` | The current context — `theme`, `locale`, `workspace?` (absent in chat mode), `conversation?`, `launch?` — and its changes |
 | `onAction(listener)` | Since SDK 1.3.0: called with an action's `id` when the user clicks one of the page's [header actions](#page-actions) without a `command` |
 | `onRevoked(listener)` / `revoked` | When Codeg revokes the bridge (the extension stopped or was reloaded); calls fail from then on |
@@ -235,6 +235,12 @@ A frame can also `call` methods that the Codeg window showing it answers itself:
 - **`ui/open` and `ui/launchPanel` don't ask**: they only change what the window shows. `ui/launchPanel` fails with `not_found` for a panel the extension doesn't have, `invalid_params` for a `launch` that's too large, and `unavailable` when the panel can't open there in this window. Unlike [`ui/openPanel`](/reference/extensions/host-api#ui-openpanel), which opens a panel in every Codeg window, it opens it in the window the frame is in, and can hand it `launch`.
 - **On an older Codeg** these methods aren't in `methods`: `has("ui/openUrl")` is `false` and a call fails with `capability_denied`. Check `has` before offering what needs them.
 - Once the frame is revoked, every call fails.
+
+### Mount point methods {#mount-point-methods}
+
+With SDK 1.4.2 or later, `connect()` returns a frame client with typed mount point calls through `call()`. In a file viewer, read the editor buffer with `fileViewer/read` and `{}`. When the result has `writable: true`, call `fileViewer/write` with the new `content` and the read's `revision` as `baseRevision`. On `conflict`, read the buffer again before attempting another edit. Add `save: true` to run Codeg's normal disk save flow, including its conflict prompt. If the save fails with `unavailable`, the edit remains in the buffer. In a timeline iframe, call `timelineItem/read` with `{}` to read the current item.
+
+Codeg advertises all three methods in either mount frame. A call for the other mount kind returns `method_not_found`. A call from an ordinary panel returns `capability_denied`.
 
 ### Page header actions {#page-actions}
 

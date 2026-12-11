@@ -75,7 +75,9 @@ In the **Extensions** section, **Install extension → Install from a source…*
 
 A GitHub address with neither a ref nor a subfolder uses a `codeg-extension.zip` attached to the latest release if there is one — the way to ship an extension that has to be built — and the default branch's latest commit otherwise; with a subfolder and no ref, it uses that folder on the default branch. A folder is **copied**: later edits to it don't touch what you installed. To run a folder as you edit it, [load it for development](#develop-locally) instead.
 
-Then **Preview**. Codeg downloads and unpacks the package on the backend — through Codeg's [network proxy](/reference/settings/system#network-proxy), with no list of allowed hosts — checks its manifest, and shows what it is: its contributions, the permissions it asks for, where it comes from and whether it runs code. **Install** installs exactly those bytes; nothing is downloaded again. If the source moved in between — a tag or branch that now points elsewhere, an index entry that changed — nothing is installed and you're asked to preview again.
+Choose **Preview** to download and unpack the package on the backend through Codeg's [network proxy](/reference/settings/system#network-proxy). Codeg checks the manifest and shows the source, contributions, requested permissions and whether the extension runs code. For an official extension, Codeg checks the revision's content and approval against SRN at this step. **Install** rechecks the staged package and installs those same bytes. If a movable source such as a branch or index entry now points to another revision, Codeg asks you to preview it again.
+
+Codeg passes proxy settings to extension processes and preserves an explicit `NODE_USE_ENV_PROXY` value. Otherwise it sets `NODE_USE_ENV_PROXY=1` when each `HTTP_PROXY` and `HTTPS_PROXY` variable, including lowercase forms, is empty, unset or points to an HTTP or HTTPS proxy. Node versions that support the flag use it for built-in `fetch`. SOCKS support depends on the extension's HTTP client.
 
 On a machine without a window, `codeg-cli extension install <source>` does the same, asking for consent in the terminal (or `--yes`); `update`, `list` and `uninstall` go with it. They run on the machine Codeg runs on, with [Command-line access](/reference/settings/system#command-line-access) on — see [the extensions reference](/reference/extensions/#the-command-line).
 
@@ -96,7 +98,7 @@ Four of them are called out under **Needs attention**: **Runs code**, **Can answ
 
 What you agreed to is pinned as a **consent fingerprint**, shown at the bottom of the preview. For an extension that runs code it covers the permissions *and* every byte of the package, so any change to its files — even its README — needs your consent again. A declarative extension's fingerprint covers only its permissions. An update whose fingerprint changed shows what was **added**, **changed** and **removed**, or says the permissions are the same and the code changed; until you agree, the version you have stays.
 
-Before anything runs — at startup, when you turn it on, after an update or a restore — Codeg hashes the installed files again. If they no longer match what you installed, the extension doesn't start and asks to be reinstalled (*Files changed, reinstall it*).
+Codeg checks the package hash and consent fingerprint when it confirms the staged install, update or reinstall. Later starts use the local installation record and manifest, with no repeat hash of the installed files.
 
 One thing the fingerprint can't pin: an agent distributed as `npx` or `uvx` names an exact version of its top-level package, but that package's own dependencies are resolved by npm or uv when the agent is installed. An author who needs every byte fixed ships the agent as `bundled` or `binary`.
 
@@ -108,13 +110,13 @@ Codeg only answers an extension's calls within the capabilities you granted, and
 
 The **Extensions** section groups what you have into **Official extension center**, **Self-installed** and **Local development**.
 
-**The official extension center** is SRN's. An extension that runs code is installable only once a maintainer has **approved that exact revision**, the same bar plugins that run code must clear, and the row says **Approved**. SRN can later pull its support: when the listing is removed, the revision withdrawn, the approval withdrawn, or an advisory asks to disable or remove the installed revision, Codeg turns the extension off at its next update check — *Removed from the official center*, *The official center withdrew its approval*, *Paused by the official center (advisory …)* and so on — and keeps its files.
+**The official extension center** is maintained by SRN. Installing an extension that runs code requires approval for that exact revision. Later update checks display listing removals, withdrawn revisions or approval, and advisories on the **Source** card, with a mark in the list. These notices are informational. The installed extension can still start offline, and you can **Disable** it from its detail page.
 
-**Self-installed** covers everything else: npm, GitHub, a folder, a link, an index. Codeg puts no review or gate in front of them; the row says where it came from and **Not officially reviewed** — *From npm*, *From GitHub*, *From a local folder*, *From a link*, *From index …*. That's a label, not a restriction. SRN's advisories and suspensions never apply to them: you vouch for the source, and you can turn an extension off with one click.
+**Self-installed** covers npm, GitHub, folders, archive URLs and indexes. The detail shows the source and marks the extension **Not officially reviewed**. The install preview shows the requested grants for you to review.
 
 ## Updates {#updates}
 
-Codeg tells you about updates and never installs one by itself. It checks as often as it checks the rest of Harness Engineering, following each source's rule in [the table above](#install-an-extension); a row with an update shows **Update to …**, and the detail page has **Check now**.
+Codeg offers updates for sources that support them, using the rules in the [source table](#install-an-extension). Select the extension and use **Check for updates** on its **Version** card. When a new release is available, **Update to …** prepares a preview and shows progress while the package stages. You confirm the update in that preview.
 
 **Update** goes through the same preview: the new version's permissions, what changed, and your consent again when the fingerprint changed. Then Codeg stops the old version — its hooks, panels, tools and MCP servers go first, then its processes — switches to the new one and starts it. The extension's data, settings and secrets are kept. If something fails before the switch, the old version starts again.
 
@@ -124,17 +126,17 @@ Kept settings are checked against the new version's settings schema. If they don
 
 ## Manage extensions {#manage-extensions}
 
-Each row of the **Extensions** section shows the extension's source and version, its state, and whether its process is **Resident** — started with the extension and kept running, because it handles hooks, events, status bar items or a badge — or **On demand**, started by the first command, panel request or tool call and stopped after five idle minutes. A process that crashes is restarted up to three times; then the row shows the error.
+Each row in **Extensions** shows the extension's name, ID, version and status. Select a row to open its details. The status strip shows what the process is doing and contains the **Enable** or **Disable** button and its action menu. A **Resident process** starts with the extension to handle hooks, events or persistent UI. A process that **Starts on demand** starts for work such as a command, panel request or tool call and stops after five idle minutes. A process that crashes is restarted up to three times before showing an error.
 
-| Action | What it does |
+| Where | What you can do |
 | --- | --- |
-| **On / Off** | Turns the extension on or off; off takes effect at once and survives a restart |
-| **Settings** | The form generated from the extension's settings, plus **Answer permissions automatically** for an extension that can answer permissions |
-| **Logs** | The process's recent log lines, filterable, with **Follow** |
-| **Restart** | Restarts its process |
-| **Check for updates** / **Update** | See [Updates](#updates) |
-| **Replace source…** | Installs it from another source, keeping its data |
-| **Uninstall…** | Deletes its files, its data, its settings and its setting secrets |
+| Status strip | Enable or disable the extension. Use the available actions to restart it or fill in required settings. The menu offers reinstall, source replacement and uninstall. For a dev link, use **Manage → Unlink** |
+| **About** | Read the package README |
+| **Settings** | Configure fields the extension declares and **Answer permissions automatically**, when available |
+| **Permissions & contributions** | Review the extension's granted capabilities and what it adds to Codeg |
+| **Logs** | Filter the process's recent log lines or use **Follow** |
+| **Version** card | See the installed version and [check for updates](#updates) |
+| **Source** card | See the source, review status, data size and allowed sites. Data size includes files and values saved in Codeg's database |
 
 **Settings.** Text, numbers, whole numbers, switches and choices, multi-line text, and **secrets**: a secret shows only *Set* or *Not set*, and its value is stored securely and never shown again. **Restore defaults** puts every field except the secrets back; a secret is cleared with its own **Clear**. **Answer permissions automatically**, on by default and provided by Codeg rather than the extension, decides whether the extension's answers to agents' permission requests take effect at all: off, its hook and its calls are ignored and requests come to you as usual.
 
@@ -142,7 +144,7 @@ Each row of the **Extensions** section shows the extension's source and version,
 
 **Allowed sites.** An iframe panel can't open a link by itself: it asks Codeg, and Codeg asks you first, naming the extension and showing the whole address. For a web address the question has **Always allow opening** that site, for this extension only; after that, its links to the site open without asking. Email and phone links are asked about every time. The extension's detail page lists the sites you always allow under **Allowed sites**, each with a button to stop allowing it; the extension can't read or change the list through Codeg's extension API — though its process, like any extension's, runs as you, with your access to the files on the backend's machine (see [Security notes](/reference/extensions/#security-notes)).
 
-**Turning off or uninstalling** takes effect before Codeg waits for anything: the extension's hooks stop, its panels, status bar items and sidebar row go, new sessions no longer get its tools or MCP servers, the MCP servers it started are stopped, and its agents' sessions disconnect. A session already running that calls one of its tools is told the extension is off. Past conversations stay readable.
+**Turning off or uninstalling** takes effect before Codeg waits for anything: the extension's hooks stop, its panels, status bar items and sidebar row go, new sessions no longer get its tools or MCP servers, the MCP servers it started are stopped, and its agents' sessions disconnect. A session already running that calls one of its tools is told the extension is off. **Disable** keeps the extension installed with its data and settings. **Uninstall** deletes the installed files, saved settings, data directory, database storage and secrets. Codeg also attempts to remove the extension's saved timeline items from conversation history and logs a warning if that cleanup fails.
 
 ## Extension sources {#extension-sources}
 
@@ -184,7 +186,7 @@ Each version's `source` is exactly one of `npm`, `github` and `archive`; an `arc
 - It runs as **`dev:<id>`**, with its own data and secrets, separate from an installed copy of the same id. While the folder is linked, the installed copy is paused (*Paused · a development link runs instead*); unlinking resumes it.
 - A link isn't checked for updates, isn't kept across a restart of Codeg, and isn't backed up. Its row is under **Local development**, marked **dev**.
 
-`codeg-cli extension dev` follows the extension's log until you press Ctrl-C, which unlinks the folder. It runs on the machine Codeg runs on and talks to it over the local channel — not with [`--url` or `CODEG_URL`](/guide/command-line#choose-which-codeg-to-use) — so it needs [Command-line access](/reference/settings/system#command-line-access) on. Starting a new extension, building it and packing it are covered in [the extensions reference](/reference/extensions/#start-an-extension).
+`codeg-cli extension dev` follows the log and unlinks the folder on Ctrl-C. Add `--no-follow` to keep the link after the command exits. Remove it with `codeg-cli extension unlink <id>` or **Manage → Unlink**. Run the CLI on the backend's machine with [Command-line access](/reference/settings/system#command-line-access) enabled. For a permanent installation, install the built package with its own consent preview, then remove the dev link. Development settings, storage and secrets belong to the link. [Start an extension](/reference/extensions/#start-an-extension)
 
 ## Data, secrets and backups {#data-secrets-and-backups}
 
@@ -198,9 +200,9 @@ extensions/records.json                  what is installed, from where, and what
 ```
 
 - **Its data directory** is the extension's to use; its process is told where it is. It survives updates and is deleted on uninstall.
-- **Stored values** (`storage/*`) live in Codeg's database: up to 256 KiB per value and 5 MiB per extension.
+- **Stored values** (`storage/*`) live in Codeg's database. An extension instance can keep up to 10,000 keys and 5 MiB for keys and values combined, with up to 256 KiB per value.
 - **Secrets** — the ones it keeps with `secrets/*`, and the secret fields of its settings — go to the OS keyring on the desktop (services `codeg-ext` and `codeg-ext-settings`). On a server, where there's no keyring, they go to `secrets.json` and `settings-secrets.json` in the extension's data directory, readable only by the account Codeg runs as.
-- **Backups** include the installed extensions and their data directories, and the database holds the index list and npm registry. As with Codeg's other keyring secrets, a desktop backup can't include an extension's secrets; a server's secret files travel inside the archive, which is encrypted only if you set a backup [passphrase](/reference/privacy#backups). After a restore, Codeg checks every extension's files and consent again — and asks SRN again about official ones — before running any of them. Development links aren't backed up.
+- **Backups** include installed packages, installation records, settings and data. On desktop, secrets stay in the OS keyring. Servers include secret files in the archive, which encryption protects when you set a backup passphrase. Codeg starts restored extensions using their saved records and local packages. Development links are excluded. [Backups and encryption](/reference/privacy#backups)
 
 ## Known limitations {#known-limitations}
 

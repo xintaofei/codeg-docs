@@ -23,7 +23,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 | **Cline** | 一个自主编程智能体 CLI | Node.js |
 | **Hermes** | Nous Research 的自我改进智能体 | Node.js |
 | **CodeBuddy** | 腾讯云的 AI 编程助手 | Node.js |
-| **Kimi Code** | Moonshot AI 的 CLI 编程助手 | Node.js |
+| **Kimi Code** | Moonshot AI 的 CLI 编程助手 | Node.js **24.15.0+** |
 | **Pi** | 一个可自我扩展的编程智能体 | Node.js |
 | **Grok** | xAI 的编程智能体与 CLI | Node.js |
 | **Cursor** | Anysphere 的 Cursor 编程智能体 | 捆绑二进制文件 |
@@ -38,7 +38,7 @@ Codeg 驱动**二十个编程智能体**，一旦其中一个开始运行，它�
 
 最后一列背后有三条交付路径：
 
-- **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。Codeg 为每个包记录了最低 Node 版本——取自包自己的声明，包没有声明时则用一个经过测试的下限，Codex 的适配器就是这样——预检会拿你的版本去比对——有几个要求 **Node 22**，Command Code 就在其中；Kimi Code 以及自 **0.45.0** 起的 DeepSeek Harness 要求 **22.19.0**；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
+- **Node.js（npm）。** 二十个中有十四个以 npm 包的形式交付，Codeg 用 `npx` 运行它们，因此它们需要安装 Node.js。Codeg 会为每一个固定一个已知可用的版本，并为你升级它。对 **ZCode** 来说，这个包只是桥接器：智能体本身是你自己安装的官方 ZCode，而它运行所用的 Node 还必须能加载 `node:sqlite`——这由预检里专门的一行来检查。Codeg 为每个包记录了最低 Node 版本——取自包自己的声明，包没有声明时则用一个经过测试的下限，Codex 的适配器就是这样——预检会拿你的版本去比对——有几个要求 **Node 22**，Command Code 就在其中；DeepSeek Harness 自 **0.45.0** 起要求 **22.19.0**，Kimi Code 自 **0.54.0** 起要求 **24.15.0**；而自 **0.35.0** 起，Codex 的适配器需要 **20.3.0** 或更高版本：在 Node 20.0 到 20.2 上，每条消息都会失败。最低版本可能像这样落在某个主版本的中间，所以自 0.35.0 起，**诊断**也会比对完整的版本号——以前，对一个需要 20.3 的智能体，它会让任何 Node 20 通过。
 - **捆绑二进制文件。** **OpenCode**、**Cursor**，以及自 **0.50.2** 起的 **Google Antigravity**，是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。对 Antigravity 来说，下载的是 Google 自己发布的 Antigravity CLI，覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64，并用 Codeg 内置的 SHA-256 摘要校验；你用 Google 安装程序装的 `agy` 仍然会被使用，但仅限于 Codeg 自己还没有一份的时候。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
 - **自行安装。** **Kiro CLI**、**TRAE CLI** 和 **MiniMax Code** 通过厂商安装程序安装，Codeg 直接运行 `kiro-cli`、`traecli` 或 `mcode`，不再安装或固定另一份。Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找，**升级**运行各自的更新器。MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。Antigravity 只在 **0.50.0** 和 **0.50.1** 走过这条路，夹在 Codeg 下载 Google 独立 ACP 服务器的时期与自 0.50.2 起直接下载 Antigravity CLI 本身之间。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
 

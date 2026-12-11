@@ -17,6 +17,12 @@ On a brand-new install the page says **Nothing counted yet** and offers **Count 
 
 The headline session count is built to **reconcile with that status-bar number** — set the range to *All time* and the two agree, rather than leaving you to wonder which one is lying.
 
+## Subscription limits {#subscription-limits}
+
+The **Subscription limits** page, introduced in **0.53.0**, shows plan usage, balances and reset times for the accounts Codeg can read. Open it using the gauge button in the top-right corner of **Token Usage**. You can also get there from the status bar's quota summary or **View all limits** in the composer's context popover. **Limit settings** controls refresh intervals, the status bar summary and which agents Codeg checks.
+
+In **0.54.0**, `claude-agent-acp` **0.117.0** reports changes to the signed-in Claude subscription during a session. Codeg updates the five-hour, weekly and per-model usage windows the adapter reports. If a scheduled check overlaps a session update, the page keeps the fresher figures. API key and gateway sessions do not report usage against a Claude subscription.
+
 ## What it counts
 
 Codeg doesn't estimate the tokens. It reads the **usage each agent wrote down itself** — input, output, cache write and cache read, per turn — out of that agent's own transcript, and stores one row per turn so a report doesn't have to re-parse gigabytes of history to draw a chart.

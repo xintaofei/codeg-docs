@@ -19,7 +19,7 @@ The toolbar holds:
 - **Search by name**, and **Show** — **All servers**, **With problems**, and, once they apply, **From SRN Harness** and **Update available**.
 - **Add** — **Add by hand**, **Paste configuration**, and **Find on SRN Harness**, which opens Discover on its MCP servers (offered while [the catalog is on](/guide/harness#turn-the-catalog-off)).
 
-In a wide window the list and the selected server's detail sit side by side; in a narrow one they're two screens, with **Back to the list**. To re-read the files after editing one outside Codeg, use the page's **Refresh** in the top-right corner (*Read the configuration again*) — the section reads them each time you open it and whenever Codeg itself saves, but doesn't watch them.
+In a wide window the list and the selected server's detail sit side by side. Since **0.54.0**, the detail fills the available width beside the list. In a narrow window, use **Back to the list** to return from the full-width detail. To re-read the files after editing one outside Codeg, use the page's **Refresh** in the top-right corner (*Read the configuration again*) — the section reads them each time you open it and whenever Codeg itself saves, but doesn't watch them.
 
 ## What a server looks like to Codeg {#what-a-server-looks-like-to-codeg}
 

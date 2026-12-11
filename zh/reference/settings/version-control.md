@@ -101,5 +101,5 @@ CNB 从来不会被问：自建的 CNB 只能通过 CNB 账户或主机名里的
 - [仓库面板](/zh/guide/repository) —— 这些 GitHub、GitLab、Gitea 和 CNB 账户所解锁的 issue 与 pull request 工作台。
 - [Git 与 Worktree](/zh/guide/git) —— 这些凭据在幕后默默支撑的应用内 git 工作流：差异比较、提交、分支和并行 worktree。
 - [模型提供商](/zh/guide/authentication) —— *另一个*凭据界面，用于智能体的模型访问而非 Git 服务器。
-- [系统](/zh/reference/settings/system) —— 网络代理，git 流量和其他一切都经由它。
+- 为 Codeg 的 Git 操作配置代理。[网络代理](/zh/reference/settings/system#network-proxy)
 - [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。

@@ -15,7 +15,7 @@ Anthropic 的编程智能体。Codeg 为它安装的是 **`claude-agent-acp`** �
 
 自 **0.37.0** 起，Claude Code 适配器的两项能力在 Codeg 里也用得上了：它会[建议你的下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)——代价是大多数回合之后多发一次请求——而[远程控制](/zh/guide/conversations#continue-on-your-phone-—-remote-control)让你把会话带到手机上继续。你为 Claude Code 定义的自定义子智能体，会作为一个 **Agent** 选项出现在 composer 的智能体设置按钮里。
 
-**新会话以 Auto 起步。** 自 **0.42.1**（Claude Code 2.1.318）起，你没有设置 `permissions.defaultMode` 的会话会以 Claude Code 的 **Auto** 模式起步，而不再是 **Manual**——除非该模型无法运行 Auto，这时它会以 Manual 起步。在 Auto 下，工作目录内的写入无需询问直接进行，Claude Code 要审查的命令由它自己的分类器判定，而不是弹出[权限卡片](/zh/guide/conversations#activity-timeline)。Codeg 不会覆盖它：你在 composer 里选过的模式优先生效，其次是你的 `permissions.defaultMode`，最后才是 Auto。自 **0.48.0** 起，在某个对话里选的模式会跟着这个对话走，重新连接后依然保留；新对话则以你上一次在一个全新的 Claude Code 对话里、发出第一条消息之前所选的模式起步。在已经开始的对话里切换模式，不会改变这个默认值。在无法响应分类器请求的 **API 网关**后面，Auto 会直接拒绝这些命令——你只会看到一条警告，不会有卡片——所以这类配置请切换到 **Manual**。Claude Code 的 `disableAutoMode` 设置会把 Auto 从列表中移除。
+**新会话以 Auto 起步。** 自 **0.42.1**（Claude Code 2.1.318）起，你没有设置 `permissions.defaultMode` 的会话会以 Claude Code 的 **Auto** 模式起步，而不再是 **Manual**——除非该模型无法运行 Auto，这时它会以 Manual 起步。在 Auto 下，工作目录内的写入无需询问直接进行，Claude Code 要审查的命令由它自己的分类器判定，而不是弹出[权限卡片](/zh/guide/conversations#activity-timeline)。Codeg 不会覆盖它：你在 composer 里选过的模式优先生效，其次是你的 `permissions.defaultMode`，最后才是 Auto。自 **0.48.0** 起，在某个对话里选的模式会跟着这个对话走，重新连接后依然保留；新对话则以你上一次在一个全新的 Claude Code 对话里、发出第一条消息之前所选的模式起步。在已经开始的对话里切换模式，不会改变这个默认值。自 **0.54.0** 和适配器 **0.117.0** 起，如果 API 网关无法完成分类检查，Auto 会弹出权限卡片，并将拒绝作为主要按钮。较旧的适配器可能直接拒绝这些操作。Claude Code 的 `disableAutoMode` 设置会把 Auto 从列表中移除。
 
 **显示 Claude 的思考摘要。** 自 **0.41.3** 起，Claude Code 的**环境变量**下有一个开关，可以显示 Claude 推理过程的摘要；否则 Claude Code 只显示它在工具调用之间写下的说明。它不额外消耗 token，需要 claude-agent-acp 0.99.0 或更高版本。它默认关闭，原理是向变量中添加 `CLAUDE_CODE_THINKING_DISPLAY=summarized`，因此要通过**保存环境变量**保存，并作用于之后新开或重新打开的会话。
 
@@ -121,7 +121,7 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAu
 
 ## OpenCode {#opencode}
 
-自 **0.52.0** 起 Codeg 推荐 **OpenCode 2.4.5**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
+自 **0.54.0** 起 Codeg 推荐 **OpenCode 2.5.1**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
 
 OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
 
@@ -154,11 +154,13 @@ OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**�
 
 自 **0.42.0** 起，**技能重新回到了 `/` 菜单**。OpenCode 2 不会通告它的技能，所以 Codeg 会到 OpenCode 加载技能的位置去找——`.claude/skills`、`.agents/skills`，以及 OpenCode 配置目录和每个 `.opencode` 文件夹里的 `skill` 或 `skills` 文件夹——范围包括你的主目录、会话所在文件夹及其上方的每一级文件夹。通过 OpenCode 配置中的 `skills` 路径设置的技能，或由插件注册的技能，不会列出。自 **0.52.0** 起（OpenCode 2.4.5），一个**就在 OpenCode 全局配置文件夹里**打开的会话——比如 `~/.config/opencode`——会像 OpenCode 自己那样，把这个文件夹里 `.claude`、`.agents` 和 `.opencode` 文件夹中的技能列为它项目的技能，而不列出它上方各级文件夹的技能；以前它只会列出你的全局技能。
 
+**目标。** 自 **0.53.0** 配合 OpenCode 2.4.6 起，目标的状态变化会在实时对话和重新打开的历史中显示为卡片。用 `/goal pause`、`/goal resume` 或 `/goal clear` 暂停、继续或清除目标。目标各回合的逐步进展不会出现在对话里。
+
 ::: warning OpenCode 暂未报告的内容
-`/goal`、`/init` 和 `/review` 会立即应答，随后在**不显示任何进度**的情况下运行。停止无法中止 `/goal`——请发送 `/goal pause` 或 `/goal clear`——而如果它们的某一步需要审批，会话就会停止响应。后台命令的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
+`/init` 和 `/review` 会立即应答，运行期间不显示进度。如果其中一步需要审批，会话可能会卡住。后台命令的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
 :::
 
-**图像与视频任务。** 从 OpenCode 2.4.2 起，图像和视频生成只在 **Code Mode** 中、由脚本发起。自 **0.50.0** 起，任务结束时它的结果会显示在那个脚本的卡片上，按脚本返回的 *Image job … started* 或 *Video job … started* 这一行来对应；没有返回这一行的脚本，它的任务就对应不上。
+**Code Mode 与上下文用量。** 自 **0.54.0** 起，Codeg 会用 **OpenCode 2.5 及更新版本**提供的任务元数据，将后台图像和视频任务关联到发起它们的工具调用。对于 OpenCode 2.4.x 的 Code Mode 记录，则按脚本返回的 *Image job … started* 或 *Video job … started* 这一行匹配。脚本结束时，OpenCode 2.5 报告中断的调用会显示为**已中断**。Codeg 还会读取新版 models.dev 目录缓存，更准确地显示带服务档位的模型的上下文用量。
 
 ## Cline {#cline}
 
@@ -211,7 +213,7 @@ Hermes 是一个特例——它管理着自己旗下的一批模型提供商，�
 
 ## Kimi Code {#kimi-code}
 
-月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
+月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。Codeg **0.54.0** 推荐 Kimi Code **2.10.0**，要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
 
 ### 提供商、模型与推理 {#kimi-code-provider-model-and-reasoning}
 
@@ -375,7 +377,7 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 
 ### 安装 CLI {#antigravity-install-the-cli}
 
-- **从 Codeg 安装。** 在**设置 → 智能体 → Google Antigravity** 中，**安装**会从 [Google 的 GitHub 发布页](https://github.com/google-antigravity/antigravity-cli/releases)下载 Google Antigravity CLI 的推荐版本（0.52.0 中为 **1.5.25**）——覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64——并先用 Codeg 内置的 SHA-256 摘要校验，再解压到 Codeg 的智能体缓存（`acp-binaries/antigravity-acp/<version>/`）。之后**版本状态**会像其他捆绑二进制文件一样显示*推荐：… · 本地：…*。在终端里运行 `codeg-cli agents install antigravity` 效果相同。
+- **从 Codeg 安装。** 在**设置 → 智能体 → Google Antigravity** 中，**安装**会从 [Google 的 GitHub 发布页](https://github.com/google-antigravity/antigravity-cli/releases)下载 Google Antigravity CLI 的推荐版本（0.54.0 中为 **1.5.28**）——覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64——并先用 Codeg 内置的 SHA-256 摘要校验，再解压到 Codeg 的智能体缓存（`acp-binaries/antigravity-acp/<version>/`）。之后**版本状态**会像其他捆绑二进制文件一样显示*推荐：… · 本地：…*。在终端里运行 `codeg-cli agents install antigravity` 效果相同。
 - **或者继续用你自己的 `agy`。** 用 [Google 的安装程序](https://antigravity.google/download)装的 CLI 会先在你的 `PATH` 上查找，再找 `~/.local/bin`，在 Windows 上还会找 `%USERPROFILE%\AppData\Local\agy\bin`——但它**只在 Codeg 自己还没有一份时**才会被使用。一旦你按下**安装**，会话和免浏览器登录运行的都是 Codeg 的那一份，即使你的 `PATH` 上有更新的 `agy`。只有你自己的 `agy` 时，**诊断**会以 *Using the system-installed agy* 通过。
 - **「升级」下载 Codeg 的推荐版本**，与 OpenCode 和 Cursor 一样——它不再运行 `agy update`。**自定义安装**可以装任意版本；当 Google 发布了比推荐版本更新的版本时，**升级到未经审查的最新版本 …** 会立刻提供它；两者都不会用 Codeg 的摘要校验。→ [安装最新发布版本](/zh/guide/supported-agents#unreviewed-latest)
 - **会话中不会自我更新。** 无论运行的是哪一份，Codeg 都以 `AGY_CLI_DISABLE_AUTO_UPDATE=1` 启动 Antigravity，所以会话永远不会自己更新；你在终端里运行的 `agy` 仍会自我更新。**卸载**只删除 Codeg 的那一份；当唯一的一份是你自己装的时，它会拒绝，并指出那一份的路径。
@@ -416,6 +418,7 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 
 模型、思考级别和会话模式通过 ACP 传来，因此它们在 composer 里而不在这里。上下文圆环会实时跟着会话走；自 **0.50.0** 起，重新打开的历史按每个模型自己的窗口计算——Gemini 为 1M，Claude 为 250K，GPT-OSS 为 131,072——每条回复也重新显示它的模型。
 
+- **从选定回复分叉。** 自 **0.54.0** 起，使用 Antigravity CLI **1.5.28** 或更高版本时，可以点回复统计行里的**从此处分叉**。如果会话曾调用子智能体，Antigravity 只支持从最新回复分叉。[从回复分叉](/zh/guide/conversations#fork-from-a-reply)
 - **计划和子智能体有了自己的卡片**，自 **0.50.2** 起。Antigravity 的步骤清单显示为一张计划卡片，并实时填充[会话详情](/zh/guide/side-panel#session-details)里的**计划任务**。它启动的子智能体显示为一张 **Agent 卡片**——包括它的类型、角色、模型和任务，嵌套在里面的它自己的工具调用和思考，以及它交回的报告——点开可进入子智能体的对话，实时和重新加载后都是如此。
 - **文件卡片会显示文件。** 读取、写入和编辑会显示文件名、内容和 diff（0.50.2）；自 **0.51.0** 起，对同一个文件的多处编辑会合成一张编辑卡片，而权限请求会把每处编辑显示为单独的一块。
 - **后台工作会继续。** Antigravity 留在后台运行的命令和它的后台子智能体，会在它的回合结束后把结果报回对话，并计入 [composer 上方那一行](/zh/guide/conversations#activity-timeline)；[待办任务](/zh/guide/tasks#when-the-agent-leaves-work-running)会等它们结束。

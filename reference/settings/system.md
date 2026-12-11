@@ -27,8 +27,8 @@ What the upgrade button does depends on where you're running — this is the one
 
 **0.38.0** also fixes two restart problems: on macOS, relaunch waits for the old instance to exit so the Dock keeps one icon; on Windows, the installer stops bundled helper processes through the Windows API, avoiding the WMI query that could leave an update hanging.
 
-::: warning Back up before upgrading from 0.42.3 or earlier
-0.43.0 adds a to-do database migration, and 0.42.3 and earlier cannot start on the updated data; 0.42.1 and 0.41.1 added migrations of their own. **Roll back** restores only the program; downgrading also needs a pre-upgrade copy of the complete data directory. → [Upgrade Codeg](/getting-started/upgrading)
+::: warning Back up before upgrading from 0.53.0 or earlier
+Codeg **0.54.0** adds database migrations for extensions. **Roll back** restores the program. To return to **0.53.0 or earlier**, also restore a copy of the complete data directory made before 0.54.0 first started. [Upgrade Codeg](/getting-started/upgrading)
 :::
 
 ::: info Rollback (server only)
@@ -65,7 +65,7 @@ The address takes an `http`, `https`, or `socks5` URL — the placeholder is `ht
 
 **Leave the scheme off and Codeg adds it.** A bare `127.0.0.1:7890` used to pass validation and be stored verbatim — updates and binary downloads coped, but **npm refused every agent install** with a bare `ERR_INVALID_URL` and no hint as to why. Since **0.28** an address with no scheme is normalized to `http://` when it's saved and again when it's handed to a child process, and one that already names a scheme is left alone, so a `socks5://` proxy is never rewritten. A value stored by an older build is repaired when it's read. A proxy set from **outside** Codeg — `docker -e`, a shell export — is deliberately left as you wrote it; if npm then rejects it, the error names the offending variable rather than leaving you to find it.
 
-**Bypass proxy for** lists what should connect directly instead — new in **0.32.2**. Separate entries with commas and no spaces: `example.com` matches that domain, `.example.com` every subdomain of it, and IP addresses work too. The local addresses — `localhost`, `127.0.0.1`, `::1` — always connect directly and needn't be listed. The field saves when you leave it, and while the proxy is on the list takes effect as the `NO_PROXY` environment variable, for Codeg and for every agent it launches. A `*` anywhere in it means *bypass everything*, and Codeg then passes `*` on by itself, because Python and curl honour `*` only as the whole value.
+**Bypass proxy for** lists addresses that should connect directly. Since **0.32.2**, Codeg adds `localhost`, `127.0.0.1` and `::1` automatically. Separate other entries with commas and no spaces. `example.com` matches the domain and `.example.com` matches its subdomains. IP addresses work too. The field saves when you leave it. With the proxy on, Codeg passes the bypass list in `NO_PROXY` and `no_proxy`. The process's network client applies the list. Codeg passes a lone `*` for a list containing `*`, so clients such as Python and curl can bypass the proxy for every destination.
 
 ::: warning `*` may not fully bypass Antigravity's standalone server
 The standalone Antigravity server Codeg ran before **0.50.0** — **1.3.0** through **1.4.5**, and possibly the 1.5 line up to **1.5.2** — adds the local addresses to `NO_PROXY` itself whenever a proxy is set. That turns a lone `*` into `*,localhost,127.0.0.1,::1` — a list, in which Python skips the `*`. So with a proxy configured and a `*` in this list, or in a `NO_PROXY` you export yourself, some of Antigravity's own requests — the ones its Python service makes — go **through the proxy** again. To keep them direct, list the hosts they need instead of `*`. This still applies to a [custom agent](/guide/custom-agents) that runs that server; the built-in Antigravity now runs Google's `agy` CLI.
@@ -73,7 +73,7 @@ The standalone Antigravity server Codeg ran before **0.50.0** — **1.3.0** thro
 
 That local exception also applies to a proxy you set from **outside** Codeg, and it's what lets **OpenCode** and **Antigravity** work behind a proxy on another machine: both talk to a local service of their own, and until **0.32.2** those connections were sent to the proxy too, failing with *OpenCode service failure* or *Failed to connect to WebSocket*.
 
-This is the proxy that carries everything Codeg reaches out for — the [Git operations](/reference/settings/version-control) your accounts authenticate, agent installs, model traffic. To set a proxy *before* the app starts, from the environment, see [Configuration](/getting-started/configuration).
+Codeg uses this setting for its own requests, including Git operations, software updates and package downloads. Codeg also passes proxy variables to agent and extension processes. Their network clients decide how to use those variables. See how to set a proxy before Codeg starts in [Configuration](/getting-started/configuration#proxy-support).
 
 ## Language
 
@@ -135,7 +135,9 @@ The WebDAV password and the passphrase are never part of a snapshot: they're kep
 
 A portable snapshot of this machine's whole Codeg install — *"Packs this machine's codeg data — the database and uploaded files — into one archive."* Where configuration sync carries settings and merges them, a backup carries everything and a restore replaces it.
 
-Export writes a single `.codegbak` archive of your **database and uploads**. Two choices shape it:
+Export writes a single `.codegbak` archive of your **database and uploads**. Since **0.54.0**, it also includes installed extensions, their settings and saved data. On desktop, extension secrets stay in the OS keyring. [Extension data and backups](/guide/extensions#data-secrets-and-backups)
+
+Choose whether to include conversation content and encrypt the archive.
 
 - **Include conversation content** *(off by default)* — *"Also archive agent CLI transcripts (Claude, Codex, Gemini, …). Increases size."* Off, the backup is your Codeg data alone; on, it also pulls in the underlying agent CLIs' own transcript files. Since **0.35.0** that includes Codex's session index, where every Codex conversation's **name** lives — a backup made before it lacks the index, so a Codex conversation restored from one can come back named after its first prompt.
 - **Passphrase** *(optional)* — encrypt the archive. Leave it empty and Codeg warns, in amber, that *"this backup will contain secrets (API keys, tokens) in plaintext"* — because it does; store it somewhere safe. Set one and the opposite caution applies: *"if you lose it, the backup cannot be recovered."*
@@ -148,7 +150,7 @@ Some agents keep their sessions in **SQLite**, which can't simply be copied whil
 
 **Select backup file** (`.codegbak` or `.zip`), and Codeg inspects it before doing anything. If it's encrypted you're asked for the passphrase; then a **Backup details** card shows when it was made, which app version made it, and whether it's **Compatible** — a backup from a *newer* Codeg than you're running can't be restored.
 
-Restoring is a **full replace**, and the panel says so plainly, in red: *"Restoring replaces all current codeg data (database and uploads). Your current data is snapshotted first so it can be recovered."* You confirm through a **Replace all data?** dialog, after which Codeg stages the restore and restarts to apply it.
+Restoring replaces Codeg's database and uploads. If the archive contains the extensions section, it also replaces the installed extension directory with the archived copy. Extensions installed after that backup are removed from the active installation. Codeg saves the previous contents in the pre-restore snapshot. Confirm **Replace all data?** to stage the restore and restart Codeg.
 
 Three things worth knowing before you do:
 
@@ -174,8 +176,8 @@ Backup and restore operate on the data of the machine actually running Codeg. If
 - **Launch at login has no stored copy.** The OS entry is the setting, so the switch shows what your machine actually agreed to.
 - **Desktop and server update differently.** The desktop app auto-installs and relaunches; a server updates in place with a restart (and can roll back); an old remote server just links you to the release. Same panel, three behaviors.
 - **An unencrypted backup is plaintext secrets** — and so is every configuration export. API keys and tokens ride along in the clear unless you set a passphrase on a backup or switch on **Encrypt the snapshot** for WebDAV; an exported configuration file is never encrypted, so keep it somewhere trusted. How Codeg handles secrets generally is under [Privacy & Security](/reference/privacy).
-- **Restore is a replace, but reversible.** It swaps in the backup's database and uploads wholesale — yet snapshots your current data first, and that snapshot is [listed with a Roll back button](#pre-restore-snapshots), so a mistaken restore can be walked back.
-- **The proxy is app-wide.** Once on, it carries git, agent installs, and model calls alike — the one path everything Codeg reaches out through.
+- **Roll back a restore** from the [pre-restore snapshots](#pre-restore-snapshots) list to recover the data that was replaced.
+- **Proxy settings** are shared with child processes that Codeg launches. Network routing inside those processes depends on the client they use. [Network Proxy](#network-proxy)
 
 ## Related
 

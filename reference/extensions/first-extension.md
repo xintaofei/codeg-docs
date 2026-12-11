@@ -288,10 +288,10 @@ codeg-cli extension logs dev:acme.turn-log
 
 ## Test it {#test-it}
 
-`@spacering-net/codeg-extension/testing` runs the extension against a fake Codeg, with no Codeg running. Add vitest and a test script:
+`@spacering-net/codeg-extension/testing` runs the extension against a fake Codeg. Use Node.js 24 for the Vitest 5 test setup below.
 
 ```sh
-npm install --save-dev vitest
+npm install --save-dev vitest@5
 npm pkg set scripts.test="vitest run"
 ```
 
@@ -339,7 +339,9 @@ Run `npm test`. The test host checks calls the way Codeg does — a capability y
 codeg-cli extension pack dist
 ```
 
-`pack` writes `acme.turn-log-0.1.0.zip` and prints the package's tree hash. Share the zip, attach it to a GitHub release, publish `dist/` to npm, or submit it to the official extension center — see [Publish an extension](/reference/extensions/#publish-an-extension). Raise `version` for every release, and `settings.version` when stored settings would no longer fit.
+`pack` writes `acme.turn-log-0.1.0.zip` and prints the package's tree hash. For each release, raise `version` in both `codeg-extension.json` and `package.json` together. Raise `settings.version` when the saved settings need migration. [Publish an extension](/reference/extensions/#publish-an-extension)
+
+To keep using Turn log after testing it, pass the absolute path to `dist` to `codeg-cli extension install` and confirm the install preview. Then remove the development link. If you used `dev --no-follow`, run `codeg-cli extension unlink acme.turn-log`. Your test settings and data belong to the development instance, so set up the installed copy separately.
 
 ## Next steps {#next-steps}
 

@@ -209,8 +209,8 @@ void main()
 | 成员 | 是什么 |
 | --- | --- |
 | `request(name, input?, options?)` | 向扩展进程发一个具名请求，由 `codeg.panels.handle(<this panel>, name, …)` 应答 |
-| `call(method, params, options?)` | 调用标为 iframe 可用的宿主方法，检查和进程的调用相同；或者调用某个[窗口方法](#window-methods) |
-| `has(method)` / `methods` | 这个 frame 能否调用某个方法 / 它能调用的全部方法：已授权的 iframe 可用方法，加上这个 Codeg 应答的窗口方法 |
+| `call(method, params, options?)` | 调用 iframe 获授权的宿主方法、[窗口方法](#window-methods)或[挂载点方法](#mount-point-methods) |
+| `has(method)` / `methods` | 检查或列出 Codeg 向这个 iframe 公布的方法。对于挂载点，具体对象决定哪些已公布的方法能成功调用 |
 | `context` / `onContext(listener)` | 当前上下文——`theme`、`locale`、`workspace?`（聊天模式下没有）、`conversation?`、`launch?`——和它的变化 |
 | `onAction(listener)` | 自 SDK 1.3.0 起：用户点击页面上某个不带 `command` 的[顶部按钮](#page-actions)时，以按钮的 `id` 调用 |
 | `onRevoked(listener)` / `revoked` | Codeg 撤销桥的时候（扩展停止或重新加载）；之后的调用都会失败 |
@@ -235,6 +235,12 @@ frame 还能 `call` 由显示它的 Codeg 窗口自己应答的方法：三个�
 - **`ui/open` 和 `ui/launchPanel` 不询问**：它们只改变窗口显示的内容。`ui/launchPanel` 在扩展没有这个面板时以 `not_found` 失败，`launch` 太大时以 `invalid_params` 失败，面板在这个窗口里没法在那个位置打开时以 `unavailable` 失败。[`ui/openPanel`](/zh/reference/extensions/host-api#ui-openpanel) 会在每个 Codeg 窗口里打开面板，而它不同：它只在 frame 所在的窗口打开，还能交给面板一个 `launch`。
 - **在旧版 Codeg 上**这几个方法不在 `methods` 里：`has("ui/openUrl")` 为 `false`，调用以 `capability_denied` 失败。提供依赖它们的功能之前，先用 `has` 检查。
 - frame 被撤销之后，所有调用都会失败。
+
+### 挂载点方法 {#mount-point-methods}
+
+从 SDK 1.4.2 起，`connect()` 返回的 iframe 客户端会为 `call()` 的挂载点调用提供类型。在文件查看器中，以 `{}` 调用 `fileViewer/read` 读取编辑器缓冲区。返回 `writable: true` 时，可用 `fileViewer/write` 写入新的 `content`，并把读取时的 `revision` 作为 `baseRevision`。遇到 `conflict` 时，重新读取缓冲区再编辑。加 `save: true` 会走 Codeg 的常规文件保存流程，包括冲突提示。如果保存失败并返回 `unavailable`，编辑内容仍留在缓冲区。在时间线条目的 iframe 中，以 `{}` 调用 `timelineItem/read` 读取当前条目。
+
+Codeg 在这两类挂载点 iframe 中都会公布三个方法。调用另一类挂载点的方法会返回 `method_not_found`，从普通面板调用会返回 `capability_denied`。
 
 ### 页面顶部按钮 {#page-actions}
 

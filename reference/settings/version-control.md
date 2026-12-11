@@ -101,5 +101,5 @@ This is why the [Git & Worktrees](/guide/git) workflow — cloning a repo, pushi
 - [Repository Panel](/guide/repository) — the issues-and-pull-requests workbench these GitHub, GitLab, Gitea and CNB accounts unlock.
 - [Git & Worktrees](/guide/git) — the in-app git workflow these credentials quietly power: diffs, commits, branches, and parallel worktrees.
 - [Model Providers](/guide/authentication) — the *other* credential screen, for agent model access rather than Git servers.
-- [System](/reference/settings/system) — the network proxy that git traffic, like everything else, goes through.
+- Configure a proxy for Codeg's Git operations. [Network Proxy](/reference/settings/system#network-proxy)
 - [Reference overview](/reference/) — the full 14-screen Settings map.

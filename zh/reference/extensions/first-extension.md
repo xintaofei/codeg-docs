@@ -288,10 +288,10 @@ codeg-cli extension logs dev:acme.turn-log
 
 ## 测试 {#test-it}
 
-`@spacering-net/codeg-extension/testing` 让扩展跑在一个假 Codeg 上，不需要 Codeg 在运行。加上 vitest 和一个测试脚本：
+`@spacering-net/codeg-extension/testing` 让扩展在模拟的 Codeg 宿主中运行。下面的 Vitest 5 测试步骤使用 Node.js 24。
 
 ```sh
-npm install --save-dev vitest
+npm install --save-dev vitest@5
 npm pkg set scripts.test="vitest run"
 ```
 
@@ -339,7 +339,9 @@ describe("turn log", () => {
 codeg-cli extension pack dist
 ```
 
-`pack` 写出 `acme.turn-log-0.1.0.zip`，并打印包的树哈希。你可以分享这个 zip、把它附到 GitHub release、把 `dist/` 发布到 npm，或者提交到官方扩展中心——见[发布扩展](/zh/reference/extensions/#publish-an-extension)。每次发布都要提高 `version`；存下的设置不再适用时，提高 `settings.version`。
+`pack` 会生成 `acme.turn-log-0.1.0.zip` 并打印包的树哈希。每次发布时，同步提高 `codeg-extension.json` 和 `package.json` 中的 `version`。已保存的设置需要迁移时，提高 `settings.version`。[发布扩展](/zh/reference/extensions/#publish-an-extension)
+
+测试完后要继续用 Turn log，可以将 `dist` 的绝对路径传给 `codeg-cli extension install`，并在安装预览中确认。然后解除开发链接。如果之前用了 `dev --no-follow`，运行 `codeg-cli extension unlink acme.turn-log`。测试时保存的设置和数据属于开发实例，请为已安装的副本单独配置。
 
 ## 后续步骤 {#next-steps}
 

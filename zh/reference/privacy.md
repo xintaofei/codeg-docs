@@ -41,6 +41,8 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 - **远程控制**，如果你打开它。`/remote-control` 会让 Claude Code 把那个会话连接到 claude.ai，这样你就能在自己的 claude.ai 账户下，从 claude.ai/code 或 Claude App 接着进行它——直到你把它关掉，或者那个会话的连接结束。承载链接的二维码是在你的机器上绘制的。→ [远程控制](/zh/guide/conversations#continue-on-your-phone-—-remote-control)
 - **配置同步**，如果你为它设置了一个 WebDAV 服务器。它会把你的配置快照——其中包括模型提供商的 API 密钥和各智能体的环境变量，只有在你打开**加密快照**时才会加密——上传到你指定的服务器；由于**自动上传**默认开启，只要配置有变化，它每隔几分钟就会自己上传一次。上传前会先读取服务器上已有的内容，以确认不会覆盖一份它不认识的快照；但除非你按下**从远程恢复**，否则什么都不会被应用。→ [配置同步](/zh/reference/settings/system#configuration-sync)
 - **SRN Harness 目录。** [驾驭工程](/zh/guide/harness)的**发现**分区浏览的是 `spacering.net` 上的一个公开目录：搜索、筛选和打开其中的条目都会把这些请求发往那里，而安装技能或插件会从 spacering.net 下载它的包，或者逐个文件从 `raw.githubusercontent.com` 下载（安装 MCP 服务器只会把它的启动定义写进智能体的配置）。每个请求都由 Codeg 的后端发出，走你的[代理](/zh/reference/settings/system)，并且是**匿名**的——没有登录、cookie、令牌或安装 id，只有一个注明 Codeg 版本的 `User-Agent`。一旦从中装了东西，**更新检查**会发送每个已安装条目的 id 和修订版本：Codeg 在启动约一分钟后查看一次，并在检查到期时发起询问——通常每 24 小时一次，在你安装了新修订版本、打开这个分区或自己按下检查之后会提前，在失败退避期间则会推迟。当这个答复表明 SpaceRing 不再为你以原生插件方式运行、且带有自动运行部分的某个[插件](/zh/guide/harness#plugins)修订版本背书时——认可被撤回、该修订版本被封禁或撤回、条目被移除，或有一条公告要求这样做——Codeg 会尝试自行在其智能体中关闭该插件，并保留它的文件；它关不掉的智能体会被标为**需修复**，只有经你确认的一次更新才会让它重新开启。失败的检查，或没有给出明确答复的检查，不会改变任何东西。在 Codeg 启动前设置 `CODEG_HARNESS=off`，就会关闭这个目录、从它安装以及更新检查。→ [配置](/zh/getting-started/configuration)
+- **扩展。** Codeg 后端会联系选择的来源，预览并下载扩展包，在来源支持时检查更新。在「发现」打开没有缓存的扩展索引时，会获取索引列表。官方扩展会随 SRN 目录一起检查。私有 npm 和 GitHub 来源可使用为该来源配置的凭据。扩展进程也能自行发起请求。[扩展来源](/zh/guide/extensions#extension-sources)
+- **订阅额度。** Codeg 使用相关的本机登录凭据，向支持的供应商查询用量和重置时间。额度页或状态栏摘要可见时，Codeg 会定期查询。打开输入框的上下文弹窗时，也可能刷新已到期的读数。查询受刷新间隔设置和供应商限流约束。[订阅额度](/zh/guide/token-usage#subscription-limits)
 - **你的 SRN 账号**，如果你登录了——见[下文](#your-srn-account)。
 - **个人助手**，一旦你设置好了一个——见[下文](#personal-assistants)。
 - **壁纸市场和宠物市场**，如果你浏览它们。[工作区背景](/zh/reference/settings/appearance)的市场会搜索 wallhaven.cc，并从那里下载你选中的壁纸；[桌面宠物](/zh/reference/settings/appearance)的市场则从 codex-pets.net 列出并下载宠物。
@@ -51,7 +53,7 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 - **你自己写的自定义 CSS 里的远程 `url()`。** 如果你打开了[自定义 CSS 编辑器](/zh/reference/settings/appearance#custom-style)，并粘进一条从网上取字体或图片的规则，那么应用它就会发出那次请求。Codeg 会直接剥掉 `@import`，并在编辑器里对远程 `url()` 给出提示，但不会替你移除它——那是你的样式表。
 - **你在[内置浏览器](/zh/guide/browser)里打开的页面。** 浏览器标签页与它所在的站点通信，就像任何浏览器一样，除此之外不与任何人通信——只有一个例外是你自己放进去的：标签页会走**设置 → 系统**里配置的[网络代理](/zh/guide/browser#browsing-data-cookies-and-the-proxy)，和 app 其余部分一样（macOS 14 之前的版本除外，那里浏览器标签页根本无法走代理——配置了代理时标签页会直接打不开，而不是绕过它）。桌面端不存在任何属于 Codeg 自己的中间环节。（浏览器会话里的[端口桥](/zh/guide/browser#in-a-browser-session-the-port-bridge)*就是*一个代理——这是设计使然，因为那是你的浏览器触及服务器回环地址的唯一途径；而在连接到远端工作区的窗口里，远端主机的地址会经由[其服务器承载的一条隧道](/zh/guide/browser#in-a-remote-workspace-window)，从那一端出去。）它保留什么、智能体能看到什么，见下一节。
 
-这就是全部清单了。其中有些是按时钟运行的：软件更新检查；从目录里装过东西之后的 Harness 更新检查；你打开之后仓库面板的定时扫描；你为配置同步设置好服务器之后的自动上传；选择**来自供应商**后 Codex 供应商目录的后台刷新；登录期间 SRN 账号的确认；以及设置好个人助手之后，它的 pull request 盯守、晨报和例程。两项更新检查和仓库扫描问的都是服务器*那一侧*的事：有没有新版本，issue 里写了什么。目录刷新会请求配置的列表地址，并把供应商密钥发送到那里。配置同步则会发送你的配置，而且只在它有变化时才发送。其余每一项都是在响应你做过的某件事：你按下的某个按钮、你打开的某个页面、你启动的某个智能体。
+其中一些请求会在后台运行，包括软件、驾驭工程和扩展更新检查，额度界面可见时的订阅额度查询，已开启的仓库扫描，配置上传，Codex 供应商目录刷新，SRN 登录验证，以及已配置的助手例程。Codeg 刷新模型目录时会向配置的供应商发送对应密钥。配置同步会在配置发生变化时上传快照。
 
 ### 你的 SRN 账号 {#your-srn-account}
 
@@ -211,7 +213,7 @@ Codeg 使用的 WebSocket 库会在 `trace` 级别把**整个序列化后的握�
 
 [原生移动客户端](/zh/getting-started/installation#mobile-apps)会通过上述两道入口之一连接。明文 HTTP 只应在受信任的局域网中使用；当流量需要跨越不受信任的网络时，请使用 HTTPS、VPN 或可信隧道。
 
-对于企业网络，**[网络代理](/zh/reference/settings/system)**会将 Codeg 的所有出站流量 —— 智能体调用、git、更新 —— 都经由你指定的代理路由，从而使出口流量遵循你所在组织的政策。
+Codeg 自己发出的请求使用配置的代理。Codeg 也会把代理设置传给它启动的智能体和扩展。这些进程可以自行发起网络请求，路由方式取决于它们的网络客户端。Codeg 会为 Node.js 的环境变量代理开关提供默认值，并保留环境中明确设置的值。[扩展代理行为](/zh/guide/extensions#install-an-extension) · [网络代理](/zh/reference/settings/system#network-proxy)
 
 ### 自动处理的 webhook {#webhooks-for-auto-processing}
 

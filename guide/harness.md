@@ -15,7 +15,7 @@ It replaced three Settings screens: **MCP**, **Skills** and **Skill Packs** (wit
 - **From the account menu.** The [SRN account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it) at the status bar's bottom-left has the same row, badge included, so the page stays reachable if you've hidden the sidebar row under **View options → Navigation items**.
 - **From where you needed it.** A skill shortcut on the welcome screen or in the composer's **+** menu that isn't enabled for the agent raises a toast whose **Enable** opens Skill Packs on that pack's tab — or **Show plugin**, when a plugin provides the skill. An Office preview that can't find OfficeCLI offers **Open Harness Engineering**.
 
-It opens on the section you were last on, remembered per device; the first time, that's **Discover**, or **MCP** when [the catalog is switched off](#turn-the-catalog-off). Like Automations and To-dos it takes over the whole center area, and leaving it for a conversation keeps your place: the section, what you'd selected in it, and an install dialog you'd left open.
+It opens on the last available section you used on this device. On the first visit it opens **Discover** when the official catalog is on and **MCP** when the catalog is off. With Extensions on, you can still open Discover to browse your indexes. Leaving for a conversation keeps your section, selection and open install dialog. [Turn the catalog off](#turn-the-catalog-off)
 
 ::: info Not in Settings, and no address of its own
 The page lives in the workspace window only. The Settings window, the pet panel and the standalone commit and merge windows can't open it — a toast there keeps its words and loses its button. It has no URL, either: the old `/settings/mcp`, `/settings/skills` and `/settings/skill-packs` addresses are gone, with no redirect.
@@ -33,7 +33,7 @@ The section tabs sit beside the page title, in this order. Each local section sh
 | **Plugins** | Plugins installed from SRN Harness, and how each agent has them. | Plugins installed | [Below](#plugins) |
 | **Skill Packs** | The packs Codeg ships: **Experts**, **Science**, **Office** and **UI**. | Packs with a skill in the store | [Skills](/guide/skills#enable-a-curated-skill-pack) |
 
-With the experimental [Extensions](/guide/extensions) switch on, a sixth section, **Extensions**, follows **Skill Packs**.
+Since **0.54.0**, [Extensions](/guide/extensions) is on by default and appears after **Skill Packs**. Open an extension in that section to see its settings, permissions, logs, source and updates.
 
 One **Refresh** button serves every section, in the window's top-right corner beside the Settings gear: its tooltip says what it re-reads — *Load the catalog again*, *Read the configuration again*, *Read the skills again*, and so on. Arrow keys, Home and End move between the tabs, and in a narrow window the tab strip scrolls sideways.
 
@@ -44,6 +44,8 @@ Everything on the page acts on the machine the window's Codeg runs on: this comp
 ## Discover {#discover}
 
 **Discover** browses **SRN Harness**, the public catalog on [spacering.net](https://spacering.net): skills, plugins, MCP servers, prompts and assistants, each with what it asks for and what checking it got. Browsing and installing need [no SRN sign-in](#what-reaches-spacering).
+
+Use the **Extensions** filter when the official catalog offers it. If you've added an extension index, use the source selector in **Discover** to browse it. Open an extension to preview the package and its requested permissions before installing. [Install an extension](/guide/extensions#install-an-extension)
 
 ### Browse the catalog {#browse-the-catalog}
 
@@ -159,11 +161,11 @@ CODEG_HARNESS=off
 
 `off`, `0`, `false` or `no`, in any case, switches it off; anything else — unset, empty, a typo — leaves it on. Off means:
 
-- the **Discover** section is gone, and a page that would have opened on it opens on **MCP**;
-- no request goes to SRN Harness — no browsing, no update check, and so no plugin guard;
-- installing and updating are refused (*Discover is switched off on this Codeg.*), and **Find on SRN Harness**, **View on SRN Harness** and the **Update** buttons are hidden.
+- With Extensions off, **Discover** is hidden and **MCP** takes its place as the default. With Extensions on, **Discover** stays available for custom indexes.
+- Codeg stops browsing SRN Harness and checking it for updates. SRN's plugin guard also stops.
+- The switch blocks installs and updates from SRN Harness and hides controls for those catalog actions.
 
-With [Extensions](/guide/extensions) on, the switch closes only their official center: **Discover** stays, for the extension indexes you added, and says the catalog is switched off where it would list it; extensions from npm, GitHub, archive URLs, indexes and folders install, update and are checked for updates as usual.
+With Extensions on, self-installed extensions still work. You can install from npm, GitHub, archive URLs, indexes and folders, and sources that support updates continue to be checked. [Extension sources](/guide/extensions#extension-sources)
 
 **MCP**, **Skills**, **Plugins** and **Skill Packs** keep working on local files: you can still edit servers, enable skills, and uninstall, turn off or repair what came from SRN Harness. Repair then works from the files on disk only: an agent with a plugin **as a plugin** is switched off rather than put back, since nothing runs again without SRN Harness vouching for it, and an agent with **Skills only** stays **Needs repair** while the revision's files are missing.
 

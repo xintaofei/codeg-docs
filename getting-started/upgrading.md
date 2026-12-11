@@ -1,13 +1,15 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.52.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.54.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-**Codeg 0.52.0** lets you [guide a board task while it runs](/guide/tasks#guide-it-while-it-runs) and passes your corrections on to work an assistant handed out, has an agent write a pull request's title and description, and redesigns the cards on an assistant's page. It follows **0.51.1**, which opens files and links from assistant messages in a drawer, and **0.51.0**, which takes personal assistants out of Beta: work they hand out carries your own words unchanged, and shows as one card under the reply that updates as the work moves on. Upgrading from before 0.51.0 **clears the assistants' work records** to make that change, so read [what it clears](#before-you-upgrade-to-0-51-0) first. Before those came **0.50.2**, which installs the Antigravity CLI for you, **0.50.1**, which sets up model providers by API format, **0.50.0**, which has the assistants ask you before they merge, comment or fix on a forge, **0.49.0**, which brought personal assistants, and the releases since 0.43.0. This page covers the changes and the steps to update an existing installation. For a first install, see [Download and install](/getting-started/installation).
+**Codeg 0.54.0** introduces extensions, adds Antigravity forks from a selected reply, and refreshes Claude Code subscription limits as the adapter reports updates. Upgrading from before 0.51.0 **clears the assistants' work records**. Review [which records are cleared](#before-you-upgrade-to-0-51-0) before upgrading from those versions. For a first install, see [Download and install](/getting-started/installation).
 
-::: warning Back up before upgrading from 0.51.1 or earlier
+::: warning Back up before upgrading from 0.53.0 or earlier
+**0.54.0** adds database migrations for extensions, extension timeline items and board tasks created by extensions. To return to **0.53.0 or earlier**, restore a copy of the data directory saved before 0.54.0 first started.
+
 **0.52.0** adds a database migration for the order of an assistant's replies, **0.51.0** one for assistant hand-offs, **0.50.1** one for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.51.1 and earlier cannot start on data opened by 0.52.0**, **0.50.2 and earlier cannot start on data opened by 0.51.0 or later**, **0.50.0 cannot start on data opened by 0.50.1 or later**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
 :::
 
@@ -23,6 +25,26 @@ description: What's new in Codeg 0.52.0 and the releases since 0.43.0, compatibi
 
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
+
+## What's new in 0.54.0 {#whats-new-in-0-54-0}
+
+- **Extensions are on by default.** Browse the official catalog in **Harness Engineering → Discover** or add an extension from npm, GitHub, a local folder, an archive URL or an index. Extensions can add themes, panels, commands and agent tools. Manage settings, permissions, logs and updates from each extension's detail page. Codeg backups include installed extensions, their settings and saved data. [Extensions guide](/guide/extensions)
+- **Build your own extensions** with the bundled **Extension Authoring** skill, the `codeg-cli` templates and host API 1.4. The `frame` template starts with React and Codeg's UI kit. [Extensions reference](/reference/extensions/)
+- **Antigravity CLI 1.5.28** can start a new session from a selected historical reply. [Fork from a reply](/guide/conversations#fork-from-a-reply)
+- **Claude Code's adapter 0.117.0** sends updated five-hour, weekly and per-model usage for the signed-in subscription. [Subscription limits](/guide/token-usage#subscription-limits)
+- **OpenCode 2.5.1** shows interrupted Code Mode calls, ties background image and video jobs to the calls that launched them, and improves context reporting for models with service tiers. [OpenCode](/guide/agent-setup#opencode)
+- **Kimi Code 2.10.0** requires **Node.js 24.15.0 or later** on the machine running the agent. [Kimi Code](/guide/agent-setup#kimi-code)
+- **MCP server details** fill the available width beside the list. [MCP Servers](/guide/mcp#where-mcp-servers-are-managed)
+
+[Full 0.54.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.54.0)
+
+## What's new in 0.53.0 {#whats-new-in-0-53-0}
+
+- **Subscription limits** has its own page for plan usage, reset times and balances, with a summary in the status bar and the composer's context popover. [Subscription limits](/guide/token-usage#subscription-limits)
+- **Live Feedback (Steering)** is on by default. An agent can send guidance to work it delegated while that work is running. Antigravity CLI, Devin and DeepSeek support mid-turn guidance. DeepSeek also supports editing and resending a message. [Talk to an agent mid-turn](/guide/conversations#talk-to-an-agent-mid-turn)
+- **Antigravity resumes after brief upstream errors**, with up to three automatic attempts to continue a turn. [Google Antigravity](/guide/agent-setup#antigravity-in-a-session)
+
+[Full 0.53.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.53.0)
 
 ## What's new in 0.52.0 {#whats-new-in-0-52-0}
 
