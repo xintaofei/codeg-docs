@@ -78,7 +78,7 @@ These send notifications and return nothing:
 | Call | What it does |
 | --- | --- |
 | `codeg.panels.post(panel, { spec?, state? })` | Replaces a declarative panel's whole spec (at most 256 KiB) and/or writes into its state: `state` maps JSON Pointers to values (`{ "/items": [...] }`; `""` replaces the whole state). |
-| `codeg.statusBar.set(id, { text?, icon?, tone?, tooltip?, command?, hidden? })` | Sets one of the manifest's status bar items, replacing its whole state. `tone` is `neutral`, `attention`, `success`, `warning` or `error`; `command` is `{ id, args? }` of one of the extension's commands; text at most 64 characters, tooltip 512. |
+| `codeg.statusBar.set(id, { text?, compactText?, icon?, tone?, tooltip?, command?, hidden? })` | Sets one of the manifest's status bar items, replacing its whole state. `tone` is `neutral`, `attention`, `success`, `warning` or `error`; `command` is `{ id, args? }` of one of the extension's commands; text at most 64 characters, tooltip 512. `compactText` (API 1.5, at most 24 characters) is what a narrow status bar shows instead of the icon alone. |
 | `codeg.nav.setBadge(panel, count, tone?)` | The count on the sidebar row of the panel that declares `nav: { badge: true }`; `0` hides it. `tone` is `attention` or `error`. |
 
 ## Settings, storage and secrets {#settings-storage-and-secrets}

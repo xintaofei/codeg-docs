@@ -11,7 +11,7 @@ The host API is what an extension asks Codeg to do: read conversations, send a p
 
 This page is generated from the method table Codeg's contract crate exports (`api.schema.json`), the same table Codeg's gateway checks calls against. Every check happens before the method runs: the method exists and may be called from where it was called (`method_not_found`), the capability was granted (`capability_denied`), the call is allowed [during a hook](/reference/extensions/protocol#calls-during-hooks) and in [migration mode](/reference/extensions/protocol#migration-mode) (`invalid_state`), and only then the params are read (`invalid_params`). With extensions switched off, every call fails with `unavailable`.
 
-This Codeg serves host API **1.4**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
+This Codeg serves host API **1.5**. Within major version 1 methods and fields are only added: ignore fields you don't know, treat an enum value you don't know as "other", and check that a method exists with `codeg.has(method)` before relying on one added after 1.0.
 
 ## All methods {#all-methods}
 
@@ -1413,6 +1413,7 @@ Sets one of the extension's status bar items.
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The item's `id` in the manifest. |
 | `text` | `string` | no | The text, at most 64 characters. |
+| `compactText` | `string` or `null` | no | Shorter text shown in compact/narrow status bars instead of collapsing to an icon alone, at most 24 characters. |
 | `icon` | `string` or `null` | no | A Lucide icon name shown before the text, e.g. `bug`. |
 | `tone` | `StatusBarTone` or `null` | no | The color; omitted = `neutral`. |
 | `tooltip` | `string` or `null` | no | Shown on hover, at most 512 characters. |

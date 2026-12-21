@@ -78,7 +78,7 @@ export default defineExtension({
 | 调用 | 作用 |
 | --- | --- |
 | `codeg.panels.post(panel, { spec?, state? })` | 替换声明式面板的整份 spec（不超过 256 KiB），和/或写入它的状态：`state` 把 JSON Pointer 映射到值（`{ "/items": [...] }`；`""` 替换整个状态）。 |
-| `codeg.statusBar.set(id, { text?, icon?, tone?, tooltip?, command?, hidden? })` | 设置清单里的一个状态栏项，替换它的整个状态。`tone` 是 `neutral`、`attention`、`success`、`warning` 或 `error`；`command` 是扩展某个命令的 `{ id, args? }`；文字不超过 64 个字符，提示不超过 512 个。 |
+| `codeg.statusBar.set(id, { text?, compactText?, icon?, tone?, tooltip?, command?, hidden? })` | 设置清单里的一个状态栏项，替换它的整个状态。`tone` 是 `neutral`、`attention`、`success`、`warning` 或 `error`；`command` 是扩展某个命令的 `{ id, args? }`；文字不超过 64 个字符，提示不超过 512 个。`compactText`（API 1.5，不超过 24 个字符）是状态栏变窄时代替单独图标显示的文字。 |
 | `codeg.nav.setBadge(panel, count, tone?)` | 声明了 `nav: { badge: true }` 的面板在侧栏那一行上的计数；`0` 隐藏它。`tone` 是 `attention` 或 `error`。 |
 
 ## 设置、存储和密钥 {#settings-storage-and-secrets}

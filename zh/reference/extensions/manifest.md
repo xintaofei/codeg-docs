@@ -155,6 +155,7 @@ Codeg 经 `codeg-mcp`——它本来就给每个会话配的伴生进程——�
 | --- | --- | --- | --- |
 | `id` | string | 是 | 状态栏项 id，在本扩展内唯一。 |
 | `alignment` | string | 否 | `left` 或 `right`（默认）。这个版本里所有项都显示在右侧。 |
+| `popover` | string | 否 | API 1.5（Codeg 0.57.0）起：扩展某个面板的 `id`。点击时在该项上方以弹出面板打开它，不再执行该项的 `command`。面板的 `ui` 不限，自身可以没有位置。旧版 Codeg 会拒绝带这个字段的清单，所以要把 `codeg` 设为 `>=0.57.0`。 |
 
 ### `hooks` {#contributes-hooks}
 
@@ -321,7 +322,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 - **只有带 `runtime` 的扩展**才能声明钩子、事件、命令、工具、状态栏项、导航徽章、没有 `entry` 的声明式面板，或 `settings.migrate`。
 - **钩子和事件需要对应的 capability**：`prompt.before` 需要 `hooks:prompt`，`turn.completed` 需要 `events:turn`，以此类推。声明了却没用上的 `hooks:*` 或 `events:*` capability 只是警告。
 - **id 在同类里唯一**，设置键、钩子和事件也一样。
-- **面板**至少有一个位置，且不重复；`nav` 需要 `page` 位置，每个扩展最多一个面板声明它；`actions` 同样需要 `page` 位置，每个面板最多三个，id 在面板内不重复，`command` 必须是扩展的某个命令，不带 `command` 的按钮只能用在 `frame` 面板上；`frame` 面板的 `entry` 是 `ui/` 下的 `.html` 文件，`declarative` 面板的是 `.json` 文件。
+- **面板**至少有一个位置（只由状态栏项的 `popover` 打开的面板可以没有），且不重复；`nav` 需要 `page` 位置，每个扩展最多一个面板声明它；`actions` 同样需要 `page` 位置，每个面板最多三个，id 在面板内不重复，`command` 必须是扩展的某个命令，不带 `command` 的按钮只能用在 `frame` 面板上；`frame` 面板的 `entry` 是 `ui/` 下的 `.html` 文件，`declarative` 面板的是 `.json` 文件。
 - **钩子时限**是 1 到 10000 毫秒；**状态栏项**最多三项。
 - **设置**：`version` 是正整数，键只用允许的字符，每个字段自洽（见 [`settings`](#contributes-settings)）。
 - **工具**的 `input` 和 `output` 是对象 schema。

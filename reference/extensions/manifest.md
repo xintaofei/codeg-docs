@@ -155,6 +155,7 @@ Status bar items, at most three. Needs `runtime`: the process sets each item's t
 | --- | --- | --- | --- |
 | `id` | string | yes | Item id, unique in this extension. |
 | `alignment` | string | no | `left` or `right` (the default). In this version every item is shown on the right. |
+| `popover` | string | no | Since API 1.5 (Codeg 0.57.0): the `id` of one of the extension's panels. A click opens that panel in a popover above the item instead of running the item's `command`. The panel may use any `ui` and needs no placement of its own. An older Codeg refuses a manifest with this field, so set `codeg` to `>=0.57.0`. |
 
 ### `hooks` {#contributes-hooks}
 
@@ -321,7 +322,7 @@ Codeg checks a package against these rules when you preview it, and `codeg-cli e
 - **Only an extension with `runtime`** can declare hooks, events, commands, tools, status bar items, a navigation badge, a declarative panel without an `entry`, or `settings.migrate`.
 - **Hooks and events need their capabilities**: `prompt.before` needs `hooks:prompt`, `turn.completed` needs `events:turn`, and so on. A `hooks:*` or `events:*` capability nothing uses is only a warning.
 - **Ids are unique** within their kind, and so are setting keys, hooks and events.
-- **Panels** have at least one placement and no duplicates; `nav` needs the `page` placement, and at most one panel per extension declares it; `actions` needs the `page` placement too, with at most three per panel, ids unique in the panel, a `command` that names one of the extension's commands, and an action without `command` only on a `frame` panel; a `frame` panel's `entry` is an `.html` file under `ui/`, a `declarative` panel's is a `.json` file.
+- **Panels** have at least one placement (a panel only a status bar item's `popover` opens may have none) and no duplicates; `nav` needs the `page` placement, and at most one panel per extension declares it; `actions` needs the `page` placement too, with at most three per panel, ids unique in the panel, a `command` that names one of the extension's commands, and an action without `command` only on a `frame` panel; a `frame` panel's `entry` is an `.html` file under `ui/`, a `declarative` panel's is a `.json` file.
 - **Hook time limits** are 1 to 10000 ms; there are at most three **status bar items**.
 - **Settings**: `version` is a positive integer, keys use the allowed characters, and each field is consistent (see [`settings`](#contributes-settings)).
 - **Tools** have object schemas for `input` and `output`.

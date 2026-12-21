@@ -32,7 +32,7 @@ Extensions come in two kinds:
 What an extension can contribute:
 
 - **Panels** — a tab in the workspace's side panel, a full page with up to three buttons of its own in the window's top-right corner, and one row in the sidebar's navigation block that opens the page, optionally with a count badge.
-- **Status bar items** — up to three, with text, an icon, a colour, a tooltip and a command.
+- **Status bar items** — up to three, with text, an icon, a colour, a tooltip and a command, or a panel that opens in a popover above the item.
 - **Commands** — listed in the command palette (**Mod+Shift+P**), optionally with a keyboard shortcut. Codeg's own shortcuts win a clash.
 - **Settings** — a form generated from the fields the extension declares, secrets included.
 - **Themes, terminal colours, quick messages and automation templates.**
