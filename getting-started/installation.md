@@ -5,37 +5,31 @@ description: Download Codeg for macOS, Windows, Linux, iPhone, iPad, or Android,
 
 # Download and install
 
-Codeg has two complementary parts. The **desktop app** runs agents and projects locally on macOS, Windows, or Linux. The native **iOS and Android clients** connect to a Codeg desktop or server you control, so you can keep a task moving away from your computer.
+Codeg has two complementary parts. The **desktop app** runs agents and projects on macOS, Windows, or Linux. The **mobile app** for iOS and Android opens that Codeg on your phone or tablet, so you can keep a task moving away from your computer.
 
 ## Desktop app
 
 Install the desktop app when you want Codeg and its agents to run on this computer. To run Codeg headlessly on a dedicated machine instead, see [Deployment](/getting-started/deployment).
 
-Updating an existing installation? Read [Upgrade Codeg](/getting-started/upgrading) first: upgrading from 0.51.1 or earlier migrates the database, and returning to an older version requires a pre-upgrade copy of the data directory.
+Updating an existing installation? Read [Upgrade Codeg](/getting-started/upgrading) first: upgrading from 0.56.0 or earlier migrates the database, and going back to an older version needs a copy of the data directory made before the upgrade.
 
 <Download />
 
 ## Mobile apps
 
-Use the mobile apps to start and follow sessions, stream agent output, answer permission prompts, and browse project context. They are clients rather than standalone agent runtimes: your files, agent CLIs, and conversations remain on the machine running Codeg.
-
-Both apps need **Codeg 0.46 or later** on that machine. Connected to an older one, they show a standing notice asking you to upgrade it, and features that depend on a newer host stay off until the app has confirmed the host's version.
+Use the mobile app to start and follow conversations, answer permission requests, review changes and get notified when an agent needs you. It isn't an agent runtime of its own: your files, agent CLIs, and conversations stay on the machine running Codeg.
 
 <MobileDownload />
 
-On Android, open the downloaded `.apk` and allow installation from your browser or file manager if Android asks. The official [release page](https://github.com/xintaofei/codeg-android/releases/latest) also publishes a SHA-256 checksum for verification.
+On Android, open the downloaded `.apk` and allow installation from your browser or file manager if Android asks. A SHA-256 checksum is published beside it. If you have the 1.x app, install 2.0 over it: it takes over your saved servers.
 
-### Connect a mobile app
+### Connect a mobile app {#connect-a-mobile-app}
 
-The app needs a reachable Codeg host and its access token:
+1. **Update Codeg on the computer** to 0.57.0 or later.
+2. **Turn on remote access.** On the computer, open **Settings → Remote access**. The SpaceRing relay works from any network; direct access works on the same one.
+3. **Add the computer.** Press **Add device** there, choose **Scan code** in the app, and click **Allow** on the computer.
 
-1. **Choose where Codeg runs.** On an existing desktop app, enable **Settings → Web Service** and copy the displayed URL and token. For an always-on workspace, [deploy `codeg-server`](/getting-started/deployment) instead.
-2. **Make the host reachable.** A local-network address such as `http://192.168.1.10:3080` works while both devices are on the same trusted network. For remote access, use HTTPS through a trusted reverse proxy, VPN, or tunnel.
-3. **Add the server.** In the mobile app, add a server profile, enter its URL and token, run **Test Connection**, and save it. The app will load the projects and sessions from that host.
-
-::: warning Keep the token private
-The token grants access to your Codeg workspace. Plain HTTP is suitable only on a trusted local network; use HTTPS or a trusted tunnel across any untrusted network. iOS stores the token in Keychain, and Android protects it with the Android Keystore.
-:::
+→ [Codeg on Your Phone](/guide/mobile) · [Remote Access](/guide/remote-access)
 
 ## Install the desktop app
 
@@ -85,13 +79,13 @@ Three steps take you from a fresh install to a running session:
 ## Staying up to date
 
 - **iPhone and iPad:** updates arrive through the App Store.
-- **Android:** download new APKs and their SHA-256 checksums from the [Android releases page](https://github.com/xintaofei/codeg-android/releases/latest).
+- **Android:** download the new APK from the [mobile releases](https://github.com/spacering-net/codeg/releases?q=mobile-v&expanded=true) and install it over the old one.
 - **Desktop:** **Settings → System → Software Update** downloads the signed release and restarts Codeg — on Windows, by closing it and letting the installer reopen it. Since **0.36.0** an update installs only if its signature names the version on offer. See [System settings](/reference/settings/system#software-update).
 
 ## Other ways to connect
 
 - **Use Codeg from a terminal or CI job** — `codeg-cli`, bundled since **0.38.0**, runs agents through your desktop app or server and saves each run as a conversation. → [Command Line](/guide/command-line)
-- **Use your desktop app from any browser** — enable **Settings → Web Service** and Codeg serves its interface over the network, protected by an access token (with a QR code for phones). Because it listens on all network interfaces, you can reach your desktop session from any device that can connect to your machine — no separate server required. → [Web Service](/reference/settings/web-service)
+- **Use your desktop app from a browser** — turn on **Settings → Remote access** and open your Codeg from another computer, over your own network or through an encrypted relay. No separate server needed. → [Remote Access](/guide/remote-access)
 - **Run it on a dedicated server** — for headless or team use, deploy `codeg-server` and use Codeg from any browser. → [Deployment](/getting-started/deployment)
 - **Build from source** — see the [Development](/reference/development) guide.
 

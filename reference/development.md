@@ -37,15 +37,13 @@ pnpm install
 
 ## The five binaries {#the-four-binaries}
 
-Everything builds from one workspace over the shared `codeg_lib` crate — the [Architecture](/reference/architecture) page explains that design. What differs between the binaries is **Cargo features**. The *default* features build the **desktop** app with Tauri's GUI on. Each of the other four needs a feature of its own — `server-bin`, `mcp-bin`, `computer-helper`, `cli-bin` — and is built with `--no-default-features`, so the same core compiles **headless**.
-
-Those four features are off by default on purpose. The desktop bundler packs every binary a build produces, and before they existed that's how the desktop app came to ship a server it never used.
+Everything builds from one Cargo workspace in `src-tauri/` — the [Architecture](/reference/architecture) page explains the design. The *default* features build the **desktop** app with Tauri's GUI on. The **server** is the same crate with `--no-default-features --features server-bin`, which compiles the core **headless**. The other three are packages of their own under `src-tauri/apps/`, built with `-p <name>`; they don't depend on the main crate, so they build quickly.
 
 | Binary | What it is | Build |
 | ------ | ---------- | ----- |
 | **`codeg`** | Tauri desktop app (window, tray, updater) | `pnpm tauri build` · `pnpm tauri dev` |
 | **`codeg-server`** | Standalone HTTP + WebSocket server for browser / headless use | `pnpm server:build` · `pnpm server:dev` |
-| **`codeg-cli`** | Terminal client for a running desktop app or server | `cargo build --release --bin codeg-cli --no-default-features --features cli-bin` (from `src-tauri/`), or `pnpm tauri:prepare-sidecars` |
+| **`codeg-cli`** | Terminal client for a running desktop app or server | `cargo build --release -p codeg-cli` (from `src-tauri/`), or `pnpm tauri:prepare-sidecars` |
 | **`codeg-mcp`** | Per-launch stdio MCP companion that gives agent CLIs `delegate_to_agent` and the in-conversation tools | `pnpm tauri:prepare-sidecars` |
 | **`codeg-computer-helper`** | The [computer-use](/guide/computer-use) helper, which runs cua-driver | `pnpm tauri:prepare-sidecars` |
 
@@ -78,7 +76,7 @@ pnpm server:build          # release binary → src-tauri/target/release/codeg-s
 pnpm tauri:prepare-sidecars   # output: src-tauri/binaries/<bin>-<triple>
 ```
 
-`tauri:prepare-sidecars` builds `codeg-mcp`, `codeg-computer-helper` and `codeg-cli` with their own features and copies each into `src-tauri/binaries/`, where the desktop bundler picks them up. The paths in the comments above assume Cargo's default output directory: with `CARGO_TARGET_DIR` or `build.target-dir` set, the server binary lands under that directory instead, and since **0.46.0** `tauri:prepare-sidecars` asks `cargo metadata` where it is, rather than assuming `src-tauri/target/`, before copying the sidecars into the same `src-tauri/binaries/`. If `cargo metadata` can't answer, it stops with *cannot determine Cargo output directory*. For a macOS target it also wraps the helper in an app of its own, `codeg-computer-helper.app`, which the bundle carries under `Contents/Helpers/` — macOS charges an executable's permissions to the app it sits in, and a helper beside `codeg` would hold Codeg's.
+`tauri:prepare-sidecars` builds `codeg-mcp`, `codeg-computer-helper` and `codeg-cli` and copies each into `src-tauri/binaries/`, where the desktop bundler picks them up. The paths in the comments above assume Cargo's default output directory: with `CARGO_TARGET_DIR` or `build.target-dir` set, the server binary lands under that directory instead, and since **0.46.0** `tauri:prepare-sidecars` asks `cargo metadata` where it is, rather than assuming `src-tauri/target/`, before copying the sidecars into the same `src-tauri/binaries/`. If `cargo metadata` can't answer, it stops with *cannot determine Cargo output directory*. For a macOS target it also wraps the helper in an app of its own, `codeg-computer-helper.app`, which the bundle carries under `Contents/Helpers/` — macOS charges an executable's permissions to the app it sits in, and a helper beside `codeg` would hold Codeg's.
 
 When you're iterating on the frontend and don't need delegation, computer use or the bundled CLI, skip the sidecar step to save time:
 
@@ -104,21 +102,24 @@ pnpm test:watch      # vitest, watch mode
 pnpm test:coverage   # with coverage
 ```
 
-Rust, from **`src-tauri/`** — each binary is checked with the features it actually ships with:
+Rust, from **`src-tauri/`**. A command without `-p` acts on the main `codeg` package only; most of the core is in the crates beside it, so name those too:
 
 ```bash
-cargo check                                                                    # desktop (default features)
-cargo check --no-default-features --features server-bin --bin codeg-server     # server mode
-cargo check --no-default-features --features mcp-bin --bin codeg-mcp           # MCP companion
-cargo check --no-default-features --features cli-bin --bin codeg-cli           # command-line client
-cargo clippy --all-targets --features test-utils -- -D warnings
+APP="-p codeg -p codeg-core -p codeg-acp -p codeg-work -p codeg-harness -p codeg-personal-agent"
 
-cargo test --features test-utils                                               # desktop (incl. integration)
-cargo test --no-default-features --features server-bin --bin codeg-server --lib   # server mode
+cargo check                                                                    # desktop (default features)
+cargo test $APP --features codeg/test-utils
+cargo clippy $APP --all-targets --features codeg/test-utils -- -D warnings
+
+cargo check --no-default-features --features server-bin --bin codeg-server     # server mode
+cargo test $APP --no-default-features --features codeg/server-bin --lib --bins
+
+cargo check -p codeg-mcp                                                       # one of the small programs
+cargo test -p codeg-acp --features codeg-acp/test-utils                        # one crate
 cargo insta review                                                             # accept parser snapshot updates
 ```
 
-The `test-utils` feature enables the test helpers and fixtures the integration tests need, and turns on all four standalone features, so the desktop test and lint runs build those binaries too. `cargo insta review` is for when a change to the conversation parsers shifts a stored snapshot and you want to accept the new output.
+The `test-utils` feature enables the test helpers and fixtures the integration tests need. The repository's `AGENTS.md` has the complete list that CI runs. `cargo insta review` is for when a change to the conversation parsers shifts a stored snapshot and you want to accept the new output.
 
 ## Building the server from source
 
@@ -128,8 +129,7 @@ To produce a runnable server without the desktop toolchain, build the frontend, 
 pnpm install && pnpm build                                                        # frontend → out/
 cd src-tauri
 cargo build --release --bin codeg-server --no-default-features --features server-bin
-cargo build --release --bin codeg-mcp    --no-default-features --features mcp-bin   # delegation companion
-cargo build --release --bin codeg-cli    --no-default-features --features cli-bin   # command-line client
+cargo build --release -p codeg-mcp -p codeg-cli                                   # delegation companion, command-line client
 CODEG_STATIC_DIR=../out ./target/release/codeg-server                             # companions picked up as siblings
 ```
 
@@ -138,7 +138,7 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server                           
 A server that should offer [computer use](/guide/computer-use) on its own desktop also needs the helper beside it, and has to be started with `CODEG_COMPUTER_USE=1`:
 
 ```bash
-cargo build --release --bin codeg-computer-helper --no-default-features --features computer-helper
+cargo build --release -p codeg-computer-helper
 CODEG_COMPUTER_USE=1 CODEG_STATIC_DIR=../out ./target/release/codeg-server
 ```
 
@@ -150,10 +150,22 @@ export CODEG_MCP_BIN=$(pwd)/src-tauri/target/release/codeg-mcp
 ```
 :::
 
+## The mobile app and the relay {#the-mobile-app-and-the-relay}
+
+These live in the same workspace, with version numbers of their own:
+
+| Package | What it is | Build or run |
+| ------- | ---------- | ------------ |
+| `codeg-mobile` | The [iOS and Android app](/guide/mobile) | `pnpm mobile:ios:dev` · `pnpm mobile:android:dev`, or `:build` |
+| `codeg-relay` | The [relay server](/guide/relay-hosting) | `cargo build --release -p codeg-relay`, or `docker build --target relay .` |
+| `codeg-push` | The gateway for the app's notifications | `cargo build --release -p codeg-push` |
+
+The app needs Tauri's mobile prerequisites: Xcode for iOS, the Android SDK and NDK for Android. Most of what you see in it is the frontend's `/mobile` route, which any browser connected to a server build can open too. After changing `relay-shell/`, the relay's page and the app's first screen, run `pnpm relay:shell` to rebuild the copies kept in the repository.
+
 ## Good to know
 
 - **Node for the frontend, Rust for the core.** Every build needs both toolchains; only the **desktop** binary additionally needs the Tauri system libraries.
-- **Default features = desktop; each headless binary has a feature of its own.** `--no-default-features` plus `server-bin`, `mcp-bin`, `computer-helper` or `cli-bin` is what turns the shared core into the server or one of the companions — the thread running through every build and check command on this page.
+- **Default features = desktop; `server-bin` = server.** The companion, the CLI and the helper are packages of their own: build them with `-p`.
 - **`pnpm tauri dev` / `build` handles the sidecars.** You rarely call `tauri:prepare-sidecars` directly; it runs as part of the desktop build, and `CODEG_SKIP_SIDECAR=1` skips it when you don't need fresh ones.
 - **Keep `codeg-mcp` next to its parent.** The most common source-build gotcha — if delegation quietly does nothing, check that the companion is a sibling or that `CODEG_MCP_BIN` is set.
 

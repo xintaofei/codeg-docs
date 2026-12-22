@@ -17,7 +17,7 @@ The panel is a *front door* to To-dos, not a parallel system. Everything it crea
 
 ## Open it
 
-**Repository panel** sits in the left sidebar beneath To-dos, and in the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it), bottom left. Like Automations and To-dos it takes over the main area; the **Back to Conversations** button at the start of its title returns you to your conversations.
+**Repository panel** sits in the left sidebar beneath To-dos, and in the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it), bottom left. Like Automations and To-dos it takes over the main area; the **×** on its title tab, *Back to Conversations*, returns you to your conversations.
 
 Since **0.37.0** the side panel also has **Issues** and **Pull requests** tabs — **Merge requests** on GitLab and CNB — showing this list for the project you're in: search, the state filter, **Assigned to me**, labels, **New issue**, the [CI marks](#ci-at-a-glance), [handling several issues together](#handle-several-issues-as-one-task), and the same detail panel with **Start**. Switching folders, page sizes and the panel settings stay here. → [The Side Panel](/guide/side-panel#the-project-s-automations-to-dos-issues-and-pull-requests)
 
@@ -311,7 +311,7 @@ Only one Codeg process runs the to-do board for a data directory, and auto-proce
 
 Switch on **Scan on webhook events** and the tab gives you the two values to paste into the forge:
 
-- **Payload URL** — where deliveries go, ending in `/api/forge_webhook`. In a browser, or a desktop window attached to a remote workspace, it's the server you're already talking to. The **desktop app** receives webhooks only while its [Web Service](/reference/settings/web-service) is running, and then lists one URL per address the service reports; with the service stopped, the list is empty and says where to start it.
+- **Payload URL** — where deliveries go, ending in `/api/forge_webhook`. In a browser, or a desktop window attached to a remote workspace, it's the server you're already talking to. The **desktop app** receives webhooks only while [direct access](/reference/settings/remote-access#direct-access) is on, and then lists one URL per address it reports; with direct access off, the list is empty and says where to turn it on. If you opened Codeg through a [relay](/guide/remote-access), the page can't tell which address the forge should use: copy it from Codeg on the computer itself.
 - **Secret** — a random one is generated the moment you switch the webhook on; there's no field to type one of your own. The eye button reveals it, **Copy** copies it either way, and **Generate a new secret** replaces it on the next Save. Switching the webhook off keeps the secret, so the value already pasted into the forge still works when you switch it back on.
 
 In the repository's webhook settings, enter that URL with the content type **`application/json`** and the secret, and choose the **issue** and **pull request** events — on GitLab, **Issues events** and **Merge request events**, with the secret as the **Secret token**. Pushes, comments and every other event are acknowledged and ignored.

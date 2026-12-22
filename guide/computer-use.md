@@ -152,7 +152,7 @@ Three things stay desktop-app-only: the **floating stop bar**, the **action mark
 
 Without that variable a server offers no computer use at all: there's no status-bar icon, and its agents never get the tools. The settings page still shows its switch, the idle timeout and the never-share list, with nothing to say why — there's simply no desktop behind them. A desktop window attached to a remote workspace behaves like a web client of that server.
 
-A browser reaching the **desktop app's own** [Web Service](/reference/settings/web-service) is a different case. It gets no status-bar icon, picker or popover — sharing and stopping stay in the desktop app — but the agents it starts run in the desktop app, so with computer use switched on they get the tools and can use whatever is shared there.
+A browser using the **desktop app** through [direct access](/reference/settings/remote-access#direct-access) is a different case. It gets no status-bar icon, picker or popover — sharing and stopping stay in the desktop app — but the agents it starts run in the desktop app, so with computer use switched on they get the tools and can use whatever is shared there.
 
 ## What differs by platform
 

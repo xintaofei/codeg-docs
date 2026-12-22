@@ -43,10 +43,10 @@ homeFeatures:
     link: /zh/guide/automations
     linkText: 了解更多
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg>'
-    title: 原生 iOS 与 Android
-    details: 通过原生移动客户端发起会话、跟进实时回复、处理审批并浏览项目；智能体则继续在你的电脑上运行。
-    link: /zh/getting-started/installation#mobile-apps
-    linkText: 获取应用
+    title: 在手机上，从任何地方
+    details: 在 iOS 或 Android 上跟进智能体、批准请求、派出新任务，可在自己的网络中直连，也可走端到端加密的中继。
+    link: /zh/guide/mobile
+    linkText: 了解更多
 ---
 
 <div class="light-only home-hero-workspace">

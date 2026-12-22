@@ -27,6 +27,7 @@ Codeg 不附带自己的任何模型。每个智能体都带来自己的凭据�
 
 - **Claude Code**——选择**官网订阅**，Codeg 就会使用你现有的 `claude` 登录。无需密钥。
 - **Gemini**——选择 **Google 登录（OAuth）**，并先在终端中运行 `gemini` 来完成 Google 的登录。
+- **Google Antigravity**——选择**使用 Google 账号登录**，任意 Antigravity 套餐均可；自 **0.55.0** 起也包括 Gemini Enterprise，登录后把它选为你的方案即可。→ [Google Antigravity](/zh/guide/agent-setup#antigravity-sign-in)
 - **Kimi Code**、**CodeBuddy**——在终端中运行智能体自己的登录命令（`kimi login`、`codebuddy`），Codeg 会自动识别它。Kimi Code 走 API 密钥这条路时另有一个自己的面板。→ [Kimi Code](/zh/guide/agent-setup#kimi-code-provider-model-and-reasoning)
 - **Kiro CLI**、**TRAE CLI**、**Command Code**——在终端里运行一次智能体自己的登录命令：`kiro-cli login`、`traecli login`（用你的企业 SSO）或 `command-code login`；TRAE CLI 和 Command Code 的面板会给出这条命令，并带一个复制按钮。在服务器或容器上，它们各自改用一份凭据：Kiro 的 **API Key**（`KIRO_API_KEY`）、TRAE CLI 的**个人访问令牌**（Codeg 会在每次启动会话时用它登录），以及 Command Code 的 **API 密钥**（`COMMAND_CODE_API_KEY`，它优先于那次登录）。→ [各智能体配置](/zh/guide/agent-setup#kiro-cli)
 - **MiniMax Code**——在后端机器上运行 `mcode login`，全球账户使用 `mcode login --region global`。已配置的自带密钥供应商无需另行登录 MiniMax，端点与密钥通过 MiniMax Code 自身管理。→ [MiniMax Code](/zh/guide/agent-setup#minimax-code)

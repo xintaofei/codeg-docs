@@ -44,7 +44,7 @@ You only enable the ones you'll use — a spreadsheet agent doesn't need the pit
 
 With a skill enabled for your agent, there are two ways in:
 
-- **From the welcome screen.** A fresh conversation offers quick-action cards — **Excel**, **Word**, and **PowerPoint** are promoted up front, with the rest (pitch deck, morph, academic, financial, dashboard) in the composer's **+** menu. Clicking one drops the right skill in and seeds a starter prompt.
+- **From the + menu.** Click **+** in the message box and open **Office Work**: it lists all nine, from **Excel Workbook** and **Word Document** to the pitch deck and the dashboard. Pick one and the skill goes in, with a starter prompt to fill out if the box was empty. A lock marks a skill this agent doesn't have yet; click it, and the notice's **Enable** takes you to where you switch it on. (The cards on the new conversation page were removed in **0.57.0**.)
 - **By hand.** Type `/` and pick the skill — say `/officecli-pptx` — then describe the deck. *(Codex uses `$`.)*
 
 Then just talk to the agent the way you'd brief a colleague:

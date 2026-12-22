@@ -1,6 +1,6 @@
 ---
 title: 指南
-description: 如何使用 Codeg——工作区、对话与智能体；协作、工具与技能；命令行、聊天频道、自动化和待办任务；以及 Office、科学研究和项目工作流。
+description: 如何使用 Codeg——工作区、对话与智能体；协作、工具与技能；远程访问与手机应用；命令行、聊天频道、自动化和待办任务；以及 Office、科学研究和项目工作流。
 ---
 
 # 指南
@@ -52,6 +52,14 @@ Codeg 与具体智能体无关——用一致的界面驾驭二十个编码 CLI�
 - [**MCP 服务器**](/zh/guide/mcp)——把每个智能体的 Model Context Protocol 服务器放进同一张列表：添加、编辑和分配它们，同时不丢掉各个配置文件自己的格式。
 - [**技能**](/zh/guide/skills)——将可复用的技能包安装到共享存储中，并在全局或项目范围为你选定的智能体启用它们。
 - [**扩展**](/zh/guide/extensions)——给 Codeg 本身加面板、命令、主题、钩子和给智能体的工具，可以从官方扩展中心、npm、GitHub、本机目录或你自己的索引安装。实验性功能。
+
+## 远程与移动 {#remote-mobile}
+
+无论你在哪里，都能用上自己的 Codeg。
+
+- [**远程访问**](/zh/guide/remote-access)——从其他设备使用电脑上的 Codeg：SpaceRing 的加密中继、自建中继，或在自己的网络中直接访问。
+- [**在手机上使用 Codeg**](/zh/guide/mobile)——iOS 和 Android 应用与触屏界面：添加电脑、回应智能体、接收通知。
+- [**自建中继**](/zh/guide/relay-hosting)——用 Docker 或单个可执行文件运行 `codeg-relay`。
 
 ## 频道与自动化 {#channels-automation}
 

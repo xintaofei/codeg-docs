@@ -48,9 +48,9 @@ Science 矩阵上会出现两个 Experts 技能包所没有的徽标——它们
 
 你只需启用某个特定智能体会用到的那些——一个做数据分析的智能体想要的是统计和 EDA 技能，而不是同行评审那一套。
 
-## 从欢迎界面开始 {#start-from-the-welcome-screen}
+## 从 + 菜单开始 {#start-from-the-welcome-screen}
 
-一个新的对话会显示快捷操作标签页；**科学研究**标签页是快速进入的方式。它把前三个技能——**Scientific Brainstorming**、**Hypothesis Generation**、**Experimental Design**——作为醒目的卡片推荐，其余的精选技能则排在一个可滚动的行中。点击其中一个会放入该技能，并**填充一段起始提示词**，由你用自己的话补全：
+点击消息输入框里的 **+**，打开**科学研究**：十三个技能都列在这里。选中一个，它就会放到你这条消息的开头；接着用你自己的话说明想做什么：
 
 ```text
 /scientific-brainstorming Help me brainstorm research directions — explore
@@ -58,9 +58,9 @@ interdisciplinary connections, challenge assumptions, and surface promising
 gaps. The area I'm exploring: circadian regulation of gut microbiota
 ```
 
-如果某个技能未为当前智能体启用，它的卡片会显示一把**锁**——点击它，弹出的 toast 里的**去启用**会打开驾驭工程 → 技能包并定位到科学研究标签页，你在那里把它打开。更喜欢打字？对于在 composer 的 `/` 菜单中列出技能的智能体，`/paper-lookup` 或 `/statistical-analysis` 无需碰卡片即可使用。*（Codex 使用 `$` 而非 `/`。）* → [调用技能](/zh/guide/skills#invoke-a-skill-in-a-conversation)
+如果某个技能未为当前智能体启用，它旁边会显示一把**锁**——点击它，弹出的 toast 里的**去启用**会打开驾驭工程 → 技能包并定位到科学研究标签页，你在那里把它打开。更喜欢打字？对于在 composer 的 `/` 菜单中列出技能的智能体，`/paper-lookup` 或 `/statistical-analysis` 同样可以直接使用。*（Codex 使用 `$` 而非 `/`。）* → [调用技能](/zh/guide/skills#invoke-a-skill-in-a-conversation)
 
-那四个未被推荐的技能——**Peer Review**、**Citation Management**、**Scholar Evaluation**、**Scientific Schematics**——没有欢迎卡片，但它们就在技能包矩阵里，对于在 `/` 菜单中列出技能的智能体，一经启用也会出现在菜单中。
+在 **0.57.0** 之前，新对话页面上有其中一些技能的卡片。这些卡片已经移除，菜单里有全部技能。
 
 ## 一次端到端的研究会话 {#a-research-session-end-to-end}
 

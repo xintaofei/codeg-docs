@@ -17,7 +17,7 @@ description: 把 GitHub、GitLab、Gitea 或 CNB 的 issue 或 pull request 直�
 
 ## 打开它 {#open-it}
 
-**仓库面板**位于左侧边栏「待办任务」的下方，也在左下角状态栏的[账号菜单](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)里。和「自动化」「待办任务」一样，它会接管主区域；标题开头的**返回会话**按钮会带你回到对话。
+**仓库面板**位于左侧边栏「待办任务」的下方，也在左下角状态栏的[账号菜单](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)里。和「自动化」「待办任务」一样，它会接管主区域；标题标签上的 **×**（*返回会话*）会带你回到对话。
 
 自 **0.37.0** 起，右侧面板还有**议题**和**拉取请求**两个标签页——在 GitLab 和 CNB 上是**合并请求**——为你所在的项目显示这份列表：搜索、状态筛选、**指派给我**、标签、**新建议题**、[CI 标记](#ci-at-a-glance)、[把几个议题合并处理](#handle-several-issues-as-one-task)，以及同样那个带**处理**的详情面板。切换文件夹、每页条数和面板设置仍只在这里。→ [右侧面板](/zh/guide/side-panel#the-project-s-automations-to-dos-issues-and-pull-requests)
 
@@ -311,7 +311,7 @@ Codeg 会在你看到之前先清理智能体的草稿：任务工作树或项�
 
 打开**事件触发（Webhook）**，这个标签页就会给出要粘贴到 forge 里的两个值：
 
-- **Payload URL**——推送的目标地址，以 `/api/forge_webhook` 结尾。在浏览器里，或在连接到远端工作区的桌面窗口里，它就是你此刻正在对话的那台服务器。**桌面应用**只有在它的 [Web 服务](/zh/reference/settings/web-service)运行时才接收 webhook，此时会按该服务报告的每个地址各列出一个 URL；服务停止时，列表为空，并会说明去哪里启动它。
+- **Payload URL**——推送的目标地址，以 `/api/forge_webhook` 结尾。在浏览器里，或在连接到远端工作区的桌面窗口里，它就是你此刻正在对话的那台服务器。**桌面应用**只有在[直接访问](/zh/reference/settings/remote-access#direct-access)开启时才接收 webhook，此时会按它报告的每个地址各列出一个 URL；直接访问关闭时，列表为空，并会说明去哪里开启。如果你是经[中继](/zh/guide/remote-access)打开 Codeg 的，页面无法判断 forge 该用哪个地址：请到那台电脑上的 Codeg 里复制。
 - **密钥**——你打开 webhook 的那一刻就会生成一个随机密钥；这里没有可以自己填写密钥的输入框。眼睛按钮会把它显示出来，**复制**无论显示与否都能复制它，**重新生成密钥**会在下次保存时替换它。关掉 webhook 不会丢掉密钥，所以重新打开时，已经粘贴进 forge 的那个值依然有效。
 
 在仓库的 webhook 设置里，填入这个 URL，内容类型选 **`application/json`**，再填入密钥，并选择 **issue** 和 **pull request** 事件——在 GitLab 上是 **Issues events** 和 **Merge request events**，密钥填作 **Secret token**。代码推送、评论以及其他所有事件都会被确认收到，然后忽略。

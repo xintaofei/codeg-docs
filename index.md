@@ -43,10 +43,10 @@ homeFeatures:
     link: /guide/automations
     linkText: Learn more
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg>'
-    title: Native iOS & Android
-    details: Start sessions, stream replies, handle approvals, and browse projects from the native mobile clients while your agents keep running on your machine.
-    link: /getting-started/installation#mobile-apps
-    linkText: Get the apps
+    title: On Your Phone, From Anywhere
+    details: Follow your agents, approve requests and start new work from iOS or Android — directly on your network, or through an end-to-end encrypted relay.
+    link: /guide/mobile
+    linkText: Learn more
 ---
 
 <div class="light-only home-hero-workspace">

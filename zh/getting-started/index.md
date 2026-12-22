@@ -5,8 +5,8 @@ description: Codeg 是一个多智能体编程工作区——在一个地方运�
 
 # 简介
 
-::: tip 已发布 0.43.0
-在文件夹之间移动对话、在 composer 里跟进后台工作、在 pull request 上查看 CI 状态，并在智能体的回复发回 issue 之前先审阅它。请先阅读[升级指南](/zh/getting-started/upgrading)，了解自 0.41.1 以来的变化、兼容性检查和备份步骤。
+::: tip 新功能：在手机上、从任何地方使用 Codeg
+**Codeg Mobile 2.0** 在 iOS 和 Android 上打开你电脑上的 Codeg；端到端加密的**中继**让你从任何网络都能访问，不用开放端口。→ [在手机上使用 Codeg](/zh/guide/mobile) · [远程访问](/zh/guide/remote-access) · [0.58.0 更新内容](/zh/getting-started/upgrading)
 :::
 
 **Codeg 是一个多智能体编程工作区**——在一个地方运行、聚合并编排不断壮大的 AI 编程智能体家族。
@@ -48,7 +48,7 @@ Codeg 不会将你绑定到单一助手，而是把 Claude Code、Codex CLI、Go
     <ul>
       <li>横跨你所运行的每一个智能体的单一可搜索时间线</li>
       <li>主导智能体在会话进行中将子任务委派给其他智能体</li>
-      <li>桌面端或服务器承载核心，原生 iOS 与 Android 客户端随身连接</li>
+      <li>桌面端或服务器承载核心，在手机上从任何网络打开同一个工作区</li>
     </ul>
   </div>
 </div>
@@ -99,7 +99,7 @@ Codeg 把智能体视为你可以*运行*的东西，而不仅仅是与之聊天
 - **[仓库面板](/zh/guide/repository)**——把一个项目的 GitHub、GitLab、Gitea 或 CNB issue 与 pull request 列出来，把其中一条交给智能体——或者让面板自己把符合条件的接过去——再把结果作为 pull request 送回去。
 - **[电脑操作](/zh/guide/computer-use)** *（预览）*——把一个桌面窗口、整个应用或整个屏幕共享给你的智能体，让它们看得见、能上手操作，一键就能让它们停下。
 - **[聊天频道](/zh/guide/chat-channels)**——从 Telegram、Lark（飞书）或 iLink（微信）驱动会话：创建任务、批准权限，并实时获得回复，无需打开浏览器。
-- **[随处使用](/zh/getting-started/installation)**——在桌面应用、独立服务器或 Docker 中运行智能体，再通过原生 iOS、Android 客户端或任意浏览器保持连接。
+- **[随处使用](/zh/guide/remote-access)**——在桌面应用、独立服务器或 Docker 中运行智能体，再通过[手机应用](/zh/guide/mobile)或任意浏览器使用它们，可以走自己的网络，也可以走加密中继。
 - **[可扩展](/zh/guide/mcp)**——MCP 服务器和[技能](/zh/guide/skills)可添加工具与专业能力，而内置的 [Office](/zh/guide/office) 和[科学研究](/zh/guide/research)工具集则赋予智能体真实世界的能力，[界面渲染](/zh/guide/skills#cards-tables-and-charts-in-replies)还能让它们用卡片、表格和图表作答。新项目从[项目引导](/zh/guide/project-boot)开始。
 
 <div class="light-only">
@@ -120,7 +120,7 @@ Codeg 刻意不对你*应该*使用哪个智能体持有成见，并谨慎对待
 
 - **智能体无关。** 新智能体通过 ACP 接入，而非借助定制集成，因此工作区会随生态系统一同成长。
 - **本地优先。** 解析、存储和项目操作默认都在你的机器上进行；网络调用只会因你自己发起的事情而发生。参见[隐私与安全](/zh/reference/privacy)。
-- **一个内核，五个二进制文件。** 一个共享的 Rust 内核驱动桌面应用、独立服务器、命令行客户端、MCP 伴生程序和电脑操作 helper；原生移动客户端则通过经过认证的 API 连接到这个内核。参见[架构](/zh/reference/architecture)。
+- **一个内核，五个二进制文件。** 一个共享的 Rust 内核驱动桌面应用、独立服务器、命令行客户端、MCP 伴生程序和电脑操作 helper；手机应用则在手机上打开这个内核自己的界面。参见[架构](/zh/reference/architecture)。
 
 Codeg 站在开放工作的肩膀之上——用 [Agent Client Protocol](https://agentclientprotocol.com) 实现智能体连接，用 [Superpowers](https://github.com/obra/superpowers) 提供专家技能，用 [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) 处理文档，用 [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) 支持科研。
 
@@ -135,7 +135,7 @@ Codeg 站在开放工作的肩膀之上——用 [Agent Client Protocol](https:/
 <div class="nextsteps">
   <a class="nextstep" href="/zh/getting-started/installation">
     <span class="nextstep__title">下载与安装 →</span>
-    <span class="nextstep__desc">获取桌面、iPhone、iPad 或 Android 版 Codeg，并连接你的第一个工作区。</span>
+    <span class="nextstep__desc">在电脑和手机上安装 Codeg，并把两者连起来。</span>
   </a>
   <a class="nextstep" href="/zh/guide/supported-agents">
     <span class="nextstep__title">支持的智能体 →</span>

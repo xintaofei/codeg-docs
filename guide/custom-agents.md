@@ -139,6 +139,22 @@ The **MCP support** switch on a custom agent's settings page (and in the add/edi
 
 You shouldn't have to guess when you need it. A `session/new` that fails on an agent that was handed MCP servers now reports itself as exactly that — the agent's own message, plus a pointer to this switch — rather than as a generic connection failure.
 
+## Run a built-in's CLI under another name {#run-a-built-in-s-cli-under-another-name}
+
+A custom agent can be a second copy of an agent Codeg already has, with another account or another configuration. Codeg recognizes that by the **command it launches** — `claude-agent-acp`, `codex-acp`, `cursor-agent`, `agy`, `grok`, `kiro-cli`, `traecli` and the other built-in CLIs — whatever you've named it. Since **0.56.0** it also applies the launch settings Codeg understands for that CLI; before, they reached the process as plain variables it ignored.
+
+A custom agent's page has no controls for them, so set them in its **Environment Variables** or in the `env` of its distribution:
+
+| CLI | Variable | What it does |
+| --- | --- | --- |
+| **Cursor** | `CURSOR_MODEL` | The model a session starts on |
+| **Cursor** | `CURSOR_FORCE=1` | The Run Everything mode |
+| **Google Antigravity** | `AGY_DANGEROUSLY_SKIP_PERMISSIONS=1` | Turbo: tool requests are approved without asking |
+| **Google Antigravity** | `AGY_SANDBOX=1`, `AGY_DISABLE_TELEMETRY=1` | Terminal sandbox; no usage telemetry |
+| **Kiro CLI** | `KIRO_TRUST_ALL_TOOLS=1` | Trust all tools |
+
+For Codex and Grok, the mode a session starts in follows the sandbox and permission settings in the `config.toml` of the home the agent launches with (`CODEX_HOME`, `GROK_HOME`), not the built-in's. A flag you wrote into the distribution's `args` yourself wins over the variable.
+
 ## Edit or remove an agent
 
 Two cards sit at the bottom of a custom agent's detail pane (a **Custom** badge in its header tells you which agents have them).
@@ -153,8 +169,9 @@ Two cards sit at the bottom of a custom agent's detail pane (a **Custom** badge 
 - **The id is forever.** Pick it deliberately: it names the wire type, the transcript folder, and the binary cache entry. Everything else — name, icon, version, distribution, skills — is editable.
 - **Disabled means invisible.** The enable toggle works the same as for a built-in, and since 0.22 it reaches further: a disabled agent is dropped from the delegate tool's target list, not just from the composer picker.
 - **Icons are stored, not linked.** The registry's mark is inlined into the definition when you add it, so the agent list renders offline. A monochrome SVG is masked to follow your theme rather than rendered as-is.
+- **Codeg introduces itself.** Since **0.55.0** Codeg sends its name and version when it connects, so agents that insist on knowing their client, such as `doubao-cli`, can connect.
 - **It works on a server too.** The dialog is in the browser build, and the platform key it fills the binary template with is the *server's* — the machine that actually performs installs.
-- **No per-agent quirk handling — with a few exceptions.** Codeg's built-in agents each carry small adaptations for their non-standard behavior. A custom agent gets plain ACP semantics, live and in history alike — which is exactly why the two never diverge. The exceptions follow the adapter a custom agent actually runs, by the name it reports when it connects. Since **0.35.0**, one reporting Claude Code's own adapter, `@agentclientprotocol/claude-agent-acp`, takes [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) directly, under the same version floor as the built-in Claude Code — a second Claude Code account registered as a custom agent, say. Since **0.43.0**, one reporting `antigravity-acp` gets Antigravity's question cards while the conversation is live — its history keeps the raw exchange, not the answered card; and on Windows, a custom binary agent that launches Antigravity's old standalone `agy_acp_server` gets a per-launch temporary folder, so the files each launch leaves behind are cleaned up — the built-in Antigravity no longer needs one, since 0.50.0 runs Google's `agy` CLI instead. A custom agent wrapping Codex's adapter gets none of the built-in Codex's handling. Their history is still Codeg's own transcript, which is why these exceptions are live-only.
+- **No per-agent quirk handling — with a few exceptions.** Codeg's built-in agents each carry small adaptations for their non-standard behavior. A custom agent gets plain ACP semantics, live and in history alike — which is exactly why the two never diverge. The exceptions follow the adapter a custom agent actually runs, by the name it reports when it connects. Since **0.35.0**, one reporting Claude Code's own adapter, `@agentclientprotocol/claude-agent-acp`, takes [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) directly, under the same version floor as the built-in Claude Code — a second Claude Code account registered as a custom agent, say. Since **0.43.0**, one reporting `antigravity-acp` gets Antigravity's question cards while the conversation is live — its history keeps the raw exchange, not the answered card; and on Windows, a custom binary agent that launches Antigravity's old standalone `agy_acp_server` gets a per-launch temporary folder, so the files each launch leaves behind are cleaned up — the built-in Antigravity no longer needs one, since 0.50.0 runs Google's `agy` CLI instead. Since **0.56.0** one that launches a built-in's CLI also gets [that CLI's launch settings](#run-a-built-in-s-cli-under-another-name). Their history is still Codeg's own transcript, which is why these exceptions are live-only.
 
 ## Next steps
 

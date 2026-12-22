@@ -1,6 +1,6 @@
 ---
 title: 架构
-description: 架构 —— Codeg 如何组合在一起，从它的单一 Rust 核心和共享 Web UI，到五个二进制文件以及它们通过 ACP 驱动的智能体 CLI。
+description: 架构 —— Codeg 如何组合在一起，从它的单一 Rust 核心和共享 Web UI，到五个二进制文件、手机应用、中继，以及它们通过 ACP 驱动的智能体 CLI。
 ---
 
 # 架构
@@ -9,7 +9,7 @@ description: 架构 —— Codeg 如何组合在一起，从它的单一 Rust �
 
 ## 五个二进制文件 {#the-four-binaries}
 
-Codeg 从**单个 Cargo 工作区中交付五个 Rust 二进制文件**，它们全部由同一个库 crate（`codeg_lib`）编译而来：
+Codeg 从**单个 Cargo 工作区中交付五个 Rust 二进制文件**。桌面应用和服务器由同一个库 `codeg_lib` 构建；另外三个是独立的小程序，与它共用底层的 crate：
 
 | 二进制文件 | 角色 |
 | ------ | ---- |
@@ -21,13 +21,13 @@ Codeg 从**单个 Cargo 工作区中交付五个 Rust 二进制文件**，它们
 
 你运行桌面应用或服务器，也可以用 `codeg-cli` 从终端调用它们。伴生程序和 helper 则会为你自动启动 —— 伴生程序每个智能体会话一个（更多内容见[下文](#multi-agent-delegation-and-codeg-mcp)），helper 在电脑操作首次需要它时启动（见[下文](#computer-use-and-codeg-computer-helper)）。由于它们共享 `codeg_lib`，桌面应用和服务器是**同一产品的两道前门** —— 区别在于 UI 如何访问核心，而不是核心做什么。
 
-桌面应用随附 `codeg-cli`、伴生程序和 helper，**不包括**服务器。在 **0.33.0** 之前，它一直带着一份从未用过的 `codeg-server` —— 约 70 MB —— 因为打包器会收走构建产出的每一个二进制文件；如今每个独立二进制文件都有了自己的构建特性，默认关闭，桌面构建就不会再顺带把它们产出来。→ [开发](/zh/reference/development)
+桌面应用随附 `codeg-cli`、伴生程序和 helper，**不包括**服务器。在 **0.33.0** 之前，它一直带着一份从未用过的 `codeg-server` —— 约 70 MB —— 因为打包器会收走构建产出的每一个二进制文件；如今服务器是一次单独的构建，桌面安装包不会再带上它。→ [开发](/zh/reference/development)
 
 ## 一个核心，一个前端 {#one-core-one-frontend}
 
 桌面应用和服务器共享两个主要组件：
 
-- **Rust 核心（`codeg_lib`）** —— 会话与智能体编排、数据库、git、凭据、Web 服务器、日志。它在 `codeg` 中开启 [Tauri](https://tauri.app/) 的桌面功能进行构建，而在其余四个中则以无头（无 GUI）方式编译。
+- **Rust 核心（`codeg_lib`）** —— 会话与智能体编排、数据库、git、凭据、Web 服务器、日志。它在 `codeg` 中开启 [Tauri](https://tauri.app/) 的桌面功能进行构建，在 `codeg-server` 中则以无头（无 GUI）方式构建。
 - **Web 前端** —— 一个 [Next.js](https://nextjs.org/) / React 应用，导出为静态文件。桌面应用在其 webview 中加载它们；服务器则将完全相同的产物提供给浏览器。
 
 将前端与核心连接起来的是一个**传输层**，它是"两道前门"设计的关键：同一份 UI 代码无论哪种方式都与核心通信，并在运行时选择自己的通道。
@@ -35,13 +35,19 @@ Codeg 从**单个 Cargo 工作区中交付五个 Rust 二进制文件**，它们
 - 在**桌面应用**中，UI 通过 **Tauri 的 IPC** 直接调用核心 —— 进程内，无网络。
 - 在**浏览器**中，完全相同的 UI 通过 **HTTP 和一个 WebSocket** 与 `codeg-server` 通信以获取实时事件。
 
-这正是为什么 [Web 服务](/zh/reference/settings/web-service)界面能把"完整的工作区"递到你的手机上，而[无头部署](/zh/getting-started/deployment)体验起来与桌面应用别无二致 —— 这是一个前端跑在两种传输之上，而不是两个应用。
+这正是为什么[远程访问](/zh/guide/remote-access)能让其他设备用上完整的工作区，而[无头部署](/zh/getting-started/deployment)体验起来与桌面应用别无二致 —— 这是一个前端跑在两种传输之上，而不是两个应用。
 
-### 原生移动客户端 {#native-mobile-clients}
+### 手机应用 {#native-mobile-clients}
 
-[iOS 与 Android 应用](/zh/getting-started/installation#mobile-apps)在不移动核心的前提下增加了第三种客户端路径。它们是使用 SwiftUI 和 Jetpack Compose 构建的原生应用，而不是 Web 前端的外壳；两者都通过经过认证的 **HTTP + WebSocket API** 与桌面 Web 服务或 `codeg-server` 通信。访问令牌存放在 iOS Keychain 中，或由 Android Keystore 保护。
+从 2.0 起，[iOS 与 Android 应用](/zh/guide/mobile)是一个很薄的 [Tauri](https://tauri.app/) 外壳，负责保存电脑列表、扫描配对码、维持连接和接收通知。它显示的界面来自电脑本身：前端有一套专为触屏设计的布局，地址是 `/mobile`，手机浏览器打开的也是它。所以新功能通常在你升级电脑上的 Codeg 后就会出现在手机上。
 
-手机上不会运行智能体 CLI，也不会放置项目检出。文件、数据库、git 操作和智能体子进程仍由主机持有；移动应用负责发送指令并渲染实时事件流。两个客户端均开放源码：[Codeg for iOS](https://github.com/xintaofei/codeg-ios) 与 [Codeg for Android](https://github.com/xintaofei/codeg-android)。
+手机上不会运行智能体 CLI，也不会存放项目代码。文件、数据库、git 操作和智能体子进程仍由电脑负责。应用的源码在 Codeg 仓库的 [`src-tauri/apps/codeg-mobile`](https://github.com/spacering-net/codeg/tree/main/src-tauri/apps/codeg-mobile)。1.x 是另外两个独立的原生客户端。
+
+### 从外部访问：中继 {#the-relay}
+
+设备可以通过 HTTP 和 WebSocket 直接连接 Codeg，也可以经过 **`codeg-relay`**，它是一个独立的小型服务器。电脑和设备都主动连到中继，由它把两边接起来。两端在这条隧道里建立端到端加密的会话（Noise 协议），传输的还是同样的 HTTP 请求和事件。中继没有数据库，只看得到密文。在浏览器里，设备这一侧的加密由中继网站提供的一个小页面完成；手机应用则内置了这部分。
+
+SpaceRing 在多个地域运行中继，你也可以[自建](/zh/guide/relay-hosting)。发往手机应用的通知会经过另一个小服务 `codeg-push`，由它把加密后的消息交给 Apple 或 Google。→ [隐私与安全](/zh/reference/privacy#relays-and-push)
 
 ## 命令行客户端 {#command-line-client}
 
@@ -84,21 +90,21 @@ Codeg 并不重新实现 Claude Code、Codex、Gemini 等等 —— 它**驱动�
 
 Codeg 将其状态保存在**本地机器**上。它的[数据目录](/zh/getting-started/configuration#where-codeg-stores-its-data) —— 即平台自己的数据目录，例如 macOS 上桌面应用的 `~/Library/Application Support/app.codeg`，或服务器上的 `CODEG_DATA_DIR` —— 存放 **SQLite 数据库**（对话、设置、账户元数据），以及**上传**和[**日志**](/zh/reference/settings/logs)目录。你的[**技能**](/zh/guide/skills)存放在 **`~/.codeg/`** 之下，这个目录会随 `CODEG_HOME` 移动 —— 而一旦设置了 `CODEG_HOME`，上传和日志也会随它一起搬过去。[驾驭工程](/zh/guide/harness)有几样东西不管 `CODEG_HOME` 怎么设，都放在你主目录自己的 `~/.codeg` 里：它在编辑智能体的 MCP 配置文件之前保存的副本（`~/.codeg/mcp/backups`，里面可能带着这些文件所含的令牌），以及自 **0.48.0** 起它安装的插件（`~/.codeg/plugins`）。机密是刻意的例外：在桌面端，Codeg 保存的账号和渠道令牌会进入**操作系统密钥环**，而非上述任何文件 —— 这一拆分在[版本控制](/zh/reference/settings/version-control)以及[数据与同步](/zh/reference/settings/system#backup-restore)中都有描述。Codeg 自己记录的智能体历史 —— 它为自定义智能体以及 ZCode、TRAE CLI、Command Code 和 MiniMax Code 写下的 `acp-transcripts` —— 也存放在数据目录中，除非设置了 `CODEG_HOME`，那样它会一起挪过去。自 **0.49.0** 起，数据目录里还存放着每个[个人助手](/zh/guide/assistants)的工作目录，除非你为它另选了文件夹——它的记忆、人设、规则和日志，都是一个本地 git 仓库里的普通文件（`personal-agent`，工作助手则在 `personal-agent-bots/` 下）。
 
-中间没有 Codeg 云。桌面应用和你运行的服务器都将一切保留在它们运行所在的机器上；离开的是智能体自身对你所配置的模型提供商的调用、[驾驭工程](/zh/guide/harness)向 SRN Harness 目录发出的匿名请求，以及你自己打开的、或你的智能体自身的设置打开的东西 —— Claude Code 的远程控制、用于配置同步的 WebDAV 服务器、一次 SRN 登录、一个盯着你 pull request 的个人助手。[隐私与安全](/zh/reference/privacy)介绍了这在实践中意味着什么。
+中间没有 Codeg 云。桌面应用和你运行的服务器都将一切保留在它们运行所在的机器上，中继只转发加密数据而不存储；离开的是智能体自身对你所配置的模型提供商的调用、[驾驭工程](/zh/guide/harness)向 SRN Harness 目录发出的匿名请求，以及你自己打开的、或你的智能体自身的设置打开的东西 —— Claude Code 的远程控制、用于配置同步的 WebDAV 服务器、一次 SRN 登录、一个盯着你 pull request 的个人助手。[隐私与安全](/zh/reference/privacy)介绍了这在实践中意味着什么。
 
 ## 值得了解 {#good-to-know}
 
-- **五个二进制文件，一套代码库。** `codeg`、`codeg-server`、`codeg-cli`、`codeg-mcp` 和 `codeg-computer-helper` 是同一 Rust 工作区、同一 `codeg_lib` 核心之上的构建目标 —— 而不是需要保持同步的五个独立程序。
-- **桌面应用和服务器是同一个应用。** 区别在于传输方式（Tauri IPC 对 HTTP/WebSocket），而非功能集 —— [Web 服务](/zh/reference/settings/web-service)界面和[无头部署](/zh/getting-started/deployment)是访问同一份 UI 的两种途径。
-- **移动端是客户端，而不是另一套核心。** iOS 与 Android 通过经过认证的 API 连接；项目和智能体仍运行在桌面端或服务器主机上。
+- **五个二进制文件，一套代码库。** `codeg`、`codeg-server`、`codeg-cli`、`codeg-mcp` 和 `codeg-computer-helper` 来自同一个 Rust 工作区，一起发布。中继、推送服务和手机应用也在同一个仓库中，各有自己的版本号。
+- **桌面应用和服务器是同一个应用。** 区别在于传输方式（Tauri IPC 对 HTTP/WebSocket），而非功能集 —— 对桌面应用的[直接访问](/zh/reference/settings/remote-access#direct-access)和[无头部署](/zh/getting-started/deployment)是访问同一份 UI 的两种途径。
+- **手机是一扇窗口，而不是另一套核心。** 应用显示的是电脑提供的界面，项目和智能体仍在那台电脑上运行。
 - **智能体依旧是智能体。** Codeg 通过 ACP 编排官方 CLI；它不会 fork 或替换它们，因此每个智能体都保留自己的行为、认证和更新。
 - **`codeg-mcp` 是按会话且用后即弃的。** 每次智能体启动会生成一个，并随其退出；失去它只会让你损失它提供的工具 —— 委派和会话内工具 —— 别无其他。
 
 ## 相关内容 {#related}
 
 - [部署](/zh/getting-started/deployment) —— 将 `codeg-server`（或 Docker）作为同一核心的无头部署来运行。
-- [Web 服务](/zh/reference/settings/web-service) —— 桌面应用通往浏览器 UI 的自有前门。
-- [下载与安装](/zh/getting-started/installation#mobile-apps) —— 获取原生客户端，并将其连接到 Codeg 主机。
+- [远程访问](/zh/guide/remote-access) —— 从其他设备进入一个运行中的 Codeg 的各种方式。
+- [在手机上使用 Codeg](/zh/guide/mobile) —— 手机应用和触屏界面。
 - [使用多个智能体](/zh/guide/multi-agent) —— `codeg-mcp` 所实现的委派功能。
 - [协作](/zh/reference/settings/collaboration) —— 决定每个智能体接收哪些 `codeg-mcp` 工具的开关。
 - [电脑操作](/zh/guide/computer-use) —— `codeg-computer-helper` 为你做了什么。

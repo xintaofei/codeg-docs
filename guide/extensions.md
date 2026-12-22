@@ -31,7 +31,7 @@ Extensions come in two kinds:
 
 What an extension can contribute:
 
-- **Panels** — a tab in the workspace's side panel, a full page with up to three buttons of its own in the window's top-right corner, and one row in the sidebar's navigation block that opens the page, optionally with a count badge.
+- **Panels** — a tab in the workspace's side panel, a full page with up to three buttons of its own in the window's top-right corner, and one row in the sidebar's navigation block that opens the page, optionally with a count badge. Since **0.55.0**, up to five pages you've visited keep their state while you move between extension pages.
 - **Status bar items** — up to three, with text, an icon, a colour, a tooltip and a command, or a panel that opens in a popover above the item.
 - **Commands** — listed in the command palette (**Mod+Shift+P**), optionally with a keyboard shortcut. Codeg's own shortcuts win a clash.
 - **Settings** — a form generated from the fields the extension declares, secrets included.
@@ -150,7 +150,7 @@ Each row in **Extensions** shows the extension's name, ID, version and status. S
 
 **Install extension → Extension sources…** keeps what the self-installed sources need. It's stored on the backend and shared by every window connected to it.
 
-- **Indexes.** Add an index URL and its extensions appear in **Discover**, in the source switch beside **Official**. An `http` index works and is marked **Not encrypted**. Each index can be fetched again or removed.
+- **Indexes.** Add an index URL and its extensions appear in **Discover**, in the source switch beside **Official**. It's listed under the name the index gives itself, or its short address until Codeg has read one, and the addresses Codeg shows leave out any account name, password or token in the URL. An `http` index works and is marked **Not encrypted**. Each index can be fetched again or removed.
 - **npm.** The registry Codeg downloads extension packages from — `https://registry.npmjs.org` by default, or a mirror or private registry — and a token for a private one. The token is kept in Codeg's own key store, never in an extension's. A mirror may miss versions; switch back to the default if one can't be found.
 - **GitHub.** Codeg uses the GitHub account you already added for that host under [Settings → Version Control](/reference/settings/version-control#github-accounts), GitHub Enterprise included. Without one it downloads anonymously, which GitHub rate-limits, and private repositories need an account. An account whose token can't be read is an error to fix, not a quiet fallback to anonymous access.
 

@@ -5,37 +5,31 @@ description: 下载适用于 macOS、Windows、Linux、iPhone、iPad 或 Android
 
 # 下载与安装
 
-Codeg 由两个互补部分组成。**桌面应用**在 macOS、Windows 或 Linux 上运行智能体与项目；原生 **iOS 和 Android 客户端**则连接到由你掌控的 Codeg 桌面端或服务器，让你离开电脑后也能继续推进任务。
+Codeg 由两个互补部分组成。**桌面应用**在 macOS、Windows 或 Linux 上运行智能体与项目；iOS 和 Android 上的**手机应用**则在手机或平板上打开这个 Codeg，让你离开电脑后也能继续推进任务。
 
 ## 桌面应用 {#desktop-app}
 
 当你希望 Codeg 及其智能体在当前电脑上运行时，请安装桌面应用。若要改在专用机器上无头运行 Codeg，请参见[部署](/zh/getting-started/deployment)。
 
-已有安装准备升级？请先阅读[升级 Codeg](/zh/getting-started/upgrading)：从 0.51.1 或更早版本升级会迁移数据库，退回旧版需要升级前的数据目录副本。
+已有安装准备升级？请先阅读[升级 Codeg](/zh/getting-started/upgrading)：从 0.56.0 或更早版本升级会迁移数据库，要退回旧版，需要升级前保存的数据目录副本。
 
 <Download />
 
 ## 移动应用 {#mobile-apps}
 
-使用移动应用发起和跟进会话、查看智能体的实时输出、处理权限审批，并浏览项目上下文。它们是客户端，而不是独立的智能体运行环境：文件、智能体 CLI 与会话仍保留在运行 Codeg 的那台机器上。
-
-两个应用都要求那台机器上运行 **Codeg 0.46 或更高版本**。连接到更旧的版本时，应用会常驻一条提示请你升级；在确认主机版本之前，依赖较新主机的功能会保持关闭。
+用手机应用发起和跟进对话、回应权限请求、查看改动，并在智能体需要你时收到通知。它本身不运行智能体：文件、智能体 CLI 和对话都留在运行 Codeg 的那台机器上。
 
 <MobileDownload />
 
-在 Android 上，请打开下载的 `.apk`；如果系统询问，请允许浏览器或文件管理器“安装未知应用”。官方[发布页](https://github.com/xintaofei/codeg-android/releases/latest)还提供 SHA-256 校验值供你核验。
+在 Android 上，打开下载的 `.apk`；如果系统询问，请允许浏览器或文件管理器安装应用。旁边还提供 SHA-256 校验值。如果装有 1.x 应用，直接覆盖安装 2.0 即可，它会接管你保存过的服务器。
 
-### 连接到 Codeg 工作区 {#connect-a-mobile-app}
+### 连接手机应用 {#connect-a-mobile-app}
 
-移动应用需要一个可访问的 Codeg 主机及其访问令牌：
+1. **升级电脑上的 Codeg** 到 0.57.0 或更高版本。
+2. **开启远程访问。** 在电脑上打开**设置 → 远程访问**。SpaceRing 中继在任何网络都能用，直接访问用于同一网络。
+3. **添加电脑。** 在那里点**添加设备**，在应用中选择**扫码添加**，再在电脑上点**允许**。
 
-1. **选择 Codeg 的运行位置。** 若已有桌面应用，请启用**设置 → Web 服务**，并复制界面显示的地址与令牌；若需要常开的工作区，则可改为[部署 `codeg-server`](/zh/getting-started/deployment)。
-2. **让主机可被访问。** 当两个设备处于同一个受信任网络时，可以使用 `http://192.168.1.10:3080` 之类的局域网地址。远程访问时，请通过受信任的反向代理、VPN 或隧道使用 HTTPS。
-3. **添加服务器。** 在移动应用中新增服务器配置，填写地址与令牌，执行**测试连接**并保存；应用随后会加载该主机上的项目与会话。
-
-::: warning 妥善保管访问令牌
-该令牌可以访问你的 Codeg 工作区。明文 HTTP 只适合受信任的局域网；跨越任何不受信任的网络时，请使用 HTTPS 或可信隧道。iOS 将令牌存入 Keychain，Android 则使用 Android Keystore 进行保护。
-:::
+→ [在手机上使用 Codeg](/zh/guide/mobile) · [远程访问](/zh/guide/remote-access)
 
 ## 安装桌面应用 {#install-the-desktop-app}
 
@@ -85,13 +79,13 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 ## 保持更新 {#staying-up-to-date}
 
 - **iPhone 与 iPad**：通过 App Store 获取更新。
-- **Android**：从 [Android 发布页](https://github.com/xintaofei/codeg-android/releases/latest)下载新的 APK 与 SHA-256 校验值。
+- **Android**：从[移动端发布页](https://github.com/spacering-net/codeg/releases?q=mobile-v&expanded=true)下载新的 APK，覆盖安装。
 - **桌面端：** **设置 → 系统 → 软件更新**会下载经过签名的版本并重启 Codeg——在 Windows 上，则是先关闭它，再由安装程序重新打开它。自 **0.36.0** 起，只有当更新的签名写明的正是所提供的那个版本时，它才会被安装。参见[系统设置](/zh/reference/settings/system#software-update)。
 
 ## 其他连接方式 {#other-ways-to-connect}
 
 - **从终端或 CI 任务使用 Codeg**——自 **0.38.0** 起随附的 `codeg-cli` 可通过桌面应用或服务器运行智能体，每次运行都会保存为对话。→ [命令行](/zh/guide/command-line)
-- **从任意浏览器使用你的桌面应用**——启用 **设置 → Web 服务**，Codeg 便会通过网络提供其界面，并由访问令牌保护（并为手机提供二维码）。由于它监听所有网络接口，你可以从任何能连接到你机器的设备访问你的桌面会话——无需单独的服务器。→ [Web 服务](/zh/reference/settings/web-service)
+- **从浏览器使用你的桌面应用**——开启**设置 → 远程访问**，就能在另一台电脑上打开你的 Codeg，可以走自己的网络，也可以走加密中继，无需单独的服务器。→ [远程访问](/zh/guide/remote-access)
 - **在专用服务器上运行**——对于无头或团队使用场景，部署 `codeg-server` 并从任意浏览器使用 Codeg。→ [部署](/zh/getting-started/deployment)
 - **从源码构建**——参见[开发](/zh/reference/development)指南。
 

@@ -1,11 +1,11 @@
 ---
 title: Appearance
-description: Customize Codeg’s themes, fonts, background, chat animations, HTML previews, conversation width and desktop pets.
+description: Customize Codeg’s themes, fonts, island spacing, background, chat animations, HTML previews, conversation width and desktop pets.
 ---
 
 # Appearance
 
-**Settings → Appearance** controls how Codeg looks: light or dark, the accent color, your own colors on top of it, how large everything is drawn, the fonts used across each surface, an optional background image, how the conversation moves and how wide it runs, and a couple of extras. It's the screen Settings opens on, and every change here saves automatically and applies immediately — no save button, no restart. (One exception: the custom-CSS editor previews live and saves on **Apply**.)
+**Settings → Appearance** controls how Codeg looks: light or dark, the accent color, your own colors on top of it, how large everything is drawn, the fonts used across each surface, how far apart the workspace's panels sit, an optional background image, how the conversation moves and how wide it runs, and a couple of extras. It's the screen Settings opens on, and every change here saves automatically and applies immediately — no save button, no restart. (One exception: the custom-CSS editor previews live and saves on **Apply**.)
 
 ## Theme mode
 
@@ -34,7 +34,7 @@ Two things to know about how you edit them:
 - **Light and dark are separate.** You're editing the values for whichever mode the app is in right now, and the panel says so — *"Editing light mode values. Switch the app to dark mode to set its own."*
 - **Every field can be given back.** A **reset** control beside a token you've changed returns it to the preset's value; **Clear overrides** does the lot.
 
-**Corner radius** is one slider, and it drives the whole scale from `sm` to `4xl` — so a single drag takes the app from sharp to fully rounded without touching anything else.
+**Corner radius** is one slider, and it drives the whole scale from `sm` to `4xl` — so a single drag takes the app from sharp to fully rounded without touching anything else. Since **0.57.0** it also reaches the parts that used to keep their own rounding: the workspace's islands, chips and badges, the message box, switches, and the cards on a [canvas](/guide/canvas). At 0 those are square; status dots, avatars and spinners stay round.
 
 ### Take a theme with you
 
@@ -92,11 +92,15 @@ Three independent typefaces, one per surface. Each picks from a set of bundled f
 
 The editor and terminal these style are the ones in [the workspace](/guide/workspace).
 
+## Island spacing
+
+New in **0.57.0**: how wide the gaps are between the [workspace's islands](/guide/workspace#the-layout) — conversations, files, the terminal and the other panels. **Compact** is the default, and **Roomy** opens the gaps up. The gaps are also what you drag to resize a panel, so Roomy makes them easier to grab. A window too narrow for the four columns has no islands, and no gaps to set.
+
 ## Workspace background
 
-Put a picture behind the whole workspace. Turn on **Enable background image** and pick an image (**PNG, JPEG, WebP, or GIF**, up to **64 MB** and **100 megapixels** since 0.41.3); the sidebar, panels, and tab bars turn translucent and **frosted** so the image shows through, while a mask keeps text readable — and since **0.50.0** so do the cards in a [personal assistant](/guide/assistants)'s conversation. One image is shared by light and dark mode. (The **Assistant accent colour** setting that 0.49.0 added here, for those cards' edges and buttons, was removed in 0.50.0: card buttons now use neutral colours.)
+Put a picture behind the whole workspace. Turn on **Enable background image** and pick an image (**PNG, JPEG, WebP, or GIF**, up to **64 MB** and **100 megapixels** since 0.41.3); since **0.57.0** the picture shows clearly inside the workspace's islands, under a mask that keeps text readable, while the space around them — the gaps, the tab strips and the status bar — is **frosted**. The cards in a [personal assistant](/guide/assistants)'s conversation turn translucent too, since **0.50.0**. One image is shared by light and dark mode. (The **Assistant accent colour** setting that 0.49.0 added here, for those cards' edges and buttons, was removed in 0.50.0: card buttons now use neutral colours.)
 
-**GIF joined the list in 0.28**, and an animated one **plays** — through the blur and the frosted panels, not just as a still first frame.
+**GIF joined the list in 0.28**, and an animated one **plays** — through the blur and the frosted parts, not just as a still first frame.
 
 **Or don't bring one.** Since **0.30.4** a **Wallpaper market** button opens the public [Wallhaven](https://wallhaven.cc) gallery inside Settings — **SFW only**, filtered to **All**, **General**, **Anime** or **People**, with a search box and paging. Click a wallpaper and Codeg downloads and applies it in one step; the one you're using is marked **In use**. A picture too big to be a background — over **64 MB**, or over **100 megapixels** — is greyed as **Unavailable** with the reason on it, read straight from the gallery listing so you learn it before spending the download. Wallhaven doesn't always publish both numbers, and a card missing them stays clickable; there the limits are enforced when the download runs.
 
@@ -109,7 +113,7 @@ The controls, top to bottom:
 | **Fill mode** | How the image sits: **Cover**, **Contain**, **Center**, or **Tile** | Cover |
 | **Mask opacity** | Fades the image toward the theme background — higher gives text more contrast (up to 99%) | 82% |
 | **Image blur** | Softens the image, 0–24 px | 0 px |
-| **Panel opacity** | How solid the sidebar, panels, and tab bars are — lower lets more image through, all the way to fully transparent | 30% |
+| **Panel opacity** | How solid the frosted space around the islands is, tab strips and status bar included — lower lets more image through, all the way to fully transparent | 30% |
 
 ::: tip It travels to the browser too
 The image is saved on disk with Codeg's data, so a background you set on the desktop also shows when you open the same install as a [server](/getting-started/deployment) in a browser. The display settings (opacity, blur, fill) are stored per device, like zoom, and [configuration sync](/reference/settings/system#configuration-sync) carries them; the image file itself it leaves on each machine.
@@ -117,7 +121,7 @@ The image is saved on disk with Codeg's data, so a background you set on the des
 
 ## Mode selection area
 
-One switch — **Show on the new conversation page**. It controls whether the **Code Development / Office Work** shortcut cards appear above the composer when you open a fresh conversation. Leave it on for one-click access to the welcome quick actions — they seed a starter prompt for the [Office](/guide/office) and [Research](/guide/research) skills, among others — or turn it off for a bare composer.
+This setting is gone since **0.57.0**, along with the shortcut cards it showed on the new conversation page. Their skills — [Office](/guide/office) and [Research](/guide/research) among them — are in the composer's [**+** menu](/guide/conversations#start-a-session-—-the-composer).
 
 ## Chat animations
 
@@ -159,7 +163,7 @@ Summoning the on-screen companion needs the native desktop window, so **Summon**
 
 ## Good to know
 
-- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, the mode selection area, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
+- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, island spacing, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
 - **App language isn't here.** Interface language lives on the [System](/reference/settings/system) screen, not Appearance.
 - **Almost everything is instant.** No control here needs a reconnect or a restart; the only thing that waits on a button is the custom-CSS editor, which previews live and saves on **Apply**.
 - **Custom style travels with configuration sync.** Your color overrides and CSS live in the browser or app you set them in, like zoom, and since **0.45.0** an import or restore on another machine brings them along — re-checked there, as when they were saved. The suspend switch from [the escape hatches](#custom-style) doesn't travel: a safety catch belongs to the machine you pressed it on.

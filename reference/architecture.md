@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Architecture — how Codeg fits together, from its one Rust core and shared web UI to the five binaries and the agent CLIs they drive over ACP.
+description: Architecture — how Codeg fits together, from its one Rust core and shared web UI to the five binaries, the mobile app, the relay, and the agent CLIs they drive over ACP.
 ---
 
 # Architecture
@@ -9,7 +9,7 @@ Underneath, Codeg is a small number of moving parts arranged simply: **one Rust 
 
 ## The five binaries {#the-four-binaries}
 
-Codeg ships **five Rust binaries from a single Cargo workspace**, all compiled from the same library crate (`codeg_lib`):
+Codeg ships **five Rust binaries from a single Cargo workspace**. The desktop app and the server are built from the same library, `codeg_lib`; the other three are small programs of their own that share its lower-level crates:
 
 | Binary | Role |
 | ------ | ---- |
@@ -21,13 +21,13 @@ Codeg ships **five Rust binaries from a single Cargo workspace**, all compiled f
 
 You run the desktop app or server, and optionally `codeg-cli` to call one from a terminal. The companion and helper are started for you — the companion once per agent session (more on it [below](#multi-agent-delegation-and-codeg-mcp)), the helper the first time computer use needs it ([below](#computer-use-and-codeg-computer-helper)). Because they share `codeg_lib`, the desktop app and the server are the **same product with two front doors** — the difference is how the UI reaches the core, not what the core does.
 
-The desktop app ships with `codeg-cli`, the companion, and the helper, and **not** with the server. Until **0.33.0** it carried a copy of `codeg-server` it never used — about 70 MB — because the bundler takes every binary the build produces; each standalone binary now has a build feature of its own, off by default, so the desktop build doesn't produce them by accident. → [Development](/reference/development)
+The desktop app ships with `codeg-cli`, the companion, and the helper, and **not** with the server. Until **0.33.0** it carried a copy of `codeg-server` it never used — about 70 MB — because the bundler takes every binary the build produces; the server is now a separate build, so the desktop bundle no longer picks it up. → [Development](/reference/development)
 
 ## One core, one frontend
 
 The desktop app and server share two main pieces:
 
-- **The Rust core (`codeg_lib`)** — session and agent orchestration, the database, git, credentials, the web server, logging. It's built with [Tauri](https://tauri.app/)'s desktop features on for `codeg`, and compiled headless (no GUI) for the other four.
+- **The Rust core (`codeg_lib`)** — session and agent orchestration, the database, git, credentials, the web server, logging. It's built with [Tauri](https://tauri.app/)'s desktop features on for `codeg`, and headless (no GUI) for `codeg-server`.
 - **The web frontend** — a [Next.js](https://nextjs.org/) / React app, exported as static files. The desktop app loads them in its webview; the server serves the very same bundle to browsers.
 
 What connects the frontend to the core is a **transport layer**, and it's the key to the two-front-doors design: the same UI code talks to the core either way, choosing its channel at runtime.
@@ -35,13 +35,19 @@ What connects the frontend to the core is a **transport layer**, and it's the ke
 - In the **desktop app**, the UI calls the core directly through **Tauri's IPC** — in-process, no network.
 - In a **browser**, the identical UI talks to `codeg-server` over **HTTP and a WebSocket** for live events.
 
-This is why the [Web Service](/reference/settings/web-service) screen can hand your phone "the full workspace," and a [headless deployment](/getting-started/deployment) feels identical to the desktop — it's one frontend over two transports, not two apps.
+This is why [remote access](/guide/remote-access) can hand another device the full workspace, and a [headless deployment](/getting-started/deployment) feels identical to the desktop — it's one frontend over two transports, not two apps.
 
-### Native mobile clients
+### The mobile app {#native-mobile-clients}
 
-The [iOS and Android apps](/getting-started/installation#mobile-apps) add a third client path without moving the core. They are native SwiftUI and Jetpack Compose applications rather than wrappers around the web frontend, and they talk to a desktop Web Service or `codeg-server` through the same authenticated **HTTP + WebSocket API**. The access token is kept in iOS Keychain or protected by Android Keystore.
+Since 2.0 the [iOS and Android app](/guide/mobile) is a thin [Tauri](https://tauri.app/) shell. It keeps the list of your computers, scans pairing codes, holds the connection and receives notifications. The interface it shows is the computer's own: the frontend has a second layout for touch, at `/mobile`, which a phone's browser gets too. That's why a new feature usually reaches the phone when you update Codeg on the computer.
 
-No agent CLI or project checkout runs on the phone. The host still owns the files, database, git operations, and agent subprocesses; the mobile app sends commands and renders the resulting live event stream. Both clients are open source: [Codeg for iOS](https://github.com/xintaofei/codeg-ios) and [Codeg for Android](https://github.com/xintaofei/codeg-android).
+No agent CLI or project checkout runs on the phone. The computer still owns the files, database, git operations, and agent subprocesses. The app's source is in Codeg's repository, under [`src-tauri/apps/codeg-mobile`](https://github.com/spacering-net/codeg/tree/main/src-tauri/apps/codeg-mobile). The 1.x apps were separate native clients.
+
+### Reaching it from outside: the relay {#the-relay}
+
+A device can connect to Codeg directly, over HTTP and a WebSocket, or through **`codeg-relay`**, a small server of its own. The computer and the device both connect out to the relay, and it joins the two. Inside that tunnel they run an end-to-end encrypted session (the Noise protocol), with the same HTTP requests and events passing through it. The relay keeps no database and sees only ciphertext. In a browser, a small page from the relay's site does the device's half of the encryption; the mobile app has that part built in.
+
+SpaceRing runs relays in several regions, and you can [host one](/guide/relay-hosting). Notifications to the mobile app go through a second small service, `codeg-push`, which hands the encrypted message to Apple or Google. → [Privacy & Security](/reference/privacy#relays-and-push)
 
 ## Command-line client {#command-line-client}
 
@@ -84,21 +90,21 @@ The helper exits with the Codeg that started it, and what it writes to its error
 
 Codeg keeps its state on the **local machine**. Its [data directory](/getting-started/configuration#where-codeg-stores-its-data) — the platform's own, such as `~/Library/Application Support/app.codeg` for the desktop app on macOS, or `CODEG_DATA_DIR` on a server — holds the **SQLite database** (conversations, settings, account metadata) and the **uploads** and **[logs](/reference/settings/logs)** directories. Your **[skills](/guide/skills)** live under **`~/.codeg/`**, which moves with `CODEG_HOME` — and a `CODEG_HOME`, when set, takes the uploads and logs with it. [Harness Engineering](/guide/harness) keeps a few things in your home folder's own `~/.codeg` whatever `CODEG_HOME` says: the copies of agents' MCP config files it saves before editing them (`~/.codeg/mcp/backups`, which can hold the tokens those files carry), and, since **0.48.0**, the plugins it installs (`~/.codeg/plugins`). Secrets are the deliberate exception: on desktop, the account and channel tokens Codeg stores go into the **OS keyring** rather than any of these files — the split described under [Version Control](/reference/settings/version-control) and again in [Data & sync](/reference/settings/system#backup-restore). Codeg's own record of agents' history — the `acp-transcripts` it writes for custom agents and for ZCode, TRAE CLI, Command Code and MiniMax Code — sits in the data directory too, unless `CODEG_HOME` is set, which takes it along. Since **0.49.0** the data directory also holds each [personal assistant's](/guide/assistants) working directory, unless you picked another folder for it — its memory, persona, rules and logs, as plain files in a local git repository (`personal-agent`, and `personal-agent-bots/` for the work assistants).
 
-There's no Codeg cloud in the middle. The desktop app and a server you run both keep everything on the box they run on; what leaves is the agents' own calls to whatever model provider you've configured, the anonymous requests [Harness Engineering](/guide/harness) makes to the SRN Harness catalog, and what you or your agents' own settings switch on — Claude Code's Remote Control, a WebDAV server for configuration sync, an SRN sign-in, a personal assistant that watches your pull requests. [Privacy & Security](/reference/privacy) covers what that means in practice.
+There's no Codeg cloud in the middle. The desktop app and a server you run both keep everything on the box they run on, and a relay passes encrypted traffic without storing it; what leaves is the agents' own calls to whatever model provider you've configured, the anonymous requests [Harness Engineering](/guide/harness) makes to the SRN Harness catalog, and what you or your agents' own settings switch on — Claude Code's Remote Control, a WebDAV server for configuration sync, an SRN sign-in, a personal assistant that watches your pull requests. [Privacy & Security](/reference/privacy) covers what that means in practice.
 
 ## Good to know
 
-- **Five binaries, one codebase.** `codeg`, `codeg-server`, `codeg-cli`, `codeg-mcp` and `codeg-computer-helper` are build targets of the same Rust workspace over the same `codeg_lib` core — not five separate programs to keep in sync.
-- **Desktop and server are the same app.** The distinction is the transport (Tauri IPC vs HTTP/WebSocket), not the feature set — the [Web Service](/reference/settings/web-service) screen and a [headless deployment](/getting-started/deployment) are two ways to reach the identical UI.
-- **Mobile is a client, not another core.** iOS and Android connect over the authenticated API; projects and agents keep running on the desktop or server host.
+- **Five binaries, one codebase.** `codeg`, `codeg-server`, `codeg-cli`, `codeg-mcp` and `codeg-computer-helper` are built from one Rust workspace and released together. The relay, the push service and the mobile app live in the same repository with version numbers of their own.
+- **Desktop and server are the same app.** The distinction is the transport (Tauri IPC vs HTTP/WebSocket), not the feature set — [direct access](/reference/settings/remote-access#direct-access) to a desktop app and a [headless deployment](/getting-started/deployment) are two ways to reach the identical UI.
+- **Mobile is a window, not another core.** The app shows the interface your computer serves; projects and agents keep running there.
 - **Agents stay agents.** Codeg orchestrates the official CLIs over ACP; it doesn't fork or replace them, so each keeps its own behavior, auth, and updates.
 - **`codeg-mcp` is per-session and disposable.** One is spawned per agent launch and exits with it; losing it costs you its tools — delegation and the in-conversation tools — and nothing else.
 
 ## Related
 
 - [Deployment](/getting-started/deployment) — running `codeg-server` (or Docker) as a headless deployment of the same core.
-- [Web Service](/reference/settings/web-service) — the desktop app's own front door to the browser UI.
-- [Download and install](/getting-started/installation#mobile-apps) — get the native clients and connect them to a Codeg host.
+- [Remote Access](/guide/remote-access) — the ways into a running Codeg from another device.
+- [Codeg on Your Phone](/guide/mobile) — the mobile app and the touch interface.
 - [Working with Multiple Agents](/guide/multi-agent) — the delegation feature that `codeg-mcp` implements.
 - [Collaboration](/reference/settings/collaboration) — the toggles that decide which `codeg-mcp` tools each agent receives.
 - [Computer Use](/guide/computer-use) — what `codeg-computer-helper` does for you.

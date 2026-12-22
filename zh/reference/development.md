@@ -37,15 +37,13 @@ pnpm install
 
 ## 五个二进制文件 {#the-four-binaries}
 
-一切都从单个工作区、在共享的 `codeg_lib` crate 之上构建 —— [架构](/zh/reference/architecture)页面解释了这一设计。二进制文件之间的差异在于 **Cargo 特性**。*默认*特性构建开启了 Tauri GUI 的**桌面**应用。其余四个各自需要一个属于自己的特性 —— `server-bin`、`mcp-bin`、`computer-helper`、`cli-bin` —— 并以 `--no-default-features` 构建，于是同一核心以**无头**方式编译。
-
-这四个特性默认关闭是有意为之。桌面打包器会把一次构建产出的每个二进制文件都打进包里，在有这些特性之前，桌面应用正是这样带上了一个它从未用过的服务器。
+一切都从 `src-tauri/` 中的单个 Cargo 工作区构建 —— [架构](/zh/reference/architecture)页面解释了这一设计。*默认*特性构建开启了 Tauri GUI 的**桌面**应用。**服务器**是同一个 crate，加上 `--no-default-features --features server-bin`，以**无头**方式编译核心。另外三个是 `src-tauri/apps/` 下各自独立的包，用 `-p <名称>` 构建；它们不依赖主 crate，所以构建很快。
 
 | 二进制文件 | 它是什么 | 构建 |
 | ------ | ---------- | ----- |
 | **`codeg`** | Tauri 桌面应用（窗口、托盘、更新器） | `pnpm tauri build` · `pnpm tauri dev` |
 | **`codeg-server`** | 用于浏览器 / 无头场景的独立 HTTP + WebSocket 服务器 | `pnpm server:build` · `pnpm server:dev` |
-| **`codeg-cli`** | 运行中的桌面应用或服务器的终端客户端 | 在 `src-tauri/` 中运行 `cargo build --release --bin codeg-cli --no-default-features --features cli-bin`，或 `pnpm tauri:prepare-sidecars` |
+| **`codeg-cli`** | 运行中的桌面应用或服务器的终端客户端 | 在 `src-tauri/` 中运行 `cargo build --release -p codeg-cli`，或 `pnpm tauri:prepare-sidecars` |
 | **`codeg-mcp`** | 按次启动的 stdio MCP 伴生程序，为智能体 CLI 提供 `delegate_to_agent` 和会话内工具 | `pnpm tauri:prepare-sidecars` |
 | **`codeg-computer-helper`** | [电脑操作](/zh/guide/computer-use)的 helper，负责运行 cua-driver | `pnpm tauri:prepare-sidecars` |
 
@@ -78,7 +76,7 @@ pnpm server:build          # release binary → src-tauri/target/release/codeg-s
 pnpm tauri:prepare-sidecars   # output: src-tauri/binaries/<bin>-<triple>
 ```
 
-`tauri:prepare-sidecars` 会用各自的特性构建 `codeg-mcp`、`codeg-computer-helper` 和 `codeg-cli`，并把它们分别复制到 `src-tauri/binaries/`，桌面打包器会从那里取用。上面注释里的路径假定使用 Cargo 默认的输出目录：设置了 `CARGO_TARGET_DIR` 或 `build.target-dir` 时，服务器二进制会落在那个目录下；自 **0.46.0** 起，`tauri:prepare-sidecars` 会先通过 `cargo metadata` 询问输出目录在哪里，而不是假定为 `src-tauri/target/`，然后再把 sidecar 复制到同一个 `src-tauri/binaries/`。如果 `cargo metadata` 给不出答案，它会以 *cannot determine Cargo output directory* 报错停止。针对 macOS 目标时，它还会把 helper 包装成一个独立的应用 `codeg-computer-helper.app`，由应用包放在 `Contents/Helpers/` 之下 —— macOS 会把一个可执行文件的权限算在它所在的那个应用头上，放在 `codeg` 旁边的 helper 持有的就会是 Codeg 的权限。
+`tauri:prepare-sidecars` 会构建 `codeg-mcp`、`codeg-computer-helper` 和 `codeg-cli`，并把它们分别复制到 `src-tauri/binaries/`，桌面打包器会从那里取用。上面注释里的路径假定使用 Cargo 默认的输出目录：设置了 `CARGO_TARGET_DIR` 或 `build.target-dir` 时，服务器二进制会落在那个目录下；自 **0.46.0** 起，`tauri:prepare-sidecars` 会先通过 `cargo metadata` 询问输出目录在哪里，而不是假定为 `src-tauri/target/`，然后再把 sidecar 复制到同一个 `src-tauri/binaries/`。如果 `cargo metadata` 给不出答案，它会以 *cannot determine Cargo output directory* 报错停止。针对 macOS 目标时，它还会把 helper 包装成一个独立的应用 `codeg-computer-helper.app`，由应用包放在 `Contents/Helpers/` 之下 —— macOS 会把一个可执行文件的权限算在它所在的那个应用头上，放在 `codeg` 旁边的 helper 持有的就会是 Codeg 的权限。
 
 当你在迭代前端、且不需要委派、电脑操作或随附 CLI 时，跳过 sidecar 步骤可以节省时间：
 
@@ -104,21 +102,24 @@ pnpm test:watch      # vitest, watch mode
 pnpm test:coverage   # with coverage
 ```
 
-Rust，从 **`src-tauri/`** 目录 —— 每个二进制文件都带着它实际交付时所用的特性受到检查：
+Rust，从 **`src-tauri/`** 目录。不带 `-p` 的命令只作用于主包 `codeg`；核心的大部分在它旁边的 crate 里，所以要把它们也写上：
 
 ```bash
-cargo check                                                                    # desktop (default features)
-cargo check --no-default-features --features server-bin --bin codeg-server     # server mode
-cargo check --no-default-features --features mcp-bin --bin codeg-mcp           # MCP companion
-cargo check --no-default-features --features cli-bin --bin codeg-cli           # command-line client
-cargo clippy --all-targets --features test-utils -- -D warnings
+APP="-p codeg -p codeg-core -p codeg-acp -p codeg-work -p codeg-harness -p codeg-personal-agent"
 
-cargo test --features test-utils                                               # desktop (incl. integration)
-cargo test --no-default-features --features server-bin --bin codeg-server --lib   # server mode
+cargo check                                                                    # desktop (default features)
+cargo test $APP --features codeg/test-utils
+cargo clippy $APP --all-targets --features codeg/test-utils -- -D warnings
+
+cargo check --no-default-features --features server-bin --bin codeg-server     # server mode
+cargo test $APP --no-default-features --features codeg/server-bin --lib --bins
+
+cargo check -p codeg-mcp                                                       # one of the small programs
+cargo test -p codeg-acp --features codeg-acp/test-utils                        # one crate
 cargo insta review                                                             # accept parser snapshot updates
 ```
 
-`test-utils` 特性启用集成测试所需的测试辅助工具和固件，并会打开全部四个独立二进制文件的特性，因此桌面的测试和 lint 运行也会构建那些二进制文件。`cargo insta review` 用于当对话解析器的某项改动移动了已存储的快照、而你想接受新输出时。
+`test-utils` 特性启用集成测试所需的测试辅助工具和固件。CI 运行的完整命令见仓库中的 `AGENTS.md`。`cargo insta review` 用于当对话解析器的某项改动移动了已存储的快照、而你想接受新输出时。
 
 ## 从源码构建服务器 {#building-the-server-from-source}
 
@@ -128,8 +129,7 @@ cargo insta review                                                             #
 pnpm install && pnpm build                                                        # frontend → out/
 cd src-tauri
 cargo build --release --bin codeg-server --no-default-features --features server-bin
-cargo build --release --bin codeg-mcp    --no-default-features --features mcp-bin   # delegation companion
-cargo build --release --bin codeg-cli    --no-default-features --features cli-bin   # command-line client
+cargo build --release -p codeg-mcp -p codeg-cli                                   # delegation companion, command-line client
 CODEG_STATIC_DIR=../out ./target/release/codeg-server                             # companions picked up as siblings
 ```
 
@@ -138,7 +138,7 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server                           
 如果服务器要在它自己的桌面上提供[电脑操作](/zh/guide/computer-use)，它旁边还需要有 helper，并且必须以 `CODEG_COMPUTER_USE=1` 启动：
 
 ```bash
-cargo build --release --bin codeg-computer-helper --no-default-features --features computer-helper
+cargo build --release -p codeg-computer-helper
 CODEG_COMPUTER_USE=1 CODEG_STATIC_DIR=../out ./target/release/codeg-server
 ```
 
@@ -150,10 +150,22 @@ export CODEG_MCP_BIN=$(pwd)/src-tauri/target/release/codeg-mcp
 ```
 :::
 
+## 手机应用与中继 {#the-mobile-app-and-the-relay}
+
+它们在同一个工作区里，各有自己的版本号：
+
+| 包 | 它是什么 | 构建或运行 |
+| ------- | ---------- | ------------ |
+| `codeg-mobile` | [iOS 和 Android 应用](/zh/guide/mobile) | `pnpm mobile:ios:dev` · `pnpm mobile:android:dev`，或对应的 `:build` |
+| `codeg-relay` | [中继服务器](/zh/guide/relay-hosting) | `cargo build --release -p codeg-relay`，或 `docker build --target relay .` |
+| `codeg-push` | 手机应用通知的网关 | `cargo build --release -p codeg-push` |
+
+手机应用需要 Tauri 的移动端前置要求：iOS 需要 Xcode，Android 需要 Android SDK 和 NDK。你在应用里看到的大部分内容都是前端的 `/mobile` 路由，连接到服务器构建的浏览器也能打开它。`relay-shell/` 是中继网页和应用首屏的源码，改动后运行 `pnpm relay:shell`，重新生成仓库中保存的副本。
+
 ## 值得了解 {#good-to-know}
 
 - **Node 用于前端，Rust 用于核心。** 每次构建都需要两套工具链；只有**桌面**二进制文件额外需要 Tauri 系统库。
-- **默认特性 = 桌面；每个无头二进制文件各有自己的特性。** 正是 `--no-default-features` 加上 `server-bin`、`mcp-bin`、`computer-helper` 或 `cli-bin`，把共享核心变成服务器或其中一个伴生程序 —— 这是贯穿本页每一条构建和检查命令的主线。
+- **默认特性 = 桌面，`server-bin` = 服务器。** 伴生程序、命令行客户端和 helper 是各自独立的包，用 `-p` 构建。
 - **`pnpm tauri dev` / `build` 会处理 sidecar。** 你很少直接调用 `tauri:prepare-sidecars`；它作为桌面构建的一部分运行，而当你不需要重新构建它们时，`CODEG_SKIP_SIDECAR=1` 可将其跳过。
 - **让 `codeg-mcp` 紧挨其父进程。** 最常见的源码构建坑 —— 如果委派悄无声息地什么都不做，检查一下伴生程序是否是同级，或者 `CODEG_MCP_BIN` 是否已设置。
 

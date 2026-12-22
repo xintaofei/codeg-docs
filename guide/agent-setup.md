@@ -21,6 +21,8 @@ Two things Claude Code's adapter does show up in Codeg since **0.37.0**: it [sug
 
 **Fable 5.2.** Since **0.42.2** (Claude Code 2.1.321), *Fable* means Fable 5.2. Through an API gateway, a Fable 5.1 pick you'd saved moves to the Fable row rather than falling back to the default model. With a claude.ai login that still lists Fable 5.1, the pick stays on 5.1. → [Authentication & Models](/guide/authentication)
 
+**Narration, refused requests and `/clear`.** Since **0.58.0** (claude-agent-acp 0.119.0) the notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation, where they used to be filed under its thinking. Since **0.55.0** an HTTP 403 from the service or a gateway shows as a service error with **Retry** rather than a request to sign in again (a revoked login still asks you to), and a typed `/clear`, `/reset` or `/new` is refused with an explanation: start a new conversation in Codeg instead.
+
 ### Attribution and telemetry {#claude-code-attribution-and-telemetry}
 
 Claude Code's pane carries two switches that Codeg deliberately ships opposite to Claude Code's own defaults:
@@ -51,9 +53,11 @@ Choose which models Codex should expose and use the star to set a default. Custo
 
 Automatic provider refresh keeps the last working list if a request fails. The **In use by Codex** status shows the applied list and **Refresh now** retries it. Apply picker changes and save the settings before reconnecting a session.
 
-Since **0.47.0** (Codex 0.170), Codex's built-in catalog defaults to **GPT-6.2 Sol** and adds **GPT-6.2 Astra**; GPT-6.1 Terra and GPT-6.1 Sol are still listed. Since **0.48.0** the composer's model list shows the reasoning-effort range beside each model that reports one, unless every model would show the same range — GPT-5.5 stops at *Xhigh*, the Luna models at *Max*, the rest go up to *Ultra*. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: binding a provider or flipping the **Enable WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
+Since **0.55.0** (Codex 0.177), Codex's built-in catalog defaults to **GPT-6.3 Astra**; GPT-6.2 Sol, the default before it, and GPT-6.2 Astra are still listed. Since **0.48.0** the composer's model list shows the reasoning-effort range beside each model that reports one, unless every model would show the same range — GPT-5.5 stops at *Xhigh*, the Luna models at *Max*, GPT-6.3 Astra goes one past *Ultra* to *Persistent*, the rest go up to *Ultra*. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: binding a provider or flipping the **Enable WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
 
 **A conversation stays on its provider.** Codex binds each conversation to the model provider it started on. Switching between **Official Subscription** and a custom endpoint changes that provider, so since **0.42.2** reopening a conversation started on the other one shows a notice instead of quietly starting an empty session: switch back to that provider and reload, or start a new conversation. The notice ends with Codex's own sentence naming both providers. Codex 0.170 changed that refusal's wording, and since **0.47.0** Codeg recognizes the new one too.
+
+**When saved permissions no longer fit.** Since **0.56.0** (codex-acp 2.16), a conversation whose saved permissions match none of the modes Codex offers now — a managed policy has since removed that mode, say — shows a notice instead of opening as an empty session. Set a **Sandbox mode** in Codex's settings and reload, or start a new conversation.
 
 ### Sandbox and approvals {#codex-sandbox-and-approvals}
 
@@ -62,7 +66,7 @@ Codex's pane has a **Sandbox & approvals** group — the two questions of how mu
 - **Approval policy** — **On request**, **Never**, or **Granular**. Granular controls shell escalations, policy-rule prompts, skill scripts, permission requests and MCP prompts separately; a disabled category is auto-rejected. The retired **Untrusted** value must be replaced before Codex can start.
 - **Sandbox mode** — what it can write: **Read-only**, **Workspace write**, or **Full access (no sandbox)**. Workspace write adds **Extra writable folders** (absolute paths, one per line), plus switches for **network access** and whether to exclude **TMPDIR** and **/tmp** — all off by default.
 
-Two things to know: these go into your global `~/.codex/config.toml`, so the `codex` CLI and its IDE sessions pick them up too; and they're **thread defaults** — they govern the turns Codex starts by itself. What an ordinary prompt runs under is the **mode** the session is in, and Codeg derives the mode a session *starts* in from these two settings; after that, the composer's mode picker decides. Restart a session to apply a change. On Windows, workspace write falls back to read-only unless you've enabled Codex's experimental Windows sandbox.
+Two things to know: these go into your global `~/.codex/config.toml`, so the `codex` CLI and its IDE sessions pick them up too; and they're **thread defaults**. What an ordinary prompt runs under is the **mode** the session is in, and Codeg derives the mode a session *starts* in from these two settings; after that, the composer's mode picker decides. Since **0.56.0** (codex-acp 2.16.1) the **Workspace access** and **Auto review** modes keep the **Extra writable folders** and **network access** you set here; with an older adapter, those reach only the turns Codex starts by itself (`/goal`, `/review`, `/compact`). Restart a session to apply a change. On Windows, workspace write falls back to read-only unless you've enabled Codex's experimental Windows sandbox.
 
 #### Codex's modes {#codex-modes}
 
@@ -86,7 +90,7 @@ The mode a session **starts** in comes from your config:
 | `workspace-write`, any other approval | Workspace access |
 | `danger-full-access`, approval `never` | Full access |
 | `danger-full-access`, any other approval | Workspace access — the sandbox is tightened rather than the approvals dropped |
-| no `sandbox_mode` | The adapter's default, Auto review |
+| no `sandbox_mode` | Since codex-acp 2.16.1, what Codex resolves for the workspace (a project's `.codex/config.toml` can set it), else Auto review |
 
 Since **0.42.2** (codex-acp 2.6.0), permission profiles you've defined yourself as `[permissions.<id>]` tables are offered too, listed under **Permission Profiles** after the four presets, and an active custom `default_permissions` profile is the mode a session opens in.
 
@@ -102,7 +106,7 @@ Other options in the same pane:
 - **Suppress under-development warning.** While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. The switch edits only that key in the pane's copy of the file, but **Save Codex Config** saves the whole pane, so the save can still tidy keys Codeg manages, such as dropping an unused `[model_providers.codeg]` table that holds only Codeg's own keys. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
 - **Default model.** The default set in the model list or provider model field takes precedence. With neither configured and no session model selected, Codex uses its own default; choose a model explicitly if your provider does not serve it.
 
-Since **0.39.0**, the settings pane no longer offers the obsolete **Enable Skills** or **Enable Fast** switches; choose **Fast** in the composer instead. The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
+Since **0.39.0**, the settings pane no longer offers the obsolete **Enable Skills** or **Enable Fast** switches. Choose the speed in the composer's agent settings instead: since **0.56.0** (codex-acp 2.16) that's one **Speed** setting — *Standard*, *Fast* and, where the model offers it, *Ultrafast* — in place of the *Fast* switch, and a Fast pick you'd saved carries over. The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
 
 ### When Codex stops a turn {#codex-when-it-stops-a-turn}
 
@@ -121,7 +125,7 @@ A personal AI assistant you self-host, run through `npx`. It **refuses MCP serve
 
 ## OpenCode
 
-Codeg recommends **OpenCode 2.5.1** since **0.54.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
+Codeg recommends **OpenCode 2.6.6** since **0.57.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
 
 OpenCode 2 can turn a session away while its plugins are still activating. Since **0.47.0** Codeg waits and retries for up to about 20 seconds when that happens; if OpenCode still isn't ready, the connection fails and the conversation stays bound to its original session — **Reconnect** tries that session again once OpenCode is ready — rather than being replaced by an empty one.
 
@@ -162,12 +166,14 @@ Conversations show form questions, scripts and background sub-agent progress. Sa
 
 **Code Mode and context usage.** Since **0.54.0**, Codeg uses the job metadata from **OpenCode 2.5 and later** to link background image and video jobs to the tool calls that launched them. For OpenCode 2.4.x Code Mode records, it uses the *Image job … started* or *Video job … started* line the script returns. Codeg also displays pending calls that OpenCode 2.5 reports as **Interrupted** when a script ends and reads the current models.dev catalog cache to improve context reporting for models with service tiers.
 
+**What OpenCode 2.6 changes.** A sub-agent can start sub-agents of its own, two levels deep by default; **Sub-agent depth** in the behavior controls sets the limit, and `1` stops it. And a Claude model with a context window above 432,000 tokens now runs with 432,000, which is what the context ring measures against, unless your OpenCode config declares a window for that model.
+
 ## Cline
 
 An autonomous coding-agent CLI, run through `npx`.
 
 ::: warning Cline on macOS 27
-macOS 27 kills Cline **3.0.65 and earlier** at launch, because those builds carry a broken signature — the CLI exits at once, and a session dies within a second of starting. On Apple Silicon, builds from **3.0.66** on pass the signature check, **3.0.73** — the version Codeg bundled in **0.37.0** — included; if yours is older, press **Upgrade** in Settings → Agents. The **Intel** build of 3.0.66 through 3.0.73 still fails the strict check, and whether macOS 27 stops it has not been tested.
+macOS 27 kills Cline **3.0.65 and earlier** at launch, because those builds carry a broken signature — the CLI exits at once, and a session dies within a second of starting. On Apple Silicon, builds from **3.0.66** on pass the signature check, **3.0.73** — the version Codeg bundled in **0.37.0** — included; if yours is older, press **Upgrade** in Settings → Agents. The **Intel** build of 3.0.66 through 3.0.77 — the version Codeg recommends since **0.57.0** — still fails the strict check, and whether macOS 27 stops it has not been tested.
 :::
 
 Three changes from 0.36 and 0.37 are worth knowing:
@@ -175,6 +181,8 @@ Three changes from 0.36 and 0.37 are worth knowing:
 - **No Codeg tools.** Cline never connects the MCP servers handed to it over ACP, so since **0.36.0** Codeg stops handing it its companion. That means no [delegation](/guide/multi-agent), live feedback, question card, browser or computer-use tools in a Cline session — and nothing in the app says so. The MCP servers in Cline's own settings, which [Harness Engineering](/guide/harness) → **MCP** writes to, keep working.
 - **It stays on the version Codeg installed.** Since **0.37.0** Codeg launches it with `CLINE_NO_AUTO_UPDATE=1`, so Cline no longer updates itself to its newest release once a conversation closes.
 - **Switching the model mid-conversation works**, and so does the model Codeg reapplies when you reopen a Cline conversation: since **0.37.0** each session runs in the `cline --acp` process Codeg started, rather than on Cline's shared hub. **Plan** and **Act** still only take effect when Cline starts working on a conversation, so switching after the first message does nothing until Cline changes that.
+
+Cline has announced that **Cline credits** and **ClinePass** end on January 15, 2027. Once Cline switches them off, a turn on either of those providers fails with a message asking you to choose another provider.
 
 ## Hermes
 
@@ -198,11 +206,11 @@ For anything the pane doesn't cover, **Open Config Folder** reveals `~/.hermes`,
 
 In the conversation, Hermes now offers models grouped by provider and a mode selector, and since **0.42.0** a **reasoning effort** setting beside them — for a self-updated Hermes from the official installer too. Reopening a session restores those choices. Since **0.42.1** (Hermes 0.23) a model picked during a turn applies from the next message. With Codeg's own provider config, Hermes 0.23 names its models differently, so a model you'd saved under the old name isn't reapplied — the session starts on the configured model; pick it again.
 
-::: warning Hermes 0.23: two known problems
-Both are still present on **0.23.6**, the version Codeg pins since **0.51.0**.
+**Its own MCP servers work again.** Hermes **1.0.8**, the version Codeg pins since **0.57.0**, fixes a problem of the versions before it: in a session that also receives servers from Codeg — any session with [codeg-mcp](/guide/multi-agent) attached — every call to a server in Hermes' own `config.yaml` failed, including those you assign to Hermes in [Harness Engineering → MCP](/guide/mcp). If you run an older Hermes from the official installer, update it.
 
-- **Its own MCP servers drop out.** In a session that also receives servers from Codeg — any session with [codeg-mcp](/guide/multi-agent) attached — the servers in Hermes' own `config.yaml` can't connect — including those you assign to Hermes in [Harness Engineering → MCP](/guide/mcp), which are written there.
-- **One conversation can take others down.** Hermes conversations share one background service, started by the first of them. On Linux, Windows and some macOS setups, disconnecting that first conversation stops the service and interrupts turns running in the other Hermes conversations; a prompt sent a few seconds later works again.
+::: warning Hermes: two things to watch for
+- **One conversation can take others down.** This is still the case on 1.0.8. Hermes conversations share one background service, started by the first of them. On Linux, Windows and some macOS setups, disconnecting that first conversation stops the service and interrupts turns running in the other Hermes conversations; a prompt sent a few seconds later works again.
+- **A provider it can't reach looks like a hang.** When the network to its provider is down, Hermes 1.0.8 waits for it to come back, for up to six hours, and shows nothing meanwhile. Press **Stop** to end the turn.
 :::
 
 ## CodeBuddy
@@ -213,7 +221,7 @@ A conversation started in CodeBuddy's own terminal on **2.168.2** runs every ste
 
 ## Kimi Code
 
-Moonshot AI's CLI coding assistant, run through `npx`. Codeg **0.54.0** recommends Kimi Code **2.10.0**, which requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
+Moonshot AI's CLI coding assistant, run through `npx`. Since **0.58.0** Codeg recommends Kimi Code **2.10.2**, which requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
 
 ### Provider, model, and reasoning {#kimi-code-provider-model-and-reasoning}
 
@@ -224,7 +232,7 @@ Kimi Code is the other agent with a pane of its own, rebuilt in **0.23**. The re
 - **API key** — pick the provider shape from six Kimi accepts (**Kimi / Moonshot**, **OpenAI** in either Chat Completions or Responses form, **Anthropic**, **Google Gemini**, or **Google Vertex AI**, which uses your GCP credentials and takes no key at all), then a base URL where one is needed. Moonshot's two regions — `api.moonshot.ai` and `api.moonshot.cn` — are one click apart.
 - **Sign in with a Kimi account** — run `kimi login` in a terminal and Codeg reuses that login, storing nothing. Saving this way removes the API-key gate token.
 
-**Model** — the model id written to `config.toml`, plus **Max context size**. That second field looks optional and isn't: Kimi's schema requires it, and without it Kimi discards the entire model block and every prompt comes back empty. It defaults to **262144**. **Test & list models** calls your key and reports what it can actually reach, so a typo shows up as *this model is not in the list* rather than as a *model not found* mid-conversation.
+**Model** — the model id written to `config.toml`, plus **Max context size**. That second field looks optional and isn't: Kimi's schema requires it, and without it Kimi discards the entire model block and every prompt comes back empty. It defaults to **262144**. **Test & list models** calls your key and reports what it can actually reach, so a typo shows up as *this model is not in the list* rather than as a *model not found* mid-conversation. Kimi Code 2.10.1 and later send an image only to a model that declares image input or that Kimi knows by name; since **0.56.0** Codeg declares it on the model it writes, so if you set your key up earlier and Kimi says it can't see your images, save this pane once more.
 
 **Reasoning** — Kimi only offers a **Thinking** picker in the composer when the model declares a reasoning capability, so this section declares one for it. **Levels offered** become the picker's rows and are forwarded to the provider verbatim, so pick ones your model accepts; choose none and the composer falls back to a plain Off / On toggle. You can set a **default level** (or let Kimi choose), and for a model that always reasons, drop the *Off* row entirely. Changes take effect on new sessions.
 
@@ -238,7 +246,7 @@ Kimi Code is the other agent with a pane of its own, rebuilt in **0.23**. The re
 
 **Plans, files and MCP sign-ins.** Since **0.41.2** Kimi Code's plan mode no longer ends the turn at its first tool call, and since **0.43.0** (Kimi Code 2.6.0) approving, dismissing or asking for changes to a plan no longer reads as a failed tool. Since **0.41.4** it can read text files up to 16 MiB through Codeg, where most other agents get 2 MiB per read. An MCP server waiting for you to authorize it shows its reconnection status, and since **0.43.0** the link to open in your browser. And since **0.42.1**, saving its MCP servers keeps Kimi's own `environment_id` and `deferred` fields.
 
-**Retries, its own turns and a busy agent.** Since **0.52.0**, on Kimi Code **2.9.0** (the version Codeg installs):
+**Retries, its own turns and a busy agent.** Since **0.52.0**, on Kimi Code **2.9.0** or later:
 
 - **A retried model request** shows as the [retry line under the composer](/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure) — *retrying attempt 2*, say — the same strip other agents' retries use, and clears when the reply streams again. It used to be spliced into the reply's text and lost on reopen.
 - **Turns Kimi starts on its own** — when a background task finishes, a scheduled job runs (one missed while it was closed included), or it's triggered by the system — stream live as turns of their own, where they used to be dropped. **Stop** ends only what's on screen: Kimi doesn't stop its own turn and finishes it.
@@ -251,6 +259,8 @@ If a Kimi Code conversation is active in another client, Codeg reports that it i
 A self-extensible coding agent, run through `npx`. It quietly drops the MCP servers handed to it, so it can't lead a [delegation](/guide/multi-agent) — another agent can still delegate to it.
 
 Since **0.39.0**, the model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. A project's **`.pi/mcp.json`** is also covered by the project-trust decision below before Pi starts its servers. This is Pi's own configuration; it does not make Pi accept the delegation tools supplied through ACP. Since **0.42.0** a Pi conversation you reopen shows its history where it could come back empty, and since **0.43.0** a Pi selection question offers only its listed choices, with no **Other**. pi names a session after your first prompt by itself; since **0.48.0** (pi-acp 0.0.35) Codeg no longer takes that name as a title you chose, while `/name` and a rename from a pi extension still retitle the conversation.
+
+**Extension notifications and mid-turn messages.** Since **0.55.0** (pi-acp 0.0.36) a message a Pi extension raises shows as a Codeg notification with Pi's name in front. [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) now hands your message to Pi itself, which takes it as soon as the reply or tool call it's on has finished, without cutting either short. With a Pi older than **0.99.0**, an extension command that never calls the model doesn't end its turn: press **Stop**, or update Pi.
 
 ### Project trust {#pi-project-trust}
 
@@ -278,7 +288,7 @@ Since **0.32.3** pi's thinking goes up to **Max** — on the models that offer i
 
 Two requirements arrived with it:
 
-- **Pi 0.81.0 or later.** Opening a session needs it. Pi's settings page flags an older runtime in amber, and a session opened on one fails with a notification that says so — with an **Open Agents settings** button — rather than an internal error.
+- **Pi 0.84.4 or later**, since **0.55.0**. Pi's settings page flags an older runtime in amber. Before 0.81.0 a session doesn't open at all: it fails with a notification that says so, with an **Open Agents settings** button. From 0.81.0 to 0.84.3 it opens, but Pi may still act on a message you inserted after you press **Stop**.
 - **Paths that mean the same thing everywhere.** The **Pi command** must be an absolute path or a command name on your `PATH`, and the **agent directory** absolute or under `~/`. A relative one — a `./pi-test.sh` wrapper, say — pointed somewhere different in every workspace, so it's refused inline and nothing saves until it's fixed.
 
 ## Grok
@@ -292,6 +302,8 @@ Since **0.39.0**, a **custom model** can declare its supported **reasoning-effor
 Anysphere's coding agent, downloaded as a native binary that carries its own Node runtime. Its **Authentication method** is either the **official subscription** — Codeg shows the `cursor-agent login` command to run — or a **Cursor API key** for headless machines, and both are written into `~/.cursor/cli-config.json`, shared with the CLI. → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription)
 
 Since **0.51.0** Codeg also clears a `GROK_BUILD_API_KEY` inherited from the environment it starts in, with either method once it's been saved in this pane: Cursor's CLI from 2026.11.30 reads that variable ahead of `CURSOR_API_KEY`, so a key left there for something else quietly replaced your subscription or saved key. If you do want Cursor to use it, set it in Cursor's own **Environment Variables**.
+
+**Trust a folder before Cursor opens it.** Since **0.55.0** (Cursor 2026.12.14 and later) Cursor won't open a session in a folder nobody has trusted. Codeg shows a notification naming the folder, with **Trust folder**: click it and Codeg records the trust the way Cursor's own prompt does, then reconnects. If your message wasn't sent, send it again. Trusting lets Cursor load the folder's own `.cursor` configuration — rules, MCP servers, CLI settings — so only trust folders whose contents you trust. A folder inside a trusted one counts as trusted too, except that trusting your home folder doesn't cover what's in it, and in **Run Everything** mode Cursor skips the check.
 
 ::: warning Cursor: a green light that wasn't
 `cursor-agent status` reports itself signed in from the mere **presence** of a token, expiry unread — while the protocol path refuses to open a session on a token within five minutes of expiring, and the CLI has no refresh grant. An aged-out login therefore read **Logged in** forever while every single prompt failed.
@@ -351,7 +363,7 @@ In the composer, each route's models show as a group of their own in the model p
 
 ## Qoder
 
-Alibaba's coding-agent CLI, run through `npx`.
+Alibaba's coding-agent CLI, run through `npx`. Since **0.55.0** it needs **Node.js 20.9.0** or later.
 
 ### Sign in, or hand a token to a headless box {#qoder-sign-in-or-hand-a-token-to-a-headless-box}
 
@@ -377,7 +389,7 @@ Google's agent-first coding tool. Since **0.50.0** Codeg runs the **Antigravity 
 
 ### Install the CLI {#antigravity-install-the-cli}
 
-- **Install it from Codeg.** In **Settings → Agents → Google Antigravity**, **Install** downloads the recommended release of Google's Antigravity CLI (**1.5.28** in 0.54.0) from [Google's GitHub releases](https://github.com/google-antigravity/antigravity-cli/releases) — for macOS, Linux and Windows, x64 and ARM64 — and checks it against a SHA-256 digest built into Codeg before unpacking it into Codeg's agent cache (`acp-binaries/antigravity-acp/<version>/`). **Version Status** then reads *Recommended: … · Local: …* like any other bundled binary. `codeg-cli agents install antigravity` does the same from a terminal.
+- **Install it from Codeg.** In **Settings → Agents → Google Antigravity**, **Install** downloads the recommended release of Google's Antigravity CLI (**1.6.1** since 0.57.0) from [Google's GitHub releases](https://github.com/google-antigravity/antigravity-cli/releases) — for macOS, Linux and Windows, x64 and ARM64 — and checks it against a SHA-256 digest built into Codeg before unpacking it into Codeg's agent cache (`acp-binaries/antigravity-acp/<version>/`). **Version Status** then reads *Recommended: … · Local: …* like any other bundled binary. `codeg-cli agents install antigravity` does the same from a terminal.
 - **Or keep your own `agy`.** A CLI you installed with [Google's installer](https://antigravity.google/download) is found on your `PATH`, then in `~/.local/bin`, and on Windows also in `%USERPROFILE%\AppData\Local\agy\bin` — but it's used **only while Codeg has no copy of its own**. Once you press **Install**, sessions and the browser-free sign-in run Codeg's copy, even if a newer `agy` is on your `PATH`. With only your `agy`, **Diagnose** passes with *Using the system-installed agy*.
 - **Upgrade downloads Codeg's recommended version**, like OpenCode and Cursor — it no longer runs `agy update`. **Custom install** takes any version, and when Google publishes a release newer than the recommended one, **Upgrade to unreviewed latest …** offers it straight away; neither is checked against Codeg's digest. → [Install the newest release](/guide/supported-agents#unreviewed-latest)
 - **No self-updates mid-session.** Codeg starts Antigravity with `AGY_CLI_DISABLE_AUTO_UPDATE=1`, whichever copy it runs, so a session never updates itself; an `agy` you run in a terminal still does. **Uninstall** removes only Codeg's copy, and refuses — naming its path — when the only copy is yours.
@@ -390,14 +402,15 @@ The CLI manages its own sign-in, cached in your system keyring or its own file. 
 
 | Method | What it needs |
 | ------ | ------------- |
-| **Sign in with Google** | Your Google account, on any Antigravity plan including the free tier. The CLI reuses its cached sign-in |
-| **Gemini Enterprise** | A GCP **project and location**. The CLI signs in with a browser on the machine Codeg runs on when a session starts |
+| **Sign in with Google** | Your Google account, on any Antigravity plan: the free tier, a paid plan or a **Gemini Enterprise** business plan, which the CLI asks you to pick after you sign in. The CLI reuses its cached sign-in |
 | **Gemini API key** | A Gemini Developer API key, passed as `GEMINI_API_KEY` |
 | **Gemini Enterprise Agent Platform** | Formerly Vertex AI. Either a **Google API key**, or a project and location with Application Default Credentials (`gcloud auth application-default login`) |
 
+**Gemini Enterprise** is no longer a method of its own since **0.55.0**. A pane that was set to it now reads **Sign in with Google**, and the next save drops the project and location it kept, because the plan brings its own project.
+
 Save with a method's requirements unmet and the pane says what's missing. Credentials the method you picked doesn't use are cleared at launch, so a `GEMINI_API_KEY` left in your shell can't take over a session set to Google sign-in.
 
-- **No browser on this machine?** Under **Sign in without a browser on this machine**, **Get sign-in link** runs the CLI's own sign-in and shows the Google link it prints. Open it on any device — your phone, your laptop — approve access, and paste the **authorization code** (or the full address you land on) back, then **Complete sign-in**; you have five minutes. Save the pane first: the sign-in uses the stored settings. It covers personal Google accounts only.
+- **No browser on this machine?** Under **Sign in without a browser on this machine**, **Get sign-in link** runs the CLI's own sign-in and shows the Google link it prints. Open it on any device — your phone, your laptop — approve access, and paste the **authorization code** (or the full address you land on) back, then **Complete sign-in**; you have five minutes. Save the pane first: the sign-in uses the stored settings. It signs in a personal Google account; for a Gemini Enterprise plan, run `agy login --no-browser` in a terminal on that machine and pick the plan there.
 - **Signed in as the wrong account?** Antigravity silently reuses its cached account, so signing in again can't switch. **Sign out** ends running Antigravity sessions, then deletes the credential; sign in again to pick another account.
 
 ### Use a model provider {#antigravity-model-provider}
@@ -420,6 +433,8 @@ Model, thinking level and session mode come over ACP, so they live in the compos
 
 - **Fork from a selected reply** since **0.54.0** with Antigravity CLI **1.5.28** or later. Use **Fork from here** in the reply's stats row. In a conversation that has invoked a sub-agent, Antigravity supports forking from the latest reply only. [Fork from a reply](/guide/conversations#fork-from-a-reply)
 - **Plans and sub-agents get their own cards** since **0.50.2**. Antigravity's step list shows as a plan card and fills **Agent Plan** in [Session Details](/guide/side-panel#session-details) live. A sub-agent it starts shows as an **Agent card** — its type, role, model and task, its own tool calls and thinking nested inside, and the report it sends back — that opens the sub-agent's conversation, live and after a reload.
+- **Sub-agents count toward the turn that started them.** Since **0.58.0** the tokens spent by its sub-agents and swarm tasks are part of the parent turn's usage. → [Token Usage](/guide/token-usage#what-it-counts)
+- **`/usage`** answers with the session's token usage and your account quota (Antigravity CLI 1.5.31 or later). Antigravity doesn't save the exchange, so it's gone when you reopen the conversation.
 - **File cards show the file.** Reads, writes and edits show the file name, content and diff (0.50.2), and since **0.51.0** several edits to one file arrive as one edit card, while the permission prompt shows each edit as its own block.
 - **Background work keeps going.** Commands Antigravity leaves running in the background, and its background sub-agents, report back into the conversation after its turn and are counted in the [row above the composer](/guide/conversations#activity-timeline); [to-dos](/guide/tasks#when-the-agent-leaves-work-running) wait for them.
 - **`/compact` draws the compaction divider** since **0.51.0**, without token counts because Antigravity records none — before, a successful compaction read as a failed turn. And the title Antigravity gives a session now sticks, instead of reverting to your first message.
@@ -455,13 +470,13 @@ A `KIRO_HOME` in Kiro's own Environment Variables moves where Codeg reads its hi
 
 ## ZCode
 
-Z.ai's ZCode, new in **0.36.0**, through a community ACP bridge — [why it's built that way](/guide/supported-agents#zcode). It needs two things Codeg doesn't install: the **official ZCode**, installed and signed in or given a Coding Plan key (below), and **Node.js 22** or later with `node:sqlite`. From **Settings → Agents** Codeg installs only the bridge, `zcode-acp-server`, and its **Upgrade** updates only the bridge.
+Z.ai's ZCode, new in **0.36.0**, through a community ACP bridge — [why it's built that way](/guide/supported-agents#zcode). It needs two things Codeg doesn't install: the **official ZCode**, installed and signed in or given a Coding Plan key (below), and **Node.js 22.16** or later with `node:sqlite` (Bun won't do). From **Settings → Agents** Codeg installs only the bridge, `zcode-acp-server`, and its **Upgrade** updates only the bridge.
 
-**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows (since **0.51.1** also `%ProgramFiles%\ZCode\resources\glm\zcode.cjs` for a ZCode installed for all users, then wherever Windows' uninstall registry says it is), inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux, and since **0.50.0** `/usr/lib/zcode`, where Arch's `zcode-bin` package installs it — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22 or later and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
+**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows (since **0.51.1** also `%ProgramFiles%\ZCode\resources\glm\zcode.cjs` for a ZCode installed for all users, then wherever Windows' uninstall registry says it is), inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux, and since **0.50.0** `/usr/lib/zcode`, where Arch's `zcode-bin` package installs it — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22.16 or later — 22 before **0.55.0** — and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
 
 **Signing in, models and credentials** stay in ZCode, and the pane has no configuration card — just the environment editor, with a note saying so. Since **0.41.2** (bridge 0.78.0) a **GLM Coding Plan API key** works too: add it in the ZCode desktop app's model provider settings (**Use API key**), or run the bridge's `setup` command in a terminal (`zcode-acp setup --provider zai`, or `--provider bigmodel`) to give the bridge a key of its own, kept in `~/.zcode/v2/acp-accounts.json` — run it with the same `ZCODE_HOME` as ZCode's environment in Codeg, and reconnect afterwards. Since **0.43.0** (bridge 0.84.2) the bridge reads the encrypted credentials ZCode **3.18** and later store, using the key the desktop app keeps in your system's credential store; with an older bridge, every turn on such an install failed. Since **0.50.0** (bridge 0.96.4) a turn that fails inside ZCode ends as failed instead of looking finished. Bridges before 0.83.3 (Codeg 0.42.3) always declined **Start Plan** models, whose requests need a captcha only the desktop app can solve; 0.83.3 offers them through the desktop app's sign-in, which hasn't been verified end to end.
 
-**In a conversation**, the mode, model and thinking settings are whatever the bridge reports. A new session sends nothing until ZCode has confirmed its mode — the one you last picked, if the session offers it, otherwise *build* — and if that doesn't happen within 60 seconds the session fails rather than sending your message. Permission requests use Codeg's ordinary cards. A request that fails on the network or the gateway is retried up to five times; if it still fails, the turn ends saying so and you can resend in the same conversation (0.41.3). Since **0.41.4**, `/rename` renames the conversation in Codeg too — unless you've renamed it yourself — and since **0.42.3** older conversations get their saved titles back when reopened. The bridge writes `.zcode/acp/sandbox.json` only when its own sandbox is enabled globally; Codeg does not enable it by default.
+**In a conversation**, the mode, model and thinking settings are whatever the bridge reports. A new session sends nothing until ZCode has confirmed its mode — the one you last picked, if the session offers it, otherwise *build* — and if that doesn't happen within 60 seconds the session fails rather than sending your message. Permission requests use Codeg's ordinary cards. A request that fails on the network or the gateway is retried up to five times; if it still fails, the turn ends saying so and you can resend in the same conversation (0.41.3). Since **0.41.4**, `/rename` renames the conversation in Codeg too — unless you've renamed it yourself — and since **0.42.3** older conversations get their saved titles back when reopened. Since **0.57.0** (bridge 0.118.3) a command that exits with an error shows a failed card, and that includes a `grep` that found nothing. The bridge writes `.zcode/acp/sandbox.json` only when its own sandbox is enabled globally; Codeg does not enable it by default.
 
 **Images and PDFs** are supported since **0.39.0**, when the bridge advertises the corresponding capability. Paste, drop or upload images; PNG, JPEG, WebP, GIF, BMP and SVG are accepted, up to **10 MiB per image**. A prompt can contain up to **100 content blocks** and **50 MiB** of decoded content in total. Pause a native goal loop before sending binary attachments, because queued goal prompts accept only text. Completed replies also keep their per-turn token usage and time when reopened; older transcripts are not retroactively filled in.
 
@@ -480,6 +495,8 @@ Its **Configuration** card:
 - **Enterprise API URL (optional)** — only if your organization runs TRAE on its own domain; passed as `TRAECLI_HOST`.
 
 Save with **Save TRAE CLI Config**. Model, mode and reasoning effort aren't on the card: TRAE CLI reports them, so they're on the composer's settings button.
+
+**Max Mode.** Since **0.56.0** the composer's agent settings have a **Max mode** switch for a model with a long-context variant, which gives it a 1M-token window in place of 200K. If the variant doesn't take the reasoning effort you've chosen, the nearest one it does take is used. TRAE CLI 0.225.0 and later has a context-window setting of its own, which appears instead; a Max mode choice you'd saved carries over to it.
 
 TRAE CLI does its own file reads, writes and commands. Its **MCP servers** go to `~/.trae/traecli.toml`, under `[mcp_servers]` — no SSE — and its skills to `~/.trae/skills`, a folder the TRAE IDE shares. `TRAE_HOME` moves both. Set in TRAE CLI's own Environment Variables, it also moves the file [Harness Engineering](/guide/harness) → **MCP** reads and writes, since **0.46.0**; the **Skills** and **Skill Packs** sections follow only a `TRAE_HOME` in Codeg's own environment. Codeg records its history itself, so only the conversations you run in Codeg are there, and sessions from TRAE CLI's own terminal can't be imported yet. So far it has been tested on macOS only, and the Docker image doesn't include `traecli`.
 

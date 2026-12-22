@@ -18,7 +18,11 @@ export default defineConfig({
   base,
   cleanUrls: true,
   lastUpdated: true,
-  sitemap: { hostname: siteUrl },
+  sitemap: {
+    hostname: siteUrl,
+    // Redirect stubs for renamed pages.
+    transformItems: (items) => items.filter((item) => !item.url.endsWith('settings/web-service'))
+  },
 
   // Shared <head>: favicon + the locale-neutral OpenGraph/Twitter tags. Per-page
   // canonical/title/description/locale are injected in transformHead below, so
@@ -162,6 +166,14 @@ export default defineConfig({
               ]
             },
             {
+              text: 'Remote & Mobile',
+              items: [
+                { text: 'Remote Access', link: '/guide/remote-access' },
+                { text: 'Codeg on Your Phone', link: '/guide/mobile' },
+                { text: 'Host Your Own Relay', link: '/guide/relay-hosting' }
+              ]
+            },
+            {
               text: 'Channels & Automation',
               items: [
                 { text: 'Command Line', link: '/guide/command-line' },
@@ -194,7 +206,7 @@ export default defineConfig({
                 { text: 'Computer Use', link: '/reference/settings/computer-use' },
                 { text: 'Shortcuts', link: '/reference/settings/shortcuts' },
                 { text: 'Version Control', link: '/reference/settings/version-control' },
-                { text: 'Web Service', link: '/reference/settings/web-service' },
+                { text: 'Remote Access', link: '/reference/settings/remote-access' },
                 { text: 'Runtime Logs', link: '/reference/settings/logs' },
                 { text: 'System', link: '/reference/settings/system' }
               ]
@@ -304,6 +316,14 @@ export default defineConfig({
               ]
             },
             {
+              text: '远程与移动',
+              items: [
+                { text: '远程访问', link: '/zh/guide/remote-access' },
+                { text: '在手机上使用 Codeg', link: '/zh/guide/mobile' },
+                { text: '自建中继', link: '/zh/guide/relay-hosting' }
+              ]
+            },
+            {
               text: '频道与自动化',
               items: [
                 { text: '命令行', link: '/zh/guide/command-line' },
@@ -336,7 +356,7 @@ export default defineConfig({
                 { text: '电脑操作', link: '/zh/reference/settings/computer-use' },
                 { text: '快捷键', link: '/zh/reference/settings/shortcuts' },
                 { text: '版本控制', link: '/zh/reference/settings/version-control' },
-                { text: 'Web 服务', link: '/zh/reference/settings/web-service' },
+                { text: '远程访问', link: '/zh/reference/settings/remote-access' },
                 { text: '运行日志', link: '/zh/reference/settings/logs' },
                 { text: '系统', link: '/zh/reference/settings/system' }
               ]

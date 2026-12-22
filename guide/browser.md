@@ -247,7 +247,7 @@ Publishing a range of ports is the awkward part of the bridge behind a proxy. Si
 - **DNS and the proxy have to agree.** A wildcard DNS record has to point those names at the server, and a reverse proxy in front needs a wildcard virtual host that passes the `Host` header through — `*.codeg.example.com { reverse_proxy codeg:3080 }` in Caddy. When a page can't be reached, the tab says exactly that.
 - **A value that doesn't parse turns the bridge off** rather than guessing, and `CODEG_BRIDGE_PORTS=off` still turns it off with a pattern set.
 
-Only names Codeg actually handed out are answered. The variable is read wherever a browser reaches Codeg: by `codeg-server`, and by the desktop app's own [Web Service](/reference/settings/web-service).
+Only names Codeg actually handed out are answered. The variable is read wherever a browser reaches Codeg: by `codeg-server`, and by the desktop app's own [direct access](/reference/settings/remote-access#direct-access).
 
 ## In a remote workspace window {#in-a-remote-workspace-window}
 

@@ -48,9 +48,9 @@ Two are worth calling out. **Paper Lookup** reaches eighteen open scholarly APIs
 
 You only enable the ones a given agent will use — a data-analysis agent wants the stats and EDA skills, not the pitch for peer review.
 
-## Start from the welcome screen
+## Start from the + menu {#start-from-the-welcome-screen}
 
-A fresh conversation shows quick-action tabs; the **Scientific Research** tab is the fast way in. It promotes the first three skills — **Scientific Brainstorming**, **Hypothesis Generation**, **Experimental Design** — as prominent cards, with the rest of the featured skills in a scrolling row. Clicking one drops the skill in and **seeds a starter prompt** you finish in your own words:
+Click **+** in the message box and open **Scientific Research**: it lists all thirteen skills. Pick one and it goes in at the start of your message; then say what you want in your own words:
 
 ```text
 /scientific-brainstorming Help me brainstorm research directions — explore
@@ -58,9 +58,9 @@ interdisciplinary connections, challenge assumptions, and surface promising
 gaps. The area I'm exploring: circadian regulation of gut microbiota
 ```
 
-If a skill isn't enabled for the current agent, its card shows a **lock** — click it and a toast's **Enable** opens Harness Engineering → Skill Packs on the Science tab, where you switch it on. Prefer to type? For agents that list skills in the composer's `/` menu, `/paper-lookup` or `/statistical-analysis` works without touching the cards. *(Codex uses `$` instead of `/`.)* → [Invoke a skill](/guide/skills#invoke-a-skill-in-a-conversation)
+If a skill isn't enabled for the current agent, it has a **lock** beside it — click it and a toast's **Enable** opens Harness Engineering → Skill Packs on the Science tab, where you switch it on. Prefer to type? For agents that list skills in the composer's `/` menu, `/paper-lookup` or `/statistical-analysis` works just as well. *(Codex uses `$` instead of `/`.)* → [Invoke a skill](/guide/skills#invoke-a-skill-in-a-conversation)
 
-The four skills that aren't featured — **Peer Review**, **Citation Management**, **Scholar Evaluation**, **Scientific Schematics** — don't get welcome cards, but they're right there in the Skill Packs matrix, and in the `/` menu once enabled, for agents that list skills there.
+Until **0.57.0** the new conversation page had cards for some of these skills. They're gone; the menu has the whole set.
 
 ## A research session, end to end
 

@@ -1,7 +1,7 @@
 import { onMounted, ref } from 'vue'
-import { ANDROID_REPO, pickAndroidRelease } from '../../shared/mobile-release.js'
+import { fetchAndroidRelease } from '../../shared/mobile-release.js'
 
-const CACHE_KEY = 'codeg-android-latest-release'
+const CACHE_KEY = 'codeg-mobile-android-latest-release'
 const TTL = 60 * 60 * 1000
 let sharedAndroid
 let refreshInFlight
@@ -38,13 +38,13 @@ async function refresh() {
   }
 
   try {
-    const response = await fetch(
-      `https://api.github.com/repos/${ANDROID_REPO}/releases/latest`,
-      { headers: { Accept: 'application/vnd.github+json' } },
-    )
-    if (!response.ok) return
-
-    const latest = pickAndroidRelease(await response.json())
+    const latest = await fetchAndroidRelease(async (url) => {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/vnd.github+json' },
+      })
+      if (!response.ok) throw new Error(`Request failed with ${response.status}`)
+      return response.json()
+    })
     if (!latest) return
 
     sharedAndroid.value = latest

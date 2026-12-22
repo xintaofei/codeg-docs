@@ -4,9 +4,8 @@ import { useData } from 'vitepress'
 import { data as baked } from '../../data/mobile-release.data.js'
 import {
   ANDROID_RELEASES_URL,
-  ANDROID_SOURCE_URL,
   IOS_APP_STORE_URL,
-  IOS_SOURCE_URL,
+  MOBILE_SOURCE_URL,
 } from '../../shared/mobile-release.js'
 import { useAndroidRelease } from '../composables/useAndroidRelease.js'
 
@@ -21,23 +20,20 @@ const android = useAndroidRelease(baked.android)
     <section class="mobile-showcase" :aria-labelledby="titleId">
       <div class="mobile-showcase__copy">
         <p class="mobile-showcase__eyebrow">
-          <span>{{ zh ? '原生 iOS 与 Android 客户端' : 'Native iOS & Android clients' }}</span>
-          <span class="mobile-showcase__test-status">
-            {{ zh ? '当前为测试版本' : 'Current test release' }}
-          </span>
+          <span>{{ zh ? 'Codeg Mobile 2.0 · iOS 与 Android' : 'Codeg Mobile 2.0 · iOS & Android' }}</span>
         </p>
         <h2 :id="titleId" class="mobile-showcase__title">
           {{ zh ? '离开电脑，任务也不必停下。' : 'Step away from your desk, not your work.' }}
         </h2>
         <p class="mobile-showcase__lead">
           {{ zh
-            ? '连接你自己的 Codeg，在手机或平板上发起会话、跟进实时输出、处理审批，并随时接手正在运行的智能体。'
-            : 'Connect to your own Codeg to start sessions, follow live output, handle approvals, and pick up any running agent from your phone or tablet.' }}
+            ? '连接你自己的 Codeg，在手机或平板上发起会话、跟进输出、批准操作。在家直连，在外走端到端加密的中继。'
+            : 'Use your own Codeg from your phone or tablet: start conversations, follow replies, and approve what agents ask for. Connect directly at home, or through an end-to-end encrypted relay from anywhere.' }}
         </p>
 
         <ul class="mobile-showcase__highlights">
-          <li>{{ zh ? '会话与工具调用实时流式返回' : 'Live sessions and streaming tool calls' }}</li>
-          <li>{{ zh ? '项目、分支与工作区上下文随身可查' : 'Projects, branches, and workspace context' }}</li>
+          <li>{{ zh ? '扫码添加电脑，或从 SpaceRing 账号添加' : 'Add a computer by scanning a code, or from your SpaceRing account' }}</li>
+          <li>{{ zh ? '回合结束或智能体需要你时推送通知' : 'A notification when a turn ends or an agent needs you' }}</li>
           <li>{{ zh ? '数据仍留在你掌控的电脑或服务器上' : 'Your data stays on the computer or server you control' }}</li>
         </ul>
 
@@ -65,10 +61,9 @@ const android = useAndroidRelease(baked.android)
         </div>
 
         <p class="mobile-showcase__sources">
-          {{ zh ? '开放源码：' : 'Open source:' }}
-          <a :href="IOS_SOURCE_URL" target="_blank" rel="noreferrer">iOS</a>
+          <a :href="zh ? '/zh/guide/mobile' : '/guide/mobile'">{{ zh ? '使用指南' : 'Read the guide' }}</a>
           <span aria-hidden="true">·</span>
-          <a :href="ANDROID_SOURCE_URL" target="_blank" rel="noreferrer">Android</a>
+          <a :href="MOBILE_SOURCE_URL" target="_blank" rel="noreferrer">{{ zh ? '查看源码' : 'View source' }}</a>
         </p>
       </div>
 
@@ -76,38 +71,38 @@ const android = useAndroidRelease(baked.android)
         <figure class="mobile-device">
           <div class="mobile-device__frame">
             <img
-              src="/images/mobile-ios.jpg"
+              :src="zh ? '/images/mobile-sessions-zh.jpg' : '/images/mobile-sessions-en.jpg'"
               width="720"
-              height="1565"
+              height="1566"
               loading="lazy"
               decoding="async"
               :alt="zh
-                ? 'Codeg iOS 客户端的新建会话界面，可选择智能体、工作区、分支与权限模式'
-                : 'The Codeg iOS new-session screen with agent, workspace, branch, and permission mode choices'"
+                ? 'Codeg 手机应用的会话列表，三个会话有新结果'
+                : 'The conversation list in the Codeg mobile app, with new results in three conversations'"
             >
           </div>
           <figcaption>
-            <strong>iPhone & iPad</strong>
-            <span>{{ zh ? '原生 SwiftUI · Liquid Glass' : 'Native SwiftUI · Liquid Glass' }}</span>
+            <strong>{{ zh ? '会话' : 'Sessions' }}</strong>
+            <span>{{ zh ? '需要处理的排在前面' : 'What needs you comes first' }}</span>
           </figcaption>
         </figure>
 
         <figure class="mobile-device mobile-device--android">
           <div class="mobile-device__frame">
             <img
-              src="/images/mobile-android.jpg"
+              :src="zh ? '/images/mobile-permission-zh.jpg' : '/images/mobile-permission-en.jpg'"
               width="720"
-              height="1616"
+              height="1566"
               loading="lazy"
               decoding="async"
               :alt="zh
-                ? 'Codeg Android 客户端中的智能体回复、Markdown 内容和消息输入框'
-                : 'An agent response, rendered Markdown, and message composer in the Codeg Android client'"
+                ? '智能体请求修改文件，对话中显示改动以及允许和拒绝按钮'
+                : 'An agent asks to edit a file, with the change and the Allow and Reject buttons in the conversation'"
             >
           </div>
           <figcaption>
-            <strong>Android</strong>
-            <span>{{ zh ? 'Jetpack Compose · Material 3' : 'Jetpack Compose · Material 3' }}</span>
+            <strong>{{ zh ? '批准' : 'Approvals' }}</strong>
+            <span>{{ zh ? '看过改动再放行' : 'See the change, then allow it' }}</span>
           </figcaption>
         </figure>
       </div>
@@ -152,20 +147,6 @@ const android = useAndroidRelease(baked.android)
   letter-spacing: 0.09em;
   line-height: 1.4;
   text-transform: uppercase;
-}
-
-.mobile-showcase__test-status {
-  display: inline-flex;
-  padding: 2px 7px;
-  border: 1px solid var(--vp-c-warning-3);
-  border-radius: 999px;
-  background: var(--vp-c-warning-soft);
-  color: var(--vp-c-warning-1);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.4;
-  text-transform: none;
 }
 
 .mobile-showcase__title {

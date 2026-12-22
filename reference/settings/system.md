@@ -1,26 +1,39 @@
 ---
 title: System
-description: Configure software updates, launch at login, command-line access, the network proxy, language, configuration sync, and backup and restore.
+description: Configure this computer's SpaceRing account, software updates, launch at login, command-line access, the network proxy, language, configuration sync, and backup and restore.
 ---
 
 # System
 
-**Settings → System** — labeled **System Management** in the app — manages software updates, launch at login, command-line access, the network proxy, language, and data sync and backups. Each section saves independently; there is no page-level Save.
+**Settings → System** — labeled **System Management** in the app — manages this computer's SpaceRing account, software updates, launch at login, command-line access, the network proxy, language, and data sync and backups. Each section saves independently; there is no page-level Save.
+
+## SpaceRing account
+
+Since **0.56.0** the card at the top is **this Codeg's own SpaceRing account** — the desktop app's, or a `codeg-server`'s. SpaceRing's hosted relay uses it to let you [reach this computer from another device](/guide/remote-access). Nothing else on this screen needs it.
+
+- **Sign in to SpaceRing** opens SpaceRing's sign-in page: in your system browser from the desktop app, in a new tab from a browser on a server. Finish there and the card updates by itself. Until you do, it offers **Open the sign-in page again** and **Cancel**.
+- **Once you're signed in** it shows your name, your SRN number and *Confirmed online*. If SpaceRing couldn't be reached you stay signed in, and **Check again** tries once more. The **⋯** menu has **SpaceRing console**, **Check again** and **Sign out**. While SpaceRing's relay is on, signing out asks first: the devices connected through it are cut off until you sign in again.
+
+**The same account as the one at the bottom left?** In the desktop app, yes: the [account menu in the status bar](/guide/workspace#your-srn-account-and-the-menu-beside-it) and this card are two doors to one sign-in. In a browser they're separate: the menu is that browser's own sign-in, while this card is the account of the Codeg you're connected to.
+
+Opened through a relay, or in a desktop window attached to a remote workspace, the card only says to manage the account on the computer itself.
 
 ## Software Update
 
 Checks the configured release source for a newer Codeg and, where it can, installs it in place. The panel shows your **current version** and a **Check for updates** button; after a check it notes the time (*"Last checked…"*) and either *"You're on the latest version"* or the details of the release waiting for you — its version, date, and full release notes.
 
 ::: tip You don't have to come looking
-A new release also announces itself in the workspace: a **New v…** badge appears in the [status bar](/guide/workspace#the-layout), and its popover carries the same version, **What's new** notes, and actions. Both surfaces read one shared check — a single fetch answers both, and they never disagree. **Later** dismisses a release, per version and across every open window, leaving a plain grey icon you can still click; the next release lights the badge again.
+A new release also announces itself in the workspace: a **New v…** badge appears in the [status bar](/guide/workspace#the-layout), and its popover carries the same version, **What's new** notes, and actions. Both surfaces read one shared check — a single fetch answers both, and they never disagree. Since **0.58.0** that popover also opens by itself, once per release, when a background check finds one. **Later** dismisses a release, per version and across every open window, leaving a plain grey icon you can still click; the next release lights the badge again.
 
 **The notes come in your language.** Codeg publishes each release as one body carrying the English notes, a separator, and the Chinese translation — so both surfaces used to show you a half you couldn't read, which in a 320-pixel popover is the half standing between you and the buttons. Since **0.25** the matching half is picked from your [interface language](#language): Chinese for 简体中文 and 繁體中文, English for the other eight. The split is read from the separator the publishing format actually writes, not guessed from where the Chinese starts — so a release with no separator renders whole rather than being truncated for both readers.
 :::
 
+Since **0.58.0** Codeg checks each time you open this screen, and about every two hours while a window is open (every six before that). A failed check is retried after ten minutes at the earliest. Links in the release notes open in your browser.
+
 What the upgrade button does depends on where you're running — this is the one screen where desktop and server genuinely differ:
 
-- **Desktop app** — **Upgrade to vX** downloads the release and shows a progress bar, then **Restart to update** installs it and relaunches Codeg. Since **0.39.0**, Windows waits for that button too; an update started from **0.38.0** still closes the app and installs as soon as the download finishes. Codeg stops its agents, `codeg-mcp` companions, terminals and Web Service before installation and remembers the open windows. If installation fails, the error is shown and you can retry; 0.39.0 also fixes the Windows *Failed to kill codeg* error when the executable is still in use.
-- **A self-updating server** — a standalone `codeg-server` (or Docker) that supports in-place updates behaves the same way: download, progress, restart. See [Deployment](/getting-started/deployment) for how server updates work.
+- **Desktop app** — **Upgrade to vX** downloads the release and shows a progress bar, then **Restart to update** installs it and relaunches Codeg. Since **0.39.0**, Windows waits for that button too; an update started from **0.38.0** still closes the app and installs as soon as the download finishes. Codeg stops its agents, `codeg-mcp` companions, terminals and direct access before installation and remembers the open windows. If installation fails, the error is shown and you can retry; 0.39.0 also fixes the Windows *Failed to kill codeg* error when the executable is still in use.
+- **A self-updating server** — a standalone `codeg-server` (or Docker) that supports in-place updates behaves the same way: download, progress, restart. Since **0.55.0** that includes `codeg-server` on **Windows** (x64). See [Deployment](/getting-started/deployment) for how server updates work.
 - **Anything that can't self-update** — an older remote server falls back to a **View vX release** button that opens the GitHub releases page, so you can update it by hand.
 
 **A package must be signed for the version on offer.** Since **0.36.0**, in the desktop app and the server's online upgrade alike, Codeg installs an update only if its signature names the very version the release announced — so an older signed package can't be passed off as a newer one. A package that fails this check shows as a plain *Failed to install update*.
@@ -32,10 +45,10 @@ Codeg **0.54.0** adds database migrations for extensions. **Roll back** restores
 :::
 
 ::: info Rollback (server only)
-A self-updating server keeps the previous binary, so after an upgrade a **Roll back** button appears — *"Restore the version installed before the last upgrade."* It's there for a regression that only surfaces later, once the automatic trial-window check has already passed. The desktop app updates through the OS installer and doesn't offer this. On **Docker**, an in-place upgrade is only live until the container is recreated — *"to keep it, pull or build an image at the new version and recreate."*
+A self-updating server keeps the previous binary, so after an upgrade a **Roll back** button appears — *"Restore the version installed before the last upgrade."* It's there for a regression that only surfaces later, once the automatic trial-window check has already passed. Since **0.55.0** it works on Windows too, with the server still running. The desktop app updates through the OS installer and doesn't offer this. On **Docker**, an in-place upgrade is only live until the container is recreated — *"to keep it, pull or build an image at the new version and recreate."*
 :::
 
-**A server that can't write to its own installation says so before you try.** Since **0.32.1** a self-updating `codeg-server` — on Linux or macOS — checks ahead of time that it can write both where its binary lives and where its web files live. When it can't, the panel says which directory, and why if the system gave a reason such as a full disk, in amber; the upgrade button becomes **View vX release** for a manual update, and the status bar's update popover says the same while a release is on offer. It used to get as far as installing and fail with a bare *close the app and try again*. **Roll back** stays available unless the problem is a missing permission.
+**A server that can't write to its own installation says so before you try.** Since **0.32.1** a self-updating `codeg-server` — on Linux and macOS, and on Windows since **0.55.0** — checks ahead of time that it can write both where its binary lives and where its web files live. When it can't, the panel says which directory, and why if the system gave a reason such as a full disk, in amber; the upgrade button becomes **View vX release** for a manual update, and the status bar's update popover says the same while a release is on offer. It used to get as far as installing and fail with a bare *close the app and try again*. **Roll back** stays available unless the problem is a missing permission.
 
 If a check or install fails, the reason is shown inline — an unreachable update source, a network error, or a failed download or install — usually a connectivity issue, which the proxy panel below can address. A package refused by the version check above lands here too, as a failed install.
 
@@ -97,9 +110,9 @@ Your settings, carried between machines — through a file, or through your own 
 | [Assistants](/guide/assistants), since **0.36.0** — since **0.49.0** your work assistants, without the primary assistant, their brains or their memory | MCP servers, which each CLI owns |
 | Quick messages and task templates | Login credentials and tokens |
 | App preferences — language, close-button behaviour, log level, the delegation settings and agent defaults, most in-conversation tool switches, chat-channel defaults | The background image itself — each machine keeps its own |
-| **Appearance**, since **0.45.0** — light, dark or System, theme colour, zoom, the three font selections and the editor and terminal font sizes, ligatures and word wrap, the workspace background's display settings, custom colours and custom CSS, the welcome page's mode cards, chat animations and chat width | |
+| **Appearance**, since **0.45.0** — light, dark or System, theme colour, zoom, the three font selections and the editor and terminal font sizes, ligatures and word wrap, the workspace background's display settings, custom colours and custom CSS, island spacing since **0.57.0**, chat animations and chat width | |
 
-What *doesn't* travel is as deliberate. From Appearance: the background image file, with the wallpaper-market page it came from, the chat HTML rendering switch, the desktop pets, and the custom-style suspend switch — a safety catch for one machine. Beyond it, the [browser-use and computer-use switches](/reference/settings/collaboration#in-conversation-tools) stay with the machine they act on, and nothing Codeg keeps apart from those settings or tied to this machine — git and forge account tokens, chat-channel credentials, the Web Service's port, listen address, token and auto-start, the proxy, the Repository panel's settings and webhook secrets — ever leaves.
+What *doesn't* travel is as deliberate. From Appearance: the background image file, with the wallpaper-market page it came from, the chat HTML rendering switch, the desktop pets, and the custom-style suspend switch — a safety catch for one machine. Beyond it, the [browser-use and computer-use switches](/reference/settings/collaboration#in-conversation-tools) stay with the machine they act on, and nothing Codeg keeps apart from those settings or tied to this machine — git and forge account tokens, chat-channel credentials, direct access's port, listen address, token and whether it's on, the SpaceRing account, the proxy, the Repository panel's settings and webhook secrets — ever leaves.
 
 **Configuration file.** **Export to file** writes one JSON file — `codeg-config-<time>.codegcfg.json` — to carry to another machine; **Import from file** shows what's in one, entry counts per kind, and asks before applying it. The file is **never encrypted**, whatever the WebDAV switch below says, and it holds your API keys — treat it like a password.
 

@@ -1,16 +1,20 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.54.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.58.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-**Codeg 0.54.0** introduces extensions, adds Antigravity forks from a selected reply, and refreshes Claude Code subscription limits as the adapter reports updates. Upgrading from before 0.51.0 **clears the assistants' work records**. Review [which records are cleared](#before-you-upgrade-to-0-51-0) before upgrading from those versions. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.58.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
-::: warning Back up before upgrading from 0.53.0 or earlier
-**0.54.0** adds database migrations for extensions, extension timeline items and board tasks created by extensions. To return to **0.53.0 or earlier**, restore a copy of the data directory saved before 0.54.0 first started.
+::: warning Back up before you upgrade
+A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
 
-**0.52.0** adds a database migration for the order of an assistant's replies, **0.51.0** one for assistant hand-offs, **0.50.1** one for model providers, **0.50.0** one for pull request watches, **0.49.0** three for personal assistants, and **0.48.0** and **0.46.0** one each. **0.51.1 and earlier cannot start on data opened by 0.52.0**, **0.50.2 and earlier cannot start on data opened by 0.51.0 or later**, **0.50.0 cannot start on data opened by 0.50.1 or later**, **0.49.0 cannot start on data opened by 0.50.0 or later**, **0.48.1 and earlier cannot start on data opened by 0.49.0 or later**, **0.47.0 and earlier cannot start on data opened by 0.48.0 or later**, and **0.45.0 and earlier cannot start on data opened by 0.46.0 or later**. The server's **Roll back** button and reinstalling an older desktop app restore the program, but do not undo database migrations. Keep a copy of the complete data directory made **before the new version starts** if you may need to downgrade. A `.codegbak` backup made by a version with a newer migration can't be restored by an older one either. Earlier migrations also prevent returning from 0.43.0 to 0.42.3, from 0.42.1 to 0.42.0, from 0.41.1 to 0.40.0, from 0.40.0 to 0.39.0, or from 0.39.0 to 0.38.0, without restoring the corresponding data.
+**If you may want to go back, quit Codeg and copy its complete data directory before the new version starts for the first time.** A `.codegbak` backup made after a database change can't be restored by a version from before it either.
+
+Since 0.39.0, these releases changed the database: **0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
+
+Coming from **before 0.51.0**? That release also [clears the assistants' work records](#before-you-upgrade-to-0-51-0).
 :::
 
 ## Before you upgrade to 0.51.0 {#before-you-upgrade-to-0-51-0}
@@ -25,6 +29,50 @@ description: What's new in Codeg 0.54.0 and the releases since 0.43.0, compatibi
 
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
+
+## What's new in 0.58.0 {#whats-new-in-0-58-0}
+
+- **Codeg Mobile 2.0** is available for iOS and Android. It connects directly or through a relay, and needs Codeg 0.57.0 or later on your computer. → [Codeg on Your Phone](/guide/mobile)
+- **Pick the agent in the composer's agent settings** when you start a conversation, next to its model and options. → [Conversations](/guide/conversations)
+- **Update checks run every two hours**, and whenever you open Settings → System. A new release opens a small notice in the status bar. → [Software Update](/reference/settings/system#software-update)
+- **Delegated work is easier to follow**: checks on several tasks are grouped, and folded activity hides its steps completely.
+- **Changes, Issues and Pull requests** say what to do when they're empty.
+- **Agents:** Claude Code's adapter 0.119.0 shows narration as reply text. Token usage of Antigravity's subagents counts toward the turn that started them. Kimi Code 2.10.2.
+
+[Full 0.58.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.58.0)
+
+## What's new in 0.57.0 {#whats-new-in-0-57-0}
+
+- **A touch interface at `/mobile`**, for the mobile app and for phone and tablet browsers, with push notifications in the app. → [Codeg on Your Phone](/guide/mobile)
+- **Add a computer from your SpaceRing account**, without scanning a code. → [From your SpaceRing account](/guide/remote-access#from-your-spacering-account)
+- **An islands layout** for the desktop workspace: its areas sit as separate panels over your background, with adjustable spacing. → [Appearance](/reference/settings/appearance)
+- **The new-conversation page lost its mode cards** (Code Development, Office Work, Scientific Research), and Appearance the setting for them. The skills behind them are still in the composer's **+** menu.
+- **Extensions** can open a popover from a status bar item (extension API 1.5). → [Extensions reference](/reference/extensions/)
+- **Terminal:** characters split across reads stay intact, and Linux pastes the selection with a middle click.
+- **Agents:** Antigravity 1.6.1, OpenCode 2.6.6, Cline 3.0.77, Hermes 1.0.8, CodeBuddy 2.191.3, Grok 1.0.116, Qoder 1.2.1, ZCode 0.118.3 and Command Code 1.100.1.
+
+[Full 0.57.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.57.0)
+
+## What's new in 0.56.0 {#whats-new-in-0-56-0}
+
+- **Remote access through a relay.** Reach your Codeg from any network, end-to-end encrypted and without an open port, through SpaceRing's relay or [your own](/guide/relay-hosting). → [Remote Access](/guide/remote-access)
+- **Settings → Web Service is now Remote access**, and the web service itself is called **Direct access**. Port, address and token carry over. The auto-start option is gone: direct access comes back on if it was on when you quit. Each browser now gets a token of its own, so you can remove one without changing the shared token. → [Remote access settings](/reference/settings/remote-access)
+- **Custom agents follow Codeg's launch settings**, such as model and permissions, when they run a CLI that Codeg knows. → [Custom Agents](/guide/custom-agents)
+- **TRAE CLI's Max Mode**, with a 1M context window, is a switch in the composer.
+- **Fixed on macOS:** Chinese and other input methods no longer get stuck in English after a password dialog closes.
+
+[Full 0.56.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.56.0)
+
+## What's new in 0.55.0 {#whats-new-in-0-55-0}
+
+- **A Files tab for chat conversations**, showing the chat's own working folder. → [The Side Panel](/guide/side-panel)
+- **A Codeg server on Windows can update itself**, and roll back while it's running. → [Keep your server up to date](/getting-started/deployment#keep-your-server-up-to-date)
+- **Edit message** and **Fork from here** are available as soon as a reply finishes.
+- **Type `~` for your home folder** in the folder picker and the server file browser.
+- **Up to five extension pages keep their state** when you switch between them.
+- **Agents:** Codex's default model is GPT-6.3 Astra, and its quotas appear under [Subscription limits](/guide/token-usage#subscription-limits). Cursor offers **Trust folder** for a workspace it doesn't trust yet. Gemini Enterprise signs in to Antigravity with Google. Qoder needs Node.js 20.9.0 or later.
+
+[Full 0.55.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.55.0)
 
 ## What's new in 0.54.0 {#whats-new-in-0-54-0}
 
@@ -170,7 +218,7 @@ Also: Claude Code's one-hour prompt-cache switches, DeepSeek Harness on its Anth
 - **Move conversations between folders.** Right-click a conversation and choose **Move to**, or move several from **Manage conversations**. History, tags and open tabs come along; a conversation that belongs to a to-do, or that an agent is busy with, stays put. → [Move a conversation](/guide/workspace#move-a-conversation-to-another-folder)
 - **See what's still running.** The row above the composer counts background tasks, sub-agents and delegations, including work that outlives the reply; click it to open, follow or stop them. It replaces the strip above the transcript. → [Background work](/guide/conversations#activity-timeline)
 - **A redesigned Session Details.** The running message comes first in Message navigation, with a live clock, and each message's sub-agents and changed files are grouped with their own diffs. *Extension ID* is now **Session Index**. → [Session details](/guide/side-panel#session-details)
-- **Start and stop the desktop app's Web Service from the status bar**, and choose **This computer only** to keep it off your network, behind a reverse proxy or Tailscale Serve. → [Web Service](/reference/settings/web-service#listen-on)
+- **Start and stop the desktop app's Web Service from the status bar**, and choose **This computer only** to keep it off your network, behind a reverse proxy or Tailscale Serve. → [Direct access](/reference/settings/remote-access#direct-access)
 - **CI status on pull requests.** Rows show whether checks passed, with counts on GitHub and Gitea, and a GitHub pull request from a fork can have its held workflows approved in the panel. → [CI at a glance](/guide/repository#ci-at-a-glance)
 - **The agent drafts the reply to the issue.** With commenting on, the comment posted back can include a reply the agent drafted, which you review and edit when you accept the task, plus an optional Codeg footer. → [The comment that goes back](/guide/repository#the-comment-that-goes-back)
 - **Agents attach files to the to-dos they create**, such as screenshots and logs. → [Let an agent write one](/guide/automations#let-an-agent-write-one)
@@ -226,8 +274,8 @@ These are the default platform paths; custom OS data locations and `CODEG_DATA_D
 | Installation | How to update |
 | --- | --- |
 | Desktop app | Open **Settings → System → Software Update**, download the update, then choose **Restart to update**. You can also install the matching package from [Downloads](/getting-started/installation). |
-| Standalone server on Linux/macOS | With your backup ready, start your existing server and use **Settings → Software Update**, or replace the installation with the matching [server archive](/getting-started/deployment#prebuilt-binaries). Keep the same data directory and environment settings. |
-| Standalone server on Windows | Stop the server, replace the binaries and bundled web files from the Windows server archive, then start it with the same data directory and environment settings. In-place self-update is unavailable on Windows. |
+| Standalone server | With your backup ready, start your existing server and use **Settings → Software Update**, or replace the installation with the matching [server archive](/getting-started/deployment#prebuilt-binaries). Keep the same data directory and environment settings. |
+| Standalone server on Windows, 0.54.0 or earlier | Stop the server, replace the binaries and bundled web files from the Windows server archive, then start it with the same data directory and environment settings. From **0.55.0** it updates itself like the others. |
 | Docker | Stop the old container, back up its persistent data, pull or build the new image, and recreate the container with the same mounts and environment. An in-place update alone is lost when a container is recreated. → [Docker](/getting-started/deployment#docker) |
 
 Since **0.39.0**, Windows also waits for **Restart to update** after downloading. An update **from 0.38.0** still closes the app and installs immediately after the download, because the installed version controls that step.

@@ -158,7 +158,7 @@ Enabled skills surface in the composer wherever the agent's menu lists them. Typ
 
 Two things to know:
 
-- A shortcut to a skill that **isn't enabled for the current agent** — a welcome-screen card shows a lock — raises *"{skill}" isn't enabled for {agent} yet*. Its **Enable** opens Skill Packs on that pack's tab; when a plugin provides the skill, **Show plugin** opens the plugin instead.
+- A **+** menu shortcut to a skill that **isn't enabled for the current agent** raises *"{skill}" isn't enabled for {agent} yet*. Its **Enable** opens Skill Packs on that pack's tab; when a plugin provides the skill, **Show plugin** opens the plugin instead.
 - **Project** skills only appear while you're working in their folder; global ones are always there.
 
 ## Good to know

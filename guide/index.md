@@ -1,6 +1,6 @@
 ---
 title: Guide
-description: How to use Codeg — the workspace, conversations and agents; collaboration, tools and skills; the command line, chat channels, automations and to-dos; and office, research and project workflows.
+description: How to use Codeg — the workspace, conversations and agents; collaboration, tools and skills; remote access and the mobile app; the command line, chat channels, automations and to-dos; and office, research and project workflows.
 ---
 
 # Guide
@@ -52,6 +52,14 @@ Give your agents more to work with.
 - [**MCP Servers**](/guide/mcp) — every agent's Model Context Protocol servers in one list: add, edit and assign them without losing each config file's own format.
 - [**Skills**](/guide/skills) — install reusable skill packs into a shared store and enable them for the agents you choose, at global or project scope.
 - [**Extensions**](/guide/extensions) — add panels, commands, themes, hooks and tools for your agents to Codeg itself, from the official extension center, npm, GitHub, a folder or an index of your own. Experimental.
+
+## Remote & Mobile
+
+Your Codeg, from wherever you are.
+
+- [**Remote Access**](/guide/remote-access) — reach your computer's Codeg from another device: SpaceRing's encrypted relay, a relay of your own, or directly over your network.
+- [**Codeg on Your Phone**](/guide/mobile) — the iOS and Android app and the touch interface: add a computer, answer agents, get notifications.
+- [**Host Your Own Relay**](/guide/relay-hosting) — run `codeg-relay` with Docker or as a single binary.
 
 ## Channels & Automation
 

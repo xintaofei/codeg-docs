@@ -11,7 +11,7 @@ It comes in two flavors: a **shadcn/ui** application you theme in a live configu
 
 ## Open the launcher
 
-Project Boot has its own window. Open it from the **+** (New folder) button beside your folders — the dropdown's **Project Boot** item (the 🚀 rocket) — or from a right-click in the conversation sidebar. It opens with two tabs, **shadcn** and **HyperFrames**; pick the kind of project you're starting.
+Project Boot has its own window. Right-click the empty space in the conversation sidebar and choose **Project Boot**, or open the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it), bottom left, and take **Open project → Project Boot**. It opens with two tabs, **shadcn** and **HyperFrames**; pick the kind of project you're starting.
 
 ## Design a shadcn/ui app
 

@@ -45,7 +45,7 @@ Codeg 并不运行这些工具——MCP 是*智能体*的功能，服务器与�
 
 **不做合并。** 当两个智能体以同一个名称持有定义不同的服务器时——命令、参数、环境变量、地址、请求头；智能体自己的额外字段不算——这个服务器会显示 *2 份定义*，它的详情会把它们分开，作为**定义 A** 和**定义 B**，各自列出自己的智能体，编辑时也只作用于那些智能体。**智能体**视图会把这样的条目标为*别处定义不同*。
 
-**智能体自己的字段仍归它自己。** 智能体在条目上保存、而 Codeg 编辑器不显示的字段——Cursor 的 `envFile`、`auth`、`tls` 或 `skills`（自 **0.51.0** 起不再被丢弃），Kiro 的 `autoApprove` 或 `disabledTools`——会在详情里列在*它自己的字段，保持原样*下面，每次保存都会保留，也绝不会被复制到其他智能体的文件里。例外是把条目在 stdio 和远程传输方式之间切换时：只有另一种服务器才用的字段，在智能体会拒绝它们的地方会被移除，预览会说明是哪些。
+**智能体自己的字段仍归它自己。** 智能体在条目上保存、而 Codeg 编辑器不显示的字段——Cursor 的 `envFile`、`auth`、`tls` 或 `skills`（自 **0.51.0** 起不再被丢弃），以及自 **0.56.0** 起的 `envSecretKeys`、`headerSecretKeys` 和 `connectFrom`，Kiro 的 `autoApprove` 或 `disabledTools`——会在详情里列在*它自己的字段，保持原样*下面，每次保存都会保留，也绝不会被复制到其他智能体的文件里。例外是把条目在 stdio 和远程传输方式之间切换时：只有另一种服务器才用的字段，在智能体会拒绝它们的地方会被移除，预览会说明是哪些。
 
 ## 从 SRN Harness 安装 {#install-from-a-registry}
 
@@ -129,7 +129,7 @@ Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列�
 
 **Kimi Code** 已经退役了 `kaos` 执行器。Codeg 会按条目的原样保留字段，所以残留的 `kaos` 会一直留着，直到你把它删掉；自 Kimi Code 2.5.0 起只有那一个服务器会加载失败，所以如果升级之后某个服务器不再工作，请到那里找找。Kimi 自己的字段，比如 `environment_id` 和 `deferred`，在 stdio 条目上会被保留。
 
-**Hermes 0.23** 在一个同时接收 Codeg 下发服务器的会话里——每个挂接了 codeg-mcp 的会话都是如此——无法连接它自己 `config.yaml` 中的服务器，而你在这里分配给 Hermes 的服务器正是写在那里的。→ [Hermes](/zh/guide/agent-setup#hermes)
+**Hermes 需要 1.0.8**，也就是 Codeg 自 **0.57.0** 起固定使用的版本。你在这里分配给 Hermes 的服务器写在它的 `config.yaml` 里；在更早的版本上，只要会话同时接收 Codeg 下发的服务器——每个挂接了 codeg-mcp 的会话都是如此——对它们的每次调用都会失败。→ [Hermes](/zh/guide/agent-setup#hermes)
 
 ::: info 自定义智能体不会列在这里
 这个分区的工作方式是往每个智能体**自己的**配置文件里写内容，而对于你自己注册的[自定义智能体](/zh/guide/custom-agents)，Codeg 刻意对它的配置文件一无所知——因此它们不会作为目标出现在这里。它们仍然能得到的是 Codeg 自己的伴随服务器，条件与任何内置智能体相同：在一次连接启动时，只要该智能体的 **MCP 支持**开关开着，且它至少有一组工具在这次连接中启用——[协作设置](/zh/reference/settings/collaboration)中的某项功能，或者浏览器、电脑操作或任务运行工具——它就会被挂上；而其中的[委派](/zh/guide/multi-agent)工具，要在委派本身启用、且 [**由 Agent 自行处理文件与命令**](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands)关闭时才会携带。→ [委派与 MCP](/zh/guide/custom-agents#delegation-and-mcp)若要给自定义智能体配置属于它自己的 MCP 服务器，请按该智能体原生的方式去配置。

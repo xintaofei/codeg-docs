@@ -42,7 +42,7 @@ If the folder isn't under git, the Changes tab says so — choose **Initialize G
 
 ## Commit
 
-The Changes tab leads with a toolbar: type a message in the box and press **Enter** to commit, or **Shift+Enter** for a new line. Since **0.39.0**, the box grows with a longer message.
+The Changes tab leads with a toolbar: type a message in the box and press **Enter** to commit, or **Shift+Enter** for a new line. Since **0.39.0**, the box grows with a longer message. When there's nothing to commit the tab reads *No local changes* and the box goes away; the menu below stays. Since **0.57.0** the Changes and Commits tabs refresh whenever you switch to them.
 
 By default, **quick commit takes tracked changes only**. If you use the message generator below and explicitly include untracked files, Enter commits that selection too; a line under the box shows how many. The draft message is dropped when you switch folders, so a message written for one repository cannot land in the next.
 
@@ -90,7 +90,7 @@ Switching uses a plain checkout, so Codeg won't move your uncommitted changes fo
 
 ## Read the history — the Commits tab
 
-The **Commits** tab in the right panel is the project's full history, not just a recent page: it's a timeline that keeps loading older commits as you scroll. Each row carries its push state, the commit subject, the author, when it landed, and its short hash. One actions menu beside the refresh button holds **pull**, **fetch**, **push** and **Manage remotes**.
+The **Commits** tab in the right panel is the project's full history, not just a recent page: it's a timeline that keeps loading older commits as you scroll. Each row carries its push state, the commit subject, the author, when it landed, and its short hash. One actions menu at the end of the filter row holds **Refresh commit history**, **pull**, **fetch**, **push** and **Manage remotes**.
 
 Two pills at the top narrow what you're looking at, and **Codeg remembers both per project**, so a repo reopens on the view you left it in:
 

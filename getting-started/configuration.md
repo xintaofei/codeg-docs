@@ -5,7 +5,7 @@ description: Configure codeg-server with environment variables, learn where Code
 
 # Configuration
 
-Codeg is configured in two places. The desktop app and the web UI expose almost everything through the **Settings** screens — appearance, agents, version control, web service, and more. Everything *outside* the UI — how the standalone [`codeg-server`](/getting-started/deployment) binds and authenticates, where data lives on disk, and a handful of advanced runtime knobs — is controlled by **environment variables**, and that's what this page documents.
+Codeg is configured in two places. The desktop app and the web UI expose almost everything through the **Settings** screens — appearance, agents, version control, remote access, and more. Everything *outside* the UI — how the standalone [`codeg-server`](/getting-started/deployment) binds and authenticates, where data lives on disk, and a handful of advanced runtime knobs — is controlled by **environment variables**, and that's what this page documents.
 
 ::: tip Using the desktop app?
 You probably don't need this page. Configure Codeg from **Settings** instead — see the [Reference](/reference/) section. Reach for environment variables when you run `codeg-server`, or when you need to tune something the UI doesn't expose.
@@ -38,6 +38,7 @@ The variables you're most likely to set on a server:
 | `CODEG_BRIDGE_HOST_PATTERN` | *(unset)* | Reach dev servers by **hostname** on Codeg's own port instead of binding a port range: `auto` (the port in front of the workbench's host — `3000.codeg.example.com`) or a template with `{port}` in it once, such as `{port}.preview.example.com`. Needs a wildcard DNS record, and a wildcard virtual host on any proxy in front. A value that doesn't parse turns the bridge off. → [By hostname](/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | What a desktop app attached to this server as a [remote workspace](/guide/browser#in-a-remote-workspace-window) may reach through its built-in browser: `all`, `private` (loopback, private and link-local addresses), or `off`, in any case. Unset or blank means `all`; any other value turns it off. |
 | `CODEG_HARNESS` | *(on)* | `off`, `0`, `false` or `no`, in any case, turns off browsing, installing and checking for updates from the official catalog. **MCP** becomes the first-visit default. With Extensions on, **Discover** remains available for custom indexes and still reopens if it was your last section. Self-installed extension sources continue to work, with update checks where supported. The desktop app and server both read this variable. [Turn the catalog off](/guide/harness#turn-the-catalog-off) |
+| `CODEG_RELAY_LINKS` | *(unset)* | Links of [relays you host](/guide/relay-hosting), `https://relay.example.com/#key=crk_…`, separated by commas. Each is added and turned on at every start, even if you switched it off or deleted it since; for one Codeg has, the key is updated. An entry that isn't a valid `https://` relay link is skipped with a warning in the log. The desktop app reads it too. |
 | `CODEG_PUBLIC_URL`, `CODEG_SRN_CLIENT_ID`, `CODEG_SRN_CLIENT_SECRET_FILE` | *(unset)* | Together, turn on signing in with an SRN account in a browser. → [SRN sign-in in a browser](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *(off)* | `1`, `true`, `yes` or `on` offers [computer use](/guide/computer-use#on-a-server) on the server machine's own desktop, through the `codeg-computer-helper` installed beside the server. On Linux it warns when there's no `DISPLAY` or `WAYLAND_DISPLAY`. The desktop app doesn't read it. |
 
@@ -95,9 +96,13 @@ Chrome sends no `Sec-Fetch-Site` on a WebSocket handshake, so for the event sock
 Setting the Access application's cookie to `SameSite=Lax` keeps it off requests from unrelated sites, apart from top-level navigations such as a link into Codeg. But `SameSite` is decided per *site*, meaning the scheme and the registrable domain, not per origin. A page on another subdomain of the same domain, such as another app at `wiki.example.com` next to Codeg at `codeg.example.com`, is the same site, so its requests carry the cookie even under `Lax` or `Strict`. The server-side check above is what refuses those, so keep it in mind before you serve other apps under the same domain.
 :::
 
-This mode applies to the standalone `codeg-server`. The desktop app's web service stays token-only.
+This mode applies to the standalone `codeg-server`. The desktop app's [direct access](/reference/settings/remote-access#direct-access) doesn't have it.
 
 ## SRN sign-in in a browser {#srn-sign-in-in-a-browser}
+
+::: info Two different SpaceRing sign-ins
+This section is about signing in **each browser** as a person. To use the [SpaceRing relay](/guide/remote-access) you sign in the **server itself**, under Settings → Remote access or Settings → System. That needs no registration and none of the variables below.
+:::
 
 Since **0.46.0** the status bar's [account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it) can sign in with an **SRN**, the [SpaceRing](https://spacering.net) account. On the desktop that works out of the box. In a browser it stays **off until the instance is registered** with SpaceRing and given three settings, because the server runs the sign-in on the browser's behalf and needs a client of its own to do it.
 
@@ -140,7 +145,7 @@ They're read once, at startup, and **all three** have to be present and well-for
 
 Codeg removes all three from the environment of every agent, terminal and MCP server it starts.
 
-**The desktop app's [Web Service](/reference/settings/web-service)** reads the same three variables, from the desktop app's environment, when the service first starts. It needs **a registration of its own**, with its own host name, and it leaves the desktop app's own SRN sign-in alone.
+**The desktop app's [direct access](/reference/settings/remote-access#direct-access)** reads the same three variables, from the desktop app's environment, when the service first starts. It needs **a registration of its own**, with its own host name, and it leaves the desktop app's own SRN sign-in alone.
 
 ### 3. Let the callback through {#let-the-callback-through}
 
@@ -152,7 +157,7 @@ SpaceRing sends the browser back to `https://<your host>/auth/srn/callback` with
 ### What the server keeps {#what-the-server-keeps}
 
 - **In `codeg.db`**: sign-ins under way, for ten minutes, and the signed-in browsers. Cookies and sign-in states are kept only as SHA-256 hashes, and the SRN tokens encrypted (AES-256-GCM); the SRN number, display name and avatar path are kept in clear. All of it is **included in Codeg's backup**.
-- **The encryption key**: `srn-web.key` in the data directory on `codeg-server`, created on first use and readable only by its owner; on the desktop's Web Service, a keychain entry, `srn-web-key`. The key is **not** in the backup, so a backup restored on another machine signs those browsers out, and they sign in again. On `codeg-server`, a snapshot of the whole data volume holds both; the desktop's key stays in the keychain.
+- **The encryption key**: `srn-web.key` in the data directory on `codeg-server`, created on first use and readable only by its owner; for the desktop app's direct access, a keychain entry, `srn-web-key`. The key is **not** in the backup, so a backup restored on another machine signs those browsers out, and they sign in again. On `codeg-server`, a snapshot of the whole data volume holds both; the desktop's key stays in the keychain.
 - **Sessions** end after **30 days without use**, as SpaceRing's connection does; an hourly job removes the expired ones and tries to end their connections on SpaceRing. Sessions survive restarts and upgrades. One server process per data directory is supported.
 
 ::: warning This is not a separation between users

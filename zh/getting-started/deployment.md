@@ -8,7 +8,7 @@ description: 使用 codeg-server 或 Docker 在 Linux 或 macOS 服务器上以�
 **`codeg-server`** 就是以无头方式运行的 Codeg——与桌面应用相同的智能体、会话、频道和[多智能体协作](/zh/guide/multi-agent)，由你掌控的机器提供服务，并可在任意浏览器中访问。只需在一台常开的服务器上部署一次，你的工作区便可从任何设备访问，无需桌面端。它由访问令牌守护。
 
 ::: tip 只是想偶尔在浏览器中使用桌面应用？
-那你不需要服务器——打开 [Web 服务](/zh/reference/settings/web-service)，正在运行的桌面应用便会通过网络提供自身。当你想让 Codeg 在**没有**桌面端的情况下运行时——常开、无头或共享——再考虑 `codeg-server`。
+那你不需要服务器——开启[远程访问](/zh/guide/remote-access)，就能在其他设备上直接或经中继使用正在运行的桌面应用。当你想让 Codeg 在**没有**桌面端的情况下运行时——常开、无头或共享——再考虑 `codeg-server`。
 :::
 
 ## 部署方式 {#ways-to-deploy}
@@ -113,7 +113,7 @@ irm https://raw.githubusercontent.com/spacering-net/codeg/main/install.ps1 | iex
 $env:CODEG_STATIC_DIR="$env:LOCALAPPDATA\codeg-server\web"; codeg-server
 ```
 
-用 `.\install.ps1 -Version v0.38.0` 固定版本，或用 `-InstallDir` 选择安装文件夹。Windows 上禁用了自我更新——请通过重新运行安装程序来升级。
+用 `.\install.ps1 -Version v0.38.0` 固定版本，或用 `-InstallDir` 选择安装文件夹。自 **0.55.0** 起，服务器在 Windows 上也能[自我更新](#keep-your-server-up-to-date)；更旧的版本请重新运行安装脚本来升级。
 
 ::: info 自 0.33.0 起，服务器有了自己的文件夹
 它以前安装在 `%LOCALAPPDATA%\codeg`——也就是**桌面应用的**文件夹——两者在那里可能互相覆盖对方的文件、终止对方的进程。重新运行脚本时，如果发现服务器与桌面应用共用那个文件夹，脚本会把服务器迁到 `codeg-server`，只带走 `codeg-server.exe` 及其 PATH 条目，桌面应用的文件一概不动；独占旧文件夹的服务器则留在原处。脚本会拒绝任何装有桌面应用的目标位置，而从桌面应用文件夹启动的服务器会在启动时警告它应该搬走。如果有服务、计划任务或快捷方式仍在启动旧的那一份，或者 `CODEG_STATIC_DIR` 仍指向 `%LOCALAPPDATA%\codeg\web`，请把它们改为指向新文件夹。
@@ -145,8 +145,7 @@ CODEG_STATIC_DIR=./web ./codeg-server --supervise
 pnpm install && pnpm build          # build the web UI
 cd src-tauri
 cargo build --release --bin codeg-server --no-default-features --features server-bin
-cargo build --release --bin codeg-mcp --no-default-features --features mcp-bin   # delegation companion
-cargo build --release --bin codeg-cli --no-default-features --features cli-bin   # command-line client
+cargo build --release -p codeg-mcp -p codeg-cli   # delegation companion and command-line client
 CODEG_STATIC_DIR=../out ./target/release/codeg-server
 ```
 
@@ -170,6 +169,7 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为远端工作区连接到本服务器的桌面应用，其内置浏览器能经由本服务器访问哪些地址：`all`、`private` 或 `off` → [远端工作区窗口](/zh/guide/browser#in-a-remote-workspace-window) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1` 时，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server) |
 | `CODEG_HARNESS` | *（开启）* | 设为 `off` 会关闭 [SRN Harness](/zh/guide/harness) 目录，于是不会有任何东西发往它——用于不应访问互联网的主机 |
+| `CODEG_RELAY_LINKS` | *（未设置）* | [自建中继](/zh/guide/relay-hosting)的链接，多个用逗号分隔，启动时添加并开启 |
 | `CODEG_PUBLIC_URL` | *（未设置）* | 这个实例已登记的 `https://` 地址，用于在浏览器中登录 SRN → [在浏览器中登录 SRN](/zh/getting-started/configuration#srn-sign-in-in-a-browser) |
 | `CODEG_SRN_CLIENT_ID` | *（未设置）* | 这个实例的 SpaceRing 客户端，`codeg-web-…` |
 | `CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | client-secret 文件的路径。三者都设置且有效之前，SRN 登录保持关闭 |
@@ -182,8 +182,9 @@ CODEG_STATIC_DIR=../out ./target/release/codeg-server
 
 默认情况下，服务器绑定 `0.0.0.0:3080`，任何能路由到该主机的设备都可以访问它。配置远程访问时，请同时设置好认证和传输加密：
 
+- **也可以完全不开放端口。** 开启[中继](/zh/guide/remote-access)，就能从任何网络经端到端加密的连接访问服务器。服务器只监听 `127.0.0.1` 即可。每次添加设备，都需要一个能直接访问服务器的浏览器和访问令牌。如果服务器只监听 `127.0.0.1`，请先建立 SSH 隧道：`ssh -L 3080:127.0.0.1:3080 you@server`，再打开 `http://localhost:3080`。
 - **将其置于 HTTPS 之后。** `codeg-server` 使用纯 HTTP 通信，没有内置的 TLS。请在其前面架设一个反向代理——Caddy、nginx 或 Traefik——由它终止 TLS 并转发到 `127.0.0.1:3080`。设置 `CODEG_HOST=127.0.0.1`，使得只有代理（而非整个网络）能够直接访问服务器。
-- **对令牌保密。** 默认令牌模式下，每个 API 和 WebSocket 请求都必须携带它，只有少数几类除外：自带凭证的那几种——一次性下载链接、Office 实时预览的单文档能力凭证、扩展 iframe 面板加载的文件（每个都带着只属于那一个打开的面板的能力凭证），以及 forge 的 webhook 推送（改为通过签名验证）——还有不泄露任何东西的应用自身文件和登录页的语言查询。通过以新的 `CODEG_TOKEN` 重启来轮换它。
+- **对令牌保密。** 默认令牌模式下，每个 API 和 WebSocket 请求都必须携带它，只有少数几类除外：自带凭证的那几种——一次性下载链接、Office 实时预览的单文档能力凭证、扩展 iframe 面板加载的文件（每个都带着只属于那一个打开的面板的能力凭证），以及 forge 的 webhook 推送（改为通过签名验证）——还有不泄露任何东西的应用自身文件和登录页的语言查询。通过以新的 `CODEG_TOKEN` 重启来轮换它。自 **0.56.0** 起，浏览器只用一次访问令牌，之后使用自己的令牌，所以轮换不会让已添加的浏览器退出；要移除它们，请到**设置 → 远程访问 → [设备](/zh/reference/settings/remote-access#devices)**。
 - **或者让登录代理为浏览器担保。** 在 Cloudflare Access 之类的身份感知代理之后，`CODEG_AUTH=proxy-jwt` 会凭代理的签名断言放行浏览器，不再需要令牌，用户只需登录一次。令牌对 `codeg-cli` 和脚本依然有效。此时由代理的策略决定谁能进入。→ [通过身份感知代理登录](/zh/getting-started/configuration#sign-in-through-an-identity-aware-proxy)
 - **SRN 登录不会打开大门。** 在[登记了实例](/zh/getting-started/configuration#srn-sign-in-in-a-browser)之后，用 SRN 账号在浏览器里登录，只说明这个浏览器是谁：谁能进入，仍由令牌或代理登录决定。让 `/auth/srn/callback` 原样穿过你的代理，并且别把它的查询字符串记进访问日志。
 - **如果你用 webhook，就要放 forge 进来。** 仓库面板的 [webhook 触发](/zh/guide/repository#set-up-the-webhook)会投递到这台服务器上的 `/api/forge_webhook`，而 forge 只能向它访问得到的地址投递。如果前面挡着一道登录网关——比如 Cloudflare Access——请为这条路径开个例外，否则推送永远到不了 Codeg；每一次推送到达时都会与某个文件夹的密钥比对。→ [Webhook](/zh/reference/privacy#webhooks-for-auto-processing)
@@ -224,13 +225,13 @@ Codeg 没有为浏览器缓存提供开关；要移除这份副本，请在浏�
 
 ## 保持服务器更新 {#keep-your-server-up-to-date}
 
-::: warning 从 0.50.0 或更早版本升级前请先备份
-升级到 0.50.1 前请停止服务器并备份完整数据目录。它的模型提供商迁移会使 0.50.0 及更早版本无法使用更新后的数据启动，正如 0.50.0 的 pull request 跟进迁移对 0.49.0、0.49.0 的个人助手迁移对 0.48.1 及更早版本、0.48.0 的迁移对 0.47.0 及更早版本、0.46.0 的迁移对 0.45.0 及更早版本那样。**回滚**按钮和监督进程都不会恢复旧的数据结构；降级时还必须恢复升级前的数据副本。→ [升级与恢复步骤](/zh/getting-started/upgrading)
+::: warning 从 0.56.0 或更早版本升级前请先备份
+请先停止服务器，复制完整的数据目录。0.57.0 会迁移数据库，此前也有多个版本如此，旧版本无法使用迁移后的数据启动。**回滚**按钮和监督进程都不会撤销迁移，所以退回旧版时还必须恢复这份副本。→ [升级与恢复步骤](/zh/getting-started/upgrading)
 :::
 
 **macOS 服务器权限**：0.41.1 的签名方式会在后续更新中保留「完全磁盘访问」等隐私授权。从旧构建首次升级时，需要重新授予一次。
 
-与桌面应用一样，`codeg-server` 也可从**设置 → 软件更新**自我更新：它会下载适用于其平台的、经过签名的版本，验证签名（自 **0.36.0** 起，签名必须写明的恰好是所提供的那个版本，这样一个较旧的已签名压缩包就没法冒充成较新的版本），替换磁盘上的二进制文件和 Web 资源，然后重启——无需重新部署。上一个版本会被保留，因此同一界面上还提供了**回滚**。此功能仅限 Linux/macOS（Windows 上已禁用）。自 **0.32.1** 起，无法写入自身安装位置的服务器——比如二进制文件或 Web 文件夹不归它所有、磁盘已满——会在你尝试**之前**就在该界面上说明这一点，并改为提供发布页面，供你手动更新。
+与桌面应用一样，`codeg-server` 也可从**设置 → 软件更新**自我更新：它会下载适用于其平台的、经过签名的版本，验证签名（自 **0.36.0** 起，签名必须写明的恰好是所提供的那个版本，这样一个较旧的已签名压缩包就没法冒充成较新的版本），替换磁盘上的二进制文件和 Web 资源，然后重启——无需重新部署。上一个版本会被保留，因此同一界面上还提供了**回滚**。此功能适用于 Linux 和 macOS，自 **0.55.0** 起也适用于 Windows。自 **0.32.1** 起，无法写入自身安装位置的服务器——比如二进制文件或 Web 文件夹不归它所有、磁盘已满——会在你尝试**之前**就在该界面上说明这一点，并改为提供发布页面，供你手动更新。
 
 **从 0.37.0 更新不会安装 `codeg-cli`。** 请从新版本的服务器压缩包中提取，并放到 `codeg-server` 旁边。**从 0.38.0 及之后的版本发起**的更新会同时更新匹配的 CLI。服务器重启会结束正在进行的 CLI 运行，因此请先让重要工作完成再升级。
 
@@ -249,6 +250,6 @@ Codeg 没有为浏览器缓存提供开关；要移除这份副本，请在浏�
 ## 后续步骤 {#next-steps}
 
 - [**配置**](/zh/getting-started/configuration)——每一个环境变量和运行时选项。
-- [**Web 服务**](/zh/reference/settings/web-service)——通过网络提供你现有的桌面应用，而无需运行服务器。
+- [**远程访问**](/zh/guide/remote-access)——从手机或另一台电脑访问服务器，或你现有的桌面应用。
 - [**支持的智能体**](/zh/guide/supported-agents)——在无头主机上安装和管理智能体。
 - [**架构**](/zh/reference/architecture)——桌面应用与 `codeg-server` 如何共享同一个 Rust 内核。

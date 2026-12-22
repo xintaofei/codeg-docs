@@ -247,7 +247,7 @@ app 里的每一个 `http(s)` 链接都经过同一个决定，在你点击的�
 - **DNS 和代理必须一致。**需要一条泛域名 DNS 记录把这些名字指向服务器，前面的反向代理也需要一个泛域名虚拟主机，并原样传递 `Host` 头——在 Caddy 里就是 `*.codeg.example.com { reverse_proxy codeg:3080 }`。页面无法访问时，标签页会准确说明这一点。
 - **无法解析的值会关闭端口桥**，而不是去猜；即便设置了模式，`CODEG_BRIDGE_PORTS=off` 也依然能把它关掉。
 
-只有 Codeg 真正发出过的名字才会得到应答。凡是浏览器访问 Codeg 的地方都会读取这个变量：`codeg-server`，以及桌面应用自带的 [Web 服务](/zh/reference/settings/web-service)。
+只有 Codeg 真正发出过的名字才会得到应答。凡是浏览器访问 Codeg 的地方都会读取这个变量：`codeg-server`，以及桌面应用自带的[直接访问](/zh/reference/settings/remote-access#direct-access)。
 
 ## 在远程工作区窗口中 {#in-a-remote-workspace-window}
 

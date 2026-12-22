@@ -139,6 +139,22 @@ Codeg 无法探知任意一个智能体从何处加载[技能](/zh/guide/skills)
 
 你不必去猜什么时候需要它。一个被塞了 MCP 服务器的自定义智能体，如果 `session/new` 失败了，现在会如实报告这一点——附上该智能体自己的报错信息，并指向这个开关——而不是给你一句笼统的连接失败。
 
+## 换个名字运行内置智能体的 CLI {#run-a-built-in-s-cli-under-another-name}
+
+自定义智能体可以是 Codeg 已有智能体的第二份副本，使用另一个账户或另一套配置。Codeg 根据**它启动的命令**来识别——`claude-agent-acp`、`codex-acp`、`cursor-agent`、`agy`、`grok`、`kiro-cli`、`traecli` 以及其他内置 CLI——与你给它起的名字无关。自 **0.56.0** 起，它还会应用 Codeg 为那个 CLI 提供的启动设置；以前这些设置只是作为普通变量传给进程，会被忽略。
+
+自定义智能体的页面上没有对应的控件，所以请在它的**环境变量**里，或在分发 JSON 的 `env` 里设置：
+
+| CLI | 变量 | 作用 |
+| --- | --- | --- |
+| **Cursor** | `CURSOR_MODEL` | 会话起始使用的模型 |
+| **Cursor** | `CURSOR_FORCE=1` | 全部放行 Run Everything 模式 |
+| **Google Antigravity** | `AGY_DANGEROUSLY_SKIP_PERMISSIONS=1` | Turbo：工具请求自动批准，不再询问 |
+| **Google Antigravity** | `AGY_SANDBOX=1`、`AGY_DISABLE_TELEMETRY=1` | 终端沙箱；不上报使用遥测 |
+| **Kiro CLI** | `KIRO_TRUST_ALL_TOOLS=1` | 信任所有工具 |
+
+对于 Codex 和 Grok，会话起始的模式取决于该智能体启动时所用主目录（`CODEX_HOME`、`GROK_HOME`）里 `config.toml` 的沙箱和权限设置，而不是内置智能体的那一份。你自己写进分发 JSON 的 `args` 里的参数优先于这些变量。
+
 ## 编辑或移除智能体 {#edit-or-remove-an-agent}
 
 自定义智能体详情面板的底部有两张卡片（面板标题里的 **Custom** 徽章会告诉你哪些智能体有它们）。
@@ -153,8 +169,9 @@ Codeg 无法探知任意一个智能体从何处加载[技能](/zh/guide/skills)
 - **ID 是永久的。** 要慎重挑选：它决定了传输类型名、对话记录目录和二进制缓存条目。其余的一切——名称、图标、版本、分发方式、技能——都可以编辑。
 - **禁用即隐身。** 启用开关的行为与内置智能体一致，而从 0.22 起它的影响更远了一步：被禁用的智能体会从委派工具的目标列表中剔除，而不只是从 composer 选择器中消失。
 - **图标是保存下来的，不是外链。** 添加时注册表的标识会被内联进定义中，因此智能体列表离线也能渲染。单色 SVG 会以遮罩方式跟随你的主题，而不是原样渲染。
+- **Codeg 会表明自己的身份。** 自 **0.55.0** 起，Codeg 连接时会发送自己的名称和版本，因此像 `doubao-cli` 这样要求知道客户端身份的智能体也能连接。
 - **在服务器上同样可用。** 该对话框也存在于浏览器构建中，而它用来填充 binary 模板的平台键是*服务器的*——即真正执行安装的那台机器。
-- **没有针对具体智能体的特殊处理——只有少数例外。** Codeg 的内置智能体各自带有针对其非标准行为的小适配。自定义智能体拿到的是纯粹的 ACP 语义，实时和历史都一样——这也正是二者永不出现分歧的原因。这些例外取决于自定义智能体实际运行的适配器，以它连接时报告的名称为准。自 **0.35.0** 起，自报为 Claude Code 自己的适配器 `@agentclientprotocol/claude-agent-acp` 的智能体，能直接接受[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)，版本下限与内置的 Claude Code 相同——比如你把第二个 Claude Code 账户注册成了自定义智能体。自 **0.43.0** 起，自报为 `antigravity-acp` 的智能体在对话进行中会用上 Antigravity 的提问卡片——它的历史保留的是原始交互，而不是已作答的卡片；而在 Windows 上，启动 Antigravity 旧版独立 `agy_acp_server` 的自定义二进制智能体，会获得每次启动各自独立的临时文件夹，于是每次启动留下的文件都会被清理掉——内置的 Antigravity 不再需要它，因为 0.50.0 起运行的是 Google 的 `agy` CLI。包装 Codex 适配器的自定义智能体则得不到内置 Codex 的任何处理。它们的历史仍是 Codeg 自己记录的对话记录，这也是这些例外只在实时会话中生效的原因。
+- **没有针对具体智能体的特殊处理——只有少数例外。** Codeg 的内置智能体各自带有针对其非标准行为的小适配。自定义智能体拿到的是纯粹的 ACP 语义，实时和历史都一样——这也正是二者永不出现分歧的原因。这些例外取决于自定义智能体实际运行的适配器，以它连接时报告的名称为准。自 **0.35.0** 起，自报为 Claude Code 自己的适配器 `@agentclientprotocol/claude-agent-acp` 的智能体，能直接接受[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)，版本下限与内置的 Claude Code 相同——比如你把第二个 Claude Code 账户注册成了自定义智能体。自 **0.43.0** 起，自报为 `antigravity-acp` 的智能体在对话进行中会用上 Antigravity 的提问卡片——它的历史保留的是原始交互，而不是已作答的卡片；而在 Windows 上，启动 Antigravity 旧版独立 `agy_acp_server` 的自定义二进制智能体，会获得每次启动各自独立的临时文件夹，于是每次启动留下的文件都会被清理掉——内置的 Antigravity 不再需要它，因为 0.50.0 起运行的是 Google 的 `agy` CLI。自 **0.56.0** 起，启动内置智能体 CLI 的自定义智能体还会用上[那个 CLI 的启动设置](#run-a-built-in-s-cli-under-another-name)。它们的历史仍是 Codeg 自己记录的对话记录，这也是这些例外只在实时会话中生效的原因。
 
 ## 后续步骤 {#next-steps}
 

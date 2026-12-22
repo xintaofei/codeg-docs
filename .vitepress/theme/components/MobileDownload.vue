@@ -4,9 +4,8 @@ import { useData } from 'vitepress'
 import { data as baked } from '../../data/mobile-release.data.js'
 import {
   ANDROID_RELEASES_URL,
-  ANDROID_SOURCE_URL,
   IOS_APP_STORE_URL,
-  IOS_SOURCE_URL,
+  MOBILE_SOURCE_URL,
 } from '../../shared/mobile-release.js'
 import { useAndroidRelease } from '../composables/useAndroidRelease.js'
 
@@ -17,15 +16,6 @@ const android = useAndroidRelease(baked.android)
 
 <template>
   <div class="mobile-download">
-    <div class="mobile-download__test-note" role="note">
-      <strong>{{ zh ? '当前为测试版本' : 'Current test releases' }}</strong>
-      <span>
-        {{ zh
-          ? 'iOS 与 Android 应用仍处于测试阶段，功能、兼容性与分发方式可能会在正式版前调整。'
-          : 'The iOS and Android apps are still in testing; features, compatibility, and distribution may change before the stable release.' }}
-      </span>
-    </div>
-
     <div class="mobile-download__grid">
       <section class="mobile-download__card" aria-labelledby="ios-download-title">
         <div class="mobile-download__head">
@@ -44,12 +34,12 @@ const android = useAndroidRelease(baked.android)
 
         <p class="mobile-download__summary">
           {{ zh
-            ? '使用 SwiftUI 打造的通用原生客户端，支持实时会话、待办看板、Markdown、工具调用与权限审批。'
-            : 'A universal SwiftUI client with live sessions, the to-do board, Markdown, tool calls, and permission prompts.' }}
+            ? '在 App Store 中名为 Codeg Client。扫码添加电脑，直连或经加密中继使用，智能体需要你时推送通知。'
+            : 'Listed as Codeg Client. Scan to add a computer, connect directly or through an encrypted relay, and get notified when an agent needs you.' }}
         </p>
 
         <p class="mobile-download__requirement">
-          {{ zh ? '需要 iOS 18 或更高版本' : 'Requires iOS 18 or later' }}
+          {{ zh ? '需要 iOS / iPadOS 17.4 或更高版本' : 'Requires iOS or iPadOS 17.4 or later' }}
         </p>
 
         <div class="mobile-download__actions">
@@ -66,7 +56,7 @@ const android = useAndroidRelease(baked.android)
           </a>
           <a
             class="mobile-download__button"
-            :href="IOS_SOURCE_URL"
+            :href="MOBILE_SOURCE_URL"
             target="_blank"
             rel="noreferrer"
           >
@@ -92,12 +82,12 @@ const android = useAndroidRelease(baked.android)
 
         <p class="mobile-download__summary">
           {{ zh
-            ? '使用 Jetpack Compose 与 Material 3 打造，支持会话、项目、Git、设置与实时任务流。'
-            : 'Built with Jetpack Compose and Material 3 for sessions, projects, Git, settings, and live task streams.' }}
+            ? '与 iOS 版功能相同，以 APK 形式分发。推送通知需要手机带有 Google Play 服务。'
+            : 'The same app as on iOS, distributed as an APK. Push notifications need Google Play services on the phone.' }}
         </p>
 
         <p class="mobile-download__requirement">
-          {{ zh ? '需要 Android 12 或更高版本' : 'Requires Android 12 or later' }}
+          {{ zh ? '需要 Android 11 或更高版本' : 'Requires Android 11 or later' }}
         </p>
 
         <div class="mobile-download__actions">
@@ -112,11 +102,11 @@ const android = useAndroidRelease(baked.android)
           </a>
           <a
             class="mobile-download__button"
-            :href="ANDROID_SOURCE_URL"
+            :href="ANDROID_RELEASES_URL"
             target="_blank"
             rel="noreferrer"
           >
-            {{ zh ? '查看源码' : 'View source' }}
+            {{ zh ? '所有版本' : 'All releases' }}
           </a>
         </div>
       </section>
@@ -124,13 +114,10 @@ const android = useAndroidRelease(baked.android)
 
     <p class="mobile-download__note">
       <template v-if="zh">
-        移动应用是连接你自己的 Codeg 的原生客户端；智能体、项目与会话仍运行在你的电脑或服务器上。
-        Android 的历史版本与 SHA-256 校验值见<a :href="ANDROID_RELEASES_URL" target="_blank" rel="noreferrer">发布页</a>。
+        需要电脑或服务器上的 Codeg 为 0.57.0 或更高版本。智能体、项目与会话仍运行在那台机器上，应用显示的就是它的界面。
       </template>
       <template v-else>
-        The mobile apps are native clients for your own Codeg; agents, projects, and sessions keep running on your computer or server.
-        Older Android builds and SHA-256 checksums are on the
-        <a :href="ANDROID_RELEASES_URL" target="_blank" rel="noreferrer">releases page</a>.
+        Needs Codeg 0.57.0 or later on your computer or server. Agents, projects, and conversations keep running there; the app shows that Codeg's own interface.
       </template>
     </p>
   </div>
@@ -139,27 +126,6 @@ const android = useAndroidRelease(baked.android)
 <style scoped>
 .mobile-download {
   margin: 20px 0 8px;
-}
-
-.mobile-download__test-note {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding: 11px 13px;
-  border: 1px solid var(--vp-c-warning-3);
-  border-radius: 12px;
-  background: var(--vp-c-warning-soft);
-  color: var(--vp-c-text-2);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.mobile-download__test-note strong {
-  flex: none;
-  color: var(--vp-c-warning-1);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .mobile-download__grid {
@@ -312,12 +278,6 @@ const android = useAndroidRelease(baked.android)
 }
 
 @media (max-width: 720px) {
-  .mobile-download__test-note {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-  }
-
   .mobile-download__grid {
     grid-template-columns: 1fr;
   }

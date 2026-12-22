@@ -5,8 +5,8 @@ description: Codeg is a multi-agent coding workspace — one place to run, aggre
 
 # Introduction
 
-::: tip 0.43.0 is available
-Move conversations between folders, follow background work from the composer, see CI status on pull requests, and review the agent's reply before it goes back to an issue. Start with the [upgrade guide](/getting-started/upgrading) for what changed since 0.41.1, compatibility checks and backup steps.
+::: tip New: Codeg on your phone, from anywhere
+**Codeg Mobile 2.0** opens your computer's Codeg on iOS and Android, and an end-to-end encrypted **relay** reaches it from any network without opening a port. → [Codeg on Your Phone](/guide/mobile) · [Remote Access](/guide/remote-access) · [What's new in 0.58.0](/getting-started/upgrading)
 :::
 
 **Codeg is a multi-agent coding workspace** — one place to run, aggregate, and orchestrate the growing family of AI coding agents.
@@ -48,7 +48,7 @@ That shift has been remarkable, and messy. The strongest agents ship as separate
     <ul>
       <li>One searchable timeline across every agent you run</li>
       <li>A lead agent delegates sub-tasks to other agents, mid-session</li>
-      <li>Desktop or server at the core, with native iOS and Android clients in your pocket</li>
+      <li>Desktop or server at the core, and the same workspace on your phone, from any network</li>
     </ul>
   </div>
 </div>
@@ -99,7 +99,7 @@ Codeg treats agents as something you *run*, not just chat with:
 - **[Repository panel](/guide/repository)** — list a project's GitHub, GitLab, Gitea or CNB issues and pull requests, hand one to an agent — or let the panel pick matching ones up by itself — and send the result back as a pull request.
 - **[Computer Use](/guide/computer-use)** *(preview)* — share a desktop window, a whole app or the screen with your agents, and let them see it and work in it, with one click to stop them.
 - **[Chat Channels](/guide/chat-channels)** — drive sessions from Telegram, Lark (Feishu), or iLink (Weixin): create tasks, approve permissions, and get real-time replies without opening a browser.
-- **[Anywhere you need it](/getting-started/installation)** — run agents in the desktop app, on a standalone server, or in Docker, then stay connected through the native iOS and Android clients or any browser.
+- **[Anywhere you need it](/guide/remote-access)** — run agents in the desktop app, on a standalone server, or in Docker, then use them from the [mobile app](/guide/mobile) or any browser, on your own network or through an encrypted relay.
 - **[Extensible](/guide/mcp)** — MCP servers and [Skills](/guide/skills) add tools and expertise, while bundled [Office](/guide/office) and [Scientific Research](/guide/research) toolsets give agents real-world capabilities, and [UI Render](/guide/skills#cards-tables-and-charts-in-replies) lets them answer in cards, tables and charts. New projects start from [Project Boot](/guide/project-boot).
 
 <div class="light-only">
@@ -120,7 +120,7 @@ Codeg is deliberately un-opinionated about *which* agent you should use, and car
 
 - **Agent-agnostic.** New agents plug in through ACP rather than bespoke integrations, so the workspace grows as the ecosystem does.
 - **Local-first.** Parsing, storage, and project operations happen on your machine by default; network calls happen only for something you set in motion. See [Privacy & Security](/reference/privacy).
-- **One core, five binaries.** A shared Rust core powers the desktop app, standalone server, command-line client, MCP companion, and computer-use helper; native mobile clients connect to that core over its authenticated API. See the [Architecture](/reference/architecture).
+- **One core, five binaries.** A shared Rust core powers the desktop app, standalone server, command-line client, MCP companion, and computer-use helper; the mobile app opens that core's own interface on your phone. See the [Architecture](/reference/architecture).
 
 Codeg stands on the shoulders of open work — the [Agent Client Protocol](https://agentclientprotocol.com) for agent connectivity, [Superpowers](https://github.com/obra/superpowers) for expert skills, [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) for documents, and [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) for research.
 
@@ -135,7 +135,7 @@ The goal stays constant: a workspace that keeps pace with the agents, so you can
 <div class="nextsteps">
   <a class="nextstep" href="/getting-started/installation">
     <span class="nextstep__title">Download & install →</span>
-    <span class="nextstep__desc">Get Codeg for desktop, iPhone, iPad, or Android and connect your first workspace.</span>
+    <span class="nextstep__desc">Get Codeg for your computer and your phone, and connect the two.</span>
   </a>
   <a class="nextstep" href="/guide/supported-agents">
     <span class="nextstep__title">Supported Agents →</span>

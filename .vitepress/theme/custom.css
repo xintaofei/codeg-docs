@@ -390,3 +390,17 @@ html:not(.dark) .dark-only {
     transform: none;
   }
 }
+
+/* ---- Phone screenshots side by side (guide/mobile) ---- */
+.phone-shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.vp-doc .phone-shots img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: clamp(12px, 2.4vw, 24px);
+}

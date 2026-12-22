@@ -96,6 +96,12 @@ Then a switch per event, six of them: **Turn Complete**, **Permission Request**,
 Sounds mirror the five triggers the [chat channels](/guide/chat-channels) push. Notifications mirror what the app actually notifies about, which is a different set: it **adds** a settled [background task](/guide/workspace) and a [work task](/guide/tasks) reaching review or failing — two app-level events the agent protocol has no envelope for — and **drops** *User Message*, an echo of your own keystroke that has no business in a notification centre. [Taskbar and Dock alerts](#taskbar-and-dock-alerts) use the notification list, event for event.
 :::
 
+### Push to this device {#push-to-this-device}
+
+Since **0.56.0**, when you use Codeg from another device [through a relay](/guide/remote-access), a **Push to this device** section sits under this one. It notifies that device even with the page closed, with its own list of events, its own **Hide notification contents**, and **Send a test push** to check that it gets through. While it's on, the events it carries no longer raise the page's own notification.
+
+On an iPhone or iPad the browser page has to be on the Home Screen first (iOS 17 or later). In the Codeg app, notifications go through the app instead. → [Codeg on Your Phone](/guide/mobile#notifications)
+
 ## Taskbar and Dock alerts
 
 New in **0.35.2**: the **desktop app** flashes its taskbar button or bounces its Dock icon when an agent needs you while you're somewhere else. What each level looks like is the platform's:

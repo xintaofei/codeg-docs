@@ -13,7 +13,7 @@ It replaced three Settings screens: **MCP**, **Skills** and **Skill Packs** (wit
 
 - **From the sidebar.** **Harness Engineering** is the last of the navigation rows, after Automations, To-dos, the Repository panel and Infinite Canvas. A muted *Skills · MCP* follows the name when the sidebar is wide enough for both, and a count chip appears beside it when [something you installed has an update](#updates).
 - **From the account menu.** The [SRN account menu](/guide/workspace#your-srn-account-and-the-menu-beside-it) at the status bar's bottom-left has the same row, badge included, so the page stays reachable if you've hidden the sidebar row under **View options → Navigation items**.
-- **From where you needed it.** A skill shortcut on the welcome screen or in the composer's **+** menu that isn't enabled for the agent raises a toast whose **Enable** opens Skill Packs on that pack's tab — or **Show plugin**, when a plugin provides the skill. An Office preview that can't find OfficeCLI offers **Open Harness Engineering**.
+- **From where you needed it.** A skill shortcut in the composer's **+** menu that isn't enabled for the agent raises a toast whose **Enable** opens Skill Packs on that pack's tab — or **Show plugin**, when a plugin provides the skill. An Office preview that can't find OfficeCLI offers **Open Harness Engineering**.
 
 It opens on the last available section you used on this device. On the first visit it opens **Discover** when the official catalog is on and **MCP** when the catalog is off. With Extensions on, you can still open Discover to browse your indexes. Leaving for a conversation keeps your section, selection and open install dialog. [Turn the catalog off](#turn-the-catalog-off)
 
@@ -39,13 +39,13 @@ One **Refresh** button serves every section, in the window's top-right corner be
 
 ## Which machine it works on {#which-machine-it-works-on}
 
-Everything on the page acts on the machine the window's Codeg runs on: this computer in the desktop app, the remote host in a [remote-workspace window](/guide/workspace#desktop-and-browser), and the server in a browser — `codeg-server` or the desktop's [Web Service](/reference/settings/web-service). The configs it edits, the catalog requests it makes and the installs it runs all happen there. A host running a Codeg too old for a section says so — *This Codeg is too old…*, *The Codeg on the remote host is too old…*, *The Codeg server is too old…* — rather than showing an empty list. The exception is **Plugins** on a 0.46 or 0.47 host: it answers without plugins, so the section shows **No plugins installed**.
+Everything on the page acts on the machine the window's Codeg runs on: this computer in the desktop app, the remote host in a [remote-workspace window](/guide/workspace#desktop-and-browser), and the server in a browser — `codeg-server` or the desktop's [Remote access](/reference/settings/remote-access). The configs it edits, the catalog requests it makes and the installs it runs all happen there. A host running a Codeg too old for a section says so — *This Codeg is too old…*, *The Codeg on the remote host is too old…*, *The Codeg server is too old…* — rather than showing an empty list. The exception is **Plugins** on a 0.46 or 0.47 host: it answers without plugins, so the section shows **No plugins installed**.
 
 ## Discover {#discover}
 
 **Discover** browses **SRN Harness**, the public catalog on [spacering.net](https://spacering.net): skills, plugins, MCP servers, prompts and assistants, each with what it asks for and what checking it got. Browsing and installing need [no SRN sign-in](#what-reaches-spacering).
 
-Use the **Extensions** filter when the official catalog offers it. If you've added an extension index, use the source selector in **Discover** to browse it. Open an extension to preview the package and its requested permissions before installing. [Install an extension](/guide/extensions#install-an-extension)
+Use the **Extensions** filter when the official catalog offers it. If you've added an extension index, use the source selector in **Discover** to browse it. Open an extension to preview the package and its requested permissions before installing. Since **0.55.0** an index's cards update as soon as you install or uninstall an extension. [Install an extension](/guide/extensions#install-an-extension)
 
 ### Browse the catalog {#browse-the-catalog}
 

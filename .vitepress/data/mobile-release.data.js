@@ -2,9 +2,9 @@
 // the rendered HTML. Each platform falls back independently when a store/API
 // is unavailable.
 import {
-  ANDROID_REPO,
   MOBILE_FALLBACK,
-  pickAndroidRelease,
+  fetchAndroidRelease,
+  newestIos,
   pickIosApp,
 } from '../shared/mobile-release.js'
 
@@ -25,24 +25,19 @@ export default {
           'https://itunes.apple.com/lookup?id=6785199071&country=us',
           controller.signal,
         ),
-        fetchJson(
-          `https://api.github.com/repos/${ANDROID_REPO}/releases/latest`,
-          controller.signal,
-          {
+        fetchAndroidRelease((url) =>
+          fetchJson(url, controller.signal, {
             Accept: 'application/vnd.github+json',
             'User-Agent': 'codeg-docs-build',
-          },
+          }),
         ),
       ])
 
       const ios = iosResult.status === 'fulfilled' ? pickIosApp(iosResult.value) : null
-      const android =
-        androidResult.status === 'fulfilled'
-          ? pickAndroidRelease(androidResult.value)
-          : null
+      const android = androidResult.status === 'fulfilled' ? androidResult.value : null
 
       return {
-        ios: ios || MOBILE_FALLBACK.ios,
+        ios: newestIos(ios),
         android: android || MOBILE_FALLBACK.android,
       }
     } finally {

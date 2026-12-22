@@ -5,7 +5,7 @@ description: 使用环境变量配置 codeg-server，了解 Codeg 将数据存�
 
 # 配置
 
-Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 界面几乎暴露了所有内容——外观、智能体、版本控制、Web 服务等等。而界面*之外*的一切——独立的 [`codeg-server`](/zh/getting-started/deployment) 如何绑定和进行身份验证、数据在磁盘上的位置，以及少数几个高级运行时调节项——则由**环境变量**控制，这正是本页所要介绍的内容。
+Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 界面几乎暴露了所有内容——外观、智能体、版本控制、远程访问等等。而界面*之外*的一切——独立的 [`codeg-server`](/zh/getting-started/deployment) 如何绑定和进行身份验证、数据在磁盘上的位置，以及少数几个高级运行时调节项——则由**环境变量**控制，这正是本页所要介绍的内容。
 
 ::: tip 使用桌面应用？
 你多半用不到本页。请改从 **设置** 中配置 Codeg——参见[参考](/zh/reference/)部分。当你运行 `codeg-server`，或需要调整界面未暴露的某项内容时，再使用环境变量。
@@ -38,6 +38,7 @@ Codeg 在两个地方进行配置。桌面应用和 Web 界面通过 **设置** 
 | `CODEG_BRIDGE_HOST_PATTERN` | *（未设置）* | 在 Codeg 自己的端口上按**主机名**访问开发服务器，而不是绑定一段端口：`auto`（把端口放在工作台主机名的前面——`3000.codeg.example.com`），或一个恰好含一次 `{port}` 的模板，例如 `{port}.preview.example.com`。需要一条泛域名 DNS 记录，前面若有代理，还要在代理上配置泛域名虚拟主机。解析不了的值会关闭端口桥。→ [按主机名](/zh/guide/browser#by-hostname-instead-of-by-port) |
 | `CODEG_BROWSER_TUNNEL` | `all` | 作为[远程工作区](/zh/guide/browser#in-a-remote-workspace-window)连接到本服务器的桌面应用，能通过其内置浏览器访问什么：`all`、`private`（回环、私有和链路本地地址）或 `off`，不区分大小写。未设置或为空即 `all`；其他任何值都会将其关闭。 |
 | `CODEG_HARNESS` | *（开启）* | 设为 `off`、`0`、`false` 或 `no`（不区分大小写）时，关闭官方目录的浏览、安装和更新检查。首次进入驾驭工程时默认打开 **MCP**。扩展开启时，**发现**仍可用于浏览自定义索引。如果上次打开的是**发现**，回来时仍会打开它。自行安装的来源照常可用，支持更新的来源也会继续检查。桌面应用和服务器都会读取此变量。[关闭目录](/zh/guide/harness#turn-the-catalog-off) |
+| `CODEG_RELAY_LINKS` | *（未设置）* | [自建中继](/zh/guide/relay-hosting)的链接，形如 `https://relay.example.com/#key=crk_…`，多个用逗号分隔。每次启动都会添加并开启，即使你之后关闭或删除过它；已有的会更新密钥。不是有效 `https://` 中继链接的条目会被跳过，并在日志中给出警告。桌面应用也会读取它。 |
 | `CODEG_PUBLIC_URL`、`CODEG_SRN_CLIENT_ID`、`CODEG_SRN_CLIENT_SECRET_FILE` | *（未设置）* | 三者一起，开启在浏览器中用 SRN 账号登录。→ [在浏览器中登录 SRN](#srn-sign-in-in-a-browser) |
 | `CODEG_COMPUTER_USE` | *（关闭）* | 设为 `1`、`true`、`yes` 或 `on` 时，通过安装在服务器旁边的 `codeg-computer-helper`，在服务器那台机器自己的桌面上提供[电脑操作](/zh/guide/computer-use#on-a-server)。在 Linux 上，若没有 `DISPLAY` 或 `WAYLAND_DISPLAY`，它会发出警告。桌面应用不读取这个变量。 |
 
@@ -95,9 +96,13 @@ Chrome 在 WebSocket 握手中不发送 `Sec-Fetch-Site`，因此对事件套接
 把 Access 应用的 Cookie 设为 `SameSite=Lax`，可以让来自无关站点的请求不携带它（顶层导航除外，例如点击链接进入 Codeg）。但 `SameSite` 是按*站点*（协议加可注册域名）判断的，而不是按源。同一域名下其他子域名上的页面，例如与 `codeg.example.com` 上的 Codeg 并列、位于 `wiki.example.com` 的另一个应用，属于同一站点，即使 Cookie 设为 `Lax` 或 `Strict`，它发出的请求依然会带上这个 Cookie。拒绝这类请求的正是上文的服务器端检查，在同一域名下部署其他应用之前请记住这一点。
 :::
 
-此模式适用于独立服务器 `codeg-server`。桌面应用的 Web 服务仍然只使用令牌。
+此模式适用于独立服务器 `codeg-server`。桌面应用的[直接访问](/zh/reference/settings/remote-access#direct-access)没有这个模式。
 
 ## 在浏览器中登录 SRN {#srn-sign-in-in-a-browser}
+
+::: info 两种不同的 SpaceRing 登录
+这一节讲的是让**每个浏览器**以个人身份登录。如果要使用 [SpaceRing 中继](/zh/guide/remote-access)，登录的是**服务器本身**，在「设置 → 远程访问」或「设置 → 系统」中操作，不需要登记，也不需要下面的变量。
+:::
 
 自 **0.46.0** 起，状态栏的[账号菜单](/zh/guide/workspace#your-srn-account-and-the-menu-beside-it)可以用 **SRN**——也就是 [SpaceRing](https://spacering.net) 账号——登录。在桌面端，这开箱即用。在浏览器中，它会一直**保持关闭，直到实例在 SpaceRing 登记过**并配好三项设置，因为是服务器代替浏览器完成登录，它需要一个属于自己的客户端来做这件事。
 
@@ -140,7 +145,7 @@ export CODEG_SRN_CLIENT_SECRET_FILE=/run/secrets/codeg-srn-client-secret
 
 Codeg 会把这三个变量从它启动的每一个智能体、终端和 MCP 服务器的环境中移除。
 
-**桌面应用的 [Web 服务](/zh/reference/settings/web-service)** 会在服务首次启动时，从桌面应用的环境里读取同样这三个变量。它需要**一份自己的登记**，配上它自己的主机名，而且不会动桌面应用自身的 SRN 登录。
+**桌面应用的[直接访问](/zh/reference/settings/remote-access#direct-access)**会在首次启动时，从桌面应用的环境里读取同样这三个变量。它需要**一份自己的登记**，配上它自己的主机名，而且不会动桌面应用自身的 SRN 登录。
 
 ### 3. 放行回调 {#let-the-callback-through}
 
@@ -152,7 +157,7 @@ SpaceRing 会把浏览器送回 `https://<你的主机>/auth/srn/callback`，查
 ### 服务器保存了什么 {#what-the-server-keeps}
 
 - **在 `codeg.db` 中**：进行中的登录（保留十分钟），以及已登录的浏览器。Cookie 和登录状态只以 SHA-256 哈希保存，SRN 令牌经过加密（AES-256-GCM）；SRN 号、显示名称和头像路径以明文保存。这些全部**包含在 Codeg 的备份里**。
-- **加密密钥**：在 `codeg-server` 上是数据目录里的 `srn-web.key`，首次使用时创建，只有其所有者可读；在桌面端的 Web 服务上，则是一条钥匙串条目 `srn-web-key`。这个密钥**不在**备份里，所以在另一台机器上恢复的备份会让那些浏览器退出登录，它们需要重新登录。在 `codeg-server` 上，对整个数据卷做的快照两者都有；桌面端的密钥则留在钥匙串里。
+- **加密密钥**：在 `codeg-server` 上是数据目录里的 `srn-web.key`，首次使用时创建，只有其所有者可读；在桌面应用的直接访问上，则是一条钥匙串条目 `srn-web-key`。这个密钥**不在**备份里，所以在另一台机器上恢复的备份会让那些浏览器退出登录，它们需要重新登录。在 `codeg-server` 上，对整个数据卷做的快照两者都有；桌面端的密钥则留在钥匙串里。
 - **会话**在 **30 天未使用**后结束，与 SpaceRing 那边的连接一样；一个每小时运行的任务会移除过期的会话，并尝试结束它们在 SpaceRing 上的连接。会话在重启和升级后依然保留。每个数据目录只支持一个服务器进程。
 
 ::: warning 这不是用户之间的隔离

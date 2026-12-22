@@ -90,7 +90,7 @@ A conversation card is a *view*: remove it and the conversation is untouched. A 
 
 ## A card is a real conversation
 
-This is what separates the board from a map. **Expand** a pinned card and you get a working conversation: the transcript, the composer with its settings button, and the permission, question and plan dialogs — everything you need to actually run a turn without leaving the board. A **new conversation** card additionally offers the **agent** picker, since that's the one moment the choice is still open — and since **0.35.2** it stays open while the agent you picked is still connecting, so a wrong pick is one more click: the last agent you choose is the one that connects. An existing conversation keeps the agent it was started with, exactly as it does in a tab.
+This is what separates the board from a map. **Expand** a pinned card and you get a working conversation: the transcript, the composer with its settings button, and the permission, question and plan dialogs — everything you need to actually run a turn without leaving the board. On a **new conversation** card that settings button also picks the **agent**, from the list down the side of its panel, since that's the one moment the choice is still open. You can still change your mind while the agent is connecting: the last one you choose is the one that connects. An existing conversation keeps the agent it was started with, exactly as it does in a tab.
 
 A few things live in the tab view and deliberately don't come along: the **message queue**, the [**mid-turn send**](/guide/conversations#talk-to-an-agent-mid-turn), and **export**. The board is for running several conversations side by side, not for replacing the single-conversation surface where those belong.
 

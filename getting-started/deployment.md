@@ -8,7 +8,7 @@ description: Run Codeg headlessly on a Linux or macOS server with codeg-server o
 **`codeg-server`** is Codeg running headless — the same agents, sessions, channels, and [multi-agent collaboration](/guide/multi-agent) as the desktop app, served from a machine you control and reachable in any browser. Stand it up once on an always-on server and your workspace is there from any device, no desktop required. It's guarded by an access token.
 
 ::: tip Just want your desktop app in a browser now and then?
-You don't need a server for that — turn on [Web Service](/reference/settings/web-service) and your running desktop app serves itself over the network. Reach for `codeg-server` when you want Codeg running **without** a desktop: always-on, headless, or shared.
+You don't need a server for that — turn on [remote access](/guide/remote-access) and use your running desktop app from another device, directly or through a relay. Reach for `codeg-server` when you want Codeg running **without** a desktop: always-on, headless, or shared.
 :::
 
 ## Ways to deploy
@@ -113,7 +113,7 @@ This installs to **`%LOCALAPPDATA%\codeg-server`** and adds it to your PATH. Sta
 $env:CODEG_STATIC_DIR="$env:LOCALAPPDATA\codeg-server\web"; codeg-server
 ```
 
-Pin a version with `.\install.ps1 -Version v0.38.0`, or choose the folder with `-InstallDir`. Self-update is disabled on Windows — upgrade by re-running the installer.
+Pin a version with `.\install.ps1 -Version v0.38.0`, or choose the folder with `-InstallDir`. Since **0.55.0** the server can also [update itself](#keep-your-server-up-to-date) on Windows; an older one is upgraded by re-running the installer.
 
 ::: info The server has a folder of its own since 0.33.0
 It used to install into `%LOCALAPPDATA%\codeg` — the **desktop app's** folder — where the two could overwrite each other's files and stop each other's processes. Re-running the script moves a server it finds sharing that folder out into `codeg-server`, taking only `codeg-server.exe` and its PATH entry and leaving the desktop app's files alone; a server that had the old folder to itself stays where it is. The script refuses any target that holds the desktop app, and a server started from the desktop app's folder warns at startup that it should move. If a service, a scheduled task or a shortcut starts the old copy, or `CODEG_STATIC_DIR` still points at `%LOCALAPPDATA%\codeg\web`, point it at the new folder.
@@ -145,8 +145,7 @@ CODEG_STATIC_DIR=./web ./codeg-server --supervise
 pnpm install && pnpm build          # build the web UI
 cd src-tauri
 cargo build --release --bin codeg-server --no-default-features --features server-bin
-cargo build --release --bin codeg-mcp --no-default-features --features mcp-bin   # delegation companion
-cargo build --release --bin codeg-cli --no-default-features --features cli-bin   # command-line client
+cargo build --release -p codeg-mcp -p codeg-cli   # delegation companion and command-line client
 CODEG_STATIC_DIR=../out ./target/release/codeg-server
 ```
 
@@ -170,6 +169,7 @@ The full toolchain and platform prerequisites are in the [Development](/referenc
 | `CODEG_BROWSER_TUNNEL` | `all` | What a desktop app attached as a remote workspace may reach through this server in its built-in browser: `all`, `private`, or `off` → [Remote workspace windows](/guide/browser#in-a-remote-workspace-window) |
 | `CODEG_COMPUTER_USE` | *(off)* | `1` offers [computer use](/guide/computer-use#on-a-server) on the server machine's own desktop |
 | `CODEG_HARNESS` | *(on)* | `off` switches off the [SRN Harness](/guide/harness) catalog, so nothing goes to it — for a host that shouldn't reach the internet |
+| `CODEG_RELAY_LINKS` | *(unset)* | Links of [relays you host](/guide/relay-hosting), separated by commas, to add and turn on at startup |
 | `CODEG_PUBLIC_URL` | *(unset)* | The registered `https://` address of this instance, for SRN sign-in in a browser → [SRN sign-in in a browser](/getting-started/configuration#srn-sign-in-in-a-browser) |
 | `CODEG_SRN_CLIENT_ID` | *(unset)* | The instance's SpaceRing client, `codeg-web-…` |
 | `CODEG_SRN_CLIENT_SECRET_FILE` | *(unset)* | Path to the client-secret file. SRN sign-in stays off until all three are set and valid |
@@ -182,8 +182,9 @@ Left unset, `CODEG_TOKEN` is generated randomly and printed to the logs — fine
 
 By default the server binds `0.0.0.0:3080`, so any device that can route to the host can reach it. For remote access, configure authentication and transport security together:
 
+- **Or don't open a port at all.** Turn on a [relay](/guide/remote-access) and reach the server from any network over an end-to-end encrypted connection. The server can then listen on `127.0.0.1` alone. Adding a device always takes a browser with direct access to the server, and its access token. If the server only listens on `127.0.0.1`, open it through an SSH tunnel: `ssh -L 3080:127.0.0.1:3080 you@server`, then `http://localhost:3080`.
 - **Put it behind HTTPS.** `codeg-server` speaks plain HTTP and has no built-in TLS. Front it with a reverse proxy — Caddy, nginx, or Traefik — that terminates TLS and forwards to `127.0.0.1:3080`. Set `CODEG_HOST=127.0.0.1` so only the proxy, not the whole network, can reach the server directly.
-- **Keep the token secret.** In the default token mode, every API and WebSocket request must carry it, apart from a few that carry proof of their own — single-use download links, an Office live preview's per-document capability, the files an extension's iframe panel loads (each under a capability bound to that one open panel), and a forge's webhook deliveries, which are signed instead — and the app's own files and the login page's language lookup, which give nothing away. Rotate it by restarting with a new `CODEG_TOKEN`.
+- **Keep the token secret.** In the default token mode, every API and WebSocket request must carry it, apart from a few that carry proof of their own — single-use download links, an Office live preview's per-document capability, the files an extension's iframe panel loads (each under a capability bound to that one open panel), and a forge's webhook deliveries, which are signed instead — and the app's own files and the login page's language lookup, which give nothing away. Rotate it by restarting with a new `CODEG_TOKEN`. Since **0.56.0** a browser uses the token once and then holds a token of its own, so rotating doesn't sign out browsers already added: remove those under **Settings → Remote access → [Devices](/reference/settings/remote-access#devices)**.
 - **Or let your sign-in proxy vouch for the browser.** Behind an identity-aware proxy such as Cloudflare Access, `CODEG_AUTH=proxy-jwt` admits a browser on the proxy's signed assertion instead of the token, so people sign in once. The token keeps working for `codeg-cli` and scripts. The proxy's policy then decides who gets in. → [Sign in through an identity-aware proxy](/getting-started/configuration#sign-in-through-an-identity-aware-proxy)
 - **SRN sign-in doesn't open the door.** Signing in with an SRN account in a browser, once you've [registered the instance](/getting-started/configuration#srn-sign-in-in-a-browser), only says who the browser is: the token or proxy sign-in still decides who gets in. Pass `/auth/srn/callback` through your proxy unchanged, and keep its query string out of access logs.
 - **Let the forge in, if you use webhooks.** The Repository panel's [webhook trigger](/guide/repository#set-up-the-webhook) is delivered to `/api/forge_webhook` on this server, and a forge can only deliver to an address it can reach. If a sign-in gateway stands in front — Cloudflare Access, say — exempt that path, or the deliveries never get to Codeg; each one is checked against a folder's secret on arrival. → [Webhooks](/reference/privacy#webhooks-for-auto-processing)
@@ -224,13 +225,13 @@ Codeg has no switch for the browser cache; to remove the copy, clear the site's 
 
 ## Keep your server up to date
 
-::: warning Back up before upgrading from 0.50.0 or earlier
-Stop the server and back up its complete data directory before updating to 0.50.1. Its model-provider migration prevents 0.50.0 and earlier from starting on the updated data, as 0.50.0's pull-request-watch migration does for 0.49.0, 0.49.0's personal-assistant migrations for 0.48.1 and earlier, 0.48.0's for 0.47.0 and earlier, and 0.46.0's for 0.45.0 and earlier. Neither **Roll back** nor the supervisor restores the old schema; a downgrade also requires restoring pre-upgrade data. → [Upgrade and recovery steps](/getting-started/upgrading)
+::: warning Back up before upgrading from 0.56.0 or earlier
+Stop the server and copy its complete data directory first. 0.57.0 migrates the database, as several earlier releases did, and an older version can't start on migrated data. Neither **Roll back** nor the supervisor undoes a migration, so going back also means restoring that copy. → [Upgrade and recovery steps](/getting-started/upgrading)
 :::
 
 **macOS server permissions:** the 0.41.1 signing setup preserves Full Disk Access and other privacy grants across future updates. Updating from an older build requires granting them once more.
 
-Like the desktop app, `codeg-server` updates itself from **Settings → Software Update**: it downloads the signed release for its platform, verifies the signature — which, since **0.36.0**, must name the very version on offer, so an older signed archive can't pass for a newer one — swaps the binaries and web assets on disk, and restarts — no redeploy. The previous version is retained, so the same screen offers a **Roll back**. This is Linux/macOS only (disabled on Windows). A server that can't write to its own installation — a binary or web folder it doesn't own, a full disk — says so on that screen **before** you try, since **0.32.1**, and offers the release page for a manual update instead.
+Like the desktop app, `codeg-server` updates itself from **Settings → Software Update**: it downloads the signed release for its platform, verifies the signature — which, since **0.36.0**, must name the very version on offer, so an older signed archive can't pass for a newer one — swaps the binaries and web assets on disk, and restarts — no redeploy. The previous version is retained, so the same screen offers a **Roll back**. It works on Linux and macOS, and on Windows since **0.55.0**. A server that can't write to its own installation — a binary or web folder it doesn't own, a full disk — says so on that screen **before** you try, since **0.32.1**, and offers the release page for a manual update instead.
 
 **Updating from 0.37.0 does not install `codeg-cli`.** Extract it from the new release's server archive and put it beside `codeg-server`. Updates started from **0.38.0 onward** update the matching CLI too. Restarting the server ends its active CLI runs, so let important work finish before upgrading.
 
@@ -249,6 +250,6 @@ With `--supervise`, a freshly upgraded process that fails to boot within its tri
 ## Next steps
 
 - [**Configuration**](/getting-started/configuration) — every environment variable and runtime option.
-- [**Web Service**](/reference/settings/web-service) — serve your existing desktop app over the network instead of running a server.
+- [**Remote Access**](/guide/remote-access) — reach a server, or your existing desktop app, from a phone or another computer.
 - [**Supported Agents**](/guide/supported-agents) — install and manage agents on a headless host.
 - [**Architecture**](/reference/architecture) — how the desktop app and `codeg-server` share one Rust core.
