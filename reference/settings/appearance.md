@@ -94,7 +94,7 @@ The editor and terminal these style are the ones in [the workspace](/guide/works
 
 ## Island spacing
 
-New in **0.57.0**: how wide the gaps are between the [workspace's islands](/guide/workspace#the-layout) — conversations, files, the terminal and the other panels. **Compact** is the default, and **Roomy** opens the gaps up. The gaps are also what you drag to resize a panel, so Roomy makes them easier to grab. A window too narrow for the four columns has no islands, and no gaps to set.
+New in **0.57.0**: how wide the gaps are between the [workspace's islands](/guide/workspace#the-layout) — conversations, files, the terminal and the other panels. **Medium** is the default since **0.59.0** and keeps the width the gaps had before; **Compact** narrows them and **Roomy** opens them up. The gaps are also what you drag to resize a panel, so Roomy makes them easier to grab. A window too narrow for the four columns has no islands, and no gaps to set.
 
 ## Workspace background
 

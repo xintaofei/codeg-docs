@@ -47,9 +47,18 @@ Only the manifest is required, and only iframe panels have a fixed place (under 
 | `runtime` | object | no | The extension's own process. Without it, no process runs. See [`runtime`](#runtime). |
 | `capabilities` | string[] | no | What it may do through Codeg; no duplicates. See [Capabilities](#capabilities). |
 | `contributes` | object | no | What it adds to Codeg. See [`contributes`](#contributes). |
+| `keepPagesAlive` | boolean | no | Since API 1.6 (Codeg 0.59.0): whether its pages stay open in the background. See [Keeping pages alive](#keep-pages-alive). |
 | `recommends` | object[] | no | Other Harness items to suggest after installing, as `{ "ref": "<publisher>/<name>" }`. Never installed automatically. |
 
 **The id** is two segments of lowercase letters, digits and hyphens, joined by one dot, at most 64 characters in all; neither segment starts or ends with a hyphen, and the publisher can't contain a dot. Everything about an installed extension is keyed by it: its data directory, its secrets, its panels (`ext:<id>:<panel>`), its agents and its tools. One backend holds one copy of each id, and a folder [linked for development](/guide/extensions#develop-locally) runs as `dev:<id>`, apart from it. On the official center, the publisher must be a name the listing's owner has claimed, and the id can't change after the first import; a self-installed extension's author picks any id.
+
+### Keeping pages alive {#keep-pages-alive}
+
+Codeg unmounts a page (a panel with the `page` placement) as soon as the user leaves it and loads it again when they come back, so keep what must last in `storage/*` or in the process. With `"keepPagesAlive": true`, the extension's pages stay mounted, hidden, until the extension is reloaded, updated or turned off. Ask for it only when reloading would lose the user's place, such as in a long form or a live view: a hidden page keeps its memory, and its timers and requests keep running.
+
+- It needs at least one panel with the `page` placement; tabs in the workspace's side panel aren't affected.
+- It's only the default. The user can change it in the [extension's settings](/guide/extensions#manage-extensions), so a page has to work either way.
+- A Codeg before 0.59.0 refuses a manifest with this field: set `codeg` to `>=0.59.0`.
 
 ### Localized text {#localized-text}
 

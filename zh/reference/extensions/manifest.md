@@ -47,9 +47,18 @@ README.md
 | `runtime` | object | 否 | 扩展自己的进程。不写就不运行进程。见 [`runtime`](#runtime)。 |
 | `capabilities` | string[] | 否 | 它可以经 Codeg 做什么；不能重复。见 [capability](#capabilities)。 |
 | `contributes` | object | 否 | 它给 Codeg 加什么。见 [`contributes`](#contributes)。 |
+| `keepPagesAlive` | boolean | 否 | API 1.6（Codeg 0.59.0）起：页面是否在后台保持打开。见[页面后台挂起](#keep-pages-alive)。 |
 | `recommends` | object[] | 否 | 安装后推荐的其他 Harness 条目，写成 `{ "ref": "<publisher>/<name>" }`。从不自动安装。 |
 
 **id** 由两段组成，每段是小写字母、数字和连字符，中间用一个点连接，总长不超过 64 个字符；两段都不能以连字符开头或结尾，publisher 段不能含点。已安装扩展的一切都以它为键：数据目录、密钥、面板（`ext:<id>:<panel>`）、智能体和工具。一个后端上每个 id 只装一份；[本地开发链接](/zh/guide/extensions#develop-locally)的文件夹以 `dev:<id>` 运行，和它分开。在官方中心，publisher 必须是条目所有者已认领的名字，首次导入后 id 不能再改；自行安装的扩展，id 由作者自定。
+
+### 页面后台挂起 {#keep-pages-alive}
+
+用户一离开页面（位置包含 `page` 的面板），Codeg 就会卸载它，回来时重新加载，所以需要留存的内容要放进 `storage/*` 或进程里。写上 `"keepPagesAlive": true` 后，扩展的页面会保持挂载、只是隐藏起来，直到扩展被重新加载、更新或停用。只有重新加载会让用户丢失当前位置时才需要它，例如很长的表单或实时视图：隐藏的页面仍占用内存，它的定时器和请求也会继续运行。
+
+- 至少要有一个位置包含 `page` 的面板；工作区右侧面板里的标签页不受影响。
+- 它只是默认值。用户可以在[扩展的设置](/zh/guide/extensions#manage-extensions)里更改，所以页面在两种情况下都要能正常工作。
+- 0.59.0 之前的 Codeg 会拒绝带这个字段的清单：请把 `codeg` 设为 `>=0.59.0`。
 
 ### 多语言文案 {#localized-text}
 

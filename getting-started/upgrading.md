@@ -1,11 +1,11 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.58.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.59.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-The latest is **Codeg 0.58.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.59.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
 ::: warning Back up before you upgrade
 A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
@@ -29,6 +29,17 @@ Coming from **before 0.51.0**? That release also [clears the assistants' work re
 
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
+
+## What's new in 0.59.0 {#whats-new-in-0-59-0}
+
+- **A dropped connection shows a small floating notice** on phones and in browsers instead of a full-screen message. You can keep reading and write your next message meanwhile. → [If it won't connect](/guide/mobile#if-it-won-t-connect)
+- **Zoom in on a picture** in a conversation: pinch, scroll or double-tap, then drag. → [Conversations](/guide/conversations)
+- **Extensions: keep pages open in the background**, chosen per extension. Off unless the extension asks for it, a page now closes as soon as you leave it (extension API 1.6). → [Manage extensions](/guide/extensions#manage-extensions)
+- **Island spacing** has a **Medium** step, the new default, which looks like the old one. → [Appearance](/reference/settings/appearance#island-spacing)
+- **macOS shows notification banners** while Codeg is the active app.
+- **Agents:** a message to a working Kimi Code reaches the current turn. Kimi Code 2.11.0, Antigravity 1.6.3, CodeBuddy 2.191.6 and Qoder 1.2.4.
+
+[Full 0.59.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.59.0)
 
 ## What's new in 0.58.0 {#whats-new-in-0-58-0}
 

@@ -19,7 +19,7 @@ description: 写给扩展作者——用模板新建扩展、构建和发布、S
 
 ## 新建扩展 {#start-an-extension}
 
-`codeg-cli extension init` 可以用 `panel`（默认）、`frame`、`hook`、`mcp` 或 `theme` 模板创建工程。生成的 `package.json` 从 npm 安装 `@spacering-net/codeg-extension`，版本范围为 `^1.5.0`。声明式面板用 `panel`。需要自定义 iframe 时，用 `--template frame`，模板自带 React 19 和 Codeg 的界面组件库。[界面组件库](/zh/reference/extensions/sdk#codeg-extension-ui)
+`codeg-cli extension init` 可以用 `panel`（默认）、`frame`、`hook`、`mcp` 或 `theme` 模板创建工程。生成的 `package.json` 从 npm 安装 `@spacering-net/codeg-extension`，版本范围为 `^1.6.0`。声明式面板用 `panel`。需要自定义 iframe 时，用 `--template frame`，模板自带 React 19 和 Codeg 的界面组件库。[界面组件库](/zh/reference/extensions/sdk#codeg-extension-ui)
 
 ```sh
 codeg-cli extension init my-board --template panel --id acme.my-board
@@ -171,9 +171,10 @@ export default defineExtension({
 ## 版本与兼容 {#versions-and-compatibility}
 
 - **清单**声明 `format: 1` 和 `api: 1`，并在 `codeg` 里写明适用的 Codeg 版本。凡是 Codeg 不认识的——更新的 format 或 API 版本、贡献类型、capability、钩子、事件或平台——都会让它拒绝安装，并提示需要更新的 Codeg。
-- **宿主 API** 的版本是 **1.5**，由 Codeg **0.57.0** 及以后的版本提供（0.54.0 到 0.56.x 提供 1.4）。主版本 1 之内，方法和字段只增不改；方法的 `since` 是加入它的那个小版本。不认识的字段忽略，不认识的枚举值当作「其他」，依赖比 1.0 新的方法之前先用 `codeg.has(method)` 确认——在 iframe 面板里用 frame 客户端的 `has(method)`。
+- **宿主 API** 的版本是 **1.6**，由 Codeg **0.59.0** 及以后的版本提供（0.57.0 到 0.58.x 提供 1.5，0.54.0 到 0.56.x 提供 1.4）。主版本 1 之内，方法和字段只增不改；方法的 `since` 是加入它的那个小版本。不认识的字段忽略，不认识的枚举值当作「其他」，依赖比 1.0 新的方法之前先用 `codeg.has(method)` 确认——在 iframe 面板里用 frame 客户端的 `has(method)`。
 - **1.2 新增的**：iframe 面板的[窗口方法](/zh/reference/extensions/sdk#window-methods) `ui/openUrl`、`ui/open` 和 `ui/launchPanel`，启动数据（`FrameContext.launch`）和声明式动作 `codeg.launchPanel`，面板主题里 Codeg 的缩放和界面字体文件（`FrameTheme.zoom`、`FrameTheme.font`），以及看板任务方面 [`tasks/create`](/zh/reference/extensions/host-api#tasks-create) 的 `source`、`branchHint` 和 `deliverable`、`Task` 的新字段和 [`task.changed`](/zh/reference/extensions/protocol#events) 的 `source` 与 `createdBy`。需要它们的扩展在清单的 `codeg` 里写明具备它们的 Codeg 版本（`>=0.54.0`），或者先检查：窗口方法用 `has`，字段则看 API 版本——`codeg.api`，或 frame 客户端的 `api`——因为旧版 Codeg 会忽略 `tasks/create` 里它不认识的字段（`deliverable: "report"` 的任务在那里会变成普通任务），它的 `Task` 也没有这些新字段。
 - **1.3 新增的**：页面的[顶部按钮](/zh/reference/extensions/manifest#contributes-panels)（`contributes.panels[].actions`），配套的 frame 通知 `frame/action` 和窗口方法 [`ui/setPageAction`](/zh/reference/extensions/sdk#page-actions)；以及声明式面板状态里 [`/codeg/context`](/zh/reference/extensions/sdk#following-the-window) 处窗口当前的文件夹和会话，面板可以据此跟随窗口。同时，聊天模式下的会话在面板上下文里不再有文件夹：面板请求里不带 `folderId`，`/codeg/context` 里的 `folderId` 为 `null`，iframe 面板的 `workspace` 不出现。1.2 和 1.3 在同一个版本里发布，所以清单 `codeg` 里写 `>=0.54.0` 就两者都包括了。
 - **1.4 新增的**：[钩子处理期间的调用规则](/zh/reference/extensions/protocol#calls-during-hooks)按调用判断——在 `initialize` 应答里声明 `hookScopedCalls` 的进程，会给钩子处理函数发起的调用标上该钩子的请求（`hookRun`），只有这些调用受检查；以及 [`git/status`](/zh/reference/extensions/host-api#git-status) 的 `truncated`，工作区的条目超过结果列出的 10,000 条时为 `true`。没有新方法；它和 1.2、1.3 在同一个版本里发布。
 - **1.5 新增的**（Codeg 0.57.0）：状态栏项的 [`popover`](/zh/reference/extensions/manifest#contributes-statusbar)（`contributes.statusBar[].popover`），点击时在该项上方以弹出面板打开扩展的某个面板；以及 [`ui/statusBar`](/zh/reference/extensions/host-api#ui-statusbar) 的 `compactText`，状态栏变窄时显示的简短文字。没有新方法。旧版 Codeg 会拒绝带 `popover` 的清单，所以声明了它的扩展要在清单的 `codeg` 里写 `>=0.57.0`；`compactText` 在旧版里会被忽略。
-- **SDK** 的主版本号跟随 API 的主版本号。SDK **1.5.0** 新增 API 1.5 类型（`popover`、`compactText`）。SDK **1.4.2** 为文件查看器和时间线条目 iframe 通过 `call()` 发出的调用提供类型。SDK **1.4.0** 新增 API 1.4 类型，并为钩子处理函数的调用加上标记。SDK 1.3.0 新增 `onAction`，1.2.0 引入 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)。
+- **1.6 新增的**（Codeg 0.59.0）：清单的 [`keepPagesAlive`](/zh/reference/extensions/manifest#keep-pages-alive)，让扩展的页面在用户去往其他页面时保持挂载。没有新方法。旧版 Codeg 会拒绝带它的清单，所以要在清单的 `codeg` 里写 `>=0.59.0`。
+- **SDK** 的主版本号跟随 API 的主版本号。SDK **1.6.0** 新增 API 1.6 类型（`keepPagesAlive`）。SDK **1.5.0** 新增 API 1.5 类型（`popover`、`compactText`）。SDK **1.4.2** 为文件查看器和时间线条目 iframe 通过 `call()` 发出的调用提供类型。SDK **1.4.0** 新增 API 1.4 类型，并为钩子处理函数的调用加上标记。SDK 1.3.0 新增 `onAction`，1.2.0 引入 [UI 套件](/zh/reference/extensions/sdk#codeg-extension-ui)。

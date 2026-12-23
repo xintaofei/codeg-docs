@@ -217,11 +217,11 @@ Hermes 是一个特例——它管理着自己旗下的一批模型提供商，�
 
 腾讯云的 AI 编程助手，通过 `npx` 运行。在终端里运行一次 `codebuddy` 完成登录，Codeg 就会自动识别那次登录。
 
-在 CodeBuddy 自己的终端里、用 **2.168.2** 开启的对话，会把每一步都交给同一个 REPL 工具执行，所以它在 Codeg 里每一步都显示为一张 **REPL** 卡片；在 Codeg 里开启的对话不受影响。自 **0.36.0** 起，重新打开的对话会按你输入时的样子显示斜杠命令，而不是它展开后的提示词。自 **0.41.2** 起，停止 CodeBuddy 不会再丢掉下一条排队的消息：Codeg 会先短暂地暂缓发送它，因为 CodeBuddy 会忽略停止后紧接着到达的提示词。自 **0.44.0**（CodeBuddy 2.184.0）起，Codeg 会去掉 CodeBuddy 给它读取的每个文件附加的行范围提示，因此无论实时还是在历史记录里，预览和行号都保持正确；而自 **0.49.0** 起，在 CodeBuddy 2.186.0 或更高版本上，它的上下文压缩会显示为常规的压缩分隔线，实时和历史记录中都是如此。→ [活动时间线](/zh/guide/conversations#activity-timeline)
+在 CodeBuddy 自己的终端里、用 **2.168.2** 开启的对话，会把每一步都交给同一个 REPL 工具执行，所以它在 Codeg 里每一步都显示为一张 **REPL** 卡片；在 Codeg 里开启的对话不受影响。自 **0.36.0** 起，重新打开的对话会按你输入时的样子显示斜杠命令，而不是它展开后的提示词。自 **0.41.2** 起，停止 CodeBuddy 不会再丢掉下一条排队的消息：Codeg 会先短暂地暂缓发送它，因为 CodeBuddy 会忽略停止后紧接着到达的提示词。自 **0.44.0**（CodeBuddy 2.184.0）起，Codeg 会去掉 CodeBuddy 给它读取的每个文件附加的行范围提示，因此无论实时还是在历史记录里，预览和行号都保持正确；而自 **0.49.0** 起，在 CodeBuddy 2.186.0 或更高版本上，它的上下文压缩会显示为常规的压缩分隔线，实时和历史记录中都是如此。执行 `/new` 或 `/clear` 之后，CodeBuddy 不再接收那个会话的消息；自 **0.59.0** 起，Codeg 会随之断开连接，点**重新连接**即可继续这个对话。→ [活动时间线](/zh/guide/conversations#activity-timeline)
 
 ## Kimi Code {#kimi-code}
 
-月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.58.0** 起 Codeg 推荐 Kimi Code **2.10.2**，要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
+月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.59.0** 起 Codeg 推荐 Kimi Code **2.11.0**，它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)，要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
 
 ### 提供商、模型与推理 {#kimi-code-provider-model-and-reasoning}
 

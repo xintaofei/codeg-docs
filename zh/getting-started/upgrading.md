@@ -1,11 +1,11 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.58.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.59.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-最新版本是 **Codeg 0.58.0**。自 0.54.0 以来，Codeg 新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
+最新版本是 **Codeg 0.59.0**。自 0.54.0 以来，Codeg 新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
 ::: warning 升级前请先备份
 如果新版本改动了数据库，重新安装旧版本并不能还原：旧版本无法使用改动后的数据启动。服务器的**回滚**按钮也一样。
@@ -29,6 +29,17 @@ description: 了解 Codeg 0.58.0 及 0.43.0 以来各版本的新功能、兼容
 
 除了在 0.51.0 首次启动之前制作的数据目录副本，没有任何办法能找回被清空的记录。
 :::
+
+## 0.59.0 有哪些变化 {#whats-new-in-0-59-0}
+
+- 手机和浏览器**断线时只显示小巧的悬浮提示**，不再弹出全屏提示；等待期间可以继续浏览，也可以先写好下一条消息。→ [连不上时](/zh/guide/mobile#if-it-won-t-connect)
+- **对话中的图片可以缩放**：双指、滚轮或双击放大，再拖动查看。→ [对话](/zh/guide/conversations)
+- **扩展页面可以在后台挂起**，按扩展分别设置。除非扩展自己要求，否则默认关闭，离开页面就会立即关闭它（扩展 API 1.6）。→ [管理扩展](/zh/guide/extensions#manage-extensions)
+- **岛屿间距**新增**适中**档，成为新的默认值，效果与原来的默认一致。→ [外观](/zh/reference/settings/appearance#island-spacing)
+- **macOS 上 Codeg 处于前台时也会弹出通知横幅**。
+- **智能体：**在 Kimi Code 工作时发送的消息会送达当前回合；Kimi Code 2.11.0、Antigravity 1.6.3、CodeBuddy 2.191.6 和 Qoder 1.2.4。
+
+[0.59.0 完整发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.59.0)
 
 ## 0.58.0 有哪些变化 {#whats-new-in-0-58-0}
 

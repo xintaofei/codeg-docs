@@ -35,7 +35,7 @@ Scan once and the app asks the computer for the other way in too, so one compute
 If the computer's local address is plain `http://`, the app keeps to the relay until you agree. Choose **⋯ → Connect via → LAN**, tap **Use anyway**, then set it back to **Automatic**.
 :::
 
-Add as many computers as you like. The app opens the last one you used; to change, go to **Settings → Switch computer**.
+Add as many computers as you like. The app opens the last one you used, and since app version **2.2.0** a computer reached through a relay or `https://` shows its page at once while the app connects behind it. To change, go to **Settings → Switch computer**.
 
 ::: tip Coming from the 1.x app
 Update over it. On first start, 2.0 takes over the servers you had saved and their tokens, and adds each one as soon as it can be reached. A plain `http://` address waits for you to agree to it.
@@ -78,6 +78,8 @@ Adding the page to the home screen gives you an icon and a full screen. Notifica
 - **Done with a computer?** In the app's computer list, **⋯ → Remove**. The app also asks the computer to forget this phone, and keeps asking later if it's offline right now.
 
 ## If it won't connect
+
+When the connection drops, a small notice floats over the page: *Reconnecting…*, then what's wrong and **Try again**. Codeg keeps trying by itself. You can go on reading and write a message, which you send once it's connected. This needs Codeg 0.59.0 or later on the computer; before, a full-screen message covered the page.
 
 - **"Can't reach …"** — the computer is asleep, Codeg isn't running, or the phone isn't on the same network for a LAN-only computer. Adding a relay fixes the last one.
 - **"Codeg can't reach your local network"** on iOS — allow it in the phone's Settings → Codeg → Local Network.

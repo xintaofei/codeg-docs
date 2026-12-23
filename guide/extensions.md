@@ -31,7 +31,7 @@ Extensions come in two kinds:
 
 What an extension can contribute:
 
-- **Panels** — a tab in the workspace's side panel, a full page with up to three buttons of its own in the window's top-right corner, and one row in the sidebar's navigation block that opens the page, optionally with a count badge. Since **0.55.0**, up to five pages you've visited keep their state while you move between extension pages.
+- **Panels** — a tab in the workspace's side panel, a full page with up to three buttons of its own in the window's top-right corner, and one row in the sidebar's navigation block that opens the page, optionally with a count badge. A page closes when you go to another one, unless its extension [keeps its pages open](#manage-extensions).
 - **Status bar items** — up to three, with text, an icon, a colour, a tooltip and a command, or a panel that opens in a popover above the item.
 - **Commands** — listed in the command palette (**Mod+Shift+P**), optionally with a keyboard shortcut. Codeg's own shortcuts win a clash.
 - **Settings** — a form generated from the fields the extension declares, secrets included.
@@ -139,6 +139,8 @@ Each row in **Extensions** shows the extension's name, ID, version and status. S
 | **Source** card | See the source, review status, data size and allowed sites. Data size includes files and values saved in Codeg's database |
 
 **Settings.** Text, numbers, whole numbers, switches and choices, multi-line text, and **secrets**: a secret shows only *Set* or *Not set*, and its value is stored securely and never shown again. **Restore defaults** puts every field except the secrets back; a secret is cleared with its own **Clear**. **Answer permissions automatically**, on by default and provided by Codeg rather than the extension, decides whether the extension's answers to agents' permission requests take effect at all: off, its hook and its calls are ignored and requests come to you as usual.
+
+**Keep pages open in the background.** New in **0.59.0**, for extensions with a full page. On, the extension's pages stay as you left them while you're on another page; they keep running and using memory. Off, a page closes as soon as you leave it and loads again when you come back. It's off unless the extension asks for it, and your choice wins. (0.55.0 to 0.58.x kept the last five pages instead.)
 
 **Logs.** The latest 500 lines (256 KiB) are kept in memory. Every line also goes to Codeg's own [runtime log](/reference/settings/logs), under the target `codeg_lib::extensions::ext` with the extension's id in an `ext_id` field.
 
