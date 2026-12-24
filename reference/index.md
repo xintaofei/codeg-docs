@@ -25,6 +25,7 @@ Codeg gathers every preference into one **Settings** window (its sidebar is head
 | **Quick Messages** | Reusable message snippets for the composer | [Quick Messages](/reference/settings/quick-messages) |
 | **Browser Use** | The built-in browser — where links open, site rules, what agents may see and do on a page | [Browser Use](/reference/settings/browser) |
 | **Computer Use** | Letting agents see and operate the desktop windows you share — the driver, macOS permissions, the never-share list, how to stop | [Computer Use](/reference/settings/computer-use) |
+| **Voice Input** | Dictating into the message boxes — on this machine or by a cloud provider, speech models, terms, polishing | [Voice Input](/reference/settings/voice) |
 | **Shortcuts** | Keyboard shortcuts | [Shortcuts](/reference/settings/shortcuts) |
 | **Version Control** | Git executable, GitHub, GitLab and other Git accounts | [Version Control](/reference/settings/version-control) |
 | **Chat Channels** | IM bots for notifications and remote control | [Guide → Chat Channels](/guide/chat-channels) |
@@ -36,14 +37,14 @@ Opening Settings lands you on **Appearance**. Every screen is there whether you 
 
 On a [phone](/guide/mobile) the same screens are in the **Settings** tab, apart from Shortcuts.
 
-That's **fourteen** screens.
+That's **fifteen** screens.
 
 ::: tip Three screens have a full how-to in the Guide
-Agents, Model Providers, and Chat Channels are features you *use*, not just settings you tweak — so they're written up as task guides. The eleven remaining screens are covered here, in reference form. Two things that look like settings live elsewhere: MCP servers, skills, plugins and skill packs on [Harness Engineering](/guide/harness), and your [personal assistants](/guide/assistants) in the sidebar's **Assistants** section, with their own preferences.
+Agents, Model Providers, and Chat Channels are features you *use*, not just settings you tweak — so they're written up as task guides. The twelve remaining screens are covered here, in reference form. Two things that look like settings live elsewhere: MCP servers, skills, plugins and skill packs on [Harness Engineering](/guide/harness), and your [personal assistants](/guide/assistants) in the sidebar's **Assistants** section, with their own preferences.
 :::
 
 ::: info The map moves when the app does
-**0.56.0** turned **Web Service** into [Remote access](/reference/settings/remote-access). **0.46.0** took **MCP**, **Skills** and **Skill Packs** out of Settings — they sat between Collaboration and Agents — and moved them, with the office tools, to the new [Harness Engineering](/guide/harness) page in the workspace sidebar, where they sit beside **Discover** and **Plugins**. Their old Settings addresses no longer lead anywhere. In **0.49.0** Collaboration's Multi-Agent Collaboration panel lost its **Assistants** tab, when those assistants became [personal assistants](/guide/assistants). Earlier, **0.33.0** added **Computer Use**, renamed **Browser** to **Browser Use** to sit beside it, and regrouped the list: **Collaboration** now follows **General**, and **Quick Messages** comes ahead of the two *Use* screens. Collaboration and the browser's screen are themselves recent, split out of General in **0.31.2**. The browser's page in these docs kept its address through the rename, so an older link still lands on it.
+**0.60.0** added [Voice Input](/reference/settings/voice). **0.56.0** turned **Web Service** into [Remote access](/reference/settings/remote-access). **0.46.0** took **MCP**, **Skills** and **Skill Packs** out of Settings — they sat between Collaboration and Agents — and moved them, with the office tools, to the new [Harness Engineering](/guide/harness) page in the workspace sidebar, where they sit beside **Discover** and **Plugins**. Their old Settings addresses no longer lead anywhere. In **0.49.0** Collaboration's Multi-Agent Collaboration panel lost its **Assistants** tab, when those assistants became [personal assistants](/guide/assistants). Earlier, **0.33.0** added **Computer Use**, renamed **Browser** to **Browser Use** to sit beside it, and regrouped the list: **Collaboration** now follows **General**, and **Quick Messages** comes ahead of the two *Use* screens. Collaboration and the browser's screen are themselves recent, split out of General in **0.31.2**. The browser's page in these docs kept its address through the rename, so an older link still lands on it.
 :::
 
 ## Architecture & Security

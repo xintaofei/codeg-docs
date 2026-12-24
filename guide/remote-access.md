@@ -25,7 +25,7 @@ Relays arrived in Codeg **0.56.0**. The [mobile app](/guide/mobile) needs **0.57
 
 1. Open **Settings → Remote access** and press **Turn on with SpaceRing relay** (**Turn on SpaceRing relay** if direct access is already on). The status bar's [remote access button](/reference/settings/remote-access#from-the-status-bar) offers the same thing.
 2. Sign in to SpaceRing in the browser page that opens. Codeg carries on by itself when you're done.
-3. The first time, **choose a region**. Codeg measures the delay from this computer to each one and marks the fastest as *Recommended*. Seoul, Tokyo and Dallas are available at the time of writing.
+3. The first time, **choose a region**. Codeg measures the delay from this computer to each one and marks the fastest as *Recommended*. Seoul, Tokyo, Dallas and Frankfurt are available at the time of writing.
 
 The page then says **Reachable from any network**. You can change the region later from the same row, and paired devices follow by themselves.
 

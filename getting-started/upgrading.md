@@ -1,11 +1,11 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.59.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.60.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-The latest is **Codeg 0.59.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.60.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
 ::: warning Back up before you upgrade
 A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
@@ -29,6 +29,21 @@ Coming from **before 0.51.0**? That release also [clears the assistants' work re
 
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
+
+## What's new in 0.60.0 {#whats-new-in-0-60-0}
+
+- **Voice input.** Press the microphone in a message box and speak. Speech is recognized on your own computer, with a model you download once, or by a cloud provider. → [Voice Input](/reference/settings/voice)
+- **Stopping and editing:** a message stopped right after sending can be edited at once, an edited one stopped too early comes back to the box, and a queued one waits while you edit it.
+- **Your send and newline keys** also apply when you edit a sent message or write live feedback. → [Shortcuts](/reference/settings/shortcuts)
+- **SpaceRing relay:** a Frankfurt region. → [Remote Access](/guide/remote-access#turn-on-the-spacering-relay)
+- **Fixed:** opened pictures are no longer covered by the dark backdrop, and wide tables stay inside the message.
+- **Agents:** a reply cut off at the model's output limit now says so. Codex ACP 2.18.0, Command Code 1.100.3, Antigravity 1.6.4, Hermes Agent 1.1.0 and Qoder 1.2.5.
+
+::: tip Running your own relay?
+Update it to **0.1.6** so that browsers connected through it can use the microphone. → [Host Your Own Relay](/guide/relay-hosting)
+:::
+
+[Full 0.60.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.60.0)
 
 ## What's new in 0.59.0 {#whats-new-in-0-59-0}
 

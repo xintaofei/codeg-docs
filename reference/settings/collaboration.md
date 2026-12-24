@@ -83,4 +83,4 @@ Since **0.30.3** the same two channels drive the composer's **mid-turn send** �
 - [Computer Use](/guide/computer-use) — what the desktop-windows switch hands an agent, and how a window is shared with one.
 - [Browser Use](/reference/settings/browser) — the other half of those two switches: where links open, site rules, sharing level, and whether an agent's code is put in front of you.
 - [Architecture](/reference/architecture) — the `codeg-mcp` companion that provides these agent tools.
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.

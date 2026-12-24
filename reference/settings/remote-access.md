@@ -103,4 +103,4 @@ For a server without anyone at a screen, set [`CODEG_RELAY_LINKS`](/getting-star
 - [Codeg on Your Phone](/guide/mobile) — the mobile app.
 - [Deployment](/getting-started/deployment) — run Codeg headlessly on a server.
 - [Privacy & Security](/reference/privacy#exposing-codeg-to-the-network) — what each way in exposes.
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.

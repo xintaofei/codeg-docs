@@ -102,4 +102,4 @@ This is why the [Git & Worktrees](/guide/git) workflow — cloning a repo, pushi
 - [Git & Worktrees](/guide/git) — the in-app git workflow these credentials quietly power: diffs, commits, branches, and parallel worktrees.
 - [Model Providers](/guide/authentication) — the *other* credential screen, for agent model access rather than Git servers.
 - Configure a proxy for Codeg's Git operations. [Network Proxy](/reference/settings/system#network-proxy)
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.

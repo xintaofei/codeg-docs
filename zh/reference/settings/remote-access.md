@@ -103,4 +103,4 @@ Codeg 在这台电脑的一个端口上监听，浏览器或手机应用直接�
 - [在手机上使用 Codeg](/zh/guide/mobile)：手机应用。
 - [部署](/zh/getting-started/deployment)：在服务器上无界面运行 Codeg。
 - [隐私与安全](/zh/reference/privacy#exposing-codeg-to-the-network)：每种方式会暴露什么。
-- [参考概览](/zh/reference/)：全部 14 个设置页面。
+- [参考概览](/zh/reference/)：全部 15 个设置页面。

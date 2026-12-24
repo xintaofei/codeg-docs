@@ -1,11 +1,11 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.59.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.60.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-最新版本是 **Codeg 0.59.0**。自 0.54.0 以来，Codeg 新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
+最新版本是 **Codeg 0.60.0**。自 0.54.0 以来，Codeg 新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
 ::: warning 升级前请先备份
 如果新版本改动了数据库，重新安装旧版本并不能还原：旧版本无法使用改动后的数据启动。服务器的**回滚**按钮也一样。
@@ -29,6 +29,21 @@ description: 了解 Codeg 0.59.0 及 0.43.0 以来各版本的新功能、兼容
 
 除了在 0.51.0 首次启动之前制作的数据目录副本，没有任何办法能找回被清空的记录。
 :::
+
+## 0.60.0 有哪些变化 {#whats-new-in-0-60-0}
+
+- **语音输入。** 在输入框里按下麦克风就能用说话代替打字，可以下载一次模型后在自己的电脑上识别，也可以使用云端供应商。→ [语音输入](/zh/reference/settings/voice)
+- **停止与编辑：**刚发出就停止的消息可以立即编辑；编辑后重发又过早停止时，内容会放回输入框；编辑排队中的消息时，它会等你改完再发送。
+- **发送和换行快捷键**在编辑已发送的消息、填写实时反馈时同样生效。→ [快捷键](/zh/reference/settings/shortcuts)
+- **SpaceRing 中继**新增法兰克福地域。→ [远程访问](/zh/guide/remote-access#turn-on-the-spacering-relay)
+- **修复：**点开的图片不再被暗色遮罩盖住，较宽的表格不再超出消息区域。
+- **智能体：**回复因达到模型输出上限而被截断时会明确提示；Codex ACP 2.18.0、Command Code 1.100.3、Antigravity 1.6.4、Hermes Agent 1.1.0 和 Qoder 1.2.5。
+
+::: tip 使用自建中继？
+请把它更新到 **0.1.6**，经它连接的浏览器才能使用麦克风。→ [自建中继](/zh/guide/relay-hosting)
+:::
+
+[0.60.0 完整发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.60.0)
 
 ## 0.59.0 有哪些变化 {#whats-new-in-0-59-0}
 

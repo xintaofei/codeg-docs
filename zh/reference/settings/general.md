@@ -170,4 +170,4 @@ Linux 上这个标记怎么显示，取决于你的桌面环境；窗口一旦�
 - [浏览器操作](/zh/reference/settings/browser) —— 内置浏览器自己的界面，同上。
 - [工作区](/zh/guide/workspace) —— 默认 shell 设置所服务的终端。
 - [消息渠道](/zh/guide/chat-channels) —— 提示音所对应的那五个事件。
-- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 15 个设置界面地图。

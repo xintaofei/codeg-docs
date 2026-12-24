@@ -170,4 +170,4 @@ Four parts of this screen are kept in the browser or app you set them in, not in
 - [Browser Use](/reference/settings/browser) — the built-in browser's own screen, likewise.
 - [The Workspace](/guide/workspace) — the terminal the default-shell setting feeds.
 - [Chat Channels](/guide/chat-channels) — the five events the notification sounds mirror.
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.

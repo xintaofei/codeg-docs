@@ -67,6 +67,7 @@ New in **0.49.0**, for [personal assistants](/guide/assistants). These twelve ac
 | ------ | -------- | ------------ |
 | **Send Message** | Enter | Send the current message in the input box |
 | **Newline in Message** | ⇧Enter | Insert a newline in the message input box |
+| **Voice Input** | ⌘⇧D | Dictate into the message box: hold to talk, or press once to start and again to finish |
 
 ### Appearance
 
@@ -92,4 +93,4 @@ The three zoom keys move through the same discrete rungs the Appearance screen o
 ## Related
 
 - [The Workspace](/guide/workspace) — the sidebar, terminal, and panels these shortcuts toggle.
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.

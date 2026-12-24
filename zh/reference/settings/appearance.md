@@ -172,4 +172,4 @@ description: 自定义 Codeg 的主题、字体、岛屿间距、背景、聊天
 
 - [工作区](/zh/guide/workspace) —— 字体设置所影响的编辑器和终端。
 - [系统](/zh/reference/settings/system) —— 更新、网络代理、语言和备份。
-- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 15 个设置界面地图。

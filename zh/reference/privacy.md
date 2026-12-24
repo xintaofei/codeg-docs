@@ -50,6 +50,7 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 - **安装智能体。** 添加一个智能体 CLI 会从其常规的分发源下载它——npm、ACP 注册表的归档，或者对 Google Antigravity 而言，自 0.50.2 起是 Google 自己在 GitHub 上的发布（`github.com/google-antigravity/antigravity-cli`），并用 Codeg 为推荐版本内置的摘要进行校验。
 - **检查智能体的新版本。** 每次你在设置 → 智能体里打开某个智能体的页面，Codeg 都会查询一次它的最新版本——npx 智能体查 npm 注册表，下载的二进制查 ACP 注册表，Antigravity 查 GitHub 的最新发布 API——以便提供[升级到未经审查的最新版本](/zh/guide/supported-agents#unreviewed-latest)。后台不会有任何轮询。
 - **电脑操作驱动。** [电脑操作](/zh/guide/computer-use)第一次需要它时——或者你按下**安装**时——Codeg 会从 Cua 项目的 GitHub releases 下载 cua-driver，下载的正是它钉住的那唯一一个版本。
+- **语音输入**，如果你使用它的话。选择本机识别时，会从 Hugging Face 或其镜像 hf-mirror.com 下载语音模型，之后录音只留在运行 Codeg 的电脑上。使用云端供应商时，录音会发送给该供应商；开启润色时，识别出的文字会发送给你选择的智能体。→ [语音输入](/zh/reference/settings/voice)
 - **聊天频道**，如果你连接了任何频道 —— 这些集成会与你所关联的消息服务通信。
 - **你自己写的自定义 CSS 里的远程 `url()`。** 如果你打开了[自定义 CSS 编辑器](/zh/reference/settings/appearance#custom-style)，并粘进一条从网上取字体或图片的规则，那么应用它就会发出那次请求。Codeg 会直接剥掉 `@import`，并在编辑器里对远程 `url()` 给出提示，但不会替你移除它——那是你的样式表。
 - **你在[内置浏览器](/zh/guide/browser)里打开的页面。** 浏览器标签页与它所在的站点通信，就像任何浏览器一样，除此之外不与任何人通信——只有一个例外是你自己放进去的：标签页会走**设置 → 系统**里配置的[网络代理](/zh/guide/browser#browsing-data-cookies-and-the-proxy)，和 app 其余部分一样（macOS 14 之前的版本除外，那里浏览器标签页根本无法走代理——配置了代理时标签页会直接打不开，而不是绕过它）。桌面端不存在任何属于 Codeg 自己的中间环节。（浏览器会话里的[端口桥](/zh/guide/browser#in-a-browser-session-the-port-bridge)*就是*一个代理——这是设计使然，因为那是你的浏览器触及服务器回环地址的唯一途径；而在连接到远端工作区的窗口里，远端主机的地址会经由[其服务器承载的一条隧道](/zh/guide/browser#in-a-remote-workspace-window)，从那一端出去。）它保留什么、智能体能看到什么，见下一节。

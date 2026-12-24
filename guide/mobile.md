@@ -56,6 +56,8 @@ It's the same conversation as on the desktop, with the same composer, [agent set
 
 The panel button at the top right opens **Files & changes**: the session's details and plan, files, diffs, commits, the project's to-dos, issues and pull requests, and, last, a **terminal** in the conversation's folder. The **⋯** button renames, pins, exports or deletes the conversation.
 
+To dictate a message, tap the **microphone** in the message box. It needs Codeg **0.60.0** on the computer and app version **2.3.0**. → [Voice Input](/reference/settings/voice)
+
 In the terminal, use the **Copy** and **Paste** buttons.
 
 ## Notifications
