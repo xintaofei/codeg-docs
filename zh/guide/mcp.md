@@ -121,7 +121,7 @@ DevTools 服务器驱动的是**另一个** Chrome，Codeg 管不到。你会拿
 | **OpenClaw** | `~/.openclaw/openclaw.json`——仅列出 |
 | **Pi** | Pi 智能体目录（`~/.pi/agent`）中的 `mcp.json`——仅列出 |
 
-Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列出来，是为了让你看到它们的服务器，但 Codeg 不会修改它们的文件（*Codeg 只列出这个智能体的服务。*）；Pi 本身没有 MCP——读那个文件的是一个第三方 Pi 扩展——Codeg 也不会向这两个智能体发送任何服务器。对于 **Claude Code** 和 **CodeBuddy**，Codeg 还会在它们的 `settings.json` 里添加或移除这个服务器的 `<name>@local` 开关，两个 CLI 都需要它才能加载用户级服务器；预览会把它列为*插件开关*。→ [智能体之间有何不同](/zh/guide/supported-agents#how-agents-differ)
+Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列出来，是为了让你看到它们的服务器，但 Codeg 不会修改它们的文件（*Codeg 只列出这个智能体的服务。*）；那个文件由 Pi 自己读取，请直接在其中修改；Codeg 不会向这两个智能体发送你的任何服务器。对于 **Claude Code** 和 **CodeBuddy**，Codeg 还会在它们的 `settings.json` 里添加或移除这个服务器的 `<name>@local` 开关，两个 CLI 都需要它才能加载用户级服务器；预览会把它列为*插件开关*。→ [智能体之间有何不同](/zh/guide/supported-agents#how-agents-differ)
 
 **服务器如何到达会话。** **智能体**视图会在每个智能体的**会话**下说明这一点。对于 **Claude Code**、**Codex**、**Gemini**、**CodeBuddy**、**DeepSeek Harness**、**ZCode** 和 **MiniMax Code**，Codeg 会在会话开始时发送已启用的服务器；其他每个智能体都在启动时自己读取文件。Codeg 不会发送被智能体自己的标志关闭的服务器，不会发送名为 `codeg-mcp` 的服务器，也不会发送智能体无法运行其传输方式的服务器。
 
@@ -165,8 +165,7 @@ Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列�
 - **stdio 服务器需要其命令可用。** `npx`、`uvx`、某个二进制文件——凡是条目所启动的东西，都必须位于智能体运行时所用的 PATH 上，否则服务器不会启动。
 - **在服务器上运作方式相同。** 在浏览器或远程工作区窗口里，这个分区编辑的是 Codeg 运行所在那台机器上的文件。→ [它在哪台机器上工作](/zh/guide/harness#which-machine-it-works-on)
 - **只有用户级配置。** Codeg 读写的是每个智能体的用户级文件；仓库里项目级的 MCP 文件不会被列出。
-- **Claude Code 会在对话里回应 `/mcp`。** 自 **0.34.0** 起（适配器 0.86.0），`/mcp` 出现在 Claude Code 的 `/` 菜单里，回复列出你的 MCP 服务器及各自的工具数量；`/mcp reconnect`、`/mcp enable` 和 `/mcp disable` 后面跟一个服务器名或 `all`，就能对它们进行操作。重新打开对话时，命令和它的回答都不会再显示。从 Codeg 里重连，无法发起服务器的 OAuth 登录。
-- **自 0.35.0 起，Codex 也会。** 在 codex-acp **2.2** 下，Codex 对话里的 `/mcp` 会报告每个 MCP 服务器的**实时状态**，`/mcp reconnect` 则会重新连接它们。每次状态检查都会为会话里的每个 MCP 服务器短暂地多启动一份副本，Codeg 自己的伴随服务器也不例外——这并无害处。
+- **Claude Code 会在对话里回应 `/mcp`。** `/mcp` 出现在 Claude Code 的 `/` 菜单里，回复列出你的 MCP 服务器及各自的工具数量；`/mcp reconnect`、`/mcp enable` 和 `/mcp disable` 后面跟一个服务器名或 `all`，就能对它们进行操作。重新打开对话时，命令和它的回答都不会再显示。从 Codeg 里重连，无法发起服务器的 OAuth 登录。
 
 ## 后续步骤 {#next-steps}
 

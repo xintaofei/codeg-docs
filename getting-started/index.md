@@ -118,7 +118,7 @@ Codeg treats agents as something you *run*, not just chat with:
 
 Codeg is deliberately un-opinionated about *which* agent you should use, and careful about your data:
 
-- **Agent-agnostic.** New agents plug in through ACP rather than bespoke integrations, so the workspace grows as the ecosystem does.
+- **Agent-agnostic.** Any agent that speaks ACP plugs in without a bespoke integration, so the workspace grows as the ecosystem does.
 - **Local-first.** Parsing, storage, and project operations happen on your machine by default; network calls happen only for something you set in motion. See [Privacy & Security](/reference/privacy).
 - **One core, five binaries.** A shared Rust core powers the desktop app, standalone server, command-line client, MCP companion, and computer-use helper; the mobile app opens that core's own interface on your phone. See the [Architecture](/reference/architecture).
 

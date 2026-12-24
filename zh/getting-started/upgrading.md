@@ -30,6 +30,21 @@ description: 了解 Codeg 0.59.0 及 0.43.0 以来各版本的新功能、兼容
 除了在 0.51.0 首次启动之前制作的数据目录副本，没有任何办法能找回被清空的记录。
 :::
 
+## Claude Code、Codex 和 Pi 不再需要适配器 {#native-agents}
+
+Codeg 以前通过单独的 npm 包运行这三个智能体：`claude-agent-acp`、`codex-acp` 和 `pi-acp`。现在它直接运行它们自己的 CLI。如果你从使用这些包的版本升级，不需要重新设置任何东西：
+
+- **对话、登录和设置都会保留。** 对话照常打开，每个智能体继续使用自己的文件夹。
+- **使用你自己的 `claude`、`codex` 或 `pi`**，只要它在这台电脑上，而且版本够新：Claude Code 2.1.280、Codex 0.166.0 或 Pi 1.5.1 及以上。否则智能体会显示它需要什么，并给出安装或更新的按钮。→ [Codeg 使用哪一份](/zh/guide/supported-agents#which-copy)
+- **你设置过的程序路径会保留。** 智能体环境变量里的 `CLAUDE_CODE_EXECUTABLE`、`CODEX_PATH` 和 `PI_ACP_PI_COMMAND` 会变成它页面上选定的程序。如果那个程序已经不在这台电脑上，Codeg 会自己查找。
+- **保存的选择会转换过来。** Codex 的模式有了新名称——*Workspace access* 现在是 **Default**，*Auto review* 现在是 **Auto-review**——你在对话、待办任务、自动化和个人助手里选过的会一并转换。来自旧版本的备份或同步的配置也一样。→ [Codex 的模式](/zh/guide/agent-setup#codex-modes)
+- **可能会询问你是否信任文件夹**：智能体第一次打开某个文件夹、而它还没有相应的回答时。→ [工作区信任](/zh/guide/workspace-trust)
+- **你没有安装、也从未用过的智能体会被关闭**，只此一次，让列表更短。需要时在**设置 → 智能体**里重新启用。
+
+你自己全局安装的适配器包不会被改动。Codeg 不再使用它们，除非你设置了[自定义智能体](/zh/guide/custom-agents)来运行其中之一，因此可以卸载。
+
+这次更新会改动数据库，所以如果你可能想退回旧版本，请先[复制数据目录](#before-you-update)。
+
 ## 0.59.0 有哪些变化 {#whats-new-in-0-59-0}
 
 - 手机和浏览器**断线时只显示小巧的悬浮提示**，不再弹出全屏提示；等待期间可以继续浏览，也可以先写好下一条消息。→ [连不上时](/zh/guide/mobile#if-it-won-t-connect)

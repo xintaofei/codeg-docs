@@ -37,7 +37,7 @@ description: 让你正在使用的智能体把自成一体的子任务委派给�
 
 **交接不会阻塞。** 委派会立刻返回一个任务句柄，而不是把主导智能体挂起直到工作智能体完成，因此主导智能体可以接连发出多次交接、完成属于自己的那份工作，然后才去收集结果。正是这一点让真正的并行成为可能，而不是一个只是看起来并发的队列——它也是[下文多数协作模式](#collaboration-patterns)背后的机制。
 
-**谁能主导，谁能干活。** 委派工具通过 Codeg 的配套 MCP 服务器经 ACP 交给智能体。十七个内置智能体可以发起委派：Claude Code、Codex、Gemini、OpenCode、Hermes、CodeBuddy、Kimi Code、Grok、Cursor、DeepSeek Harness、Qoder、Google Antigravity、Kiro CLI、ZCode、TRAE CLI、Command Code 和 MiniMax Code。**OpenClaw**、**Pi** 和 **Cline** 不行：OpenClaw 拒绝 MCP，Pi 忽略经 ACP 交付的服务器，Cline 则不会连接它们，因此 Codeg 已不再向 Cline 提供配套服务器。全部二十个都可以**接受**委派。你正在使用的、有委派能力的智能体就是主导智能体，无需单独配置编排器。
+**谁能主导，谁能干活。** 委派工具通过 Codeg 的配套 MCP 服务器交给智能体。十八个内置智能体可以发起委派：Claude Code、Codex、Pi、Gemini、OpenCode、Hermes、CodeBuddy、Kimi Code、Grok、Cursor、DeepSeek Harness、Qoder、Google Antigravity、Kiro CLI、ZCode、TRAE CLI、Command Code 和 MiniMax Code。**OpenClaw** 和 **Cline** 不行：OpenClaw 拒绝 MCP，Cline 则不会连接它们，因此 Codeg 已不再向 Cline 提供配套服务器。全部二十个都可以**接受**委派。你正在使用的、有委派能力的智能体就是主导智能体，无需单独配置编排器。
 
 有一种情况会让一个本来有能力的智能体失去这项能力：按智能体的 **[由 Agent 自行处理文件与命令](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands)** 开关会刻意收走委托工具，因为委派会把同一份工作又绕回 Codeg、绕出该智能体自己的沙箱。*启用委托*下方的面板会**点名这条规则当前对哪些智能体成立**，因此一次没发生的交接有明确的原因，而不是读起来像悄无声息地失败了。
 
@@ -351,7 +351,7 @@ description: 实现一处改动，然后让另一个智能体来审查它。
 - **结束或停止回合都不会停下工作智能体。** 如果主导智能体在某个子智能体仍在运行时收尾，那个子智能体会继续跑下去——打开它的会话即可看到它是怎么收场的。自 **0.50.0** 起，**打断**主导智能体也是一样：按下停止，它启动的工作智能体会继续运行，主导智能体会被告知用 `get_delegation_status` 查看它们，而不是把活重新派一遍。工作智能体会在以下情况停下：主导智能体取消它（`cancel_delegation`）、主导智能体的连接关闭、[个人助手](/zh/guide/assistants)的**停止**结束它派出去的工作，或者聊天渠道里的 `/cancel`。
 - **结果存放在工作智能体的会话里。** 主导智能体只在自己的会话运行期间把已完成的输出保留在内存中。一旦那个会话结束，完整的对话记录依然在子智能体自己的对话里——从侧边栏中父对话上的折叠箭头即可到达。
 - **每个子智能体都是一个完整的会话。** 它有自己的令牌开销和自己的对话记录——委派会成倍增加正在完成的工作，用量也随之成倍增加。
-- **OpenClaw、Pi 和 Cline 只能作为工作智能体。** 它们都不接受通过 ACP 传递的 MCP 工具——也就是委派工具的交付方式——因此它到不了它们那里。三者作为工作智能体都没问题，但无法主导。
+- **OpenClaw 和 Cline 只能作为工作智能体。** 它们都不接受 Codeg 传递的 MCP 工具——也就是委派工具的交付方式——因此它到不了它们那里。两者作为工作智能体都没问题，但无法主导。
 - **你自己的智能体也算数。** 一个[自定义 ACP 智能体](/zh/guide/custom-agents)是完全对等的队友——可以提及它、委派给它、为它设置工作默认值，也可以让它充当个人助手干活用的智能体。
 
 ## 后续步骤 {#next-steps}

@@ -183,6 +183,8 @@ SpaceRing 会把浏览器送回 `https://<你的主机>/auth/srn/callback`，查
 - **`pets/`**——桌面宠物资源。
 - **`logs/`**——按天轮转的日志文件（参见[日志](#logging)）。
 - **`acp-transcripts/`**——Codeg 为[自定义智能体](/zh/guide/custom-agents#where-its-history-lives)以及 ZCode、TRAE CLI 和 Command Code 自行记录的历史，每个智能体一个文件夹。
+- **`agent-runtimes/`**——Codeg 安装的 [Claude Code、Codex 和 Pi](/zh/guide/supported-agents#own-cli)，每个版本一个文件夹。
+- **`agent-homes/`**——你添加的[账号](/zh/guide/accounts)的文件夹，除非你为某个账号另选了位置。其中保存着这些账号的登录。
 - **`mcp/`**——Codeg 自己记录的、它交给 ZCode 和 MiniMax Code 的那些 [MCP 服务器](/zh/guide/mcp)。
 - **`cache/harness/`**——自 **0.46.0** 起，[SRN Harness](/zh/guide/harness) 目录发来的内容，留作显示和更新检查之用。不在备份中。
 - **`personal-agent/`** 和 **`personal-agent-bots/`**——自 **0.49.0** 起，你的[个人助手](/zh/guide/assistants)的工作目录：人设、规则和记忆，置于 git 管理之下——前者是主助手的，后者每个工作助手一个文件夹，除非你把某个挪走了。
@@ -286,6 +288,8 @@ Codeg 会将按天轮转的日志写入数据目录中的 `logs/`，并将它们
 ## 智能体自身的设置 {#your-agents-own-settings}
 
 Codeg 通过*每个智能体*自己的环境变量来找到它现有的会话——`CLAUDE_CONFIG_DIR`、`CODEX_HOME`、`GEMINI_CLI_HOME` 等等。如果你已将某个智能体 CLI 指向非默认位置，Codeg 会自动跟随它——无论这个变量是设在 Codeg 自己的环境里，还是自 **0.35.2** 起、设在设置 → 智能体中该智能体的**环境变量**里，后者优先。完整的映射见[支持的智能体](/zh/guide/supported-agents#where-each-agent-keeps-its-sessions)。
+
+Codeg 运行哪一份 `claude`、`codex` 或 `pi`，在该智能体的页面上选择。在服务器上也可以从外部设置：`CODEG_CLAUDE_PATH`、`CODEG_CODEX_PATH` 或 `CODEG_PI_PATH`；页面上选择的程序优先。→ [Codeg 使用哪一份](/zh/guide/supported-agents#which-copy)
 
 ## 后续步骤 {#next-steps}
 

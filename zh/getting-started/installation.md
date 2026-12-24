@@ -62,7 +62,7 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 ## 桌面系统要求 {#desktop-system-requirements}
 
 - 一个 64 位桌面操作系统：**macOS**（Apple Silicon 或 Intel）、**Windows 10/11**，或带有 WebKitGTK 的现代 **Linux** 发行版。
-- 要*驱动*智能体，你至少需要安装一个智能体 CLI。Codeg 可以在 **设置 → 智能体**中为你安装和管理其中大多数——通过 `npx` 或预构建的二进制文件；基于 `npx` 的那些需要在你的 `PATH` 中有 **Node.js**。另有两个——**Kiro CLI** 和 **TRAE CLI**——要用各自厂商的官方安装程序来安装，Codeg 再从那里找到它们。参见[支持的智能体](/zh/guide/supported-agents)。
+- 要*驱动*智能体，你至少需要一个智能体 CLI。Codeg 会找到你已有的，也可以在欢迎页面或**设置 → 智能体**中为你安装其他大多数。它自己安装的 **Claude Code**、**Codex** 和 **Pi** 不需要别的东西；通过 `npx` 运行的智能体则需要在你的 `PATH` 中有 **Node.js**。另有两个——**Kiro CLI** 和 **TRAE CLI**——要用各自厂商的官方安装程序来安装，Codeg 再从那里找到它们。参见[支持的智能体](/zh/guide/supported-agents)。
 
 ::: tip 多智能体委派开箱即用
 桌面应用捆绑了 `codeg-mcp` 伴生程序，因此[多智能体协作](/zh/guide/multi-agent)可立即使用——无需额外设置。
@@ -70,11 +70,11 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 
 ## 首次运行桌面会话 {#first-desktop-session}
 
-三个步骤带你从全新安装走向运行中的会话：
+第一次打开 Codeg 时，**欢迎**页面会带你从全新安装走到运行中的会话：
 
-1. **启用一个智能体。** 打开 **设置 → 智能体**，选择一个（Claude Code、Codex、Gemini……），让 Codeg 运行它的**预检**——它会标记出任何缺失项，并主动提出为你安装该智能体。→ [使用智能体](/zh/guide/agents)
-2. **进行身份验证。** 使用该智能体自己的订阅登录、将其指向自定义端点，或使用模型提供商的 API 密钥。→ [身份验证与模型](/zh/guide/authentication)
-3. **启动一个会话。** 打开一个项目文件夹，在 composer 中选择你的智能体和模型，然后发送你的第一条提示词。该智能体过去的会话会自动[导入到工作区](/zh/getting-started/#what-codeg-does)。
+1. **设置一个智能体。** Codeg 会查找你电脑上的智能体，列出每个还缺什么，并给出对应的按钮——**安装**、**登录**。有一个就绪就够了。→ [第一次设置智能体](/zh/guide/agents#first-run)
+2. **导入历史记录**（可选）：你的智能体已经保存在这台电脑上的会话。→ [对话聚合](/zh/guide/aggregation)
+3. **启动一个会话。** 打开一个项目文件夹，在 composer 中选择你的智能体和模型，然后发送你的第一条提示词。如果不用订阅，而是用 API 密钥或自定义端点，请在**设置 → 智能体**里该智能体的页面上填写。→ [认证与模型](/zh/guide/authentication)
 
 ## 保持更新 {#staying-up-to-date}
 

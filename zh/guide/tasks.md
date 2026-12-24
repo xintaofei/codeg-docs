@@ -132,7 +132,7 @@ description: 把要做的事写下来，让智能体一件件做完——每个�
 两者都会以卡片的形式出现在任务的对话里。自 **0.37.0** 起，展开其中一张会显示经过排版的完整消息或摘要，另有一行说明它是否**已记录到待办任务**——以前 Claude Code 和 Codex 在这里只显示一个光秃秃的 `{"recorded":true}`。
 
 ::: tip 这两个工具与协作设置的开关无关
-`task_progress` 和 `task_complete` 只会注入到任务运行中——经由 Codeg 内置的 MCP 伴随服务，所以 **OpenClaw**、**Pi** 和 **Cline** 用不上，因为它们无法接收它——而且它们不依赖委派、实时反馈或[设置 → 协作](/zh/reference/settings/collaboration)中的任何东西。而且它们只是建议性的：即便智能体从未调用 `task_complete`，任务仍会在其回合结束时正常落定——进入验收，除非这一回合[以智能体错误告终](#when-a-task-needs-you)——或者，如果智能体留下了仍在运行的工作，就等那些工作结束之后再落定（见下文）。
+`task_progress` 和 `task_complete` 只会注入到任务运行中——经由 Codeg 内置的 MCP 伴随服务，所以 **OpenClaw** 和 **Cline** 用不上，因为它们无法接收它——而且它们不依赖委派、实时反馈或[设置 → 协作](/zh/reference/settings/collaboration)中的任何东西。而且它们只是建议性的：即便智能体从未调用 `task_complete`，任务仍会在其回合结束时正常落定——进入验收，除非这一回合[以智能体错误告终](#when-a-task-needs-you)——或者，如果智能体留下了仍在运行的工作，就等那些工作结束之后再落定（见下文）。
 :::
 
 ### 运行中给它补充指示 {#guide-it-while-it-runs}
@@ -141,7 +141,7 @@ description: 把要做的事写下来，让智能体一件件做完——每个�
 
 引导会立即送进任务自己的会话，方式有两种：
 
-- **送进当前回合**，不打断任何东西：适用于支持[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)的智能体——适配器 0.65.0 或更新版本上的 Claude Code、codex-acp 2.4.0 或更新版本上的 Codex、deepseek-acp 0.14.0 或更新版本上的 DeepSeek Harness、pi-acp 0.0.36 或更新版本上的 Pi、Devin，以及运行 Claude Code 适配器的自定义智能体，但不含 Antigravity——且内容不超过 4,096 个字符。提示会显示*已送达 agent 的当前回合*。
+- **送进当前回合**，不打断任何东西：适用于支持[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)的智能体——Claude Code、Codex、Pi、deepseek-acp 0.14.0 或更新版本上的 DeepSeek Harness、Devin，以及运行 Claude 的 ACP 适配器的自定义智能体，但不含 Antigravity——且内容不超过 4,096 个字符。提示会显示*已送达 agent 的当前回合*。
 - **作为新一轮**，用于其他所有情况——别的智能体、更长的文字，或者此刻没有可以插入的回合，比如智能体正停在一张权限卡片上。正在进行的回合会被停止，引导作为同一会话里的下一条提示词发出，运行照常继续：*已作为新一轮发给 agent，任务继续运行*。[正在等待后台工作](#when-the-agent-leaves-work-running)的运行会停止等待，把它当作下一个回合。积攒下来的多条引导会合成一条提示词发出；如果智能体此前已经调用了 `task_complete`，它会被告知那份汇报不再作数。
 
 **发送**会等到引导真正发出去为止。如果发不出去——回合刚刚结束、任务正在落定进入验收，你写完之后任务已经开始了新一轮运行，或者智能体没能在 30 秒内停下——它会在框下方说明原因，并保留你的文字。如果某个回合为了引导被停下，而这条引导随后没能发出，运行会像那个回合正常结束一样落定。每条送达的引导都会在任务的推进记录上留下一条**引导**——由[个人助手](/zh/guide/assistants#work-it-hands-out)发出时则是**助手引导**——而作为新一轮发出的引导，会在会话查看器里以**引导**作为那一轮的标题。

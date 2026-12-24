@@ -5,45 +5,45 @@ description: Agent by agent, what's particular to each one Codeg drives — how 
 
 # Per-Agent Setup
 
-Every agent gets the same general controls in **Settings → Agents** — the enable switch, preflight, environment variables, [system instructions](/guide/agents#system-instructions) where the agent has a global instructions file, and the raw config editor where it has one — and those are covered in [Working with Agents](/guide/agents). Beyond them, each agent's detail pane carries what is particular to that agent: how it signs in, the switches its CLI understands, and the quirks worth knowing before you rely on it. This page goes through them one agent at a time, in the order of the Agent List.
+Every agent gets the same general controls in **Settings → Agents** — the enable switch, preflight, environment variables, [system instructions](/guide/agents#system-instructions) where the agent has a global instructions file, [accounts](/guide/accounts), and under **Advanced** the raw config editor where it has one — and those are covered in [Working with Agents](/guide/agents). Beyond them, each agent's page carries what is particular to that agent: how it signs in, the switches its CLI understands, and the quirks worth knowing before you rely on it. This page goes through them one agent at a time, in the order of the Agent List.
 
 The roster itself — who builds each agent, what it runs on, where it keeps its sessions — is [Supported Agents](/guide/supported-agents), and the sign-in routes they share are in [Authentication & Models](/guide/authentication).
 
 ## Claude Code
 
-Anthropic's coding agent. What Codeg installs for it is the **`claude-agent-acp`** adapter rather than the `claude` CLI — [ACP adapters](/guide/supported-agents#acp-adapters) explains the difference — and the adapter reads the same `~/.claude` directory, so the login you already have carries over. The pane signs it in with **Official Subscription**, a **Custom Endpoint**, or a saved [Model Provider](/guide/authentication#save-and-reuse-a-model-provider). With either of the last two, a **Let Claude list the gateway's Claude models** switch has Claude Code ask that API URL for its models and keep the ones whose IDs contain *claude* or *anthropic*; it's off by default and works by setting `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`.
+Anthropic's coding agent. Codeg runs the `claude` CLI itself — yours, or a copy Codeg installs → [Which copy Codeg uses](/guide/supported-agents#own-cli) — with the same `~/.claude` folder, so the login you already have carries over. Its page signs it in with **Official Subscription**, a **Custom Endpoint**, or a saved [Model Provider](/guide/authentication#save-and-reuse-a-model-provider). With either of the last two, a **Let Claude list the gateway's Claude models** switch has Claude Code ask that API URL for its models and keep the ones whose IDs contain *claude* or *anthropic*; it's off by default and works by setting `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`.
 
-Two things Claude Code's adapter does show up in Codeg since **0.37.0**: it [suggests your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt) — for one more request after most turns — and [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) lets you carry a session to your phone. Custom subagents you've defined for Claude Code appear as an **Agent** option on the composer's settings button.
+Two things Claude Code can do beyond a conversation work in Codeg too: it [suggests your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt) — for one more request after most turns — and [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) lets you carry a session to your phone.
 
-**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Manual** — unless the model can't run Auto, in which case it starts in Manual. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer wins, then your `permissions.defaultMode`, then Auto. Since **0.48.0** a mode picked in a conversation stays with that conversation, across reconnects; new conversations start on the mode you last picked in a fresh Claude Code conversation, before sending its first message. Changing the mode in a conversation that has already started doesn't change that default. Starting with **0.54.0** and adapter **0.117.0**, if an API gateway cannot perform the classifier check, Auto shows a permission card and makes **No** the primary button. Older adapters can refuse those actions outright. Claude Code's `disableAutoMode` setting removes Auto from the list.
+**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Manual** — unless the model can't run Auto, in which case it starts in Manual. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer wins, then your `permissions.defaultMode`, then Auto. Since **0.48.0** a mode picked in a conversation stays with that conversation, across reconnects; new conversations start on the mode you last picked in a fresh Claude Code conversation, before sending its first message. Changing the mode in a conversation that has already started doesn't change that default. If an API gateway can't perform the classifier check, Auto shows a permission card and makes **No** the primary button. Claude Code's `disableAutoMode` setting removes Auto from the list.
 
-**Show Claude's thinking summaries.** Since **0.41.3**, a switch under Claude Code's **Environment Variables** shows a summary of Claude's reasoning, where Claude Code otherwise shows only the notes it writes between tool calls. It costs no extra tokens and needs claude-agent-acp 0.99.0 or later. It's off by default and works by adding `CLAUDE_CODE_THINKING_DISPLAY=summarized` to the variables, so it's saved with **Save environment variables** and reaches sessions you open or reopen afterwards.
+**Show Claude's thinking summaries.** A switch in **Defaults for new sessions** shows a summary of Claude's reasoning, where Claude Code otherwise shows none. It costs no extra tokens. It's off by default and works by setting `CLAUDE_CODE_THINKING_DISPLAY=summarized`, so it reaches sessions you open or reopen after **Save changes**.
 
 **Fable 5.2.** Since **0.42.2** (Claude Code 2.1.321), *Fable* means Fable 5.2. Through an API gateway, a Fable 5.1 pick you'd saved moves to the Fable row rather than falling back to the default model. With a claude.ai login that still lists Fable 5.1, the pick stays on 5.1. → [Authentication & Models](/guide/authentication)
 
-**Narration, refused requests and `/clear`.** Since **0.58.0** (claude-agent-acp 0.119.0) the notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation, where they used to be filed under its thinking. Since **0.55.0** an HTTP 403 from the service or a gateway shows as a service error with **Retry** rather than a request to sign in again (a revoked login still asks you to), and a typed `/clear`, `/reset` or `/new` is refused with an explanation: start a new conversation in Codeg instead.
+**Narration, refused requests and `/clear`.** The notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation. An HTTP 403 from the service or a gateway shows as a service error rather than a request to sign in again (a revoked login still asks you to). Typing `/clear` starts Claude over inside the same conversation, without the earlier messages. To keep them, start a new conversation instead.
 
 ### Attribution and telemetry {#claude-code-attribution-and-telemetry}
 
-Claude Code's pane carries two switches that Codeg deliberately ships opposite to Claude Code's own defaults:
+**Advanced** on Claude Code's page carries two switches that Codeg deliberately ships opposite to Claude Code's own defaults:
 
 - **Send attribution/billing identifier to the API** — **off**, so Codeg doesn't add the identifying header.
 - **Disable telemetry or redundant network requests** — **on**, so non-essential traffic stays off.
 
-Codeg writes both explicitly rather than leaving them implied, so what the pane shows is what's applied. Flip either back if your setup needs it — a managed account that bills by attribution header, say. → [Privacy](/reference/privacy)
+Codeg writes both explicitly rather than leaving them implied, so what the page shows is what's applied. Flip either back if your setup needs it — a managed account that bills by attribution header, say. → [Privacy](/reference/privacy)
 
 ### Prompt cache lifetime {#claude-code-cache-mode}
 
-Since **0.45.0** a **Cache mode** card, after those two switches in Claude Code's **Config Management** and shown whichever way you sign in, sets how long Claude Code's prompt cache lasts. Claude's default is five minutes; each switch moves one part of the work to an hour:
+**Cache mode**, in Claude Code's **Defaults for new sessions** and shown whichever way you sign in, sets how long Claude Code's prompt cache lasts. Claude's default is five minutes; each switch moves one part of the work to an hour:
 
 - **1-hour cache for the main agent** — writes `"promptCacheTtl": "1h"`.
 - **1-hour cache for subagents** — writes `"subagentPromptCacheTtl": "1h"`, which covers Claude Code's subagents, workflows and background helpers.
 
-The trade-off is on the card: a one-hour cache survives long breaks, but writing to it costs more than writing to the five-minute one. Both are **off** by default. They're top-level keys in Claude Code's own `~/.claude/settings.json`, not environment variables, and turning a switch off deletes its key, back to Claude's default. The card always writes that default path: if you've moved Claude Code's home with `CLAUDE_CONFIG_DIR`, set the keys in that home's `settings.json` yourself. A switch reads on only when its key is exactly `"1h"`, and it follows the **Native JSON Config** below it, so an edit there moves it; while that JSON is invalid, both switches are disabled. Save with **Save Config Management**. → [Token Usage](/guide/token-usage)
+The trade-off: a one-hour cache survives long breaks, but writing to it costs more than writing to the five-minute one. Both are **off** by default. They're top-level keys in Claude Code's own `~/.claude/settings.json`, not environment variables, and turning a switch off deletes its key, back to Claude's default. Codeg always writes that default path: if you've moved Claude Code's home with `CLAUDE_CONFIG_DIR`, set the keys in that home's `settings.json` yourself. A switch reads on only when its key is exactly `"1h"`, and it follows the **Native JSON Config** in **Advanced**, so an edit there moves it; while that JSON is invalid, both switches are disabled. Save with **Save changes**. → [Token Usage](/guide/token-usage)
 
 ## Codex
 
-OpenAI's coding agent, also driven through an adapter, **`codex-acp`** — see [ACP adapters](/guide/supported-agents#acp-adapters). It's the agent that signs in *inside* Codeg: choose **Official Subscription** and **Log in with ChatGPT** shows a code and a link to approve in your browser. → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription)
+OpenAI's coding agent. Codeg runs the `codex` CLI itself — yours, or a copy Codeg installs → [Which copy Codeg uses](/guide/supported-agents#own-cli) — with your own `~/.codex`. Sign in with **Sign in** on its page, or choose **Official Subscription** under **Model provider** and **Log in with ChatGPT**, which shows a code and a link to approve in your browser. → [Sign in with a subscription](/guide/authentication#sign-in-with-a-subscription)
 
 ### Model management {#codex-model-management}
 
@@ -57,63 +57,60 @@ Since **0.55.0** (Codex 0.177), Codex's built-in catalog defaults to **GPT-6.3 A
 
 **A conversation stays on its provider.** Codex binds each conversation to the model provider it started on. Switching between **Official Subscription** and a custom endpoint changes that provider, so since **0.42.2** reopening a conversation started on the other one shows a notice instead of quietly starting an empty session: switch back to that provider and reload, or start a new conversation. The notice ends with Codex's own sentence naming both providers. Codex 0.170 changed that refusal's wording, and since **0.47.0** Codeg recognizes the new one too.
 
-**When saved permissions no longer fit.** Since **0.56.0** (codex-acp 2.16), a conversation whose saved permissions match none of the modes Codex offers now — a managed policy has since removed that mode, say — shows a notice instead of opening as an empty session. Set a **Sandbox mode** in Codex's settings and reload, or start a new conversation.
+**When a saved mode is no longer allowed.** If an administrator's policy has since removed the mode a conversation was left in, it opens in **Default**, or in the first mode that is allowed.
 
 ### Sandbox and approvals {#codex-sandbox-and-approvals}
 
-Codex's pane has a **Sandbox & approvals** group — the two questions of how much it can touch and when it stops to ask:
+Codex's **Defaults for new sessions** include a **Sandbox & approvals** group — the two questions of how much it can touch and when it stops to ask:
 
 - **Approval policy** — **On request**, **Never**, or **Granular**. Granular controls shell escalations, policy-rule prompts, skill scripts, permission requests and MCP prompts separately; a disabled category is auto-rejected. The retired **Untrusted** value must be replaced before Codex can start.
 - **Sandbox mode** — what it can write: **Read-only**, **Workspace write**, or **Full access (no sandbox)**. Workspace write adds **Extra writable folders** (absolute paths, one per line), plus switches for **network access** and whether to exclude **TMPDIR** and **/tmp** — all off by default.
 
-Two things to know: these go into your global `~/.codex/config.toml`, so the `codex` CLI and its IDE sessions pick them up too; and they're **thread defaults**. What an ordinary prompt runs under is the **mode** the session is in, and Codeg derives the mode a session *starts* in from these two settings; after that, the composer's mode picker decides. Since **0.56.0** (codex-acp 2.16.1) the **Workspace access** and **Auto review** modes keep the **Extra writable folders** and **network access** you set here; with an older adapter, those reach only the turns Codex starts by itself (`/goal`, `/review`, `/compact`). Restart a session to apply a change. On Windows, workspace write falls back to read-only unless you've enabled Codex's experimental Windows sandbox.
+Two things to know: these go into your global `~/.codex/config.toml`, so the `codex` CLI and its IDE sessions pick them up too; and they're **thread defaults**. What an ordinary prompt runs under is the **mode** the session is in, and Codeg derives the mode a session *starts* in from these two settings; after that, the composer's mode picker decides. The **Default** and **Auto-review** modes keep the **Extra writable folders** and **network access** you set here. Restart a session to apply a change. On Windows, workspace write falls back to read-only unless you've enabled Codex's experimental Windows sandbox.
 
 #### Codex's modes {#codex-modes}
 
-The composer offers Codex's own four presets, named in English in every language. Since codex-acp **2.0** (Codeg **0.32.3**) they are:
+The composer offers Codex's own four presets, under the names Codex gives them, in English in every language:
 
-| Mode | What it may write | Who answers an escalation |
+| Mode | What it may write | Who answers a request for more |
 | --- | --- | --- |
-| **Read-only** | Nothing — Codex asks before every edit | You |
-| **Workspace access** | The workspace | You, for anything beyond it |
-| **Auto review** *(default)* | The workspace | A model, which screens each request and asks you only about what looks unsafe |
-| **Full access** | Anything — no sandbox | No one: nothing is asked |
+| **Read Only** | Nothing — Codex asks before every edit | You |
+| **Default** | The workspace | You, for anything beyond it |
+| **Auto-review** | The workspace | A model, which screens each request and asks you only about what looks unsafe |
+| **Full Access** | Anything — no sandbox | No one: nothing is asked |
 
-*Auto review* was called *Approve for me* before 2.0. And a session you'd left on *Ask for approval* now opens on **Read-only** — which is stricter than it sounds, because on adapters 1.7 to 1.13 that preset carried a **writable** workspace: those versions shipped no read-only sandbox at all, and 2.0 restored it. Pick **Workspace access** to edit the workspace freely again while being asked about everything else.
+They used to have other names in Codeg: **Default** was *Workspace access*, and *Auto review* and *Approve for me* are **Auto-review** now. Modes saved in your conversations, to-dos, automations and assistants carry over by themselves.
 
 The mode a session **starts** in comes from your config:
 
 | In `~/.codex/config.toml` | The session starts in |
 | --- | --- |
-| `sandbox_mode = "read-only"` | Read-only |
-| `workspace-write`, approval `never` | Auto review |
-| `workspace-write`, any other approval | Workspace access |
-| `danger-full-access`, approval `never` | Full access |
-| `danger-full-access`, any other approval | Workspace access — the sandbox is tightened rather than the approvals dropped |
-| no `sandbox_mode` | Since codex-acp 2.16.1, what Codex resolves for the workspace (a project's `.codex/config.toml` can set it), else Auto review |
+| `sandbox_mode = "read-only"` | Read Only |
+| `sandbox_mode = "workspace-write"` | Default |
+| `workspace-write` with `approvals_reviewer = "auto_review"` | Auto-review |
+| `sandbox_mode = "danger-full-access"` | Full Access |
+| a `default_permissions` profile | That profile |
+| no `sandbox_mode` | What Codex resolves for the folder (a trusted project's `.codex/config.toml` can set it) |
 
-Since **0.42.2** (codex-acp 2.6.0), permission profiles you've defined yourself as `[permissions.<id>]` tables are offered too, listed under **Permission Profiles** after the four presets, and an active custom `default_permissions` profile is the mode a session opens in.
-
-On an adapter older than 2.0, the two *Workspace access* rows start in Auto review instead. Full access is only ever the result of an exact match on both settings — nothing is inferred into it — and a `default_permissions` profile in the file takes Codeg out of the derivation entirely, since Codex resolves through that profile and a derived mode would override it.
+Permission profiles you've defined yourself as `[permissions.<id>]` tables are offered too, after the four presets.
 
 ::: warning Untrusted is retired
-Current Codex no longer accepts `approval_policy = "untrusted"`: it refuses to start in Codeg, its own CLI and IDE sessions. Choose another policy and save. Use **Read-only** sandbox mode when you need a session that cannot edit files.
+Current Codex no longer accepts `approval_policy = "untrusted"`: it refuses to start in Codeg, its own CLI and IDE sessions. Choose another policy and save. Use the **Read-only** sandbox mode when you need a session that cannot edit files.
 :::
 
-Other options in the same pane:
+Other options on Codex's page:
 
-- **Allow questions in Default mode.** Codex will only call its `request_user_input` tool in *Plan* mode, so in an ordinary turn its question is refused outright and **no question card ever reaches you** — the agent asks, gets told the tool is unavailable, and carries on guessing. Turning this on lets it ask in ordinary turns too. It writes `[features].default_mode_request_user_input` into your `~/.codex/config.toml` — the same key Codex's own `codex features enable` would set, and the flag is still under development upstream. Feature flags resolve when a thread is created, so it **takes effect on your next session**, not the one you have open. The switch governs that blocking tool. Since **0.42.2** (Codex 0.166), GPT-6 models can also ask **without stopping**, in any mode: the question shows on the usual card while Codex keeps working, your answer is steered into the turn, and a question still open when the turn ends is closed.
-- **Suppress under-development warning.** While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. The switch edits only that key in the pane's copy of the file, but **Save Codex Config** saves the whole pane, so the save can still tidy keys Codeg manages, such as dropping an unused `[model_providers.codeg]` table that holds only Codeg's own keys. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
+- **Allow questions in Default mode**, in **MCP & tools**. Codex will only call its `request_user_input` tool in *Plan* mode, so in an ordinary turn its question is refused outright and **no question card ever reaches you** — the agent asks, gets told the tool is unavailable, and carries on guessing. Turning this on lets it ask in ordinary turns too. It writes `[features].default_mode_request_user_input` into your `~/.codex/config.toml` — the same key Codex's own `codex features enable` would set, and the flag is still under development upstream. Feature flags resolve when a thread is created, so it **takes effect on your next session**, not the one you have open. The switch governs that blocking tool. Since **0.42.2** (Codex 0.166), GPT-6 models can also ask **without stopping**, in any mode: the question shows on the usual card while Codex keeps working, your answer is steered into the turn, and a question still open when the turn ends is closed.
+- **Suppress under-development warning**, in **Advanced**. While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. The switch edits only that key in the page's copy of the file, but **Save changes** saves the whole page, so the save can still tidy keys Codeg manages, such as dropping an unused `[model_providers.codeg]` table that holds only Codeg's own keys. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
 - **Default model.** The default set in the model list or provider model field takes precedence. With neither configured and no session model selected, Codex uses its own default; choose a model explicitly if your provider does not serve it.
 
-Since **0.39.0**, the settings pane no longer offers the obsolete **Enable Skills** or **Enable Fast** switches. Choose the speed in the composer's agent settings instead: since **0.56.0** (codex-acp 2.16) that's one **Speed** setting — *Standard*, *Fast* and, where the model offers it, *Ultrafast* — in place of the *Fast* switch, and a Fast pick you'd saved carries over. The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
+The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
 
 ### When Codex stops a turn {#codex-when-it-stops-a-turn}
 
-- **A hook says why.** Since **0.46.0** (codex-acp 2.7.0), when one of your Codex hooks blocks a prompt or stops a turn before Codex has replied, the turn ends with a failure line in the hook's words — *UserPromptSubmit hook blocked the prompt: …* — and the notification reads *A hook stopped Codex before it replied.*, where Codeg used to report an empty reply. Codex doesn't record a blocked prompt, so that exchange is gone when you reopen the conversation, and the notice isn't shown again. A tool call blocked by a `PreToolUse` hook shows the notice live, and Codex answers on.
 - **A spend limit isn't retried.** Since **0.49.0** (Codex 0.172), a turn stopped by an API key, project or organization spend limit reads **Limit reached**, with no **Retry**, since Codex won't retry it. → [When a turn fails](/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
 - **Forking at a reply with memory citations works.** Since **0.48.0** it forks at that reply, where it used to fail.
-- **Turns Codex starts on its own stream live.** Since **0.51.0**, a turn Codex starts without a prompt from you — a `/goal` continuation, say — shows up as it runs, where it used to appear only after a reload. **Stop** on such a turn, or a new prompt of yours taking over, also answers any question or plan approval it was waiting on, and on a [to-do](/guide/tasks) in review the task's change counts follow what it did. With codex-acp **2.13.0**, Codex's MCP tool calls carry the right tool name, and a question you decline or cancel shows as declined.
+- **Turns Codex starts on its own stream live.** Since **0.51.0**, a turn Codex starts without a prompt from you — a `/goal` continuation, say — shows up as it runs, where it used to appear only after a reload. **Stop** on such a turn, or a new prompt of yours taking over, also answers any question or plan approval it was waiting on, and on a [to-do](/guide/tasks) in review the task's change counts follow what it did.
 
 ## Gemini
 
@@ -256,29 +253,21 @@ If a Kimi Code conversation is active in another client, Codeg reports that it i
 
 ## Pi
 
-A self-extensible coding agent, run through `npx`. It quietly drops the MCP servers handed to it, so it can't lead a [delegation](/guide/multi-agent) — another agent can still delegate to it.
+A self-extensible coding agent. Codeg runs the `pi` CLI itself — yours, or a copy Codeg installs → [Which copy Codeg uses](/guide/supported-agents#own-cli) — with your own `~/.pi/agent`. Sign in with one of Pi's own logins from **Sign in** on its page, or set a provider and its API key in **Pi Configuration**. Codeg adds its own tools to Pi, so Pi can lead a [delegation](/guide/multi-agent), ask you questions on a card and work on [to-dos](/guide/tasks) like the other agents.
 
-Since **0.39.0**, the model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. A project's **`.pi/mcp.json`** is also covered by the project-trust decision below before Pi starts its servers. This is Pi's own configuration; it does not make Pi accept the delegation tools supplied through ACP. Since **0.42.0** a Pi conversation you reopen shows its history where it could come back empty, and since **0.43.0** a Pi selection question offers only its listed choices, with no **Other**. pi names a session after your first prompt by itself; since **0.48.0** (pi-acp 0.0.35) Codeg no longer takes that name as a title you chose, while `/name` and a rename from a pi extension still retitle the conversation.
+The model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. MCP servers for Pi go in Pi's own files, `~/.pi/agent/mcp.json` or a project's **`.pi/mcp.json`**; Pi starts a project's servers only once you trust the folder. A Pi selection question offers only its listed choices, with no **Other**.
 
-**Extension notifications and mid-turn messages.** Since **0.55.0** (pi-acp 0.0.36) a message a Pi extension raises shows as a Codeg notification with Pi's name in front. [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) now hands your message to Pi itself, which takes it as soon as the reply or tool call it's on has finished, without cutting either short. With a Pi older than **0.99.0**, an extension command that never calls the model doesn't end its turn: press **Stop**, or update Pi.
+**Extension notifications and mid-turn messages.** A message a Pi extension raises shows as a line in the conversation. [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) hands your message to Pi itself, which takes it as soon as the reply or tool call it's on has finished, without cutting either short.
 
 ### Project trust {#pi-project-trust}
 
-Pi loads a repository's own `.pi/` files — settings, skills, prompts, and **`.pi/extensions`, which are JavaScript modules that run at pi startup with your permissions**. Whether it does that for a given folder is pi's own trust decision, and since **0.25** it's yours to make.
-
-When you open a Pi session in a repo that ships those files and nothing covers the folder yet, a notice appears in the conversation. **Review…** opens a dialog that names each file it found, marks the ones that **execute code**, and states the two things that are easy to miss: the answer is **inherited by every folder inside**, and it's written to pi's own trust file, so it **applies when you run `pi` yourself in a terminal** too. Trusting a project restarts pi, since it resolves trust once at startup; declining doesn't, because the running process was already skipping those files.
-
-A **Project trust** card on pi's settings page lists every folder you've decided on, with **Revoke** on each row.
-
-::: warning If you used Pi before 0.25
-Earlier versions marked **every** folder they launched pi into as trusted, without asking — enough that creating or restoring a Pi conversation on a freshly cloned repo would run whatever `.pi/extensions` it shipped, with no prompt sent and nothing in the transcript. Dropping that behavior doesn't retract the grants it already wrote, so those folders **now block the launch until you confirm them**, and each is listed for review. They're kept rather than deleted because pi's file records no provenance — pruning them would silently revoke decisions you made inside pi yourself. Reported as [#446](https://github.com/spacering-net/codeg/issues/446). → [Privacy & Security](/reference/privacy)
-:::
+Pi loads a repository's own `.pi/` files — settings, skills, prompts, and **`.pi/extensions`, which are JavaScript modules that run when Pi starts, with your permissions** — only for a folder you trust. When you open a Pi session in a folder that ships such files and you haven't decided about it, a card asks first, with Pi's own answers. The answer is saved in Pi's own trust file, applies to every folder inside, and counts when you run `pi` in a terminal too. **Trust records** on Pi's page lists what you've decided, with **Revoke** on each row. → [Workspace Trust](/guide/workspace-trust#pi)
 
 ### Reasoning on a custom provider {#pi-reasoning-on-a-custom-provider}
 
 Pi sends a reasoning effort only for a model that **declares** it can think — and an undeclared model has every level clamped to *Off*, which is why the composer's reasoning picker used to snap straight back the moment you touched it on a custom provider.
 
-A **Reasoning** card on pi's page is where you declare it: a switch, the **levels pi accepts** as chips — seven since **0.32.3**, when **Max** joined them — and, folded away, the value each level is sent as, which is what an endpoint expecting `LOW`/`HIGH` needs. The list isn't free-form because pi's isn't; a name outside its seven is refused by the adapter. The default-level select narrows to the levels you actually made available.
+A **Reasoning** card on pi's page is where you declare it: a switch, the **levels pi accepts** as chips — seven since **0.32.3**, when **Max** joined them — and, folded away, the value each level is sent as, which is what an endpoint expecting `LOW`/`HIGH` needs. The list isn't free-form because pi's isn't; Pi refuses a name outside its seven. The default-level select narrows to the levels you actually made available.
 
 Since **0.31.0** a pi model's **context window** comes from pi's own `models.json`, resolved by provider and model id and honouring pi's 128K default for a listed model that declares none. A self-hosted or proxied model therefore shows a real percentage in the context ring, instead of a raw token count or a window pi isn't actually running with.
 
@@ -286,10 +275,10 @@ Since **0.31.0** a pi model's **context window** comes from pi's own `models.jso
 
 Since **0.32.3** pi's thinking goes up to **Max** — on the models that offer it, and only those: the two top levels, *xhigh* and *max*, exist only for a model that names them. So the composer's thinking picker lists the levels the **current model** really has, and pi's settings page says, under the level you choose, what pi will do with the selected model — *"offers: off · low · …"*, or, in amber, that the model **doesn't offer** your level and pi will run it at the nearest one it has: the next higher, else the next lower. Models that do offer your level still get it.
 
-Two requirements arrived with it:
+Two requirements go with it:
 
-- **Pi 0.84.4 or later**, since **0.55.0**. Pi's settings page flags an older runtime in amber. Before 0.81.0 a session doesn't open at all: it fails with a notification that says so, with an **Open Agents settings** button. From 0.81.0 to 0.84.3 it opens, but Pi may still act on a message you inserted after you press **Stop**.
-- **Paths that mean the same thing everywhere.** The **Pi command** must be an absolute path or a command name on your `PATH`, and the **agent directory** absolute or under `~/`. A relative one — a `./pi-test.sh` wrapper, say — pointed somewhere different in every workspace, so it's refused inline and nothing saves until it's fixed.
+- **Pi 1.5.1 or later**, the oldest Pi that Codeg runs. An older one shows as too old on Pi's page, with the button to fix it.
+- **Folders that mean the same thing everywhere.** Under **Runtime**, the **Config directory** must be absolute or under `~/`. A relative one would point somewhere different in every workspace, so it's refused inline and nothing saves until it's fixed.
 
 ## Grok
 

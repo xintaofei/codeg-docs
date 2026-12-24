@@ -21,7 +21,7 @@ The headline session count is built to **reconcile with that status-bar number**
 
 The **Subscription limits** page, introduced in **0.53.0**, shows plan usage, balances and reset times for the accounts Codeg can read. Open it using the gauge button in the top-right corner of **Token Usage**. You can also get there from the status bar's quota summary or **View all limits** in the composer's context popover. **Limit settings** controls refresh intervals, the status bar summary and which agents Codeg checks.
 
-In **0.54.0**, `claude-agent-acp` **0.117.0** reports changes to the signed-in Claude subscription during a session. Codeg updates the five-hour, weekly and per-model usage windows the adapter reports. If a scheduled check overlaps a session update, the page keeps the fresher figures. API key and gateway sessions do not report usage against a Claude subscription. Since **0.55.0** Codex does the same with a ChatGPT sign-in: new rate limits reported during a session update its windows and spend cap on the page.
+Claude Code reports changes to the signed-in Claude subscription during a session, and Codeg updates the five-hour, weekly and per-model usage windows with them. If a scheduled check overlaps a session update, the page keeps the fresher figures. API key and gateway sessions do not report usage against a Claude subscription. Since **0.55.0** Codex does the same with a ChatGPT sign-in: new rate limits reported during a session update its windows and spend cap on the page. Each [account](/guide/accounts) with a sign-in of its own has its own figures.
 
 ## What it counts
 
@@ -43,7 +43,7 @@ A few consequences worth knowing:
 - **TRAE CLI includes native sub-agent usage since 0.41.1.** Codeg reads its native usage records to enrich conversations started here, including nested agents; this does not enable importing terminal sessions.
 - **Sub-agents, compactions and summaries count across agents since 0.50.0.** Spend that used to be missed is in the totals now: Claude Code's workflow sub-agents at any depth (Qoder's too), CodeBuddy's sub-agents, Codex's spawned agents, Kimi's sub-agents, Hermes's delegated sessions and the ones it continues after compressing, OpenCode's task sessions and compactions, Gemini's sub-agent sessions and rewound or compacted replies, Cline 3's teammates, DeepSeek Harness's summaries, and every Pi entry. A **forked** conversation — Codex, Kimi, OpenCode, DeepSeek Harness — is no longer billed again for the history it copied, so some totals drop as others grow. After a reload, each Codex reply also shows its own round's tokens, where some showed none and others two rounds' worth.
 - **Antigravity's sub-agents are counted since 0.58.0.** What its sub-agents and swarm tasks spend is part of the turn that started them, and history a forked conversation copied isn't counted again. Your Antigravity totals grow once your history has been recounted, which the first sync on 0.58.0 does by itself.
-- **Reported usage survives reopening.** Official Claude-adapter sessions retain per-prompt usage and costs, including custom agents. Recorded turn duration remains available even when an agent supplies no token counts.
+- **Reported usage survives reopening.** Custom agents that run Claude's ACP adapter keep per-prompt usage and costs. Recorded turn duration remains available even when an agent supplies no token counts.
 
 ## Narrow the view
 
@@ -132,7 +132,7 @@ The stored rows carry the version of the accounting that produced them. When a r
 - **A task costs a session.** Every [to-do](/guide/tasks) that runs is a full agent session with its own transcript, so four running at once show up here as four sessions' worth.
 - **Context usage is a different number.** The ring beside the composer tracks how full *this conversation's* context window is right now; this page is cumulative spend across everything. → [Conversations](/guide/conversations#start-a-session-—-the-composer)
 - **One conversation's totals are in its Session Details dialog** — open it from the conversation header's **⋮** menu. Since **0.37.0** the side panel's Session Details tab no longer shows them. → [The Side Panel](/guide/side-panel#session-details)
-- **Claude Code's prompt guesses aren't here.** With its adapter at 0.92.0 or later, Claude Code makes one more request after most turns to [suggest your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt). It counts in your usage with the provider, but it never reaches the transcript this page reads. Since **0.41.3** Codex also makes one more model call to guess, after a completed turn — not in automations, chat channels, `codeg-cli` or one-shot runs, and since **0.42.2** (codex-acp 2.6.0) not in plan mode.
+- **Claude Code's prompt guesses aren't here.** Claude Code makes one more request after most turns to [suggest your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt). It counts in your usage with the provider, but it never reaches the transcript this page reads.
 
 ## Next steps
 

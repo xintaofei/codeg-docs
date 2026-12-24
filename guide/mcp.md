@@ -121,7 +121,7 @@ Each agent's file, by default — apart from Cursor's and OpenClaw's fixed paths
 | **OpenClaw** | `~/.openclaw/openclaw.json` — listed only |
 | **Pi** | `mcp.json` in Pi's agent directory (`~/.pi/agent`) — listed only |
 
-That's **eighteen** agents Codeg writes to. **OpenClaw** and **Pi** are listed so you can see their servers, but Codeg doesn't change their files (*Codeg only lists this agent's servers*); Pi itself has no MCP — a third-party Pi extension reads that file — and Codeg sends neither agent any servers. For **Claude Code** and **CodeBuddy**, Codeg also adds or removes the server's `<name>@local` switch in their `settings.json`, which both CLIs need to load a user-scope server; the review lists it as a *Plugin switch*. → [How agents differ](/guide/supported-agents#how-agents-differ)
+That's **eighteen** agents Codeg writes to. **OpenClaw** and **Pi** are listed so you can see their servers, but Codeg doesn't change their files (*Codeg only lists this agent's servers*); Pi reads that file itself, so edit it there; Codeg sends neither agent any of your servers. For **Claude Code** and **CodeBuddy**, Codeg also adds or removes the server's `<name>@local` switch in their `settings.json`, which both CLIs need to load a user-scope server; the review lists it as a *Plugin switch*. → [How agents differ](/guide/supported-agents#how-agents-differ)
 
 **How a server reaches a session.** The **Agents** view says it for each agent under **Sessions**. For **Claude Code**, **Codex**, **Gemini**, **CodeBuddy**, **DeepSeek Harness**, **ZCode** and **MiniMax Code**, Codeg sends the servers that are on when a session starts; every other agent reads its file itself when it starts. Codeg sends none that the agent's own flag turns off, none named `codeg-mcp`, and none whose transport the agent can't run.
 
@@ -165,8 +165,7 @@ Because a server lives in the agent's config, the agent reads it when it **start
 - **stdio servers need their command available.** `npx`, `uvx`, a binary — whatever the entry launches has to be on the PATH the agent runs with, or the server won't start.
 - **It works the same on a server.** In a browser or a remote-workspace window the section edits the files on the machine that Codeg runs on. → [Which machine it works on](/guide/harness#which-machine-it-works-on)
 - **Only user-wide config.** Codeg reads and writes each agent's user-level file; project-level MCP files in a repository aren't listed.
-- **Claude Code answers `/mcp` in the conversation.** Since **0.34.0** (adapter 0.86.0) `/mcp` is in Claude Code's `/` menu and replies with your MCP servers and their tool counts, and `/mcp reconnect`, `/mcp enable` and `/mcp disable`, followed by a server's name or `all`, act on them. Neither the command nor its answer is shown when you open the conversation again. A reconnect can't start a server's OAuth sign-in from Codeg.
-- **So does Codex, since 0.35.0.** With codex-acp **2.2**, `/mcp` in a Codex conversation reports each MCP server's **live status**, and `/mcp reconnect` reconnects them. Each status check briefly starts one more copy of every session MCP server, Codeg's own companion included, which is harmless.
+- **Claude Code answers `/mcp` in the conversation.** `/mcp` is in Claude Code's `/` menu and replies with your MCP servers and their tool counts, and `/mcp reconnect`, `/mcp enable` and `/mcp disable`, followed by a server's name or `all`, act on them. Neither the command nor its answer is shown when you open the conversation again. A reconnect can't start a server's OAuth sign-in from Codeg.
 
 ## Next steps
 

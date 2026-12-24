@@ -17,7 +17,7 @@ description: 让智能体查看并操作你共享给它的桌面窗口 —— �
 
 1. **设置 → 电脑操作 → 启用电脑操作。**默认关闭。这是同一个开关出现在三个地方：这个页面、[设置 → 协作](/zh/reference/settings/collaboration#in-conversation-tools)里的**查看和操作桌面窗口**一行，以及状态栏里的 codeg-mcp 弹层。拨动其中任何一个，其余两个都会跟着变。
 2. **在 macOS 上授予两项权限** —— **辅助功能**和**屏幕录制** —— 授给 **`codeg-computer-helper`**，*而不是* Codeg。同一页面的**系统权限**区为每一项提供一个**去授权**按钮，一次只申请一项，你从系统设置回来后状态会自动更新。为什么授给 helper 而不是 Codeg，见[下文](#why-a-helper-holds-the-permissions-on-macos)。Windows 和 Linux 无需任何授权。
-3. **在开关打开之后再启动智能体。**这些工具在智能体启动时交给它，所以智能体已经在运行的对话拿不到它们。新对话会拿到；已有的对话会在它的智能体下次启动时拿到。它们和每个[伴生进程](/zh/reference/architecture#multi-agent-delegation-and-codeg-mcp)工具走同一条路，因此不通过协议接收 MCP 服务器的智能体永远拿不到 —— 内置智能体里就是 **OpenClaw**、**Pi**，以及自 **0.36.0** 起的 **Cline**。
+3. **在开关打开之后再启动智能体。**这些工具在智能体启动时交给它，所以智能体已经在运行的对话拿不到它们。新对话会拿到；已有的对话会在它的智能体下次启动时拿到。它们和每个[伴生进程](/zh/reference/architecture#multi-agent-delegation-and-codeg-mcp)工具走同一条路，因此不接受 Codeg 传入 MCP 服务器的智能体永远拿不到 —— 内置智能体里就是 **OpenClaw**，以及自 **0.36.0** 起的 **Cline**。
 
 **驱动**会在电脑操作第一次需要时自动下载，也可以在*驱动*下点**安装**立即获取。→ [驱动](#the-driver)
 

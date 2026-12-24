@@ -62,7 +62,7 @@ Codeg's UI runs on a **WebKitGTK** runtime (`libwebkit2gtk-4.1`). The `.deb` / `
 ## Desktop system requirements
 
 - A 64-bit desktop OS: **macOS** (Apple Silicon or Intel), **Windows 10/11**, or a modern **Linux** distribution with WebKitGTK.
-- To *drive* agents you need at least one agent CLI installed. Codeg can install and manage most of them for you — via `npx` or a prebuilt binary — from **Settings → Agents**; the `npx`-based ones expect **Node.js** on your `PATH`. Two, **Kiro CLI** and **TRAE CLI**, you install with their vendors' own installers, and Codeg picks them up from there. See [Supported Agents](/guide/supported-agents).
+- To *drive* agents you need at least one agent CLI. Codeg finds the ones you already have and can install most of the others for you, on its welcome page or in **Settings → Agents**. Its own copies of **Claude Code**, **Codex** and **Pi** need nothing else; agents that run through `npx` expect **Node.js** on your `PATH`. Two, **Kiro CLI** and **TRAE CLI**, you install with their vendors' own installers, and Codeg picks them up from there. See [Supported Agents](/guide/supported-agents).
 
 ::: tip Multi-agent delegation works out of the box
 The desktop app bundles the `codeg-mcp` companion, so [multi-agent collaboration](/guide/multi-agent) is available immediately — no extra setup.
@@ -70,11 +70,11 @@ The desktop app bundles the `codeg-mcp` companion, so [multi-agent collaboration
 
 ## First desktop session
 
-Three steps take you from a fresh install to a running session:
+The first time you open Codeg, its **welcome** page takes you from a fresh install to a running session:
 
-1. **Enable an agent.** Open **Settings → Agents**, pick one (Claude Code, Codex, Gemini…), and let Codeg run its **preflight check** — it flags anything missing and offers to install the agent for you. → [Working with Agents](/guide/agents)
-2. **Authenticate.** Sign in with the agent's own subscription, point it at a custom endpoint, or use a model-provider API key. → [Authentication & Models](/guide/authentication)
-3. **Start a session.** Open a project folder, choose your agent and model in the composer, and send your first prompt. Past sessions from that agent are [imported into the workspace](/getting-started/#what-codeg-does) automatically.
+1. **Set up an agent.** Codeg looks for the agents on your computer and lists what each still needs, with a button for it — **Install**, **Sign in**. One that's ready is enough. → [Set up your agents the first time](/guide/agents#first-run)
+2. **Bring in your history**, if you like: the sessions your agents have already saved on this computer. → [Conversation Aggregation](/guide/aggregation)
+3. **Start a session.** Open a project folder, choose your agent and model in the composer, and send your first prompt. An API key or a custom endpoint instead of a subscription goes on the agent's page in **Settings → Agents**. → [Authentication & Models](/guide/authentication)
 
 ## Staying up to date
 

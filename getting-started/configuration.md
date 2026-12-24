@@ -183,6 +183,8 @@ The desktop app stores the same kind of data in the same place, under an `app.co
 - **`pets/`** — desktop-pet assets.
 - **`logs/`** — rotating daily log files (see [Logging](#logging)).
 - **`acp-transcripts/`** — the history Codeg records itself, for [custom agents](/guide/custom-agents#where-its-history-lives) and for ZCode, TRAE CLI and Command Code, one folder per agent.
+- **`agent-runtimes/`** — the copies of [Claude Code, Codex and Pi](/guide/supported-agents#own-cli) that Codeg installs, one folder per version.
+- **`agent-homes/`** — the folders of [accounts](/guide/accounts) you've added, unless you chose another place for one. They hold those accounts' sign-ins.
 - **`mcp/`** — Codeg's own record of the [MCP servers](/guide/mcp) it hands ZCode and MiniMax Code.
 - **`cache/harness/`** — since **0.46.0**, what the [SRN Harness](/guide/harness) catalog sent, kept for display and for the update check. Not in the backup.
 - **`personal-agent/`** and **`personal-agent-bots/`** — since **0.49.0**, the working directories of your [personal assistants](/guide/assistants): persona, rules and memory, under git — the primary assistant's first, one folder per work assistant in the second, unless you moved one.
@@ -286,6 +288,8 @@ Two environment variables reach the [built-in browser](/guide/browser) on the de
 ## Your agents' own settings
 
 Codeg finds each agent's existing sessions through *that agent's* own environment variable — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, and so on. If you've pointed an agent CLI at a non-default location, Codeg follows it automatically — whether the variable is set in Codeg's own environment or, since **0.35.2**, in that agent's **Environment Variables** under Settings → Agents, which wins. The full mapping is in [Supported Agents](/guide/supported-agents#where-each-agent-keeps-its-sessions).
+
+Which `claude`, `codex` or `pi` Codeg runs is chosen on the agent's page. On a server you can set it from outside too, with `CODEG_CLAUDE_PATH`, `CODEG_CODEX_PATH` or `CODEG_PI_PATH`; a program chosen on the page wins. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
 
 ## Next steps
 

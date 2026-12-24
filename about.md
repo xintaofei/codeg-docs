@@ -25,7 +25,7 @@ Thanks, too, to the [LinuxDO](https://linux.do) community for their support.
 
 Codeg stands on excellent open-source work. Our thanks to the projects it builds on:
 
-- [**ACP**](https://agentclientprotocol.com) — the Agent Client Protocol, the foundation that lets Codeg connect to and drive every supported agent.
+- [**ACP**](https://agentclientprotocol.com) — the Agent Client Protocol, the open standard Codeg uses to connect to and drive most of its agents.
 - [**Superpowers**](https://github.com/obra/superpowers) — powers Codeg's expert skills module.
 - [**OfficeCLI**](https://github.com/iOfficeAI/OfficeCLI) — powers the [Office Documents](/guide/office) workflow.
 - [**scientific-agent-skills**](https://github.com/K-Dense-AI/scientific-agent-skills) — the MIT-licensed subset behind Codeg's [Scientific Research](/guide/research) skills.

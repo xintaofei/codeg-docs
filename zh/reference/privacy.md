@@ -32,7 +32,7 @@ Codeg 自身存储的一切都位于运行它的机器上，在它的[数据目�
 
 Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过或打开的某件事：
 
-- **智能体 ↔ 模型提供商。** 最主要的一项。当智能体运行时，它的 CLI 会调用你所配置的模型提供商 —— Anthropic、OpenAI 等等 —— 携带提示词以及它所需的上下文。Codeg 编排智能体；**智能体**发起调用，使用在[模型提供商](/zh/guide/authentication)下设定的凭据。它所发送的内容受提供商自身的政策约束，而非 Codeg 的。其中也包括 Codeg 替你放进提示词里的内容 —— 比如一个[助手](/zh/guide/assistants)的人设、记忆和常驻指令。另外，自 **0.37.0** 起，当它的适配器是 0.92.0 或更高版本时，**Claude Code** 会在大多数轮次之后再向同一个提供商发起一次调用，携带的是同一段对话，用来[猜测你的下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)。自 **0.41.3** 起 **Codex** 也会猜测，由会话向它自己的模型提供商再发起一次调用；自动化、聊天频道机器人，以及自 **0.38.0** 起的 `codeg-cli` 运行，都不会发起这次调用，而各个智能体自己的设置可以把它关掉。
+- **智能体 ↔ 模型提供商。** 最主要的一项。当智能体运行时，它的 CLI 会调用你所配置的模型提供商 —— Anthropic、OpenAI 等等 —— 携带提示词以及它所需的上下文。Codeg 编排智能体；**智能体**发起调用，使用在[模型提供商](/zh/guide/authentication)下设定的凭据。它所发送的内容受提供商自身的政策约束，而非 Codeg 的。其中也包括 Codeg 替你放进提示词里的内容 —— 比如一个[助手](/zh/guide/assistants)的人设、记忆和常驻指令。另外，**Claude Code** 会在大多数轮次之后再向同一个提供商发起一次调用，携带的是同一段对话，用来[猜测你的下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)。自动化、聊天频道机器人，以及自 **0.38.0** 起的 `codeg-cli` 运行，都不会发起这次调用，而 Claude Code 自己的设置可以把它关掉。
 - **Git 远程。** 克隆、拉取和推送会与 GitHub、GitLab 或你的远程所指向的任何服务器通信 —— 由[版本控制](/zh/reference/settings/version-control)下的账户进行认证。
 - **仓库面板**，如果你使用它。它会针对你选中的那个文件夹调用 GitHub、GitLab、Gitea 或 CNB 的 API —— *那一个*仓库的 issue 和 pull request，每次都现读，本地不做缓存；自 **0.43.0** 起，这还包括在 GitHub 和 GitLab 上用一次 GraphQL 查询读取 pull request 的 CI 状态。只有在你打开了[自动处理](/zh/guide/repository#let-it-pick-items-up-by-itself)之后，它才会自己去读：按你设定的计划做一次扫描，或者由一次 webhook 推送启动的扫描。除了你自己在面板里发的评论、做的合并和状态变更——以及下文[个人助手](#personal-assistants)所做的事——之外，还有三种写操作是可能的。**交付**一个已审阅的任务会推送它的分支——任何待验收任务都可以开一个 pull request，来自 pull request 的任务则推到已有的 head 分支上——而这始终由你来触发。如果*完成后回写评论*开着，每个完成的任务还会发出一条评论——在后台发出，失败不重试；自 **0.43.0** 起，它可以带上经你验收确认的智能体回复草稿。对于自动处理创建的任务，这条评论取决于自动处理页上的那个开关，而那个开关初始是关闭的。另外，在一个来自 fork 的 GitHub pull request 上**批准被挂起的工作流**，会在仓库的 CI 上运行该 pull request 的代码——只在你确认之后才会发生。→ [仓库面板](/zh/guide/repository)
 - **models.dev 价格表。** [Token 用量](/zh/guide/token-usage#what-it-would-cost-at-list-price)依据 models.dev 上的公开目录为你的 token 估价，OpenCode 的设置面板也从同一个文件里列出提供商和模型。打开其中任何一个时，除非有一份不满一天的缓存副本，否则就会重新下载它——这只是一次获取公开列表的普通请求，不携带任何关于你或你的用量的信息。
@@ -47,8 +47,9 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 - **你的 SRN 账号**，如果你登录了——见[下文](#your-srn-account)。
 - **个人助手**，一旦你设置好了一个——见[下文](#personal-assistants)。
 - **壁纸市场和宠物市场**，如果你浏览它们。[工作区背景](/zh/reference/settings/appearance)的市场会搜索 wallhaven.cc，并从那里下载你选中的壁纸；[桌面宠物](/zh/reference/settings/appearance)的市场则从 codex-pets.net 列出并下载宠物。
-- **安装智能体。** 添加一个智能体 CLI 会从其常规的分发源下载它——npm、ACP 注册表的归档，或者对 Google Antigravity 而言，自 0.50.2 起是 Google 自己在 GitHub 上的发布（`github.com/google-antigravity/antigravity-cli`），并用 Codeg 为推荐版本内置的摘要进行校验。
-- **检查智能体的新版本。** 每次你在设置 → 智能体里打开某个智能体的页面，Codeg 都会查询一次它的最新版本——npx 智能体查 npm 注册表，下载的二进制查 ACP 注册表，Antigravity 查 GitHub 的最新发布 API——以便提供[升级到未经审查的最新版本](/zh/guide/supported-agents#unreviewed-latest)。后台不会有任何轮询。
+- **安装智能体。** 添加一个智能体 CLI 会从其常规的分发源下载它——npm、ACP 注册表的归档，或者对 Google Antigravity 而言，自 0.50.2 起是 Google 自己在 GitHub 上的发布（`github.com/google-antigravity/antigravity-cli`），并用 Codeg 为推荐版本内置的摘要进行校验。Codeg 自己安装的 **Claude Code** 来自 Anthropic（`downloads.claude.ai`），**Codex** 来自 OpenAI（`releases.openai.com`，或它的 GitHub 发布），**Pi** 来自它的 GitHub 发布（`github.com/earendil-works/pi`），使用前都会校验。
+- **检查智能体的新版本。** 每次你在设置 → 智能体里打开某个智能体的页面，Codeg 都会查询一次它的最新版本——npx 智能体查 npm 注册表，下载的二进制查 ACP 注册表，Antigravity 查 GitHub 的最新发布 API，Claude Code、Codex 和 Pi 查各自厂商的发布信息——以便提供[升级到未经审查的最新版本](/zh/guide/supported-agents#unreviewed-latest)。
+- **可用版本清单。** 每隔几小时，Codeg 会从它的 GitHub 发布下载一个小文件，里面写明哪些版本的 Claude Code、Codex 和 Pi 能与它配合使用。不会发送任何关于你或你的智能体的信息。
 - **电脑操作驱动。** [电脑操作](/zh/guide/computer-use)第一次需要它时——或者你按下**安装**时——Codeg 会从 Cua 项目的 GitHub releases 下载 cua-driver，下载的正是它钉住的那唯一一个版本。
 - **聊天频道**，如果你连接了任何频道 —— 这些集成会与你所关联的消息服务通信。
 - **你自己写的自定义 CSS 里的远程 `url()`。** 如果你打开了[自定义 CSS 编辑器](/zh/reference/settings/appearance#custom-style)，并粘进一条从网上取字体或图片的规则，那么应用它就会发出那次请求。Codeg 会直接剥掉 `@import`，并在编辑器里对远程 `url()` 给出提示，但不会替你移除它——那是你的样式表。
@@ -119,12 +120,12 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 
 读取一个仓库是安全的，**加载**它则未必。有几个智能体会读取项目自带的配置，而那些配置里可以包含代码——这些代码会在智能体启动时、以你的权限运行，早于你发出任何一条消息。
 
-**Pi 就是出过问题的那一个。** 仓库的 `.pi/extensions` 是一些 JavaScript 模块，其顶层代码会在 pi 启动时执行，而 pi 只会为它信任的文件夹加载它们。到 **0.24** 为止，Codeg 会在启动 pi 之前，把它启动过的每一个文件夹都写进 pi 自己的信任文件——于是「在一个刚克隆下来的仓库里创建或恢复一个 Pi 对话」就足以执行掉它自带的任何东西，没有发出任何提示词、没有权限请求，对话记录里也什么都没有。这次写入落在 pi 自己的文件里，因此它同时也悄悄压掉了独立 `pi` CLI 的信任询问。
+**Claude Code、Codex 和 Pi 在使用文件夹自带的内容之前都会询问**——钩子、MCP 服务器、扩展，以及能运行命令的设置。在 Codeg 里，它们的问题会以卡片形式出现，在你的第一条消息发出之前；你的回答保存在智能体自己的文件里，因此在终端里同样有效。自动化、待办任务这类没有你参与的运行从不询问：没有得到你同意的内容不会启用。每一个回答都可以在智能体的页面上撤销。→ [工作区信任](/zh/guide/workspace-trust)
 
-从 **0.25** 起，信任是一个显式的、按工作区做出的决定，且只在仓库确实带有受管资源时才询问；对话框会列出每一个文件，并标出会执行代码的那些。旧行为已经写下的授权会**阻止启动，直到你确认它们**——它们会被列出来供你逐条查看和撤销（在 pi 的设置页上），而不是被删除，因为 pi 的那个文件不记录来源，删除它们会悄悄抛弃你自己在 pi 里做出的决定。→ [使用智能体](/zh/guide/agent-setup#pi-project-trust) · [问题 #446](https://github.com/spacering-net/codeg/issues/446)
+Cursor 有它自己的信任询问。其他智能体什么都不会问，所以在仓库里启动它们之前，请先看看其中针对它们的配置。
 
 ::: info 沙箱究竟在哪儿
-Codeg **自身不提供任何沙箱**。真正约束一个智能体的，是这个智能体自己的配置——Codex 的 `sandbox_mode`、OpenCode 2 的 `permissions` 规则等等——而这两样如今都能正常生效了：一个被明确设为只读的 Codex 沙箱会让会话以 Codex 的 **Read-only** 模式开始，而自 codex-acp **2.0** 起，这个模式重新做到了真正的只读；OpenCode 的规则则[不用手写 JSON 就能编辑](/zh/guide/agent-setup#opencode-permissions-without-the-json)。
+Codeg **自身不提供任何沙箱**。真正约束一个智能体的，是这个智能体自己的配置——Codex 的 `sandbox_mode`、OpenCode 2 的 `permissions` 规则等等——而这两样如今都能正常生效了：一个被明确设为只读的 Codex 沙箱会让会话以 Codex 的 **Read Only** 模式开始；OpenCode 的规则则[不用手写 JSON 就能编辑](/zh/guide/agent-setup#opencode-permissions-without-the-json)。
 
 有一处结构性的缺口值得知道。通常情况下，智能体的文件读取和终端命令由 Codeg 代为执行，这意味着它们跑在 **Codeg** 的进程里，落在智能体给自己套的那层沙箱之外。对于确实带有沙箱的智能体，按智能体的**[由 Agent 自行处理文件与命令](/zh/guide/agents#let-the-agent-handle-its-own-files-and-commands)**开关会把这三样交还给它，让它自己的规则重新覆盖到它们。这个开关默认关闭，因为大多数智能体根本没有可恢复的沙箱，打开它只会白白让出一个本来能用的文件通道。
 :::
@@ -197,7 +198,7 @@ macOS 守护着少数几个个人文件夹 —— 桌面、文稿、下载等 �
 - 仓库面板的 [**webhook 密钥**](#webhooks-for-auto-processing)，和它的其他设置存放在一起。
 - 各浏览器的 [SRN 登录](#your-srn-account)——这一组里的例外：它们的令牌是**加密**的，密钥存放在数据库之外（服务器数据目录里的 `srn-web.key`），所以在别处恢复的备份会让这些浏览器退出登录。
 
-**在智能体自己的文件里**，也就是它自己的 CLI 放置的位置：由智能体自行处理的订阅登录或密钥 —— `~/.codex/auth.json`、`~/.grok/auth.json` 等等。
+**在智能体自己的文件里**，也就是它自己的 CLI 放置的位置：由智能体自行处理的订阅登录或密钥 —— `~/.codex/auth.json`、`~/.grok/auth.json` 等等。你添加的、带有自己文件夹的[账号](/zh/guide/accounts)把登录保存在那个文件夹里：默认位于数据目录的 `agent-homes/` 下，除非你另选了位置。
 
 实用的判断标准：**把数据目录当作一份未加密的[备份](#backups)来对待** —— 任何能读到它的人，都能读到中间那一组的全部内容。各浏览器的 SRN 令牌还需要它们的密钥：在 `codeg-server` 上，就是同一目录里的 `srn-web.key`；桌面端的则在操作系统的钥匙串里。[手机应用](/zh/guide/mobile)的凭据存放在 iOS Keychain 中，在 Android 上则用 Android Keystore 持有的密钥加密。
 
@@ -252,7 +253,7 @@ webhook 密钥未加密地存放在数据库里，任何已登录的客户端都
 - **没有遥测，就是没有。** Codeg 中不存在分析或追踪 SDK —— 没有任何东西衡量或上报你如何使用它。
 - **你是唯一的服务器。** 无论你运行桌面应用还是自行托管，你的数据都留在你所掌控的硬件上。SpaceRing 的网站应答匿名的目录请求，如果你登录了，也应答账号相关的请求——你的工作不属于其中任何一种；如果你使用它的中继，中继只转发加密数据，不做保留。唯一能把你的配置送得更远的地方，是你为配置同步挑选的那台 WebDAV 服务器 —— 预设里就有托管服务 —— 所以请据此挑选服务器，或者给快照加密。
 - **模型提供商才是真正的出口。** 离开你机器的最重要的东西，是你的智能体发送给其模型提供商的内容 —— 而那是需要用你在[模型提供商](/zh/guide/authentication)下设定的密钥去权衡的、提供商的数据政策。
-- **智能体在有风险的操作前会询问。** 通过 ACP 驱动，智能体会为敏感操作请求**权限**，而不是悄无声息地执行 —— 这是一项你能在对话中看到并回应的控制。
+- **智能体在有风险的操作前会询问。** 智能体会为敏感操作请求**权限**，而不是悄无声息地执行 —— 这是一项你能在对话中看到并回应的控制。
 - **你的屏幕要逐个窗口地由你主动开放。** 电脑操作默认关闭；即使开启，智能体也只能读取你共享的窗口，只能在你共享为可操作的窗口里动手——一个按钮或一个快捷键就能结束这一切。→ [电脑操作](#computer-use)
 - **哪些机密搭载在数据库里，值得心里有数。** Git、forge 和聊天渠道令牌进入操作系统密钥环（或服务器的 `tokens.json`）。模型提供商密钥、智能体环境变量、远端工作区令牌、直接访问令牌以及 webhook 密钥，则未加密地存在 SQLite 文件里——在把数据目录复制到任何地方之前，请先看[这份细分](#where-secrets-are-kept)。
 

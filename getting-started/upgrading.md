@@ -30,6 +30,21 @@ Coming from **before 0.51.0**? That release also [clears the assistants' work re
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
 
+## Claude Code, Codex and Pi without adapters {#native-agents}
+
+Codeg used to run these three through separate npm packages: `claude-agent-acp`, `codex-acp` and `pi-acp`. It now runs their own CLIs. If you're coming from a version that used the packages, there's nothing to set up again:
+
+- **Your conversations, sign-ins and settings stay.** Conversations open as before, and each agent keeps using its own folder.
+- **Your own `claude`, `codex` or `pi` is used** when it's on this computer and recent enough: Claude Code 2.1.280, Codex 0.166.0 or Pi 1.5.1 and later. Otherwise the agent shows what it needs, with a button to install or update it. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
+- **Program paths you had set are kept.** `CLAUDE_CODE_EXECUTABLE`, `CODEX_PATH` and `PI_ACP_PI_COMMAND` in an agent's environment variables become the program chosen on its page. If that program is no longer on this computer, Codeg looks for one by itself.
+- **Saved choices are converted.** Codex's modes have new names — *Workspace access* is **Default**, *Auto review* is **Auto-review** — and what you had picked moves over, in conversations, to-dos, automations and assistants. The same goes for a backup or a synced configuration from an older version. → [Codex's modes](/guide/agent-setup#codex-modes)
+- **You may be asked to trust a folder** the first time an agent opens it, if it has no answer for that folder yet. → [Workspace Trust](/guide/workspace-trust)
+- **Agents you don't have and never used are turned off**, once, so your list is shorter. Turn on any of them again in **Settings → Agents**.
+
+Adapter packages you installed globally yourself aren't touched. Nothing in Codeg uses them any more, except a [custom agent](/guide/custom-agents) you set up to run one, so you can uninstall them.
+
+This update changes the database, so [copy your data directory first](#before-you-update) if you may want to go back.
+
 ## What's new in 0.59.0 {#whats-new-in-0-59-0}
 
 - **A dropped connection shows a small floating notice** on phones and in browsers instead of a full-screen message. You can keep reading and write your next message meanwhile. → [If it won't connect](/guide/mobile#if-it-won-t-connect)

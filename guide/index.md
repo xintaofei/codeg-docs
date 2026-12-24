@@ -33,6 +33,8 @@ Codeg is agent-agnostic — one consistent interface over twenty coding CLIs, an
 - [**Supported Agents**](/guide/supported-agents) — the full roster, how each one gets onto your machine, and where each keeps its sessions on disk.
 - [**Per-Agent Setup**](/guide/agent-setup) — agent by agent, what's particular to each: its sign-in, the switches on its settings pane, and the quirks worth knowing.
 - [**Authentication & Models**](/guide/authentication) — sign in with an agent's own plan, point it at a custom endpoint or a saved model provider, and choose your model.
+- [**Accounts**](/guide/accounts) — several sign-ins or model providers for one agent: choose one for a conversation, move a conversation to another, and switch when one reaches its usage limit.
+- [**Workspace Trust**](/guide/workspace-trust) — what Claude Code, Codex and Pi ask before they use what a project folder brings along, and how to take an answer back.
 - [**Custom Agents**](/guide/custom-agents) — register any other ACP-compatible agent: pick one from the public registry or paste its distribution JSON.
 
 ## Collaboration

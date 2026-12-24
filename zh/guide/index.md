@@ -33,6 +33,8 @@ Codeg 与具体智能体无关——用一致的界面驾驭二十个编码 CLI�
 - [**支持的智能体**](/zh/guide/supported-agents)——完整名录、每个智能体如何装到你的机器上，以及每个智能体在磁盘上保存会话的位置。
 - [**各智能体配置**](/zh/guide/agent-setup)——逐个智能体介绍它的独特之处：它如何登录、它设置页上的那些开关，以及值得提前知道的脾性。
 - [**认证与模型**](/zh/guide/authentication)——使用智能体自带的订阅方案登录、将其指向自定义端点或已保存的模型提供商，并选择你的模型。
+- [**账号**](/zh/guide/accounts)——一个智能体使用多个登录或模型供应商：为对话选择账号、把对话移到另一个账号，并在达到用量上限时切换。
+- [**工作区信任**](/zh/guide/workspace-trust)——Claude Code、Codex 和 Pi 在使用项目文件夹自带的内容之前会问什么，以及如何撤销回答。
 - [**自定义智能体**](/zh/guide/custom-agents)——注册任何其他兼容 ACP 的智能体：从公开注册表中挑一个，或粘贴它的 distribution JSON。
 
 ## 协作 {#collaboration}

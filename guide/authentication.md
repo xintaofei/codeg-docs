@@ -7,11 +7,11 @@ description: Sign an agent in with its own subscription, a provider API key, or 
 
 Codeg ships no model of its own. Every agent brings its own credentials — a subscription you already pay for, a provider API key, or a compatible endpoint — and talks to its own models. This page is about getting an agent authenticated so it can run, and choosing which model it uses once it can.
 
-You do this per agent, in **Settings → Agents**: open an agent and its detail pane shows the sign-in options that apply to it — [Per-Agent Setup](/guide/agent-setup) goes through every pane. A separate **Model Providers** pane holds reusable credentials for the agents that support them. Enabling an agent and confirming it's healthy come first — see [Working with Agents](/guide/agents) — and [Supported Agents](/guide/supported-agents) is the roster this all applies to.
+You do this per agent, in **Settings → Agents**: open an agent and its page shows the sign-in options that apply to it — [Per-Agent Setup](/guide/agent-setup) goes through every pane. A separate **Model Providers** pane holds reusable credentials for the agents that support them. Enabling an agent and confirming it's healthy come first — see [Working with Agents](/guide/agents) — and [Supported Agents](/guide/supported-agents) is the roster this all applies to.
 
 ## How agents authenticate
 
-Because each agent authenticates its own way, its detail pane offers only the options that make sense for it — usually a single **auth mode** dropdown. Across the roster, those options come in three shapes:
+Because each agent authenticates its own way, its page offers only the options that make sense for it — usually a single **Auth Mode** dropdown under **Model provider**. Across the roster, those options come in three shapes:
 
 - **The agent's own account** — sign in with the subscription or plan you already have (Anthropic, ChatGPT, Google, and so on). Codeg reuses the agent's own login; you don't hand it a key.
 - **A provider API key and endpoint** — type an API URL and key straight into the agent's card to bill against an API account or a compatible gateway. This is the **Custom Endpoint** option.
@@ -23,9 +23,27 @@ Several agents use their native sign-in rather than Codeg's auth-mode picker: **
 
 ## Sign in with a subscription
 
-The simplest path is to use the agent's own subscription — the plan you'd use from its CLI. For most agents that means **logging in through the agent's own tool once**, in a terminal; Codeg then reuses that login and stores nothing extra:
+The simplest path is to use the agent's own subscription — the plan you'd use from its CLI. An agent you've already signed in to in a terminal is signed in here too: Codeg uses the agent's own login and stores nothing extra. Otherwise, sign in from Codeg.
 
-- **Claude Code** — choose **Official Subscription** and Codeg uses your existing `claude` login. No key required.
+### Sign in from Codeg {#sign-in-from-codeg}
+
+Wherever an agent says it **needs sign-in** — on its page in **Settings → Agents**, on the welcome page, above the composer, on an [account](/guide/accounts) — there's a **Sign in** button. It opens a small window, and what you see there depends on the agent and on where you are:
+
+| Agent | At the computer running Codeg | From a browser or phone |
+| --- | --- | --- |
+| **Claude Code** | Your browser opens; finish there and the window updates by itself | Open the page on any device, sign in, and paste the code it shows |
+| **Codex** | The same | Open the page on any device and enter the code Codeg shows |
+| **Pi** and other agents with a login of their own | A terminal inside the window runs the agent's own sign-in | The same terminal |
+
+**Use a terminal instead** switches Claude Code or Codex to the terminal way. When you've finished in a terminal, click **I'm done** and Codeg checks. A sign-in that isn't finished within 15 minutes is given up; start it again whenever you like. Sessions already running on that account pick up the new sign-in once they're idle.
+
+It's the agent's own sign-in, kept where the agent keeps it, so it counts in your terminal as well.
+
+### Agent by agent
+
+- **Claude Code** — **Sign in**, or choose **Official Subscription** and Codeg uses your existing `claude` login. No key required.
+- **Codex** — **Sign in**, or pick **Official Subscription** and click **Log in with ChatGPT**, which shows a code and a link to approve in your browser, and then **Account logged in**. Click it again anytime to sign in afresh or with another ChatGPT account.
+- **Pi** — **Sign in** runs Pi's own login, where you choose the provider. Or enter a provider's API key in **Pi Configuration**. → [Pi](/guide/agent-setup#pi)
 - **Gemini** — choose **Google Login** and complete Google's sign-in by running `gemini` in a terminal first.
 - **Google Antigravity** — choose **Sign in with Google**, on any Antigravity plan; since **0.55.0** that includes Gemini Enterprise, which you pick as your plan after signing in. → [Google Antigravity](/guide/agent-setup#antigravity-sign-in)
 - **Kimi Code**, **CodeBuddy** — run the agent's own login in a terminal (`kimi login`, `codebuddy`) and Codeg picks it up. Kimi Code has a pane of its own for the API-key route. → [Kimi Code](/guide/agent-setup#kimi-code-provider-model-and-reasoning)
@@ -36,9 +54,7 @@ The simplest path is to use the agent's own subscription — the plan you'd use 
   - **Grok** — **Official Subscription** (SuperGrok or X Premium+ via `grok login`; nothing stored), **XAI API key** (a key from the xAI console, for headless runs), or **Custom endpoint** (a custom model with its own base URL and key, which becomes Grok's default).
   - **Cursor** — **official subscription**, where Codeg shows you the `cursor-agent login` command to run (a browser window opens) and reports **Logged in** once you refresh, or a **Cursor API key** from the Cursor dashboard for headless and server machines. Note that key is a *Cursor account* key — `cursor-agent` only talks to Cursor's own backend, so it isn't a route to a third-party endpoint. Codeg writes both into `~/.cursor/cli-config.json`, shared with the CLI. Since **0.31.2** Codeg also checks that a stored login still works rather than trusting the CLI's word. → [Cursor](/guide/agent-setup#cursor)
 
-The integrated terminal (**⌘J**) is right there for those one-time logins.
-
-**Codex is the exception** — it signs in *inside* Codeg. Pick **Official Subscription** and click **Log in with ChatGPT**: Codeg shows a code and a verification link, you approve it in your browser, and the pane confirms with a green **Account logged in**. Click again anytime to re-login or switch accounts.
+The integrated terminal (**⌘J**) is right there for the logins you run yourself.
 
 ## Connect with an API key or custom endpoint
 
@@ -103,7 +119,7 @@ Which models you can pick comes from the **agent**, not Codeg. Once an agent con
 - There's **no per-folder model default** — the model is chosen at the session level. (A folder default sets the *agent*, not the model.)
 - **Reopened Claude Code history reads a 1M window where the model has one.** Since **0.35.0** the context ring of a Claude Code conversation you reopen measures against **1M** for the models that have it natively — Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, Fable and Mythos — instead of 200K. The window isn't stored, so older conversations pick it up the next time they're read. The same release made **Claude Haiku 5.5** the suggested Haiku model, on Claude Code's pane and in the model provider dialogs.
 - **A Claude Code conversation saved on a *(1M context)* entry keeps working.** Since Claude Code **2.1.285**, a gateway behind a custom API address lists the plain models only — they use their 1M window by default — and some accounts lost the separate *Opus (1M context)* entry earlier. A conversation set to such an entry carries on with its plain twin rather than falling back to the default model. If your gateway stops at 200K, Claude Code's own advice is `/autocompact 200k`.
-- **A saved Fable pick survives Claude Code 2.1.287.** That version, bundled with adapter **0.86.0** since Codeg **0.34.0**, renamed its Fable entry from `claude-fable-5-1` to `fable`, so the Fable pick Codeg had saved matched nothing and every connect fell back to the default model. Codeg now carries the pick over to the one entry that names the same model — by its name, *Fable 5.1*, by the start of its description, or by the id a **Default Fable Model** slot pins — for as long as an entry still names that version; a *(1M context)* Fable pick follows the same way. If no entry names it, or more than one does, nothing is carried over this way — see the next point for a newer Fable — and failing that the session runs on Claude Code's default. The saved pick itself isn't rewritten — choosing Fable again saves the new id.
+- **A saved Fable pick survives Claude Code 2.1.287.** That version renamed its Fable entry from `claude-fable-5-1` to `fable`, so the Fable pick Codeg had saved matched nothing and every connect fell back to the default model. Codeg now carries the pick over to the one entry that names the same model — by its name, *Fable 5.1*, by the start of its description, or by the id a **Default Fable Model** slot pins — for as long as an entry still names that version; a *(1M context)* Fable pick follows the same way. If no entry names it, or more than one does, nothing is carried over this way — see the next point for a newer Fable — and failing that the session runs on Claude Code's default. The saved pick itself isn't rewritten — choosing Fable again saves the new id.
 - **Fable 5.1 becomes Fable 5.2.** Since **0.42.2** (Claude Code 2.1.321) the Fable entry is Fable 5.2. Through an API gateway, where no entry names 5.1 any more, a saved Fable 5.1 pick moves to that entry instead of falling back to the default model — but only to the one Fable entry naming a newer version, and never to a model you've pinned in a **Default Fable Model** slot. With a claude.ai login that still lists Fable 5.1, the pick stays on 5.1.
 - **A model is captioned the way its own agent names it.** Since **0.31.0** Codeg records the id/name pairs an agent's model picker advertises, so the reply footer, the session details and the sidebar's hover chip read `Qwen3.8-Flash` where the transcript itself only records an account-internal id like `qfmodel`.
 
@@ -120,7 +136,7 @@ Which models you can pick comes from the **agent**, not Codeg. Once an agent con
 
 Codeg keeps agent credentials where the agents themselves do — nothing is uploaded to Codeg:
 
-- **The agent's own native config.** A subscription login or key handled by the agent's CLI stays in that agent's files — `~/.codex/auth.json`, `~/.hermes/.env`, `~/.grok/auth.json`, Kiro's `~/.kiro`, TRAE CLI's `~/.trae`, Command Code's `~/.commandcode/auth.json`, and so on — exactly where the agent's own tool keeps it. ZCode's sign-in stays inside the ZCode app, and a key given to its bridge's `setup` command in `~/.zcode/v2/acp-accounts.json`.
+- **The agent's own native config.** A subscription login or key handled by the agent's CLI stays in that agent's files — `~/.codex/auth.json`, `~/.hermes/.env`, `~/.grok/auth.json`, Kiro's `~/.kiro`, TRAE CLI's `~/.trae`, Command Code's `~/.commandcode/auth.json`, and so on — exactly where the agent's own tool keeps it. An [account](/guide/accounts) you've added with its own folder keeps them there instead. ZCode's sign-in stays inside the ZCode app, and a key given to its bridge's `setup` command in `~/.zcode/v2/acp-accounts.json`.
 - **Codeg's local database.** Keys you type into Codeg's UI — Custom Endpoint keys, saved Model Providers, and the key or token on Kiro CLI's, TRAE CLI's or Command Code's pane — are stored locally by Codeg and injected as environment variables when the agent launches. Like the agents' own config files, they aren't encrypted at rest, and the masked display is only cosmetic — so treat access to your machine as the boundary.
 
 This is separate from **git account** tokens, which *are* kept in your OS keyring. → [git accounts](/guide/git#git-accounts)
@@ -128,5 +144,6 @@ This is separate from **git account** tokens, which *are* kept in your OS keyrin
 ## Next steps
 
 - [**Working with Agents**](/guide/agents) — enable an agent and run its preflight before you sign in.
+- [**Accounts**](/guide/accounts) — more than one sign-in for the same agent, and what happens at a usage limit.
 - [**Supported Agents**](/guide/supported-agents) — the full roster and what each agent is.
 - [**Multi-Agent Collaboration**](/guide/multi-agent) — once your agents are signed in, let them work together.

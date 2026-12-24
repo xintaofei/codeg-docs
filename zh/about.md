@@ -25,7 +25,7 @@ Codeg 以开放的方式构建，它的成就离不开身边的人与项目 —�
 
 Codeg 立足于优秀的开源成果。感谢它所依赖的这些项目：
 
-- [**ACP**](https://agentclientprotocol.com) —— Agent Client Protocol，让 Codeg 得以连接并驱动每一个受支持智能体的基础。
+- [**ACP**](https://agentclientprotocol.com) —— Agent Client Protocol，Codeg 用来连接并驱动大多数智能体的开放标准。
 - [**Superpowers**](https://github.com/obra/superpowers) —— 为 Codeg 的专家技能模块提供支持。
 - [**OfficeCLI**](https://github.com/iOfficeAI/OfficeCLI) —— 为 [Office 文档](/zh/guide/office)工作流提供支持。
 - [**scientific-agent-skills**](https://github.com/K-Dense-AI/scientific-agent-skills) —— Codeg [科学研究](/zh/guide/research)技能背后采用 MIT 许可的子集。

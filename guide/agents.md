@@ -1,21 +1,22 @@
 ---
 title: Working with Agents
-description: Enable a coding agent, make sure it's healthy with a preflight check, and start your first session — the same workspace whichever agent you run.
+description: Set up a coding agent, see at a glance whether it's ready, and start your first session — the same workspace whichever agent you run.
 ---
 
 # Working with Agents
 
 Codeg doesn't ship its own model. It's a workspace *for* agents — it connects to the coding-agent CLIs you already run, like Claude Code, Codex, and Gemini, and gives every one of them the same surface: the same composer, the same files and diffs, the same git and terminal. You choose which agent handles a conversation, and everything around it stays the same.
 
-This page covers the essentials — enabling an agent, making sure it's ready to run, and starting a session. Four neighbours go deeper: [Supported Agents](/guide/supported-agents) is the full roster, [Per-Agent Setup](/guide/agent-setup) goes through each agent's own settings, [Authentication & Models](/guide/authentication) covers signing in and picking a model, and [Custom Agents](/guide/custom-agents) is how to add one that isn't on the roster.
+This page covers the essentials — setting agents up, making sure they're ready to run, and starting a session. Its neighbours go deeper: [Supported Agents](/guide/supported-agents) is the full roster, [Per-Agent Setup](/guide/agent-setup) goes through each agent's own settings, [Authentication & Models](/guide/authentication) covers signing in and picking a model, [Accounts](/guide/accounts) is how to use an agent with more than one, [Workspace Trust](/guide/workspace-trust) is what an agent asks before it works in a new folder, and [Custom Agents](/guide/custom-agents) is how to add one that isn't on the roster.
 
 ## How agents work
 
-Each agent is a separate command-line program. When you start a session, Codeg launches that program as a background process and talks to it over the **Agent Client Protocol (ACP)** — the shared language that lets one workspace drive many different agents. That's why the experience is consistent no matter which one you pick.
+Each agent is a separate command-line program. When you start a session, Codeg launches that program as a background process and shows what it does in the workspace. **Claude Code**, **Codex** and **Pi** run through their own CLIs; the others speak the **Agent Client Protocol (ACP)**, an open standard for driving coding agents. Either way you get the same workspace, whichever one you pick.
 
-Codeg supports **twenty agents** out of the box, delivered three ways:
+Codeg supports **twenty agents** out of the box, delivered four ways:
 
-- Most run through **npx** (an npm package), so they need Node.js on your machine. Codeg installs and updates them for you.
+- **Claude Code**, **Codex** and **Pi** use the `claude`, `codex` or `pi` you already have, or a copy Codeg installs. → [Which copy Codeg uses](/guide/supported-agents#own-cli)
+- Most others run through **npx** (an npm package), so they need Node.js on your machine. Codeg installs and updates them for you.
 - **OpenCode**, **Cursor** and **Google Antigravity** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either). A copy you installed yourself — an Antigravity `agy`, say — is used while Codeg has no copy of its own.
 - **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
 
@@ -23,18 +24,49 @@ Because ACP is an open protocol, the twenty aren't a limit: you can **register a
 
 Two things are tracked separately for each agent: whether it's **enabled** (allowed to appear in Codeg) and whether it's **installed** (actually present on your machine). They're independent — you can enable an agent before installing it, and Codeg will help you install it when the time comes.
 
+## Set up your agents the first time {#first-run}
+
+The first time you open Codeg, a **Welcome** page takes you from an empty app to your first conversation. It's one page whose sections open in turn:
+
+1. **Welcome to Codeg.** Pick your language and click **Get started**.
+2. **Set up your agents.** Codeg looks for the agents on this computer and shows a row for each: **Claude Code**, **Codex**, **Pi**, **OpenCode** and **Gemini** first, then any others it found, with the rest folded under **More agents**. A row that isn't ready says what it still needs and has a button for exactly that — **Install**, **Sign in**, **Install Node.js** and so on. **Set up all** works through what's missing, one agent at a time, and **Re-detect** looks again. You can continue once one agent is ready.
+3. **Bring in your history** (optional). **Find my projects** reads the history your agents already keep and lets you choose which folders and conversations to bring in; **Skip** leaves it for later. → [Conversation Aggregation](/guide/aggregation)
+4. **You're all set.** Codeg tells you which agent new conversations start with. Pick a project folder if you like, and **Start** opens a conversation in it.
+
+Codeg remembers where you were if you close the window halfway. **Start without an agent** skips all of it — a new conversation then shows the same list, headed *Set up an agent to start*, until one is ready. To see the page again, click **Set up agents** in **Settings → Agents**. If you've used Codeg before, it doesn't open by itself. The phone interface has no welcome page: set agents up on the computer, or in the phone's **Settings** tab.
+
 ## Enable an agent
 
-Agents are managed in **Settings → Agents** (titled *Agent SDK Management*). The **Agent List** on the left holds every supported agent; select one to see its details on the right. **All agents are enabled by default**, so there's usually nothing to switch on — but the enable toggle in each agent's header lets you hide the ones you don't use. A **+ Add custom agent** button in the top-right corner is how you extend the list beyond the built-in twenty. → [Custom Agents](/guide/custom-agents)
+Agents are managed in **Settings → Agents**. The **Agent List** on the left holds every supported agent with its state; select one to see its page on the right. The switch in each agent's header turns it on or off. On a new install, Codeg turns on the agents it finds on your computer and leaves the others off; turn on any other when you want it. An **Add custom agent** button in the top-right corner is how you extend the list beyond the built-in twenty. → [Custom Agents](/guide/custom-agents)
 
-Only **enabled** agents appear in the composer's agent picker. Disable the ones you'll never touch to keep that list short; if you ever disable everything, the composer just prompts you to *Open Agents settings* and turn one back on. The toggle reaches past the picker, too: an agent you've switched off is also dropped from the targets another agent can [delegate](/guide/multi-agent) to.
+Only **enabled** agents appear in the composer's agent picker. Disable the ones you'll never touch to keep that list short; if you ever disable everything, the composer just prompts you to *Open Agents settings* and turn one back on. The switch reaches past the picker, too: an agent you've switched off is also dropped from the targets another agent can [delegate](/guide/multi-agent) to.
 
 ## Check it's ready — preflight
 
-Open Settings → Agents and Codeg runs a **preflight check** on each agent — a quick health report, so you know it'll actually run before you rely on it. You'll see a **Version Status** line — the version Codeg recommends against the one installed locally, *Recommended: … · Local: …*, or *Not installed*; for an agent you installed with its vendor's installer, just the local version — followed by a short checklist, each item marked **PASS**, **WARN**, or **FAIL**.
+An agent's page opens on its **Overview**. The first row says whether the agent can start right now, and if it can't, has the button that fixes it. The same row appears on the welcome page and, in short, above the message box of a new conversation.
+
+### When an agent needs attention {#needs-attention}
+
+| What it says | What to do |
+| ------------ | ---------- |
+| **Not installed** | **Install**. For Claude Code, Codex and Pi you can also **Choose an installed binary…** |
+| **Install failed** | **Retry**, or **Copy log** to see why |
+| **Needs sign-in** | **Sign in**, right there → [Sign in from Codeg](/guide/authentication#sign-in-from-codeg) |
+| **Version … is too old** | **Use Codeg's copy**, or **Update mine** to update your own |
+| **This version is known not to work** | **Use Codeg's copy**, or choose another program |
+| **Needs Node.js** | **Install Node.js** |
+| **Its shared folder needs a repair** | **Repair shared folder** → [Accounts](/guide/accounts#repair) |
+| **Turned off** | **Turn on** |
+
+An agent that's **Ready** can still carry a note: *Update available*, *Update to … held back*, *Rolled back from … to …*, or *Sign-in expires …* in the last three days before a sign-in runs out. None of them stops you. Neither does *Sign-in status unknown*: some agents can't say whether they're signed in, so Codeg lets you start and find out. And if a sign-in is refused in the middle of a session, the agent changes to **Needs sign-in** by itself.
+
+### The checks behind it {#preflight-checks}
+
+Below that row, Codeg runs a **preflight check** on each agent — a quick health report, so you know it'll actually run before you rely on it. You'll see a **Version Status** line — the version Codeg recommends against the one installed locally, *Recommended: … · Local: …*, or *Not installed*; for a copy you installed yourself, the local version and where it is — followed by a short checklist, each item marked **PASS**, **WARN**, or **FAIL**.
 
 What it checks depends on how the agent is delivered:
 
+- **Claude Code**, **Codex** and **Pi** — that Codeg finds a copy that runs and is new enough. **Diagnose** lists every copy it found, with why each one was used or skipped. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
 - **npx agents** — that **Node.js** and **npm** are installed and new enough (each agent sets a minimum Node version).
 - **OpenCode**, **Cursor** and **Google Antigravity** — that the platform is supported and the binary is downloaded. OpenCode must be **2.0 or later**; it installs its declared plugins when a session starts. With only a copy you installed yourself the check passes too — for Antigravity it reads *Using the system-installed agy*.
 - **Kiro CLI** and **TRAE CLI** — one row: that the CLI is on your `PATH` or in `~/.local/bin`. The version row then reads *Local: …. Official install; Upgrade runs its own updater.*, or *Not found on this machine* with an **Install guide** link.
@@ -43,39 +75,51 @@ What it checks depends on how the agent is delivered:
 
 Every failing check comes with a **fix button** right beside it — *Install Node.js*, for example — and the version row offers **Install**, **Upgrade**, or **Uninstall** as needed, plus **Custom install** for a version of your choosing where the agent supports one — Kiro CLI and TRAE CLI offer only **Upgrade**, or **Install guide** while they're missing. When the agent's newest release is ahead of the one Codeg recommends, an amber **Upgrade to unreviewed latest …** joins them. → [Supported Agents](/guide/supported-agents#unreviewed-latest) Changed something outside Codeg? **Refresh check** re-runs the preflight.
 
-**Installed an agent's CLI yourself?** Codeg counts that. Where it has no managed install of its own, it probes your system for the command — an `npx` package via `npm list -g`, a binary on your `PATH`, or the plain `--version` convention — and reports the real version instead of *Not installed*. Since **0.35.0** an `npx` agent's command is also looked for in **`~/.local/bin`**, after your `PATH` and before npm's own folder, which is where official installers such as Hermes's put it and where a desktop app launched from the dock wouldn't otherwise look. A self-installed **OpenCode 2.x** connects too; **1.x is no longer supported**. Since a session already preferred whatever was on your `PATH`, this just means the version row now agrees with what actually runs. Claude Code and Codex are the exception — there Codeg probes for an ACP adapter with its own executable name, not the `claude` or `codex` you already have — and so is ZCode, whose bridge needs your ZCode on top. → [ACP adapters](/guide/supported-agents#acp-adapters)
+**Installed an agent's CLI yourself?** Codeg counts that. Where it has no managed install of its own, it probes your system for the command — an `npx` package via `npm list -g`, a binary on your `PATH`, or the plain `--version` convention — and reports the real version instead of *Not installed*. Since **0.35.0** an `npx` agent's command is also looked for in **`~/.local/bin`**, after your `PATH` and before npm's own folder, which is where official installers such as Hermes's put it and where a desktop app launched from the dock wouldn't otherwise look. A self-installed **OpenCode 2.x** connects too; **1.x is no longer supported**. Since a session already preferred whatever was on your `PATH`, this just means the version row agrees with what actually runs. Claude Code, Codex and Pi look in more places still. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
 
-**And for those, the pane explains itself.** *"I have `claude` in my terminal and Codeg says it isn't installed"* was baffling enough that Codeg answers it in place: an **ACP adapter** badge sits beside the agent's name, and the first row of its preflight is an **ACP adapter** explainer with a **Learn more** link. It reads your machine rather than reciting the general case — if it found your own CLI it says where, names the adapter package it needs instead, and points out that the two coexist and read the same config directory, so there's no second sign-in. A failed connection is just as specific: it tells you whether the *SDK* or the *ACP adapter* is the missing piece. ZCode's row speaks for its bridge instead: it names the package Codeg runs and asks you to install and sign in to the official ZCode first. → [ZCode](/guide/agent-setup#zcode)
+**ZCode is the exception**: what Codeg installs for it is a bridge, and your own ZCode is needed on top. An **Adapter** badge beside its name marks that, and the first row of its preflight names the package Codeg runs, asks you to install and sign in to the official ZCode first, and has a **Learn more** link. → [ZCode](/guide/agent-setup#zcode)
 
-::: tip Preflight checks the plumbing, not the login
-Preflight confirms the runtime, version, and install — not whether you're signed in. Getting an agent authenticated (its own subscription, an API key, or a custom endpoint) is a separate step. → [Authentication & Models](/guide/authentication)
+::: tip The checks are about the plumbing, not the login
+They confirm the runtime, version and install. Whether you're signed in is what the row above them says. → [Authentication & Models](/guide/authentication)
 :::
 
 ### When Codeg and your terminal disagree
 
 Sometimes an agent runs fine in your terminal but Codeg insists it isn't installed. That's almost always a **PATH gap**: a desktop app launched from the dock doesn't inherit the shell setup that a terminal does, so a Node installed by `nvm`, `fnm`, or Homebrew can be invisible to it.
 
-**Diagnose** — beside the preflight list, and on the banner you get when a session is blocked — runs **Environment diagnostics** to find out. It probes how *the app* resolves things, not your shell: the Node and npm it sees, the npm global prefix, where it looked for the agent's executable, any version-manager directories, and — the useful part — a **comparison against your login shell**, listing the PATH entries your terminal has that the app doesn't. It finishes with a plain verdict, like *"The command resolves in your terminal but not in the app — a GUI PATH gap"*, and often a concrete fix such as fully restarting the app. Since **0.35.0** that verdict also comes when your terminal finds the command and nothing else does, rather than a flat *not installed*, and the Node.js check compares the **full** version an agent needs, so a Node 20.2 no longer passes for an agent that wants 20.3. **Copy all** puts the whole report on your clipboard for a bug report.
+**Diagnose** — beside the preflight list — runs **Environment diagnostics** to find out. It probes how *the app* resolves things, not your shell: the Node and npm it sees, the npm global prefix, where it looked for the agent's executable, any version-manager directories, and — the useful part — a **comparison against your login shell**, listing the PATH entries your terminal has that the app doesn't. It finishes with a plain verdict, like *"The command resolves in your terminal but not in the app — a GUI PATH gap"*, and often a concrete fix such as fully restarting the app. Since **0.35.0** that verdict also comes when your terminal finds the command and nothing else does, rather than a flat *not installed*, and the Node.js check compares the **full** version an agent needs, so a Node 20.2 no longer passes for an agent that wants 20.3. **Copy all** puts the whole report on your clipboard for a bug report.
 
 Preflight runs on its own every time you open the screen; Diagnose is the deeper probe you run yourself when preflight and reality disagree.
 
 ## Configure an agent
 
-Most agents work the moment they're installed, but each one's detail pane has plenty you can tune — and there are two ways to do it: **visual controls** for the everyday settings, or the agent's **raw config file** for anything the UI doesn't expose.
+Most agents work the moment they're installed, but each one's page has plenty you can tune — and there are two ways to do it: **visual controls** for the everyday settings, or the agent's **raw config file** for anything the UI doesn't expose.
 
-- **Visual settings.** The pane surfaces the common options as ordinary form controls — sign-in, model selection, custom endpoints, reasoning effort, and each agent's own switches — so you rarely need to hand-edit anything. Signing in and choosing models are covered in [Authentication & Models](/guide/authentication), and what each agent's pane holds in [Per-Agent Setup](/guide/agent-setup).
-- **Environment Variables.** `KEY=value` pairs passed to the agent when it launches.
-- **System Instructions.** The agent's global instructions file, editable in place — see [below](#system-instructions).
-- **Config Management.** Where the agent has one, edit its own native config file (its *Native JSON Config*) directly from Codeg, for the settings the visual controls don't reach.
-- **Drag to reorder.** The order of the Agent List doubles as a preference — the first enabled agent is the one Codeg reaches for when nothing else is specified (more on that below). The composer's agent list follows it. You can also drag the agents sideways in the agent row of the [automation](/guide/automations) and [to-do](/guide/tasks) editors; it's the same single order, so the list here changes with it.
+- **Visual settings.** The page surfaces the common options as ordinary form controls — sign-in, model selection, custom endpoints, and each agent's own switches — so you rarely need to hand-edit anything. Signing in and choosing models are covered in [Authentication & Models](/guide/authentication), and what's particular to each agent in [Per-Agent Setup](/guide/agent-setup).
+- **The raw config file.** Under **Advanced**, the agent's **Environment Variables** (`KEY=value` pairs passed to it when it launches) and, where it has one, its own native config file (its *Native JSON Config*, say), for the settings the visual controls don't reach.
 
-Since **0.49.0** the pane is a stack of option cards: each option sits on a card of its own, and clicking a switch's label flips it. Where a card groups several controls — Claude Code's **Cache mode**, say — the card's heading flips none of them; use each switch's own label. In a long configuration section — **Config Management**, or an agent's own configuration card — the section's **Save** button stays pinned to the bottom of the pane while you scroll through that section, so you don't have to scroll back down to save. **Save environment variables**, **Save System Instructions** and the Save buttons inside list editors stay where they are.
+Every agent's page has the same sections, in the same order; one that doesn't apply to an agent is left out:
+
+| Section | What's in it |
+| ------- | ------------ |
+| **Overview** | Whether it's ready, the checks, its version, install and update |
+| **Accounts** | Its accounts, and what happens at a usage limit → [Accounts](/guide/accounts) |
+| **Model provider** | How it signs in, and which provider or endpoint it uses |
+| **Defaults for new sessions** | What a new session starts with, such as models, sandbox and approvals |
+| **Instructions** | The agent's global instructions file → [below](#system-instructions) |
+| **MCP & tools** | Whether the agent handles files and commands itself, and its other tool settings |
+| **Trust records** | The folders, hooks and servers you've trusted → [Workspace Trust](/guide/workspace-trust#revoke) |
+| **Advanced** | Environment variables, raw config and rarely needed switches; closed until you open it |
+
+**Drag to reorder.** The order of the Agent List doubles as a preference — the first enabled agent is the one Codeg reaches for when nothing else is specified (more on that below). The composer's agent list follows it. You can also drag the agents sideways in the agent row of the [automation](/guide/automations) and [to-do](/guide/tasks) editors; it's the same single order, so the list here changes with it.
+
+**Saving.** Change something and a bar appears at the bottom of the page: **Save changes** stores everything you edited on it at once, **Discard changes** puts it back. If you leave with unsaved changes, Codeg asks first. A few settings apply without it: accounts and trust records take effect as you change them, and the configuration cards of some agents — Pi, Cursor, Kimi Code, CodeBuddy, DeepSeek Harness, Kiro CLI, TRAE CLI and Command Code — have a **Save** button of their own.
 
 Change a setting while a session is open and that session keeps running on its old configuration — Codeg won't interrupt you mid-task. Instead, a bar appears at the **top of the conversation** noting it's still on the previous config; click **Reconnect to apply** and the session reloads with the new settings while **keeping its full history**. No need to close and reopen anything.
 
 ### System instructions
 
-Since **0.42.0**, the pane of an agent that keeps a **global instructions file** shows it under Environment Variables, in a **System Instructions** card: the file's path with a copy button, and its contents in an editor. Write the preferences and working rules you want in every session — role, conventions, what to avoid — in Markdown, and **Save System Instructions**. **Discard changes** goes back to the contents last loaded or saved. The file is the agent's own, so its CLI and IDE sessions read the same instructions.
+Since **0.42.0**, the page of an agent that keeps a **global instructions file** shows it in its **Instructions** section, in a **System Instructions** card: the file's path with a copy button, and its contents in an editor. Write the preferences and working rules you want in every session — role, conventions, what to avoid — in Markdown, and **Save changes**. **Discard changes** goes back to the contents last loaded or saved. The file is the agent's own, so its CLI and IDE sessions read the same instructions.
 
 | Agent | File |
 | --- | --- |
@@ -113,7 +157,7 @@ Some of what the composer offers is a *request*, not a command — the agent ans
 
 Codeg normally serves an agent's file reads, file writes and terminal commands itself, over the protocol. That's convenient — but it means those operations run in **Codeg's** process, outside whatever sandbox the agent applies to *itself*. An agent configured to deny reads of `**/.env` can't enforce it against a read it delegated: its own audit log records the profile as applied, with no violation, because nothing it controls ever saw the access.
 
-A switch beside the environment editor on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules.
+A switch under **MCP & tools** on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules. (Claude Code, Codex and Pi always do their own; for them the switch only turns delegation off.)
 
 It's **off by default**, and the reason is on the switch: *File and terminal operations use the agent's own permissions. codeg adds no sandbox and disables delegation. Enable only with an agent sandbox configured.* Most agents ship none, so for most of them this trades a working file channel for nothing.
 
@@ -123,11 +167,11 @@ Turning it on drops the **delegation** tools for that agent, because `delegate_t
 
 ## Start a session
 
-Start a new conversation and click the composer's [**Agent settings** button](/guide/conversations#start-a-session-—-the-composer), next to Send: it carries the current agent's icon. Since **0.58.0** your enabled agents run down the left side of the panel it opens, in your Settings → Agents order; they used to be a row above the message box. Click one and Codeg connects to it, while the panel stays open and shows that agent's settings: the **model**, the **mode** and its other options. An amber dot marks an agent that isn't installed, and when the one you picked can't run, the panel says why, with **Open Agents settings** and, if it isn't installed, **Diagnose**. The settings come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. Your choice of agent locks in once you send the first message — a conversation stays with the agent that started it, and from then on the list only shows which one that is.
+Start a new conversation and click the composer's [**Agent settings** button](/guide/conversations#start-a-session-—-the-composer), next to Send: it carries the current agent's icon. Since **0.58.0** your enabled agents run down the left side of the panel it opens, in your Settings → Agents order; they used to be a row above the message box. Click one and Codeg connects to it, while the panel stays open and shows that agent's settings: the **model**, the **mode** and its other options. An amber dot marks an agent that isn't installed. When the one you picked can't start, a line above the message box says why — *Needs sign-in*, say — with the button that fixes it and **Set up**, which opens the welcome page at that agent. If the agent has more than one account, a chip beside the settings button picks which one this conversation runs on. → [Accounts](/guide/accounts#choose) The settings come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. Your choice of agent locks in once you send the first message — a conversation stays with the agent that started it, and from then on the list only shows which one that is. The first time an agent works in a folder it may ask whether you trust it. → [Workspace Trust](/guide/workspace-trust)
 
 **Which agent by default?** Codeg picks in this order:
 
-1. The folder's **default agent**, if you've set one (folder menu → *Set default agent*).
+1. The folder's **default agent**, if you've set one (folder menu → *Set default agent*); for an agent with several accounts you can pick the account there too.
 2. Otherwise, the **first agent** in your Settings → Agents order.
 
 So a per-folder default always wins, and the list order is the fallback. → [The Workspace](/guide/workspace#folders-and-the-sidebar) covers setting a folder's default.
@@ -143,7 +187,8 @@ Sessions you're not looking at may disconnect after a few idle minutes to free u
 ## Next steps
 
 - [**Supported Agents**](/guide/supported-agents) — the full roster, and where each agent keeps its sessions.
-- [**Per-Agent Setup**](/guide/agent-setup) — what's particular to each agent: its sign-in, its settings pane, its quirks.
+- [**Per-Agent Setup**](/guide/agent-setup) — what's particular to each agent: its sign-in, its settings, its quirks.
+- [**Accounts**](/guide/accounts) — use an agent with more than one account, and switch when one reaches its limit.
 - [**Custom Agents**](/guide/custom-agents) — register an ACP-compatible agent that isn't on that roster.
 - [**Authentication & Models**](/guide/authentication) — sign in with a subscription, an API key, or a custom endpoint, and choose your model.
 - [**Multi-Agent Collaboration**](/guide/multi-agent) — let one agent delegate parts of a task to others.

@@ -81,7 +81,7 @@ Because of that split, **re-importing is always safe.** Run it again after a wor
 Rename a Claude Code session with `/rename` (or `claude -n`, or Ctrl+R in its picker) and that's the name it imports under — not the summary the model wrote for itself. **CodeBuddy** works the same way. If you renamed more than once, the most recent one wins.
 :::
 
-Since **0.41.1**, new imports skip a native Claude session already linked to a Codeg conversation using the official Claude adapter, including custom agents. This avoids creating a second conversation and counting its usage again.
+Since **0.41.1**, new imports skip a native Claude session already linked to a Codeg conversation, including one a custom agent runs through Claude's ACP adapter. This avoids creating a second conversation and counting its usage again.
 
 ## Pick up where you left off
 

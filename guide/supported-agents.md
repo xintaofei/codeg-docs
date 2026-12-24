@@ -1,22 +1,22 @@
 ---
 title: Supported Agents
-description: The twenty coding agents Codeg drives over ACP — what each one is, how it gets onto your machine and what it needs there, and where it keeps its sessions on disk — plus how to register one that isn't on the list.
+description: The twenty coding agents Codeg drives — what each one is, how it gets onto your machine and what it needs there, which copy of Claude Code, Codex and Pi Codeg runs, and where each agent keeps its sessions on disk — plus how to register one that isn't on the list.
 ---
 
 # Supported Agents
 
-Codeg drives **twenty coding agents**, and once one is running they all feel the same — same composer, same diffs, same git and terminal — because Codeg talks to each over the **Agent Client Protocol (ACP)**. What differs is underneath: who builds the agent, what runtime it needs on your machine, and where it keeps its own history. This page is the map.
+Codeg drives **twenty coding agents**, and once one is running they all feel the same — same composer, same diffs, same git and terminal — because Codeg shows them all in one workspace. **Claude Code**, **Codex** and **Pi** run through their own CLIs; the other seventeen talk to Codeg over the **Agent Client Protocol (ACP)**. What differs is underneath: who builds the agent, what runtime it needs on your machine, and where it keeps its own history. This page is the map.
 
 Enabling an agent, its preflight health check, and starting a session are covered in [Working with Agents](/guide/agents); signing in and choosing a model are in [Authentication & Models](/guide/authentication); and each agent's own settings and quirks are in [Per-Agent Setup](/guide/agent-setup). Here we stick to the roster itself — and, at the end, [how to add to it](#beyond-the-built-in-roster).
 
 ## The roster
 
-Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use the copy you installed with the vendor's own installer. What you need on the machine running Codeg depends on the agent:
+Codeg can install seventeen of these for you. For **Claude Code**, **Codex** and **Pi** it uses the copy you already have, or installs one of its own. **Kiro CLI**, **TRAE CLI** and **MiniMax Code** only use the copy you installed with the vendor's own installer. What you need on the machine running Codeg depends on the agent:
 
 | Agent | What it is | Runs on |
 | ----- | ---------- | ------- |
-| **Claude Code** | Anthropic's Claude coding agent | Node.js |
-| **Codex** | OpenAI's coding-assistant CLI | Node.js |
+| **Claude Code** | Anthropic's Claude coding agent | Your own `claude`, or a copy Codeg installs |
+| **Codex** | OpenAI's coding-assistant CLI | Your own `codex`, or a copy Codeg installs |
 | **Gemini** | Google's official Gemini CLI | Node.js |
 | **OpenClaw** | A personal AI assistant you self-host | Node.js **24.16+** |
 | **OpenCode** | An open-source coding agent | Bundled binary |
@@ -24,7 +24,7 @@ Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI
 | **Hermes** | Nous Research's self-improving agent | Node.js |
 | **CodeBuddy** | Tencent Cloud's AI coding assistant | Node.js |
 | **Kimi Code** | Moonshot AI's CLI coding assistant | Node.js **24.15.0+** |
-| **Pi** | A self-extensible coding agent | Node.js |
+| **Pi** | A self-extensible coding agent | Your own `pi`, or a copy Codeg installs |
 | **Grok** | xAI's coding agent and CLI | Node.js |
 | **Cursor** | Anysphere's Cursor coding agent | Bundled binary |
 | **DeepSeek Harness** | DeepSeek's own coding harness | Node.js **22.19+** |
@@ -36,9 +36,10 @@ Codeg manages seventeen of these installations for you. **Kiro CLI**, **TRAE CLI
 | **Command Code** | Command Code's terminal coding agent | Node.js **22+** |
 | **MiniMax Code** | MiniMax's native coding agent | Your own `mcode`, from MiniMax's installer |
 
-Three delivery routes sit behind that last column:
+Four delivery routes sit behind that last column:
 
-- **Node.js (npm).** Fourteen of the twenty ship as npm packages that Codeg runs with `npx`, so they need Node.js installed. Codeg pins a known-good version of each and upgrades it for you. For **ZCode** the package is only the bridge: the agent is the official ZCode you install yourself, and the Node it runs on must also load `node:sqlite`, which a preflight row of its own checks. Codeg records the minimum Node version for each package — from the package's own declaration, or a tested floor where it declares none, as Codex's adapter does — and preflight checks yours against it — several want **Node 22**, Command Code among them; DeepSeek Harness needs **22.19.0** since **0.45.0**, Kimi Code needs **24.15.0** since **0.54.0**, OpenClaw needs **24.16.0**, and Qoder needs **20.9.0** since **0.55.0**; and since **0.35.0** Codex's adapter needs **20.3.0** or later: on Node 20.0 through 20.2 every message fails. A floor can sit inside a major version like that, so **Diagnose** compares the full version too since 0.35.0, where it used to pass any Node 20 for an agent that needs 20.3.
+- **The vendor's own CLI, yours or Codeg's.** **Claude Code**, **Codex** and **Pi**. If you already use one of them in a terminal, Codeg runs that copy; if not, it downloads one from the vendor, and no Node.js is needed. → [Claude Code, Codex and Pi run their own CLI](#own-cli)
+- **Node.js (npm).** Eleven of the twenty ship as npm packages that Codeg runs with `npx`, so they need Node.js installed. Codeg pins a known-good version of each and upgrades it for you. For **ZCode** the package is only the bridge: the agent is the official ZCode you install yourself, and the Node it runs on must also load `node:sqlite`, which a preflight row of its own checks. Codeg records the minimum Node version for each package — from the package's own declaration, or a tested floor where it declares none — and preflight checks yours against it — several want **Node 22**, Command Code among them; DeepSeek Harness needs **22.19.0** since **0.45.0**, Kimi Code needs **24.15.0** since **0.54.0**, OpenClaw needs **24.16.0**, and Qoder needs **20.9.0** since **0.55.0**. A floor can sit inside a major version like that, so **Diagnose** compares the full version too.
 - **Bundled binary.** **OpenCode**, **Cursor** and, since **0.50.2**, **Google Antigravity** are native binaries Codeg downloads for your exact platform — nothing else to install. Cursor's download is larger because it carries its own Node runtime and tools, so it doesn't need Node.js on your machine either. For Antigravity it's Google's own Antigravity CLI release, for macOS, Linux and Windows on x64 and ARM64, checked against SHA-256 digests built into Codeg; an `agy` you installed with Google's installer is still used, but only while Codeg has no copy of its own. → [Google Antigravity](/guide/agent-setup#google-antigravity)
 - **Your own install.** **Kiro CLI**, **TRAE CLI** and **MiniMax Code** are installed through their vendors. Codeg launches `kiro-cli`, `traecli` or `mcode` without installing or pinning a second copy. Kiro and TRAE are found on `PATH` or in `~/.local/bin`, and **Upgrade** runs their own updater. MiniMax also checks its installer directory and leaves updates to the official installer. Antigravity took this route in **0.50.0** and **0.50.1** only, between Codeg downloading Google's standalone ACP server and, since 0.50.2, downloading the Antigravity CLI itself. → [MiniMax Code setup](/guide/agent-setup#minimax-code)
 
@@ -50,46 +51,75 @@ The newest are young: so far ZCode has been tested on Windows only, and TRAE CLI
 
 The order above is the **default Agent List order** in Settings → Agents. It's a preference, not a ranking — drag agents to reorder them, and the first enabled one becomes Codeg's fallback when nothing else has picked the agent for a conversation. → [Working with Agents](/guide/agents#start-a-session)
 
-## ACP adapters {#acp-adapters}
+<a id="acp-adapters"></a>
 
-Codeg speaks exactly one language to an agent: **ACP**. For sixteen of the twenty that costs nothing, because what Codeg runs is the vendor's own CLI — Gemini, OpenClaw, OpenCode, Cline, Hermes, CodeBuddy, Kimi Code, Pi, Grok, Cursor, Qoder, Google Antigravity, Kiro CLI, TRAE CLI, Command Code and MiniMax Code all ship the protocol themselves, which is why a copy you installed by hand is generally picked up straight away. For Kiro CLI, TRAE CLI and MiniMax Code, the copy you installed is the only one. Since **0.50.0** Antigravity runs as the CLI's own ACP server (`agy acp`), where Codeg used to download a standalone server with no command name of its own — and since 0.50.2 the CLI Codeg runs is usually the copy it downloaded. One footnote to that: **Hermes** is the near-miss — since upstream stopped publishing to PyPI, the managed package is a thin pinned wrapper whose `hermes` command execs the real upstream binary it installed, so `hermes acp` is still the vendor's own adapter.
+## Claude Code, Codex and Pi run their own CLI {#own-cli}
 
-**Claude Code and Codex are the classic exceptions.** Anthropic's `claude` CLI and OpenAI's `codex` CLI don't speak ACP. So what Codeg installs for those two entries isn't the vendor CLI at all — it's a separate **ACP adapter**: an npm package, maintained by the Agent Client Protocol organization (the project the Zed team originally started), that wraps the vendor's agent and translates it into the protocol.
+Codeg starts these three the way your terminal does: it runs the vendor's own program — `claude`, `codex` or `pi` — and talks to it directly. There's no adapter package in between and nothing extra to install, so **a copy you already have is used as it is**, with the sign-in, settings and history it already has. The copies Codeg installs don't need Node.js either — except Pi's on Alpine and other musl-based Linux, which comes through npm and needs Node.js **22.19.0** or later.
 
-| Entry in Codeg | Package it installs | Executable | Upstream |
-| -------------- | ------------------- | ---------- | -------- |
-| **Claude Code** | `@agentclientprotocol/claude-agent-acp` | `claude-agent-acp` | [agentclientprotocol/claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) |
-| **Codex** | `@agentclientprotocol/codex-acp` | `codex-acp` | [agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp) |
+| Agent | Program | Oldest version Codeg runs |
+| ----- | ------- | ------------------------- |
+| **Claude Code** | `claude` | 2.1.280 |
+| **Codex** | `codex` | 0.166.0 |
+| **Pi** | `pi` | 1.5.1 |
 
-That table answers the most common surprise on this page: **"I have `claude` in my terminal, but Codeg says it's not installed."** Both halves of that sentence are true. Codeg looks for `claude-agent-acp`, not `claude` — and for `codex-acp`, not `codex`. These aren't two names for one thing; they're different packages with different executable names, and having one tells you nothing about the other.
+There's no upper limit: a copy newer than the version Codeg recommends is used too. The only versions Codeg skips are ones that are too old and ones known not to work with it, from a signed list Codeg refreshes every six hours.
 
-Since **0.23** the app makes that point where you'd hit it, rather than leaving it to this page: those two agents carry an **ACP adapter** badge — [ZCode](#zcode) carries one too — next to their name in **Settings → Agents**, and the top row of their preflight explains the split — including where it found your own CLI, if it did — with a **Learn more** link that lands right here.
+### Which copy Codeg uses {#which-copy}
 
-Installing the adapter doesn't touch the CLI you already have. It's a separate package under its own name — it won't overwrite, upgrade, or uninstall your `claude` or `codex`. It doesn't *need* one either: each of these two adapters carries its own runtime, `claude-agent-acp` depending on `@anthropic-ai/claude-agent-sdk` and `codex-acp` on `@openai/codex`, both pulled down with it at install time. So either agent runs on a machine that has never seen the vendor CLI.
+Codeg looks in this order and takes the first copy that runs, is new enough and isn't known to be broken:
 
-What the adapter does share is your configuration — including being signed in. Claude Code reads `~/.claude` (`CLAUDE_CONFIG_DIR` moves it) and Codex reads `~/.codex` (`CODEX_HOME` moves it): the same directories the CLIs use, and the same files Codeg's own settings panes write to, `~/.claude/settings.json` and `~/.codex/config.toml`. Sign in once in your terminal and the adapter simply continues with that account — there's no second login. History follows the same rule and stays in the vendor's own folders, [as the table below shows](#where-each-agent-keeps-its-sessions).
+1. **The program you chose** with **Choose an installed binary…** — see below. The variables `CODEG_CLAUDE_PATH`, `CODEG_CODEX_PATH` and `CODEG_PI_PATH`, set in the environment Codeg itself starts with, do the same (`CLAUDE_CODE_EXECUTABLE`, `CODEX_PATH` and `PI_ACP_PI_COMMAND` are read there too). A program named this way is the only one considered: if it's missing or too old, Codeg says so rather than quietly running another.
+2. **Your `PATH`**, then the `PATH` your **login shell** sets up — so a desktop app started from the dock finds what your terminal finds.
+3. **The vendor's install folders** — `~/.local/bin`, Claude Code's versions folder, Codex's standalone install and the Codex inside the ChatGPT or Codex desktop app, Pi's own folder, Homebrew and WinGet.
+4. **Version and package managers** — nvm, fnm, volta, mise, asdf, pnpm, bun, yarn, Nix and npm's global folder.
+5. **Codeg's own copy**, if you've installed one.
 
-::: tip Point the Codex adapter at your own binary
-Set `CODEX_PATH` in the Codex agent's **Environment Variables** and `codex-acp` runs the executable you name instead of the copy it bundles — useful if you keep a particular `codex` build around. → [Working with Agents](/guide/agents#configure-an-agent)
+The agent's row says which kind is in use: **Mine** or **Codeg's**. To see every copy found, with its version and why it was used or skipped, open the agent in **Settings → Agents** and click **Diagnose**.
+
+To decide it yourself, use the two buttons in the agent's **Overview**:
+
+- **Choose an installed binary…** points Codeg at one particular program. Codeg runs it once to check the version before accepting it.
+- **Use Codeg's copy** switches from your own copy to one Codeg installs and looks after, downloading it if it isn't there yet. Your copy stays where it is, for your terminal.
+
+Your choice holds until you make another. It applies to every [account](/guide/accounts) of that agent.
+
+### Update, replace or remove it {#update-cli}
+
+**A copy you installed is never changed by Codeg.** When a newer release is out, the row says *Update available: …*, and **Update mine** shows the command that updates it the way it was installed — `claude update`, Homebrew, WinGet, npm, `codex update`, `pi update` and so on — with a copy button and **Run in terminal**. Codeg checks the agent again once it's done. The same button appears when your copy is too old to use, next to **Use Codeg's copy**.
+
+**Codeg's copy** is downloaded from the vendor — Claude Code from `downloads.claude.ai`, Codex from `releases.openai.com` (or its GitHub releases), Pi from its GitHub releases — and checked against the vendor's checksum. It's kept in Codeg's data folder, apart from anything your terminal uses.
+
+- **Install** opens a window that says what will be downloaded, from where, into which folder and how big it is. You can close it; the install carries on and the agent's row shows the progress. If it fails you get **Retry**, **Copy log** and **Choose an installed binary…**.
+- **Upgrade** installs the version Codeg recommends. Sessions that are running keep the version they started with; new ones use the new version. **Custom install** takes a version number of your choosing, as long as it isn't too old or known not to work.
+- **If a new version won't start** the first time, Codeg goes back to the one before it and says *Rolled back from … to …*. *Update to … held back* means a newer release exists that Codeg doesn't take: it's known not to work, it's too big a jump, or it already failed here.
+- **Uninstall** removes only Codeg's copies. Older versions nothing uses are cleaned up after a week.
+
+::: tip Coming from an earlier version of Codeg?
+Codeg used to run Claude Code, Codex and Pi through separate npm packages. Your settings, conversations and program paths carry over. → [What happens on update](/getting-started/upgrading#native-agents)
 :::
 
-### Install the newest release instead of the recommended one {#unreviewed-latest}
+## Install the newest release instead of the recommended one {#unreviewed-latest}
 
 The Kimi story above cuts both ways: a reviewed pin is what keeps a bad release out, and it's also what stands between you and a model that shipped this morning. Since **0.32.4** that trade is a button rather than a setting. When an agent's newest release is **ahead of the version Codeg recommends**, its **Version Status** in **Settings → Agents** shows an amber **Upgrade to unreviewed latest …**. It asks before installing anything, and the dialog says what you're taking on: the release hasn't been reviewed by Codeg, it can break the agent in Codeg — occasionally a release is known broken — and going back means a **Custom install** of the recommended version, which it names. Confirm, and Codeg installs exactly that release, with no fallback to the recommended one if it fails.
 
-- **Where "latest" comes from.** For an npx agent, the package's `latest` tag on npm. For a downloaded binary — OpenCode, Cursor, or a custom agent added from the registry — the ACP registry's current archive for your platform, as long as it still fits the download pattern Codeg knows. For Google Antigravity (since **0.50.2**), Google's own latest release of the Antigravity CLI on GitHub — never a draft or prerelease, and only once it carries an archive for your platform — so a new release is offered as soon as Google publishes it. Agents installed through `uvx` get no offer, and neither do custom agents you wrote out by hand, nor Kiro CLI, TRAE CLI and MiniMax Code, whose own installers and updaters keep them current.
+- **Where "latest" comes from.** For Codeg's copy of Claude Code, Codex or Pi, the vendor's own release feed. For an npx agent, the package's `latest` tag on npm. For a downloaded binary — OpenCode, Cursor, or a custom agent added from the registry — the ACP registry's current archive for your platform, as long as it still fits the download pattern Codeg knows. For Google Antigravity (since **0.50.2**), Google's own latest release of the Antigravity CLI on GitHub — never a draft or prerelease, and only once it carries an archive for your platform — so a new release is offered as soon as Google publishes it. Agents installed through `uvx` get no offer, and neither do custom agents you wrote out by hand, nor Kiro CLI, TRAE CLI and MiniMax Code, whose own installers and updaters keep them current.
 - **No checksum beyond the recommended version.** The SHA-256 digests Codeg carries for Antigravity's archives belong to the recommended version, so an unreviewed latest or a **Custom install** of Antigravity is installed without that check.
 - **When it looks.** Once each time you open the agent's page. Nothing polls in the background, and while the lookup runs, or after it fails, nothing is offered.
 - **After you take it**, the local version is ahead of the recommended one and the row reads *Already latest*, with no warning and no button back. **Install** and **Upgrade** always mean the recommended version, so returning to it is **Custom install** with that version number — as the dialog says.
 - **It replaced a setting.** From **0.30.3** until **0.32.4** each npx agent had an **Adapter version** dropdown — *Pinned* or *Latest (unreviewed)* — read at install time. It's gone: an agent you'd set to *Latest* went back to installing and upgrading to the recommended version, and this button is how you reach for the newest one now.
 
-**Version Status** in the same panel is the number to trust — it reports what a local probe found, beside the version Codeg recommends. On an npx agent that probe is `npm list`, which can fail for reasons of its own, and a failed one falls back to the last version recorded rather than claiming nothing is installed; so a reading that survives a failed upgrade is worth re-checking.
+**Version Status** in the same panel is the number to trust — it reports what a local probe found, beside the version Codeg recommends. For Claude Code, Codex and Pi it's the version of the copy Codeg really runs, and when that's your own, its path. On an npx agent that probe is `npm list`, which can fail for reasons of its own, and a failed one falls back to the last version recorded rather than claiming nothing is installed; so a reading that survives a failed upgrade is worth re-checking.
 
-### DeepSeek Harness takes a third route {#deepseek-harness}
+## Two agents run through a bridge {#bridges}
 
-**DeepSeek Harness**, new in **0.26**, is neither of the two cases above. DeepSeek publishes an ACP transport of its own — `@deepseek-ai/dsh-acp` — but it's built for automation: no streaming, no tool presentation, and it refuses MCP servers outright, so a session run through it would arrive as a finished block of text with none of the workspace around it. Codeg drives the **community `deepseek-acp` bridge** instead, pinned to an exact version like every other managed install.
+The agents on ACP mostly speak it themselves: what Codeg runs is the vendor's own CLI, so a copy you installed by hand is generally picked up straight away. **Hermes** is a near-miss — since upstream stopped publishing to PyPI, the managed package is a thin pinned wrapper whose `hermes` command runs the real upstream binary it installed. Since **0.50.0** Antigravity runs as the CLI's own ACP server (`agy acp`). Two agents need a community bridge instead.
 
-It carries no adapter badge and no vendor-CLI confusion to explain, because there's no `deepseek` command on your machine it could be mistaken for. What you get in exchange for the extra hop is a full-fidelity session: streaming replies, tool cards, and MCP.
+### DeepSeek Harness {#deepseek-harness}
+
+**DeepSeek Harness** came in **0.26**. DeepSeek publishes an ACP transport of its own — `@deepseek-ai/dsh-acp` — but it's built for automation: no streaming, no tool presentation, and it refuses MCP servers outright, so a session run through it would arrive as a finished block of text with none of the workspace around it. Codeg drives the **community `deepseek-acp` bridge** instead, pinned to an exact version like every other managed install.
+
+What you get in exchange for the extra hop is a full-fidelity session: streaming replies, tool cards, and MCP.
 
 | What | Where it lands |
 | ---- | -------------- |
@@ -100,9 +130,9 @@ It carries no adapter badge and no vendor-CLI confusion to explain, because ther
 
 The key is passed as `DEEPSEEK_API_KEY`. Since **0.45.0** a key saved by signing in through the terminal (`deepseek-acp --setup`) outranks it — so if you'd rather sign in that way, leave the field empty, and sign in there again to change the key. The launch-default model stays where power users expect it, as `DEEPSEEK_ACP_MODEL` in the raw environment editor, precisely so the settings pane can never overwrite a model line you're editing there.
 
-### ZCode rides a bridge over the official app {#zcode}
+### ZCode {#zcode}
 
-**ZCode**, new in **0.36**, is also driven through a community bridge — `zcode-acp-server`, pinned at **0.118.3** since 0.57.0, upstream [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) — and it's the third agent with the **ACP adapter** badge. It works the other way round from Claude Code's and Codex's adapters, though: the bridge carries no agent of its own. It drives **the official ZCode you've installed**, signed in or given a Coding Plan API key, on a Node.js 22.16 or later that can load `node:sqlite`, so models, credentials and sign-in all stay with ZCode and its bridge, and **Upgrade** in Codeg updates only the bridge.
+**ZCode**, new in **0.36**, is also driven through a community bridge — `zcode-acp-server`, pinned at **0.118.3** since 0.57.0, upstream [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) — and it's the one agent with an **Adapter** badge. The bridge carries no agent of its own: it drives **the official ZCode you've installed**, signed in or given a Coding Plan API key, on a Node.js 22.16 or later that can load `node:sqlite`, so models, credentials and sign-in all stay with ZCode and its bridge, and **Upgrade** in Codeg updates only the bridge.
 
 Its adapter row says exactly that, and passes only when the bridge is installed **and** ZCode is found; its **Learn more** opens the bridge's repository rather than this page. Finding ZCode, pointing Codeg at it when that fails, and what the first integration leaves out are in [Per-Agent Setup](/guide/agent-setup#zcode).
 
@@ -153,10 +183,11 @@ For a [custom agent](/guide/custom-agents) and those four built-ins, Codeg write
 
 The surface is identical, but a few things vary by agent — worth knowing so nothing catches you off guard:
 
-- **Models and modes come from the agent, not Codeg.** The model, the mode (plan-first, accept-edits, and the like) and the other options on the composer's [settings button](/guide/conversations#start-a-session-—-the-composer) list whatever the connected agent reports over ACP. Two agents will offer different models and different modes — that's the agent talking, not a Codeg setting. → [Authentication & Models](/guide/authentication)
+- **Models and modes come from the agent, not Codeg.** The model, the mode (plan-first, accept-edits, and the like) and the other options on the composer's [settings button](/guide/conversations#start-a-session-—-the-composer) list whatever the connected agent reports. Two agents will offer different models and different modes — that's the agent talking, not a Codeg setting. → [Authentication & Models](/guide/authentication)
 - **Sign-in differs too.** Some agents log in with their own subscription or OAuth, others take a provider API key or a custom endpoint. Each agent's detail pane shows only the options that apply to it. → [Authentication & Models](/guide/authentication)
-- **OpenClaw opts out of MCP over ACP.** It refuses Model Context Protocol servers handed to a session over ACP, so an MCP server you've added won't reach an OpenClaw session — Codeg forwards none to it. Pi has no MCP of its own either — the servers in its file are for a third-party pi extension — so [Harness Engineering](/guide/harness) → **MCP** lists OpenClaw's and Pi's servers read-only and changes neither file, leaving eighteen of the twenty agents you can assign servers to. Those receive your MCP servers normally, with two limits on the transport: ZCode takes **stdio** servers only, and OpenCode 2, Codex, DeepSeek Harness, Kiro CLI, TRAE CLI and Command Code take no **SSE** server. For Hermes, Codeg writes the servers to its `config.yaml`; they need Hermes **1.0.8**, the version Codeg pins since **0.57.0**, because on the versions before it every call to them failed in a session that also had Codeg's own companion attached. → [MCP Servers](/guide/mcp)
-- **Three never get Codeg's own tools.** Delegation, live feedback, the question card, the browser and computer-use tools all reach an agent through Codeg's companion MCP server, handed over ACP. **OpenClaw** refuses it, **Pi** drops it, and **Cline** never connects MCP servers handed to it that way — so since **0.36.0** Codeg stops offering it to Cline, while the servers in Cline's own settings keep working. → [Multi-Agent Collaboration](/guide/multi-agent#how-delegation-works)
+- **OpenClaw opts out of MCP over ACP.** It refuses Model Context Protocol servers handed to a session over ACP, so an MCP server you've added won't reach an OpenClaw session — Codeg forwards none to it. Pi reads the servers in its own `mcp.json` itself, and Codeg leaves that file to you. So [Harness Engineering](/guide/harness) → **MCP** lists OpenClaw's and Pi's servers read-only and changes neither file, leaving eighteen of the twenty agents you can assign servers to. Those receive your MCP servers normally, with two limits on the transport: ZCode takes **stdio** servers only, and OpenCode 2, Codex, DeepSeek Harness, Kiro CLI, TRAE CLI and Command Code take no **SSE** server. For Hermes, Codeg writes the servers to its `config.yaml`; they need Hermes **1.0.8**, the version Codeg pins since **0.57.0**, because on the versions before it every call to them failed in a session that also had Codeg's own companion attached. → [MCP Servers](/guide/mcp)
+- **Two never get Codeg's own tools.** Delegation, live feedback, the question card, the browser and computer-use tools all reach an agent through Codeg's companion MCP server. **OpenClaw** refuses it, and **Cline** never connects MCP servers handed to it that way — so since **0.36.0** Codeg stops offering it to Cline, while the servers in Cline's own settings keep working. **Pi** gets the tools through a small extension Codeg loads when it starts Pi. → [Multi-Agent Collaboration](/guide/multi-agent#how-delegation-works)
+- **Accounts work differently from agent to agent.** Every agent can have more than one account, but what an added account can keep to itself depends on the agent. → [Accounts](/guide/accounts)
 
 ## Beyond the built-in roster
 

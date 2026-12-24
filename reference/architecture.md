@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Architecture — how Codeg fits together, from its one Rust core and shared web UI to the five binaries, the mobile app, the relay, and the agent CLIs they drive over ACP.
+description: Architecture — how Codeg fits together, from its one Rust core and shared web UI to the five binaries, the mobile app, the relay, and the agent CLIs they drive.
 ---
 
 # Architecture
@@ -55,11 +55,11 @@ SpaceRing runs relays in several regions, and you can [host one](/guide/relay-ho
 
 ## How agents run
 
-Codeg doesn't reimplement Claude Code, Codex, Gemini, and the rest — it **drives their real CLIs**. Each agent runs as a **subprocess**, and Codeg speaks to it over the **[Agent Client Protocol](https://agentclientprotocol.com/) (ACP)** — the same JSON-RPC protocol an editor like Zed uses to talk to a coding agent. Since **0.32.0** that conversation runs on the protocol's official Rust runtime, the `agent-client-protocol` crate (2.2), in place of the patched copy of its predecessor Codeg used to carry; one message Codeg fails to handle no longer takes the whole connection down with it.
+Codeg doesn't reimplement Claude Code, Codex, Gemini, and the rest — it **drives their real CLIs**. Each agent runs as a **subprocess**. **Claude Code**, **Codex** and **Pi** are driven through the interface their own CLI offers to other programs; Codeg speaks to every other agent over the **[Agent Client Protocol](https://agentclientprotocol.com/) (ACP)** — the same JSON-RPC protocol an editor like Zed uses to talk to a coding agent. Since **0.32.0** that conversation runs on the protocol's official Rust runtime, the `agent-client-protocol` crate (2.2), in place of the patched copy of its predecessor Codeg used to carry; one message Codeg fails to handle no longer takes the whole connection down with it.
 
-In that relationship Codeg is the **client** and the agent is the **server**: Codeg opens a session, streams the model's turn back to your screen, and answers the agent's requests as they arrive — run a command in a **terminal**, **read or write a file**, ask **permission** for a risky action. A request Codeg doesn't handle gets a *not supported* answer, so the agent can carry on rather than wait. Because every agent is normalized to the one protocol, they all land in a single workspace under one set of controls — which is what makes aggregating conversations and switching between agents possible in the first place.
+Either way Codeg is the **client** and the agent is the **server**: Codeg opens a session, streams the model's turn back to your screen, and answers the agent's requests as they arrive — run a command in a **terminal**, **read or write a file**, ask **permission** for a risky action. A request Codeg doesn't handle gets a *not supported* answer, so the agent can carry on rather than wait. Because Codeg turns what every agent reports into one form, they all land in a single workspace under one set of controls — which is what makes aggregating conversations and switching between agents possible in the first place.
 
-When Codeg launches an agent, it also hands it a set of **MCP servers** to connect to. One of those is usually Codeg's own companion — whenever at least one of its tool groups is on — except for an agent that won't take MCP servers over the protocol: **OpenClaw**, **Pi** and, since **0.36.0**, **Cline** among the built-ins, and a custom agent with its MCP support switched off.
+When Codeg launches an agent, it also hands it a set of **MCP servers** to connect to. One of those is usually Codeg's own companion — whenever at least one of its tool groups is on — except for an agent that won't take MCP servers from Codeg: **OpenClaw** and, since **0.36.0**, **Cline** among the built-ins, and a custom agent with its MCP support switched off. **Pi** gets the companion's tools through a small Pi extension that Codeg loads with it.
 
 ## Multi-agent delegation and `codeg-mcp`
 
@@ -97,7 +97,7 @@ There's no Codeg cloud in the middle. The desktop app and a server you run both 
 - **Five binaries, one codebase.** `codeg`, `codeg-server`, `codeg-cli`, `codeg-mcp` and `codeg-computer-helper` are built from one Rust workspace and released together. The relay, the push service and the mobile app live in the same repository with version numbers of their own.
 - **Desktop and server are the same app.** The distinction is the transport (Tauri IPC vs HTTP/WebSocket), not the feature set — [direct access](/reference/settings/remote-access#direct-access) to a desktop app and a [headless deployment](/getting-started/deployment) are two ways to reach the identical UI.
 - **Mobile is a window, not another core.** The app shows the interface your computer serves; projects and agents keep running there.
-- **Agents stay agents.** Codeg orchestrates the official CLIs over ACP; it doesn't fork or replace them, so each keeps its own behavior, auth, and updates.
+- **Agents stay agents.** Codeg orchestrates the official CLIs; it doesn't fork or replace them, so each keeps its own behavior, auth, and updates.
 - **`codeg-mcp` is per-session and disposable.** One is spawned per agent launch and exits with it; losing it costs you its tools — delegation and the in-conversation tools — and nothing else.
 
 ## Related
