@@ -93,7 +93,7 @@ Your choice holds until you make another. It applies to every [account](/guide/a
 
 - **Install** opens a window that says what will be downloaded, from where, into which folder and how big it is. You can close it; the install carries on and the agent's row shows the progress. If it fails you get **Retry**, **Copy log** and **Choose an installed binary…**.
 - **Updates arrive by themselves.** About two minutes after it starts, and every six hours from then on, Codeg looks for a newer release of each of its copies that's in use, and installs it once it has been out for a day. Sessions that are running keep the version they started with; new ones use the new version.
-- **Upgrade** installs the version Codeg recommends without waiting for that. **Custom install** takes a version number of your choosing, as long as it isn't too old or known not to work. If you pick an older one, the next automatic update replaces it.
+- **Upgrade** installs the version Codeg recommends without waiting for that. **Custom install** takes a version number of your choosing, as long as it isn't too old or known not to work. If you go back to an older one, automatic updates don't return to the version you left; they continue with the release after it.
 - **If a new version won't start** the first time, Codeg goes back to the one before it and says *Rolled back from … to …*. *Update to … held back* means a newer release exists that Codeg doesn't take: it's known not to work, Codeg isn't ready for it yet, or it already failed here.
 - **Uninstall** removes only Codeg's copies. Older versions nothing uses are cleaned up after a week.
 
