@@ -87,7 +87,7 @@ An item's page on spacering.net has an **Open in Codeg** button. In the desktop 
 
 ## Plugins {#plugins}
 
-Since **0.48.0** a **plugin** from SRN Harness bundles several parts — skills, assistants, commands, hooks, MCP servers, code — that its author meant to go together. Codeg installs it per agent, and the **Plugins** section tracks what each agent has.
+Since **0.48.0** a **plugin** from SRN Harness bundles several parts — skills, assistants, commands, hooks, MCP servers, code — that its author meant to go together. Codeg installs it per agent, and the **Plugins** section tracks what each agent has. This is where you manage plugins in Codeg, for Claude Code too: its own `/plugin` command is for the terminal.
 
 ### Three ways per agent {#three-ways-per-agent}
 

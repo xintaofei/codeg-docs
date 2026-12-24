@@ -44,6 +44,8 @@ docker run -d -p 3080:3080 \
 
 Images are published multi-arch (amd64 + arm64) to `ghcr.io/spacering-net/codeg` and Docker Hub `xintaofei/codeg`, tagged with each release's version (`:0.38.0`). `:latest` follows **stable** releases only — a release candidate gets a version tag of its own, ending in `-rc.N`, and never moves `latest`.
 
+**Claude Code's Bypass permissions mode isn't offered in the container,** because Codeg runs as root there and Claude Code allows that mode as root only in a sandbox. If the container is your sandbox, add `-e IS_SANDBOX=1`, or `- IS_SANDBOX=1` under `environment` in Compose. → [Claude Code](/guide/agent-setup#claude-code)
+
 ::: warning Pulling from `ghcr.io/xintaofei/codeg`? Switch names
 Codeg's repository moved to `spacering-net/codeg`, and since **0.34.0** GitHub's registry publishes under the new name. **`ghcr.io/xintaofei/codeg` stays at 0.33.0** — a container or Compose file that still names it keeps pulling that release and never updates again. Change the image to `ghcr.io/spacering-net/codeg`; the `codeg-data` volume isn't tied to the image name, so your data comes along. Docker Hub's `xintaofei/codeg` carries on as before.
 :::

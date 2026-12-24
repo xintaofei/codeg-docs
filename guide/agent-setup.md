@@ -15,13 +15,17 @@ Anthropic's coding agent. Codeg runs the `claude` CLI itself — yours, or a cop
 
 Two things Claude Code can do beyond a conversation work in Codeg too: it [suggests your next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt) — for one more request after most turns — and [Remote Control](/guide/conversations#continue-on-your-phone-—-remote-control) lets you carry a session to your phone.
 
-**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Manual** — unless the model can't run Auto, in which case it starts in Manual. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer wins, then your `permissions.defaultMode`, then Auto. Since **0.48.0** a mode picked in a conversation stays with that conversation, across reconnects; new conversations start on the mode you last picked in a fresh Claude Code conversation, before sending its first message. Changing the mode in a conversation that has already started doesn't change that default. If an API gateway can't perform the classifier check, Auto shows a permission card and makes **No** the primary button. Claude Code's `disableAutoMode` setting removes Auto from the list.
+**Fast mode, Ultracode and Agent.** The composer's settings offer each of these where Claude Code does. **Fast mode** answers faster, on the models that have it; if Claude Code turns it off again, a notice says why. **Ultracode** uses dynamic workflows on every task, on models with the *Extra high* effort. **Agent** runs the conversation as one of the custom subagents you've defined.
+
+**New sessions start in Auto.** Since **0.42.1** (Claude Code 2.1.318), a session with no `permissions.defaultMode` of yours starts in Claude Code's **Auto** mode instead of **Default** (Claude Code's own name for that one is *Manual*) — unless the model can't run Auto, in which case it starts in Default. In Auto, writes inside the working directory go ahead without asking, and the commands Claude Code reviews are judged by its own classifier rather than by a [permission card](/guide/conversations#activity-timeline). Codeg doesn't override it: a mode you've picked in the composer wins, then your `permissions.defaultMode`, then Auto. Since **0.48.0** a mode picked in a conversation stays with that conversation, across reconnects; new conversations start on the mode you last picked in a fresh Claude Code conversation, before sending its first message. Changing the mode in a conversation that has already started doesn't change that default. If an API gateway can't perform the classifier check, Auto shows a permission card and makes **No** the primary button. Claude Code's `disableAutoMode` setting removes Auto from the list.
 
 **Show Claude's thinking summaries.** A switch in **Defaults for new sessions** shows a summary of Claude's reasoning, where Claude Code otherwise shows none. It costs no extra tokens. It's off by default and works by setting `CLAUDE_CODE_THINKING_DISPLAY=summarized`, so it reaches sessions you open or reopen after **Save changes**.
 
 **Fable 5.2.** Since **0.42.2** (Claude Code 2.1.321), *Fable* means Fable 5.2. Through an API gateway, a Fable 5.1 pick you'd saved moves to the Fable row rather than falling back to the default model. With a claude.ai login that still lists Fable 5.1, the pick stays on 5.1. → [Authentication & Models](/guide/authentication)
 
-**Narration, refused requests and `/clear`.** The notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation. An HTTP 403 from the service or a gateway shows as a service error rather than a request to sign in again (a revoked login still asks you to). Typing `/clear` starts Claude over inside the same conversation, without the earlier messages. To keep them, start a new conversation instead.
+**Narration, refused requests and `/clear`.** The notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation. An HTTP 403 from the service or a gateway shows as a service error rather than a request to sign in again (a revoked login still asks you to). A typed `/clear`, `/reset` or `/new` is refused with an explanation, because Claude Code would go on in another session that this conversation can't follow: start a new conversation in Codeg instead.
+
+**Bypass permissions, when Codeg runs as root.** Claude Code doesn't allow this mode as root outside a sandbox. Where Codeg runs as root — in its Docker image, for example — the mode isn't in the list, and a conversation that was saved with it opens in **Default**. If the container or machine is your sandbox, set `IS_SANDBOX=1` in Claude Code's environment variables or in the environment Codeg starts with, then reopen the conversation.
 
 ### Attribution and telemetry {#claude-code-attribution-and-telemetry}
 
@@ -104,10 +108,29 @@ Other options on Codex's page:
 - **Suppress under-development warning**, in **Advanced**. While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. The switch edits only that key in the page's copy of the file, but **Save changes** saves the whole page, so the save can still tidy keys Codeg manages, such as dropping an unused `[model_providers.codeg]` table that holds only Codeg's own keys. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
 - **Default model.** The default set in the model list or provider model field takes precedence. With neither configured and no session model selected, Codex uses its own default; choose a model explicitly if your provider does not serve it.
 
+Codex's speed is in the composer's settings instead: a **Speed** choice — *Standard*, *Fast* and, where the model offers it, *Ultrafast* — for models that have a faster tier. The faster ones use up your allowance sooner. A Fast pick you'd saved carries over.
+
 The **WebSocket** switch appears only for a configured custom provider whose endpoint supports Responses over WebSocket, and is hidden for **Official Subscription** and built-in providers.
+
+### Commands and plans {#codex-commands}
+
+Codex's `/` menu lists these commands, followed by your skills, which start with `$`:
+
+- **`/status`** shows the model, folder, approval policy, sandbox, account, token usage, context window and limits.
+- **`/mcp`** shows your MCP servers and their status; **`/mcp reconnect`** restarts the ones that aren't connected. → [MCP Servers](/guide/mcp#good-to-know)
+- **`/skills`** lists the skills Codex can use in this folder.
+- **`/review`** reviews your uncommitted changes, or follows the instructions you add. **`/review-branch`** with a branch name reviews against that branch, and **`/review-commit`** with a SHA reviews one commit.
+- **`/compact`** summarizes the conversation to free up context.
+- **`/goal`** with an objective has Codex keep working toward it; `/goal pause`, `/goal resume` and `/goal clear` control it. → [Goals](/guide/conversations#activity-timeline)
+- **`/rename`** with a name renames the session, and **`/logout`** signs Codex out.
+
+`/plan` works too, though the menu doesn't list it: it turns plan mode on or off, like the setting in the composer. A command you send while Codex is working waits for its own turn. What `/status`, `/mcp` and `/skills` answer isn't part of Codex's history, so it's gone when you reopen the conversation. Any other `/word`, `/init` included, goes to the model as you typed it.
+
+**A finished plan asks before it's carried out.** When a turn in plan mode ends with a plan, a card asks *Implement this plan?* **Yes, implement this plan** leaves plan mode and starts the work; **No, and tell Codex what to do differently** sends your notes and goes on planning. If you send another message instead, the card closes.
 
 ### When Codex stops a turn {#codex-when-it-stops-a-turn}
 
+- **A hook says why.** When one of your Codex hooks blocks a prompt or a tool call, or stops a turn, a notice says which — *UserPromptSubmit hook blocked the prompt*, for example — with the reason the hook gave. It isn't shown again when you reopen the conversation.
 - **A spend limit isn't retried.** Since **0.49.0** (Codex 0.172), a turn stopped by an API key, project or organization spend limit reads **Limit reached**, with no **Retry**, since Codex won't retry it. → [When a turn fails](/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
 - **Forking at a reply with memory citations works.** Since **0.48.0** it forks at that reply, where it used to fail.
 - **Turns Codex starts on its own stream live.** Since **0.51.0**, a turn Codex starts without a prompt from you — a `/goal` continuation, say — shows up as it runs, where it used to appear only after a reload. **Stop** on such a turn, or a new prompt of yours taking over, also answers any question or plan approval it was waiting on, and on a [to-do](/guide/tasks) in review the task's change counts follow what it did.
@@ -257,7 +280,20 @@ A self-extensible coding agent. Codeg runs the `pi` CLI itself — yours, or a c
 
 The model picker follows Pi's **`enabledModels`** setting and lists only the models it allows. MCP servers for Pi go in Pi's own files, `~/.pi/agent/mcp.json` or a project's **`.pi/mcp.json`**; Pi starts a project's servers only once you trust the folder. A Pi selection question offers only its listed choices, with no **Other**.
 
-**Extension notifications and mid-turn messages.** A message a Pi extension raises shows as a line in the conversation. [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) hands your message to Pi itself, which takes it as soon as the reply or tool call it's on has finished, without cutting either short.
+**Extension notifications and mid-turn messages.** A message a Pi extension raises pops up as a notification and shows as a line in the conversation. [Insert into current turn](/guide/conversations#talk-to-an-agent-mid-turn) hands your message to Pi itself, which takes it as soon as the reply or tool call it's on has finished, without cutting either short.
+
+### Commands {#pi-commands}
+
+Pi's `/` menu lists these commands, followed by Pi's own: those of your extensions, your prompt templates and your skills (`/skill:name`, unless Pi's `enableSkillCommands` setting is off).
+
+- **`/session`** shows the number of messages, the tokens, the cost and the session file.
+- **`/export`** saves the session as an HTML file in the conversation's folder and links to it.
+- **`/name`** with a name renames the session, and the conversation with it.
+- **`/compact`** summarizes the conversation to free up context, following any instructions you add. **`/autocompact`** turns Pi's automatic compaction on or off.
+- **`/steering`** and **`/follow-up`** show how Pi takes in messages that are waiting, or set it: `all` at once or `one-at-a-time`.
+- **`/changelog`** shows what's new in the Pi you're running.
+
+A command you send while Pi is working waits for its own turn.
 
 ### Project trust {#pi-project-trust}
 

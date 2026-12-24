@@ -77,10 +77,11 @@ Codeg looks in this order and takes the first copy that runs, is new enough and 
 
 The agent's row says which kind is in use: **Mine** or **Codeg's**. To see every copy found, with its version and why it was used or skipped, open the agent in **Settings → Agents** and click **Diagnose**.
 
-To decide it yourself, use the two buttons in the agent's **Overview**:
+To decide it yourself, use the buttons in the agent's **Overview**:
 
 - **Choose an installed binary…** points Codeg at one particular program. Codeg runs it once to check the version before accepting it.
 - **Use Codeg's copy** switches from your own copy to one Codeg installs and looks after, downloading it if it isn't there yet. Your copy stays where it is, for your terminal.
+- **Detect automatically** appears once you've made either choice. It undoes the choice, and Codeg goes by the order above again.
 
 Your choice holds until you make another. It applies to every [account](/guide/accounts) of that agent.
 
@@ -91,8 +92,9 @@ Your choice holds until you make another. It applies to every [account](/guide/a
 **Codeg's copy** is downloaded from the vendor — Claude Code from `downloads.claude.ai`, Codex from `releases.openai.com` (or its GitHub releases), Pi from its GitHub releases — and checked against the vendor's checksum. It's kept in Codeg's data folder, apart from anything your terminal uses.
 
 - **Install** opens a window that says what will be downloaded, from where, into which folder and how big it is. You can close it; the install carries on and the agent's row shows the progress. If it fails you get **Retry**, **Copy log** and **Choose an installed binary…**.
-- **Upgrade** installs the version Codeg recommends. Sessions that are running keep the version they started with; new ones use the new version. **Custom install** takes a version number of your choosing, as long as it isn't too old or known not to work.
-- **If a new version won't start** the first time, Codeg goes back to the one before it and says *Rolled back from … to …*. *Update to … held back* means a newer release exists that Codeg doesn't take: it's known not to work, it's too big a jump, or it already failed here.
+- **Updates arrive by themselves.** About two minutes after it starts, and every six hours from then on, Codeg looks for a newer release of each of its copies that's in use, and installs it once it has been out for a day. Sessions that are running keep the version they started with; new ones use the new version.
+- **Upgrade** installs the version Codeg recommends without waiting for that. **Custom install** takes a version number of your choosing, as long as it isn't too old or known not to work. If you pick an older one, the next automatic update replaces it.
+- **If a new version won't start** the first time, Codeg goes back to the one before it and says *Rolled back from … to …*. *Update to … held back* means a newer release exists that Codeg doesn't take: it's known not to work, Codeg isn't ready for it yet, or it already failed here.
 - **Uninstall** removes only Codeg's copies. Older versions nothing uses are cleaned up after a week.
 
 ::: tip Coming from an earlier version of Codeg?

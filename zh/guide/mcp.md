@@ -165,7 +165,8 @@ Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列�
 - **stdio 服务器需要其命令可用。** `npx`、`uvx`、某个二进制文件——凡是条目所启动的东西，都必须位于智能体运行时所用的 PATH 上，否则服务器不会启动。
 - **在服务器上运作方式相同。** 在浏览器或远程工作区窗口里，这个分区编辑的是 Codeg 运行所在那台机器上的文件。→ [它在哪台机器上工作](/zh/guide/harness#which-machine-it-works-on)
 - **只有用户级配置。** Codeg 读写的是每个智能体的用户级文件；仓库里项目级的 MCP 文件不会被列出。
-- **Claude Code 会在对话里回应 `/mcp`。** `/mcp` 出现在 Claude Code 的 `/` 菜单里，回复列出你的 MCP 服务器及各自的工具数量；`/mcp reconnect`、`/mcp enable` 和 `/mcp disable` 后面跟一个服务器名或 `all`，就能对它们进行操作。重新打开对话时，命令和它的回答都不会再显示。从 Codeg 里重连，无法发起服务器的 OAuth 登录。
+- **Claude Code 会在对话里回应 `/mcp`。** `/mcp` 出现在 Claude Code 的 `/` 菜单里，回复列出你的 MCP 服务器、各自的状态和工具数量，以及失败的服务器出了什么问题。`/mcp reconnect`、`/mcp enable` 和 `/mcp disable` 后面跟一个服务器名或 `all`，就能对它们进行操作；单独输入 `/mcp reconnect` 会尝试重连所有没有连上的服务器。重新打开对话时，命令和它的回答都不会再显示。从 Codeg 里重连，无法发起服务器的 OAuth 登录。服务器提供的提示词也在同一个菜单里，形式是 `/mcp:服务器:提示词`。
+- **Codex 也会。** `/mcp` 列出每个服务器的状态和工具数量，`/mcp reconnect` 会重新读取配置，并重新启动没有连上的服务器。需要你登录的服务器，回答里会给出链接。→ [Codex 的命令](/zh/guide/agent-setup#codex-commands)
 
 ## 后续步骤 {#next-steps}
 

@@ -53,7 +53,7 @@ If a real file ends up where a link belongs — another program rewrote it, say 
 
 Select an account to change its name, color or variables, to sign in again, or to turn it off. An account that's turned off isn't offered for new conversations and isn't used as a backup.
 
-**Delete account** removes one you've added. Its conversations stay: they move to the agent's default account, and any that can't move can still be read. If Codeg made the account's folder, its sign-in is removed from it; a folder you chose yourself isn't touched. An account can't be deleted while one of its sessions is running, or while another account shares its history or is a preset of it.
+**Delete account** removes one you've added. Its conversations stay: they move to the agent's default account, and any that can't move can still be opened. If Codeg made the account's folder, its sign-in is removed, and the folder goes to Codeg's trash if no conversation used it; a folder you chose yourself is left as it is. An account can't be deleted while one of its sessions is running, or while another account shares its history or is a preset of it.
 
 The **default account** is the agent's own folder, so it can't be deleted or turned off here. Its settings are the rest of the agent's page.
 
@@ -77,6 +77,8 @@ Choose **Move to account…** in the conversation's menu — it's there once the
 - **A new session starts with a summary of this conversation.** This is what happens when the other account uses a different provider, already has a different copy of the history, or can't read it — and for most other agents, whose accounts have separate folders. The summary holds the recent messages and the results of finished work, so in a long conversation the agent may not know the early details. The move takes effect with your next message; until then you can move back without losing anything.
 
 What you see in Codeg stays complete either way. Messages waiting in the queue go along.
+
+**To keep a conversation where it is,** turn on **Stay on this account** in the same dialog. A usage limit then never switches it to another account. You can still move it yourself, which turns the switch off again.
 
 **When it isn't possible:**
 
@@ -106,6 +108,7 @@ The switch works for chats, delegated work, assistants, to-dos and automations. 
 
 - After three switches without a finished turn. Each account is tried once.
 - When no account fits. The conversation says why: there's no backup, every account is at its limit (with the earliest reset), the other account needs signing in, or none offers the model.
+- When you chose **Stay on this account** for the conversation.
 - When it isn't certain that the agent received your last message. Codeg never sends a message twice; check the conversation, then send it again yourself.
 
 Codeg doesn't switch back on its own when the first account resets. Move the conversation back if you'd like to. Claude Code can also wait for a reset by itself; with the switch on and a backup available, Codeg moves the conversation instead, and otherwise you see *Waiting for the reset* with the time.
@@ -118,7 +121,7 @@ With automatic switching off, or when it couldn't help, a card appears under the
 
 - **Switch to … and continue** goes on with the same task on the account Codeg suggests.
 - **Other accounts…** lists the rest, with what each move would mean.
-- **Stay on this account** closes the card.
+- **Stay on this account** closes the card and keeps the conversation here: a usage limit won't switch it from then on. To undo that, move the conversation by hand, or turn the switch off in **Move to account…**.
 
 The card works while that message is the last thing in the conversation. If the new account turns out not to be able to read the history, Codeg says so and offers **Start a new session here**, with a summary.
 

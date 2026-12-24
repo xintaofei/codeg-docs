@@ -15,13 +15,17 @@ Anthropic 的编程智能体。Codeg 直接运行 `claude` CLI——你自己的
 
 Claude Code 有两项对话之外的能力在 Codeg 里也用得上：它会[建议你的下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)——代价是大多数回合之后多发一次请求——而[远程控制](/zh/guide/conversations#continue-on-your-phone-—-remote-control)让你把会话带到手机上继续。
 
-**新会话以 Auto 起步。** 自 **0.42.1**（Claude Code 2.1.318）起，你没有设置 `permissions.defaultMode` 的会话会以 Claude Code 的 **Auto** 模式起步，而不再是 **Manual**——除非该模型无法运行 Auto，这时它会以 Manual 起步。在 Auto 下，工作目录内的写入无需询问直接进行，Claude Code 要审查的命令由它自己的分类器判定，而不是弹出[权限卡片](/zh/guide/conversations#activity-timeline)。Codeg 不会覆盖它：你在 composer 里选过的模式优先生效，其次是你的 `permissions.defaultMode`，最后才是 Auto。自 **0.48.0** 起，在某个对话里选的模式会跟着这个对话走，重新连接后依然保留；新对话则以你上一次在一个全新的 Claude Code 对话里、发出第一条消息之前所选的模式起步。在已经开始的对话里切换模式，不会改变这个默认值。如果 API 网关无法完成分类检查，Auto 会弹出权限卡片，并将拒绝作为主要按钮。Claude Code 的 `disableAutoMode` 设置会把 Auto 从列表中移除。
+**Fast mode、Ultracode 和 Agent。** Claude Code 提供这些选项时，它们会出现在 composer 的智能体设置里。**Fast mode** 让支持它的模型回答得更快；如果 Claude Code 又把它关掉了，会有一条通知说明原因。**Ultracode** 在每项任务上都使用动态工作流，适用于有 *Extra high* 推理强度的模型。**Agent** 让对话以你定义的某个自定义子智能体的身份运行。
+
+**新会话以 Auto 起步。** 自 **0.42.1**（Claude Code 2.1.318）起，你没有设置 `permissions.defaultMode` 的会话会以 Claude Code 的 **Auto** 模式起步，而不再是 **Default**（Claude Code 自己把它叫作 *Manual*）——除非该模型无法运行 Auto，这时它会以 Default 起步。在 Auto 下，工作目录内的写入无需询问直接进行，Claude Code 要审查的命令由它自己的分类器判定，而不是弹出[权限卡片](/zh/guide/conversations#activity-timeline)。Codeg 不会覆盖它：你在 composer 里选过的模式优先生效，其次是你的 `permissions.defaultMode`，最后才是 Auto。自 **0.48.0** 起，在某个对话里选的模式会跟着这个对话走，重新连接后依然保留；新对话则以你上一次在一个全新的 Claude Code 对话里、发出第一条消息之前所选的模式起步。在已经开始的对话里切换模式，不会改变这个默认值。如果 API 网关无法完成分类检查，Auto 会弹出权限卡片，并将拒绝作为主要按钮。Claude Code 的 `disableAutoMode` 设置会把 Auto 从列表中移除。
 
 **显示 Claude 的思考摘要。** **新会话默认值**里有一个开关，可以显示 Claude 推理过程的摘要；否则 Claude Code 不显示推理内容。它不额外消耗 token。它默认关闭，原理是设置 `CLAUDE_CODE_THINKING_DISPLAY=summarized`，因此在**保存更改**之后，对新开或重新打开的会话生效。
 
 **Fable 5.2。** 自 **0.42.2**（Claude Code 2.1.321）起，*Fable* 指的是 Fable 5.2。通过 API 网关时，你保存过的 Fable 5.1 选择会移到 Fable 那一行，而不是退回默认模型。如果你用 claude.ai 登录、而它仍列出 Fable 5.1，所选的就会留在 5.1。→ [认证与模型](/zh/guide/authentication)
 
-**旁白、被拒的请求与 `/clear`。** Claude 在工具调用之间写下的说明会显示为普通的回复文本，实时和重新打开对话时都是如此。服务或网关返回的 HTTP 403 会显示为服务错误，而不会让你重新登录（登录被吊销时仍会要求你登录）。输入 `/clear` 会让 Claude 在同一个对话里从头开始，不再保留之前的消息。想保留它们，请改为开启一个新对话。
+**旁白、被拒的请求与 `/clear`。** Claude 在工具调用之间写下的说明会显示为普通的回复文本，实时和重新打开对话时都是如此。服务或网关返回的 HTTP 403 会显示为服务错误，而不会让你重新登录（登录被吊销时仍会要求你登录）。输入 `/clear`、`/reset` 或 `/new` 会被拒绝并说明原因，因为 Claude Code 会转到另一个会话里继续，而当前对话跟不过去：请改为在 Codeg 里新建一个对话。
+
+**Codeg 以 root 身份运行时的 Bypass permissions 模式。** 在沙箱之外，Claude Code 不允许 root 使用这个模式。Codeg 以 root 身份运行时——例如在它的 Docker 镜像里——列表中没有这个模式，之前保存为这个模式的对话会以 **Default** 打开。如果容器或这台机器本身就是你的沙箱，请在 Claude Code 的环境变量或启动 Codeg 的环境里设置 `IS_SANDBOX=1`，然后重新打开对话。
 
 ### 归属标识与遥测 {#claude-code-attribution-and-telemetry}
 
@@ -104,10 +108,29 @@ Codex 的页面上还有这些选项：
 - **屏蔽开发中功能警告**，位于**高级**。当上面这类开发中的功能标志处于开启状态时，Codex 每次连接都会显示一条 *Under-development features enabled* 提示。自 **0.49.0** 起，这个开关可以把它隐藏：它在 `~/.codex/config.toml` 的顶层写入 `suppress_unstable_features_warning = true`；关闭它会移除这个键。这个开关只改动页面中那份文件副本里的这一个键，但**保存更改**会保存整个页面，所以这次保存仍可能整理 Codeg 管理的键，比如去掉一个只包含 Codeg 自己的键、且未被使用的 `[model_providers.codeg]` 表。它默认关闭；写在 `[profiles.<name>]` 表下的同名键不会反映在开关上。已打开的会话不会被标记为需要重启。
 - **默认模型。** 优先使用你在模型列表中设置的默认项，或提供商的模型字段。未配置默认项、会话也从未选过模型时，才会使用 Codex 自己的默认模型；如果供应商不支持它，请显式选择该供应商提供的模型。
 
+Codex 的速度则在 composer 的智能体设置里选择：模型有更快的档位时，会出现一项 **Speed**——*Standard*、*Fast*，以及模型提供时的 *Ultrafast*。更快的档位消耗额度也更快。你保存过的 Fast 选择会沿用过来。
+
 **WebSocket** 开关仅在可配置的自定义供应商上显示，且需要端点支持 Responses over WebSocket；**官网订阅**和内置供应商不显示此开关。
+
+### 命令与计划 {#codex-commands}
+
+Codex 的 `/` 菜单会列出下面这些命令，后面是你的技能，以 `$` 开头：
+
+- **`/status`** 显示模型、文件夹、审批策略、沙箱、账号、token 用量、上下文窗口和额度。
+- **`/mcp`** 显示你的 MCP 服务器及其状态；**`/mcp reconnect`** 重新启动没有连上的那些。→ [MCP 服务器](/zh/guide/mcp#good-to-know)
+- **`/skills`** 列出 Codex 在这个文件夹里可以使用的技能。
+- **`/review`** 审查未提交的改动，或者按你补充的说明来审查。**`/review-branch`** 加分支名，会对照该分支审查；**`/review-commit`** 加 SHA，会审查某一个提交。
+- **`/compact`** 总结对话，腾出上下文空间。
+- **`/goal`** 加一个目标，会让 Codex 持续朝它推进；用 `/goal pause`、`/goal resume` 和 `/goal clear` 控制。→ [目标](/zh/guide/conversations#activity-timeline)
+- **`/rename`** 加名称，会重命名会话；**`/logout`** 会让 Codex 退出登录。
+
+`/plan` 也能用，只是菜单里不列出：它打开或关闭计划模式，与 composer 里的设置相同。Codex 工作时发出的命令，会等到轮到它自己的回合再执行。`/status`、`/mcp` 和 `/skills` 的回答不属于 Codex 的历史，所以重新打开对话后就看不到了。其他任何 `/词`，包括 `/init`，都会按你输入的原样发给模型。
+
+**计划完成后会先问你，再开始执行。** 计划模式下的回合以一份计划结束时，会出现一张卡片，询问 *Implement this plan?*。**Yes, implement this plan** 会退出计划模式并开始工作；**No, and tell Codex what to do differently** 会把你的意见发过去，继续做计划。如果你直接发送另一条消息，卡片会关闭。
 
 ### 当 Codex 中止一个回合时 {#codex-when-it-stops-a-turn}
 
+- **钩子会说明原因。** 你的某个 Codex 钩子拦下提示词或工具调用，或者中止回合时，会有一条通知说明是哪一个——例如 *UserPromptSubmit hook blocked the prompt*——并附上钩子给出的原因。重新打开对话时，这条通知不会再显示。
 - **触及消费上限不会重试。** 自 **0.49.0**（Codex 0.172）起，因 API 密钥、项目或组织的消费上限而中止的回合会显示为**已达限制**，并且没有**重试**，因为 Codex 不会重试它。→ [回合失败时](/zh/guide/conversations#when-a-turn-fails-it-says-what-kind-of-failure)
 - **在带有记忆引用的回复处分叉可以正常工作了。** 自 **0.48.0** 起，它会在那条回复处分叉，而以前会失败。
 - **Codex 自己发起的回合会实时显示。** 自 **0.51.0** 起，Codex 在没有你的提示词时自行发起的回合——比如 `/goal` 的续跑——会在运行时就显示出来，而以前要重新加载后才出现。在这样的回合上点**停止**，或者你的一条新提示词接手，也会一并答复它正在等待的提问或计划审批；在处于审查阶段的[待办任务](/zh/guide/tasks)上，任务的改动计数会跟着它做的事更新。
@@ -257,7 +280,20 @@ Kimi Code 会话正在被其他客户端使用时，Codeg 会提示会话被占�
 
 模型选择器遵循 Pi 的 **`enabledModels`** 设置，只列出允许使用的模型。Pi 的 MCP 服务器写在 Pi 自己的文件里：`~/.pi/agent/mcp.json` 或项目的 **`.pi/mcp.json`**；项目里的服务器要在你信任该文件夹之后，Pi 才会启动。Pi 的选择题只提供它列出的选项，没有**其他**。
 
-**扩展通知与回合中的消息。** Pi 扩展发出的消息会在对话中显示为一行。[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)会把你的消息交给 Pi 自己处理：等它手头的回复或工具调用完成后就会读到，两者都不会被打断。
+**扩展通知与回合中的消息。** Pi 扩展发出的消息会以通知弹出，并在对话中显示为一行。[插入当前回合](/zh/guide/conversations#talk-to-an-agent-mid-turn)会把你的消息交给 Pi 自己处理：等它手头的回复或工具调用完成后就会读到，两者都不会被打断。
+
+### 命令 {#pi-commands}
+
+Pi 的 `/` 菜单会列出下面这些命令，后面是 Pi 自己的：扩展的命令、提示词模板，以及技能（`/skill:名称`，除非 Pi 的 `enableSkillCommands` 设置已关闭）。
+
+- **`/session`** 显示消息数、token、费用和会话文件。
+- **`/export`** 把会话保存为对话所在文件夹里的一个 HTML 文件，并给出链接。
+- **`/name`** 加名称，会重命名会话，对话的标题也随之改变。
+- **`/compact`** 总结对话，腾出上下文空间，并遵循你补充的说明。**`/autocompact`** 打开或关闭 Pi 的自动压缩。
+- **`/steering`** 和 **`/follow-up`** 显示或设置 Pi 如何接收正在等待的消息：`all` 是一次全部接收，`one-at-a-time` 是逐条接收。
+- **`/changelog`** 显示你正在运行的 Pi 有哪些更新。
+
+Pi 工作时发出的命令，会等到轮到它自己的回合再执行。
 
 ### 项目信任 {#pi-project-trust}
 

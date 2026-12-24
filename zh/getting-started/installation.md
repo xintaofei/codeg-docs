@@ -76,6 +76,8 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 2. **导入历史记录**（可选）：你的智能体已经保存在这台电脑上的会话。→ [对话聚合](/zh/guide/aggregation)
 3. **启动一个会话。** 打开一个项目文件夹，在 composer 中选择你的智能体和模型，然后发送你的第一条提示词。如果不用订阅，而是用 API 密钥或自定义端点，请在**设置 → 智能体**里该智能体的页面上填写。→ [认证与模型](/zh/guide/authentication)
 
+以后想再打开这个页面，在工作区里选择**欢迎与初始设置**。
+
 ## 保持更新 {#staying-up-to-date}
 
 - **iPhone 与 iPad**：通过 App Store 获取更新。

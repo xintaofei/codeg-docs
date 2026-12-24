@@ -44,6 +44,8 @@ docker run -d -p 3080:3080 \
 
 镜像以多架构（amd64 + arm64）形式发布到 `ghcr.io/spacering-net/codeg` 和 Docker Hub 上的 `xintaofei/codeg`，并以每个版本的版本号作为标签（`:0.38.0`）。`:latest` 只跟随**稳定**版本——候选发布版有自己的版本标签，以 `-rc.N` 结尾，且永远不会移动 `latest`。
 
+**容器里不提供 Claude Code 的 Bypass permissions 模式**，因为 Codeg 在容器中以 root 身份运行，而 Claude Code 只允许 root 在沙箱里使用这个模式。如果容器就是你的沙箱，加上 `-e IS_SANDBOX=1`，或者在 Compose 的 `environment` 下加上 `- IS_SANDBOX=1`。→ [Claude Code](/zh/guide/agent-setup#claude-code)
+
 ::: warning 还在从 `ghcr.io/xintaofei/codeg` 拉取？请换成新名称
 Codeg 的仓库已迁到 `spacering-net/codeg`，自 **0.34.0** 起，GitHub 的镜像仓库改用新名称发布。**`ghcr.io/xintaofei/codeg` 停在 0.33.0**——仍写着它的容器或 Compose 文件会一直拉取那个版本，再也不会更新。把镜像改成 `ghcr.io/spacering-net/codeg` 即可；`codeg-data` 卷与镜像名称无关，数据会一并带过去。Docker Hub 上的 `xintaofei/codeg` 照常更新。
 :::

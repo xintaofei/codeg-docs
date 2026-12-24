@@ -33,7 +33,7 @@ The first time you open Codeg, a **Welcome** page takes you from an empty app to
 3. **Bring in your history** (optional). **Find my projects** reads the history your agents already keep and lets you choose which folders and conversations to bring in; **Skip** leaves it for later. → [Conversation Aggregation](/guide/aggregation)
 4. **You're all set.** Codeg tells you which agent new conversations start with. Pick a project folder if you like, and **Start** opens a conversation in it.
 
-Codeg remembers where you were if you close the window halfway. **Start without an agent** skips all of it — a new conversation then shows the same list, headed *Set up an agent to start*, until one is ready. To see the page again, click **Set up agents** in **Settings → Agents**. If you've used Codeg before, it doesn't open by itself. The phone interface has no welcome page: set agents up on the computer, or in the phone's **Settings** tab.
+Codeg remembers where you were if you close the window halfway. **Start without an agent** skips all of it — a new conversation then shows the same list, headed *Set up an agent to start*, until one is ready. To see the page again, choose **Welcome and setup** in the workspace, or click **Set up agents** in **Settings → Agents**. If you've used Codeg before, it doesn't open by itself. The phone interface has no welcome page: set agents up on the computer, or in the phone's **Settings** tab.
 
 ## Enable an agent
 
@@ -59,6 +59,8 @@ An agent's page opens on its **Overview**. The first row says whether the agent 
 | **Turned off** | **Turn on** |
 
 An agent that's **Ready** can still carry a note: *Update available*, *Update to … held back*, *Rolled back from … to …*, or *Sign-in expires …* in the last three days before a sign-in runs out. None of them stops you. Neither does *Sign-in status unknown*: some agents can't say whether they're signed in, so Codeg lets you start and find out. And if a sign-in is refused in the middle of a session, the agent changes to **Needs sign-in** by itself.
+
+After an upgrade, the workspace may say *Some agents need attention*: an agent you were already using can't start any more. **View** opens the welcome page at that agent, with the button it needs. The message goes away once the agent is ready, or when you dismiss it.
 
 ### The checks behind it {#preflight-checks}
 
@@ -157,7 +159,7 @@ Some of what the composer offers is a *request*, not a command — the agent ans
 
 Codeg normally serves an agent's file reads, file writes and terminal commands itself, over the protocol. That's convenient — but it means those operations run in **Codeg's** process, outside whatever sandbox the agent applies to *itself*. An agent configured to deny reads of `**/.env` can't enforce it against a read it delegated: its own audit log records the profile as applied, with no violation, because nothing it controls ever saw the access.
 
-A switch under **MCP & tools** on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules. (Claude Code, Codex and Pi always do their own; for them the switch only turns delegation off.)
+A switch under **MCP & tools** on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules. (Claude Code, Codex and Pi always do their own; for them the switch only withholds Codeg's delegation and extension tools, which would run outside the agent's sandbox.)
 
 It's **off by default**, and the reason is on the switch: *File and terminal operations use the agent's own permissions. codeg adds no sandbox and disables delegation. Enable only with an agent sandbox configured.* Most agents ship none, so for most of them this trades a working file channel for nothing.
 

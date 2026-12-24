@@ -165,7 +165,8 @@ Because a server lives in the agent's config, the agent reads it when it **start
 - **stdio servers need their command available.** `npx`, `uvx`, a binary — whatever the entry launches has to be on the PATH the agent runs with, or the server won't start.
 - **It works the same on a server.** In a browser or a remote-workspace window the section edits the files on the machine that Codeg runs on. → [Which machine it works on](/guide/harness#which-machine-it-works-on)
 - **Only user-wide config.** Codeg reads and writes each agent's user-level file; project-level MCP files in a repository aren't listed.
-- **Claude Code answers `/mcp` in the conversation.** `/mcp` is in Claude Code's `/` menu and replies with your MCP servers and their tool counts, and `/mcp reconnect`, `/mcp enable` and `/mcp disable`, followed by a server's name or `all`, act on them. Neither the command nor its answer is shown when you open the conversation again. A reconnect can't start a server's OAuth sign-in from Codeg.
+- **Claude Code answers `/mcp` in the conversation.** `/mcp` is in Claude Code's `/` menu and replies with your MCP servers, their status, their tool counts and what went wrong with any that failed. `/mcp reconnect`, `/mcp enable` and `/mcp disable`, followed by a server's name or `all`, act on them; `/mcp reconnect` alone tries every server that isn't connected. Neither the command nor its answer is shown when you open the conversation again. A reconnect can't start a server's OAuth sign-in from Codeg. Prompts that a server offers are in the same menu, as `/mcp:server:prompt`.
+- **So does Codex.** `/mcp` lists each server with its status and tool count, and `/mcp reconnect` reads the configuration again and restarts the servers that aren't connected. For one that needs you to sign in, the answer has the link. → [Codex's commands](/guide/agent-setup#codex-commands)
 
 ## Next steps
 
