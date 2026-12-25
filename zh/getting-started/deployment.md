@@ -29,14 +29,15 @@ description: 使用 codeg-server 或 Docker 在 Linux 或 macOS 服务器上以�
 最快的持久化部署只需一条命令：
 
 ```bash
-docker run -d -p 3080:3080 -v codeg-data:/data ghcr.io/spacering-net/codeg:latest
+docker run -d -p 3080:3080 -v codeg-data:/data -v codeg-home:/root ghcr.io/spacering-net/codeg:latest
 ```
 
-这就是一次完整的安装：该镜像捆绑了 Web 界面、`git` 和 `ssh`，以自带的监督进程作为 PID 1 运行，并将所有内容持久化到 `codeg-data` 卷中。首次启动时，它会生成一个随机访问令牌并写入日志——用 `docker logs` 读取它，或者设置你自己的令牌并挂载一个项目目录以处理本地仓库：
+这就是一次完整的安装：该镜像捆绑了 Web 界面、`git` 和 `ssh`，以自带的监督进程作为 PID 1 运行，并把所有内容保存在两个卷里：`codeg-data` 存 Codeg 自己的数据，`codeg-home` 存各智能体的登录、设置和会话记录（`~/.claude`、`~/.codex` 等）。首次启动时，它会生成一个随机访问令牌并写入日志——用 `docker logs` 读取它，或者设置你自己的令牌并挂载一个项目目录以处理本地仓库：
 
 ```bash
 docker run -d -p 3080:3080 \
   -v codeg-data:/data \
+  -v codeg-home:/root \
   -v /path/to/projects:/projects \
   -e CODEG_TOKEN=your-secret-token \
   ghcr.io/spacering-net/codeg:latest
@@ -64,6 +65,7 @@ services:
                                   # （或设置 CODEG_BRIDGE_HOST_PATTERN 并删掉这一行）
     volumes:
       - codeg-data:/data
+      - codeg-home:/root              # 各智能体的登录、设置和会话记录
       # - /path/to/projects:/projects   # optional: expose local repos
     environment:
       - CODEG_TOKEN=${CODEG_TOKEN:-}
@@ -73,13 +75,31 @@ services:
 
 volumes:
   codeg-data:
+  codeg-home:
 ```
 
 然后运行 `docker compose up -d`。通过 `.env` 文件或你的 shell 提供 `CODEG_TOKEN`。
 
 ::: warning 就地升级无法在容器重建后保留
-服务器可以自我升级（参见[保持服务器更新](#keep-your-server-up-to-date)），但在 Docker 内部，该升级会写入正在运行的容器的可写层——而非镜像。你的 `/data` 卷会保留，但一旦容器被重建（`docker compose up --force-recreate`、重新执行 `docker run`，或在 `docker pull` 之后重建），升级后的二进制文件就会丢失。要永久升级，请拉取或构建新镜像，并据此重建容器。
+服务器可以自我升级（参见[保持服务器更新](#keep-your-server-up-to-date)），但在 Docker 内部，该升级会写入正在运行的容器的可写层——而非镜像。你的卷会保留，但一旦容器被重建（`docker compose up --force-recreate`、重新执行 `docker run`，或在 `docker pull` 之后重建），升级后的二进制文件就会丢失。要永久升级，请拉取或构建新镜像，并据此重建容器。
 :::
+
+### 重建旧容器时保留智能体的登录 {#keep-the-agents-files}
+
+本页以前只挂载了 `/data`。这样一来，各智能体的登录和它们自己的会话记录都在容器内部，重建容器就会丢失：智能体会要求重新登录，旧对话打开是空的。重建这样的容器之前，先把文件复制出来：
+
+```bash
+docker cp <旧容器>:/root/. ./codeg-home-backup
+```
+
+用 `-v codeg-home:/root` 启动新容器，再复制进去并重启：
+
+```bash
+docker cp ./codeg-home-backup/. <新容器>:/root
+docker restart <新容器>
+```
+
+这份副本里有登录信息，确认一切正常后请删除。如果你已经单独挂载了 `~/.claude` 之类的目录，它们照常可用，不用改。如果用 `--user` 运行容器，智能体用的是那个用户的主目录，请把卷挂载到那里。
 
 ## 一行命令安装（Linux / macOS） {#one-line-install-linux-macos}
 

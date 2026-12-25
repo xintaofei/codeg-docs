@@ -29,14 +29,15 @@ Since **0.38.0**, the packages and Docker image also include **`codeg-cli`**, fo
 The fastest durable deployment is one command:
 
 ```bash
-docker run -d -p 3080:3080 -v codeg-data:/data ghcr.io/spacering-net/codeg:latest
+docker run -d -p 3080:3080 -v codeg-data:/data -v codeg-home:/root ghcr.io/spacering-net/codeg:latest
 ```
 
-That's a complete install: the image bundles the web UI, `git`, and `ssh`, runs under its own supervisor as PID 1, and persists everything to the `codeg-data` volume. On first start it generates a random access token and writes it to the logs — read it with `docker logs`, or set your own and mount a project directory to work on local repos:
+That's a complete install: the image bundles the web UI, `git`, and `ssh`, runs under its own supervisor as PID 1, and keeps everything in two volumes: `codeg-data` for Codeg itself, and `codeg-home` for the agents' sign-ins, settings and sessions (`~/.claude`, `~/.codex` and the like). On first start it generates a random access token and writes it to the logs — read it with `docker logs`, or set your own and mount a project directory to work on local repos:
 
 ```bash
 docker run -d -p 3080:3080 \
   -v codeg-data:/data \
+  -v codeg-home:/root \
   -v /path/to/projects:/projects \
   -e CODEG_TOKEN=your-secret-token \
   ghcr.io/spacering-net/codeg:latest
@@ -64,6 +65,7 @@ services:
                                   # (or set CODEG_BRIDGE_HOST_PATTERN and drop this line)
     volumes:
       - codeg-data:/data
+      - codeg-home:/root              # the agents' sign-ins, settings and sessions
       # - /path/to/projects:/projects   # optional: expose local repos
     environment:
       - CODEG_TOKEN=${CODEG_TOKEN:-}
@@ -73,13 +75,31 @@ services:
 
 volumes:
   codeg-data:
+  codeg-home:
 ```
 
 Then `docker compose up -d`. Provide `CODEG_TOKEN` through a `.env` file or your shell.
 
 ::: warning In-place upgrades don't survive a container recreate
-The server can upgrade itself (see [Keep your server up to date](#keep-your-server-up-to-date)), but inside Docker that upgrade is written to the running container's writable layer — not the image. Your `/data` volume persists, but the upgraded binary is dropped the moment the container is recreated (`docker compose up --force-recreate`, a fresh `docker run`, or recreating after a `docker pull`). To upgrade permanently, pull or build a new image and recreate the container from it.
+The server can upgrade itself (see [Keep your server up to date](#keep-your-server-up-to-date)), but inside Docker that upgrade is written to the running container's writable layer — not the image. Your volumes persist, but the upgraded binary is dropped the moment the container is recreated (`docker compose up --force-recreate`, a fresh `docker run`, or recreating after a `docker pull`). To upgrade permanently, pull or build a new image and recreate the container from it.
 :::
+
+### Keep the agents' sign-ins when you recreate an older container {#keep-the-agents-files}
+
+Earlier versions of this page only mounted `/data`. The agents' sign-ins and their own session records were then in the container itself and are lost when it is recreated: agents ask you to sign in again, and older conversations open empty. Before you recreate such a container, copy them out:
+
+```bash
+docker cp <old container>:/root/. ./codeg-home-backup
+```
+
+Start the new container with `-v codeg-home:/root`, then copy them in and restart it:
+
+```bash
+docker cp ./codeg-home-backup/. <new container>:/root
+docker restart <new container>
+```
+
+The copy contains sign-ins, so delete it once everything works. If you already mount folders such as `~/.claude` one by one, they go on working as they are. If you run the container with `--user`, the agents use that user's home directory instead: mount the volume there.
 
 ## One-line install (Linux / macOS)
 
