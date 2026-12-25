@@ -35,7 +35,7 @@ Wherever an agent says it **needs sign-in** — on its page in **Settings → Ag
 | **Codex** | The same | Open the page on any device and enter the code Codeg shows |
 | **Pi** and other agents with a login of their own | A terminal inside the window runs the agent's own sign-in | The same terminal |
 
-**Use a terminal instead** switches Claude Code or Codex to the terminal way. When you've finished in a terminal, click **I'm done** and Codeg checks. A sign-in that isn't finished within 15 minutes is given up; start it again whenever you like. Sessions already running on that account pick up the new sign-in once they're idle.
+**Use a terminal instead** switches Claude Code to the terminal way. For Codex, **Use a code instead** gives you a code to enter on any device; the first time, turn on device code sign-in in ChatGPT's security settings. When you've finished in a terminal, click **I'm done** and Codeg checks. A sign-in that isn't finished within 15 minutes is given up; start it again whenever you like. Sessions already running on that account pick up the new sign-in once they're idle.
 
 It's the agent's own sign-in, kept where the agent keeps it, so it counts in your terminal as well.
 

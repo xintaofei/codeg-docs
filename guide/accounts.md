@@ -115,6 +115,16 @@ Codeg doesn't switch back on its own when the first account resets. Move the con
 
 An automation, a to-do or a delegated task that would start on an account already at its limit goes to a backup, or — when none fits — fails right away and says why, instead of waiting for hours.
 
+### When the limit resets soon {#wait-for-the-reset}
+
+If no other account can take over and the limit resets **within six hours**, the turn waits for it and goes on by itself. This needs no setting. The conversation shows which limit it was and when it resets, and it still counts as running: an automation, a to-do or a delegated task finishes later instead of failing.
+
+- **Don't wait** ends the turn, as **Cancel** does. You can go on whenever you like.
+- Codeg has to be running when the limit resets. If the computer was asleep, the turn goes on once it wakes up. If you quit Codeg, the wait is over.
+- Codeg waits at most twice in a row. A weekly limit that is still days away ends the turn right away and says when it resets.
+- The wait also ends when you move the conversation, or turn off, delete or sign out of the account.
+- In a chat, if another account could take over, you're asked first → [Switch by hand](#switch-by-hand).
+
 ### Switch by hand {#switch-by-hand}
 
 With automatic switching off, or when it couldn't help, a card appears under the message that hit the limit, as long as the agent has another account:

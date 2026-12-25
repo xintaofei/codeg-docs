@@ -29,7 +29,7 @@ Two things are tracked separately for each agent: whether it's **enabled** (allo
 The first time you open Codeg, a **Welcome** page takes you from an empty app to your first conversation. It's one page whose sections open in turn:
 
 1. **Welcome to Codeg.** Pick your language and click **Get started**.
-2. **Set up your agents.** Codeg looks for the agents on this computer and shows a row for each: **Claude Code**, **Codex**, **Pi**, **OpenCode** and **Gemini** first, then any others it found, with the rest folded under **More agents**. A row that isn't ready says what it still needs and has a button for exactly that — **Install**, **Sign in**, **Install Node.js** and so on. **Set up all** works through what's missing, one agent at a time, and **Re-detect** looks again. You can continue once one agent is ready.
+2. **Set up your agents.** Codeg looks for the agents on this computer and shows a row for each: **Claude Code**, **Codex**, **Pi**, **OpenCode** and **Gemini** first, then any others it found, with the rest folded under **More agents**. A row that isn't ready says what it still needs and has a button for exactly that — **Install**, **Sign in**, **Install Node.js** and so on. **Set up all** does this for **Claude Code**, **Codex** and **Pi** in one go: they install side by side and sign in one after another. **Re-detect** looks again. You can continue once one agent is ready.
 3. **Bring in your history** (optional). **Find my projects** reads the history your agents already keep and lets you choose which folders and conversations to bring in; **Skip** leaves it for later. → [Conversation Aggregation](/guide/aggregation)
 4. **You're all set.** Codeg tells you which agent new conversations start with. Pick a project folder if you like, and **Start** opens a conversation in it.
 
@@ -57,6 +57,8 @@ An agent's page opens on its **Overview**. The first row says whether the agent 
 | **Needs Node.js** | **Install Node.js** |
 | **Its shared folder needs a repair** | **Repair shared folder** → [Accounts](/guide/accounts#repair) |
 | **Turned off** | **Turn on** |
+
+**Downloads** show how far they are. If the connection breaks, Codeg tries again and goes on where it stopped; **Cancel install** stops the install of Claude Code, Codex or Pi. **Use Codeg's copy** switches to it once it's installed, so if the download fails or you cancel it, the agent keeps the program it had. Installing an agent that wasn't there also turns it on.
 
 An agent that's **Ready** can still carry a note: *Update available*, *Update to … held back*, *Rolled back from … to …*, or *Sign-in expires …* in the last three days before a sign-in runs out. None of them stops you. Neither does *Sign-in status unknown*: some agents can't say whether they're signed in, so Codeg lets you start and find out. And if a sign-in is refused in the middle of a session, the agent changes to **Needs sign-in** by itself.
 

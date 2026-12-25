@@ -31,6 +31,16 @@ Everything begins in the **composer**, the input at the bottom of the conversati
 - **`@` after CJK text, and on a phone.** The mention panel used to trigger only after an ASCII space — which Chinese, Japanese and Korean don't write — and refused to open mid-composition on a soft keyboard. Both are fixed, and it keeps clear of the on-screen keyboard.
 - **Send, queue, stop.** **Enter** sends; **Shift+Enter** makes a newline. While the agent is working, Send turns into a red **Cancel** button — and once you have typed something on a session that can take a message mid-turn, a **split send** appears beside it: its button is **Queue message**, which is what Enter has always done there, and its chevron holds the one action that doesn't wait. Either way, type ahead and your messages queue until the agent is ready for them. → [Talk to an agent mid-turn](#talk-to-an-agent-mid-turn)
 
+### Messages that weren't sent {#not-sent}
+
+A message that didn't reach the agent isn't lost. It's listed above the message box as **Not sent**, with the reason if there is one. **Send again** sends it as it is, **Put back in the message box** lets you change it first, and you can dismiss it.
+
+Messages you've queued are kept too. If you close the tab or the window, reload the page, or Codeg crashes, they come back as **Not sent** when you next open the conversation, in the same browser or app. Codeg never sends them by itself: by then they may no longer fit. They're kept for 30 days on that device, and go when you delete the conversation. A picture that's too large to keep is left out, and the message says so.
+
+### Continue after Codeg was closed {#cut-off-turn}
+
+If you quit Codeg, or it crashes, while an agent is working, the conversation says *Codeg closed before this turn was finished.* when you open it again. **Continue** asks the agent to check what has already taken effect and finish the rest. You can also just send your next message.
+
 ::: tip Approvals come from the agent
 Codeg has no global "auto-approve everything" switch. How freely an agent acts is governed by the **mode** you pick plus the **permission prompts** it raises mid-task (below) — so control stays with the agent's own safety model. Terminal runs have a per-run [`--permissions` policy](/guide/command-line#permissions-and-questions) for answering the requests an agent raises.
 :::
