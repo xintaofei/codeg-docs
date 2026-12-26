@@ -83,4 +83,4 @@ description: 协作设置界面 —— 一个智能体能否把工作交给另�
 - [电脑操作](/zh/guide/computer-use) —— 桌面窗口开关究竟交给了智能体什么，以及一个窗口是怎么共享给它的。
 - [浏览器操作](/zh/reference/settings/browser) —— 那两个开关的另一半：链接在哪里打开、站点规则、共享级别，以及智能体写的代码要不要先摆到你面前。
 - [架构](/zh/reference/architecture) —— 提供这些智能体工具的 `codeg-mcp` 伴随进程。
-- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 15 个设置界面地图。

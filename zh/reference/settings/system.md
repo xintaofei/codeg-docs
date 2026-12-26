@@ -199,4 +199,4 @@ WebDAV 密码和加密口令从不属于快照的一部分：在桌面端，它�
 - [版本控制](/zh/reference/settings/version-control) —— 桌面备份刻意排除的那个操作系统钥匙串。
 - [隐私与安全](/zh/reference/privacy) —— 明文机密、加密，以及什么会离开你的机器。
 - [助手](/zh/guide/assistants) —— 配置同步所搬运的内容之一。
-- [参考概览](/zh/reference/) —— 完整的 14 个设置界面地图。
+- [参考概览](/zh/reference/) —— 完整的 15 个设置界面地图。

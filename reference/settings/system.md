@@ -199,4 +199,4 @@ Backup and restore operate on the data of the machine actually running Codeg. If
 - [Version Control](/reference/settings/version-control) — the OS keychain that desktop backups deliberately exclude.
 - [Privacy & Security](/reference/privacy) — plaintext secrets, encryption, and what leaves your machine.
 - [Assistants](/guide/assistants) — one of the things configuration sync carries.
-- [Reference overview](/reference/) — the full 14-screen Settings map.
+- [Reference overview](/reference/) — the full 15-screen Settings map.
