@@ -143,7 +143,7 @@ export default defineConfig({
                 { text: 'Supported Agents', link: '/guide/supported-agents' },
                 { text: 'Per-Agent Setup', link: '/guide/agent-setup' },
                 { text: 'Authentication & Models', link: '/guide/authentication' },
-                { text: 'Accounts', link: '/guide/accounts' },
+                { text: 'Connections', link: '/guide/connections' },
                 { text: 'Workspace Trust', link: '/guide/workspace-trust' },
                 { text: 'Custom Agents', link: '/guide/custom-agents' }
               ]
@@ -296,7 +296,7 @@ export default defineConfig({
                 { text: '支持的智能体', link: '/zh/guide/supported-agents' },
                 { text: '各智能体配置', link: '/zh/guide/agent-setup' },
                 { text: '认证与模型', link: '/zh/guide/authentication' },
-                { text: '账号', link: '/zh/guide/accounts' },
+                { text: '接入方式', link: '/zh/guide/connections' },
                 { text: '工作区信任', link: '/zh/guide/workspace-trust' },
                 { text: '自定义智能体', link: '/zh/guide/custom-agents' }
               ]
