@@ -75,19 +75,19 @@ Codeg 按下面的顺序查找，使用第一个能运行、版本够新、且�
 4. **版本管理器和包管理器**——nvm、fnm、volta、mise、asdf、pnpm、bun、yarn、Nix 以及 npm 的全局文件夹。
 5. **Codeg 自己的那一份**，如果你安装过。
 
-智能体所在的行会标明正在用的是哪一种：**我的**或 **Codeg 的**。想看到找到的每一份、它的版本，以及它为什么被使用或跳过，在**设置 → 智能体**中打开该智能体，点击**诊断**。
+想知道正在用的是哪一种，**我的**还是 **Codeg 的**，在**设置 → 智能体**中打开该智能体，点顶部的版本和状态。同一个面板里的**诊断**会列出找到的每一份、它的版本，以及它为什么被使用或跳过。
 
-想自己决定的话，用该智能体**概览**里的按钮：
+想自己决定的话，用那里的按钮：
 
 - **选择已安装的程序…** 让 Codeg 使用某一个指定的程序。Codeg 会先运行一次，检查版本之后才接受它。
 - **使用 Codeg 的版本**从你自己的那一份切换到由 Codeg 安装和管理的一份，还没有时会下载。你自己的那一份仍留在原处，供终端使用。
 - **自动检测**在你做过以上任一选择之后出现。它会撤销那个选择，Codeg 重新按上面的顺序查找。
 
-你的选择会一直生效，直到你另选一个。它对该智能体的每个[账号](/zh/guide/accounts)都有效。
+你的选择会一直生效，直到你另选一个。它对该智能体的每个[接入方式](/zh/guide/connections)都有效。
 
 ### 更新、更换或移除 {#update-cli}
 
-**Codeg 从不改动你自己安装的那一份。** 有新版本时，这一行会显示*有可用更新：…*，**更新我的版本**则给出按它当初的安装方式更新的命令——`claude update`、Homebrew、WinGet、npm、`codex update`、`pi update` 等等——带复制按钮和**在终端中运行**。更新结束后，Codeg 会重新检查这个智能体。你的那一份过旧、无法使用时，也会出现同一个按钮，旁边是**使用 Codeg 的版本**。
+**Codeg 从不改动你自己安装的那一份。** 有新版本时，面板里会显示*有可用更新：…*，**更新我的版本**则给出按它当初的安装方式更新的命令——`claude update`、Homebrew、WinGet、npm、`codex update`、`pi update` 等等——带复制按钮和**在终端中运行**。更新结束后，Codeg 会重新检查这个智能体。你的那一份过旧、无法使用时，也会出现同一个按钮，旁边是**使用 Codeg 的版本**。
 
 **Codeg 的那一份**从厂商下载——Claude Code 来自 `downloads.claude.ai`，Codex 来自 `releases.openai.com`（或它的 GitHub 发布页），Pi 来自它的 GitHub 发布页——并用厂商的校验和核对。它保存在 Codeg 的数据文件夹里，与你终端使用的一切互不相干。
 
@@ -125,12 +125,12 @@ Codeg 以前通过单独的 npm 包运行 Claude Code、Codex 和 Pi。你的设
 
 | 什么 | 在哪里 |
 | ---- | -------------- |
-| **登录** | 该智能体自己的设置面板：**API 端点**和 **API 密钥**，或自 **0.50.1** 起，一个带 Anthropic Messages 端点的已保存模型提供商。端点留空即使用适配器的默认值 `https://api.deepseek.com/anthropic`——自 **0.45.0** 起，这是 DeepSeek 兼容 Anthropic 的 Messages API |
-| **模型与思考强度** | 在 **composer** 里，而不是设置里——适配器把它们作为普通的会话选项通告出来，因此它们是按对话生效的。选择器里提供*哪些*模型，则在面板里设定：它的**模型列表**，以及自 **0.47.0** 起额外的**模型提供方** → [DeepSeek Harness 配置](/zh/guide/agent-setup#deepseek-harness-models) |
+| **用什么运行** | 一个[接入方式](/zh/guide/connections)：DeepSeek 的 API 密钥，或提供 Anthropic Messages 的[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)。自 **0.45.0** 起，harness 使用 DeepSeek 兼容 Anthropic 的 Messages API |
+| **模型与思考强度** | 在 **composer** 里，而不是设置里——适配器把它们作为普通的会话选项通告出来，因此它们是按对话生效的。选择器里提供*哪些*模型，则在它的**默认值**标签里设定：它的**模型列表**，以及自 **0.47.0** 起额外的**模型提供方** → [DeepSeek Harness 配置](/zh/guide/agent-setup#deepseek-harness-models) |
 | **技能** | 上游的技能链，包括 `$DSH_HOME/skills` → [技能](/zh/guide/skills) |
 | **MCP 服务器** | 通过协议本身投送 → [MCP 服务器](/zh/guide/mcp) |
 
-密钥以 `DEEPSEEK_API_KEY` 传入。自 **0.45.0** 起，在终端里登录（`deepseek-acp --setup`）所保存的密钥优先于它——所以如果你更愿意那样登录，把这个字段留空就好；要更换密钥，就在那里重新登录。启动时的默认模型仍留在老手们预期的位置，即原始环境变量编辑器里的 `DEEPSEEK_ACP_MODEL`，正是为了让设置面板永远不会覆盖掉你正在那边编辑的那一行模型配置。
+如果你已经在终端里用 `deepseek-acp --setup` 设置过，那个密钥会直接沿用，也就是和终端共用的那个接入方式。→ [端点与密钥](/zh/guide/agent-setup#deepseek-harness-endpoint-and-key)
 
 ### ZCode {#zcode}
 
@@ -186,14 +186,14 @@ Codeg 以前通过单独的 npm 包运行 Claude Code、Codex 和 Pi。你的设
 界面是完全一样的，但有几处会因智能体而异——值得了解，以免有什么让你措手不及：
 
 - **模型和模式来自智能体，而非 Codeg。** composer 的[智能体设置按钮](/zh/guide/conversations#start-a-session-—-the-composer)里的模型、模式（计划优先、接受编辑等）以及其他选项，列出的都是所连接智能体报告的内容。两个智能体会提供不同的模型和不同的模式——那是智能体在说话，而不是 Codeg 的某项设置。→ [认证与模型](/zh/guide/authentication)
-- **登录方式也不同。** 有些智能体用它们自己的订阅或 OAuth 登录，另一些则接受提供商 API 密钥或自定义端点。每个智能体的详情面板只显示适用于它的选项。→ [认证与模型](/zh/guide/authentication)
+- **能用什么运行也不同。** 有些智能体用它们自己的订阅登录，另一些接受模型供应商的 API 密钥，还有很多两样都行。**添加接入方式**里只列出适用于那个智能体的。→ [各智能体支持什么](/zh/guide/connections#what-each-agent-takes)
 - **OpenClaw 不通过 ACP 接收 MCP。** 它拒绝通过 ACP 交给会话的 Model Context Protocol 服务器，因此你添加的 MCP 服务器不会到达 OpenClaw 会话——Codeg 不会向它转发任何一个。Pi 会自己读取它的 `mcp.json` 里的服务器，Codeg 把那个文件留给你管理。所以[驾驭工程](/zh/guide/harness) → **MCP** 以只读方式列出 OpenClaw 和 Pi 的服务器，两边的文件都不改动，于是二十个智能体中有十八个可以分配服务器。它们会正常接收你的 MCP 服务器，只是传输方式上有两条限制：ZCode 只接受 **stdio** 服务器，而 OpenCode 2、Codex、DeepSeek Harness、Kiro CLI、TRAE CLI 和 Command Code 不接受 **SSE** 服务器。对于 Hermes，Codeg 会把服务器写进它的 `config.yaml`；它们需要 Hermes **1.0.8**（Codeg 自 **0.57.0** 起固定使用的版本），因为在更早的版本上，只要会话里同时挂着 Codeg 自己的伴生程序，对这些服务器的每次调用都会失败。→ [MCP 服务器](/zh/guide/mcp)
 - **有两个智能体永远拿不到 Codeg 自己的工具。** 委派、实时反馈、提问卡片、浏览器和电脑操作工具，都是通过 Codeg 的伴随 MCP 服务器递给智能体的。**OpenClaw** 拒绝它，而 **Cline** 从不连接以这种方式递给它的 MCP 服务器——所以自 **0.36.0** 起，Codeg 不再把它提供给 Cline，而 Cline 自己设置里的服务器照常工作。**Pi** 则通过 Codeg 启动它时加载的一个小扩展拿到这些工具。→ [多智能体协作](/zh/guide/multi-agent#how-delegation-works)
-- **不同智能体的账号方式不一样。** 每个智能体都可以有多个账号，但新增的账号能单独保存哪些东西，取决于智能体。→ [账号](/zh/guide/accounts)
+- **换接入方式时，各智能体的做法不一样。** 有些换了账号或密钥还能接着同一个会话，有些会开一个新会话，只知道最近的几条消息。→ [换的时候带过去什么](/zh/guide/connections#what-goes-along)
 
 ## 内置名单之外 {#beyond-the-built-in-roster}
 
-上面的名单是 Codeg **手工适配**的那一批——其中每个智能体都获得了自己的设置面板、针对其会话文件的解析器（只要 Codeg 能读取那些文件），以及应对其种种怪癖所需的各种小改动。正是这些工作才换来表中的一席之地。
+上面的名单是 Codeg **手工适配**的那一批——其中每个智能体都有自己的设置、针对其会话文件的解析器（只要 Codeg 能读取那些文件），以及应对其种种怪癖所需的各种小改动。正是这些工作才换来表中的一席之地。
 
 不过，这并不是 Codeg 能驱动的边界。ACP 是一项开放标准，所以从 **0.22** 起，你可以注册任何其他会说这门语言的智能体：从该协议的公开注册表中挑一个，或粘贴它的 distribution JSON。Codeg 会安装它、运行同样的预检、替它记录历史，并在其余各处都把它当作内置智能体对待——选择器、状态栏、搜索和委派。→ [自定义智能体](/zh/guide/custom-agents)
 

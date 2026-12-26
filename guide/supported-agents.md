@@ -75,19 +75,19 @@ Codeg looks in this order and takes the first copy that runs, is new enough and 
 4. **Version and package managers** — nvm, fnm, volta, mise, asdf, pnpm, bun, yarn, Nix and npm's global folder.
 5. **Codeg's own copy**, if you've installed one.
 
-The agent's row says which kind is in use: **Mine** or **Codeg's**. To see every copy found, with its version and why it was used or skipped, open the agent in **Settings → Agents** and click **Diagnose**.
+To see which kind is in use, **Mine** or **Codeg's**, open the agent in **Settings → Agents** and click its version and status at the top. **Diagnose**, in the same panel, lists every copy found, with its version and why it was used or skipped.
 
-To decide it yourself, use the buttons in the agent's **Overview**:
+To decide it yourself, use the buttons there:
 
 - **Choose an installed binary…** points Codeg at one particular program. Codeg runs it once to check the version before accepting it.
 - **Use Codeg's copy** switches from your own copy to one Codeg installs and looks after, downloading it if it isn't there yet. Your copy stays where it is, for your terminal.
 - **Detect automatically** appears once you've made either choice. It undoes the choice, and Codeg goes by the order above again.
 
-Your choice holds until you make another. It applies to every [account](/guide/accounts) of that agent.
+Your choice holds until you make another. It applies to every [connection](/guide/connections) of that agent.
 
 ### Update, replace or remove it {#update-cli}
 
-**A copy you installed is never changed by Codeg.** When a newer release is out, the row says *Update available: …*, and **Update mine** shows the command that updates it the way it was installed — `claude update`, Homebrew, WinGet, npm, `codex update`, `pi update` and so on — with a copy button and **Run in terminal**. Codeg checks the agent again once it's done. The same button appears when your copy is too old to use, next to **Use Codeg's copy**.
+**A copy you installed is never changed by Codeg.** When a newer release is out, the panel says *Update available: …*, and **Update mine** shows the command that updates it the way it was installed — `claude update`, Homebrew, WinGet, npm, `codex update`, `pi update` and so on — with a copy button and **Run in terminal**. Codeg checks the agent again once it's done. The same button appears when your copy is too old to use, next to **Use Codeg's copy**.
 
 **Codeg's copy** is downloaded from the vendor — Claude Code from `downloads.claude.ai`, Codex from `releases.openai.com` (or its GitHub releases), Pi from its GitHub releases — and checked against the vendor's checksum. It's kept in Codeg's data folder, apart from anything your terminal uses.
 
@@ -125,12 +125,12 @@ What you get in exchange for the extra hop is a full-fidelity session: streaming
 
 | What | Where it lands |
 | ---- | -------------- |
-| **Sign-in** | The agent's own settings pane: **API endpoint** and **API key**, or since **0.50.1** a saved model provider with an Anthropic Messages endpoint. Blank endpoint means the adapter's default, `https://api.deepseek.com/anthropic` — DeepSeek's Anthropic-compatible Messages API since **0.45.0** |
-| **Model and reasoning effort** | The **composer**, not settings — the adapter advertises them as ordinary session options, so they're per conversation. *Which* models the picker offers is set in the pane: its **Model list** and, since **0.47.0**, extra **Model providers** → [DeepSeek Harness setup](/guide/agent-setup#deepseek-harness-models) |
+| **What it runs on** | A [connection](/guide/connections) with an API key from DeepSeek, or a [model provider](/guide/authentication#save-and-reuse-a-model-provider) that serves Anthropic Messages. Since **0.45.0** the harness speaks DeepSeek's Anthropic-compatible Messages API |
+| **Model and reasoning effort** | The **composer**, not settings — the adapter advertises them as ordinary session options, so they're per conversation. *Which* models the picker offers is set on its **Defaults** tab: its **Model list** and, since **0.47.0**, extra **Model providers** → [DeepSeek Harness setup](/guide/agent-setup#deepseek-harness-models) |
 | **Skills** | The upstream skills chain, including `$DSH_HOME/skills` → [Skills](/guide/skills) |
 | **MCP servers** | Delivered over the protocol itself → [MCP Servers](/guide/mcp) |
 
-The key is passed as `DEEPSEEK_API_KEY`. Since **0.45.0** a key saved by signing in through the terminal (`deepseek-acp --setup`) outranks it — so if you'd rather sign in that way, leave the field empty, and sign in there again to change the key. The launch-default model stays where power users expect it, as `DEEPSEEK_ACP_MODEL` in the raw environment editor, precisely so the settings pane can never overwrite a model line you're editing there.
+If you've already set it up in the terminal with `deepseek-acp --setup`, that key is used as it is: it's the connection shared with the terminal. → [Endpoint and key](/guide/agent-setup#deepseek-harness-endpoint-and-key)
 
 ### ZCode {#zcode}
 
@@ -186,14 +186,14 @@ For a [custom agent](/guide/custom-agents) and those four built-ins, Codeg write
 The surface is identical, but a few things vary by agent — worth knowing so nothing catches you off guard:
 
 - **Models and modes come from the agent, not Codeg.** The model, the mode (plan-first, accept-edits, and the like) and the other options on the composer's [settings button](/guide/conversations#start-a-session-—-the-composer) list whatever the connected agent reports. Two agents will offer different models and different modes — that's the agent talking, not a Codeg setting. → [Authentication & Models](/guide/authentication)
-- **Sign-in differs too.** Some agents log in with their own subscription or OAuth, others take a provider API key or a custom endpoint. Each agent's detail pane shows only the options that apply to it. → [Authentication & Models](/guide/authentication)
+- **What they can run on differs too.** Some agents sign in with their own subscription, others take an API key of a model provider, and many take both. **Add connection** shows only what applies to that agent. → [What each agent takes](/guide/connections#what-each-agent-takes)
 - **OpenClaw opts out of MCP over ACP.** It refuses Model Context Protocol servers handed to a session over ACP, so an MCP server you've added won't reach an OpenClaw session — Codeg forwards none to it. Pi reads the servers in its own `mcp.json` itself, and Codeg leaves that file to you. So [Harness Engineering](/guide/harness) → **MCP** lists OpenClaw's and Pi's servers read-only and changes neither file, leaving eighteen of the twenty agents you can assign servers to. Those receive your MCP servers normally, with two limits on the transport: ZCode takes **stdio** servers only, and OpenCode 2, Codex, DeepSeek Harness, Kiro CLI, TRAE CLI and Command Code take no **SSE** server. For Hermes, Codeg writes the servers to its `config.yaml`; they need Hermes **1.0.8**, the version Codeg pins since **0.57.0**, because on the versions before it every call to them failed in a session that also had Codeg's own companion attached. → [MCP Servers](/guide/mcp)
 - **Two never get Codeg's own tools.** Delegation, live feedback, the question card, the browser and computer-use tools all reach an agent through Codeg's companion MCP server. **OpenClaw** refuses it, and **Cline** never connects MCP servers handed to it that way — so since **0.36.0** Codeg stops offering it to Cline, while the servers in Cline's own settings keep working. **Pi** gets the tools through a small extension Codeg loads when it starts Pi. → [Multi-Agent Collaboration](/guide/multi-agent#how-delegation-works)
-- **Accounts work differently from agent to agent.** Every agent can have more than one account, but what an added account can keep to itself depends on the agent. → [Accounts](/guide/accounts)
+- **Changing the connection works differently from agent to agent.** Some go on with the same session on another account or key; others start a new one that knows only the latest messages. → [What goes along](/guide/connections#what-goes-along)
 
 ## Beyond the built-in roster
 
-The roster above is the set Codeg **adapts by hand** — each of those agents got its own settings pane, a parser for its session files wherever Codeg can read them, and whatever small accommodations its quirks demand. That work is what earns a slot in the table.
+The roster above is the set Codeg **adapts by hand** — each of those agents got its own settings, a parser for its session files wherever Codeg can read them, and whatever small accommodations its quirks demand. That work is what earns a slot in the table.
 
 It isn't the boundary of what Codeg can drive, though. ACP is an open standard, so since **0.22** you can register any other agent that speaks it: pick one from the protocol's public registry, or paste its distribution JSON. Codeg installs it, runs the same preflight, records its history for it, and treats it like a built-in everywhere else — the picker, the status bar, search, and delegation. → [Custom Agents](/guide/custom-agents)
 
