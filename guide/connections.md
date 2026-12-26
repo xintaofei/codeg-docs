@@ -132,7 +132,7 @@ To keep work and private accounts apart, open the folder's menu → **Connection
 
 ## Choose one in a conversation {#choose}
 
-Once an agent has two connections, the composer shows the one in use beside the **Agent settings** button. Click it to see the others, what's left on each, and how the conversation would go on there.
+Once an agent has two connections, the row below the message box shows the one in use, on the right: an icon in the connection's colour and its name, or the icon alone where there isn't room. Click it to see the others, what's left on each, and how the conversation would go on there.
 
 In a new conversation your pick applies right away. Later, it applies **from the next message on**, even if you pick while the agent is still replying. Click the one in use to take the pick back. If the current one runs out before that, the conversation goes on with the one you picked.
 
