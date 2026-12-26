@@ -195,9 +195,11 @@ If an agent has no connection at all, its background work stops at once and says
 
 What you add in Codeg stays in Codeg. To let the terminal use it as well, open the connection and click **Use in the terminal too**. Codeg shows what the terminal uses now and which files it will change, and keeps a copy of them.
 
-This is done once and isn't kept in step afterwards. To go back, do the same on the other connection. What the terminal used before leaves the list. Save it as a model provider first if it's a key you'll need again.
+This is done once and isn't kept in step afterwards. To go back, do the same on the other connection.
 
-The button appears where Codeg can write the agent's own settings, for Claude Code, Codex, Gemini, OpenCode and Kimi Code among others. It isn't there for an account in a folder of its own.
+What the terminal used before leaves the list, since the list shows what the terminal uses as one connection. If it's a key you'll need again, save it as a model provider first. A Claude Code or Codex account stays signed in, and you can add it again under **Add connection**. For OpenCode and Pi, nothing leaves the list.
+
+The button is there for connections to a model provider in **Claude Code**, **Codex**, **Gemini**, **OpenCode** and **Pi**. For Claude Code and Codex it's also there for the account you're signed in to in the terminal, when an address or key in the agent's settings is used instead of it. An account in a folder of its own doesn't have it.
 
 Apart from this, Codeg changes the terminal's settings in one case: you change the address or key of a model provider, and the terminal was using exactly the old one.
 

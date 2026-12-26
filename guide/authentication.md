@@ -92,16 +92,16 @@ These are the way to go on a server or in a container, where nobody can sign in 
 
 **To add one here:**
 
-1. Click **New** and choose the **Provider**, or **Custom**. The 15 entries for known services fill in the name and the addresses each serves — Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, and the China and Global sites of Kimi, Zhipu GLM / Z.ai, Alibaba's Qwen, MiniMax and SiliconFlow — and add a **Get API key** button that opens the service's key page.
-2. Fill in a **Name** and the **API Key**. One key covers the whole provider. For a local server without one, tick **This service takes no key**.
-3. Under **API endpoints**, give one **Base URL** per **Message format** the provider serves, at least one in all. Each row says which agents can use it.
+1. Click **New** and choose the **Provider**: one of the 15 known services — Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, and the China and Global sites of Kimi, Zhipu GLM / Z.ai, Alibaba's Qwen, MiniMax and SiliconFlow — or **Custom** for any other address. For a known service, Codeg fills in the name, the addresses and the billing, and **Get API key** opens its key page.
+2. Fill in the **Name** and the **API Key**. One key covers the whole provider. For a server of your own without one, tick **This service takes no key**.
+3. For a custom one, give one **Base URL** per **Message format** it serves under **API endpoints**, at least one in all. Each row says which agents can use it.
 4. If you like, list its **Models**, typed or fetched from the provider. They're offered wherever you choose a model for it.
-5. **Billing** says whether you pay as you go or have a plan. Codeg only shows it, for instance before a conversation moves to something you pay for by the token.
+5. For a custom one, **Billing** says whether you pay as you go or have a plan. Codeg only shows it, for instance before a conversation moves to something you pay for by the token.
 6. Under **Use for**, tick the agents that should have it. Each gets a connection to it.
 
 **The list** shows which agents use each provider, the end of its key, and its balance where the service reports one. You can filter it by format. **Use for…** gives a provider to more agents.
 
-**Change the address or key** at any time. Every agent that uses the provider takes the new one with its next message. If your terminal was using exactly the old address and key, it gets the new ones too, and Codeg says so. A format that an agent uses can't be removed, but its address can change. The saved key isn't shown until you click the eye; leave the field empty to keep it.
+**Change the address or key** at any time, for a known service too. Every agent that uses the provider takes the new one with its next message. If your terminal was using exactly the old address and key, it gets the new ones too, and Codeg says so. A format that an agent uses can't be removed, but its address can change. The saved key isn't shown until you click the eye; leave the field empty to keep it.
 
 **Delete it** and the connections that use it go as well. Codeg first shows which agents and how many conversations that concerns. The conversations stay, and you pick another connection to go on with one.
 
