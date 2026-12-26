@@ -251,7 +251,7 @@ Codeg 以前通过单独的 npm 包运行这三个智能体：`claude-agent-acp`
 - **OpenCode 要求 2.0 及以上版本**；Codeg 推荐 **2.4.3**。OpenCode 2 不支持 **SSE** MCP 服务器——请将服务器改用 streamable HTTP，或不要为它分配 OpenCode。它的 `/goal`、`/init` 和 `/review` 命令仍不显示进度。→ [OpenCode](/zh/guide/agent-setup#opencode)
 - **Hermes 0.23** 在挂载了 Codeg 的 MCP 服务器时，无法连接它自己 `config.yaml` 中的 MCP 服务器；在部分系统上，断开一个 Hermes 对话可能会中断其他对话。→ [Hermes](/zh/guide/agent-setup#hermes)
 - **ZCode 3.18 及以上版本**会加密存储凭据，只有 0.84.2 或更高版本的桥接器（Codeg 0.43.0 及以后）才能读取；使用旧版桥接器时，依赖这些迁移过来的凭据的回合会失败。→ [ZCode](/zh/guide/agent-setup#zcode)
-- **DeepSeek Harness 自 0.45.0 起使用 Anthropic Messages API**，因此只提供 OpenAI 风格 chat completions 的自定义 `DEEPSEEK_BASE_URL` 网关会停止工作。请把它指向一个提供 DeepSeek Anthropic 兼容 API 的端点，或者在设置面板里清空该字段以使用官方端点；如果 Codeg 启动时的环境里也设置了 `DEEPSEEK_BASE_URL`，还要在那里取消设置（设为空值的变量不会回退到官方端点）。用 `deepseek-acp --setup` 保存的密钥现在优先于设置面板里的密钥。→ [端点与密钥](/zh/guide/agent-setup#deepseek-harness-endpoint-and-key)
+- **DeepSeek Harness 自 0.45.0 起使用 Anthropic Messages API**，因此只提供 OpenAI 风格 chat completions 的自定义 `DEEPSEEK_BASE_URL` 网关会停止工作。请把它指向一个提供 DeepSeek Anthropic 兼容 API 的端点，或者改用官方端点；如果 Codeg 启动时的环境里设置了 `DEEPSEEK_BASE_URL`，要在那里取消设置（设为空值的变量不会回退到官方端点）。→ [端点与密钥](/zh/guide/agent-setup#deepseek-harness-endpoint-and-key)
 - **Qoder 的子智能体自 0.49.0 起在前台运行**，因此它们会在启动它们的那一轮之内汇报；除非你在 Qoder 的**环境变量**里设置 `QODER_ENABLE_AGENT_SESSIONS=1`，否则 `/subtask` 和后台分叉都处于关闭状态。→ [Qoder](/zh/guide/agent-setup#qoder)
 
 ### 从 0.42 或更早版本升级 {#whats-new-in-0-43-0}
