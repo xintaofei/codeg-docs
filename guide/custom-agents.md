@@ -100,7 +100,7 @@ The version row reads differently depending on where the definition came from:
 - **Registry-added** — the full comparison, *Recommended: 1.4.0 · Local: 1.3.2*, with upgrade hints. When a release newer than the recommended one is out, an amber **Upgrade to unreviewed latest …** is offered too. → [Supported Agents](/guide/supported-agents#unreviewed-latest)
 - **Manually added** — the local version alone, *Local: 1.3.2. Installed.* Your typed version isn't a published one, so comparing against it would be noise.
 
-If the agent can't run here at all, the detail pane says why in place: *"This agent cannot launch here: …"*.
+If the agent can't run here at all, its settings say why in place: *"This agent cannot launch here: …"*.
 
 ## Where its history lives
 
@@ -112,7 +112,7 @@ This is why a custom agent needs no adapter work: the transcript *is* the ACP tr
 
 ## Give it skills
 
-Codeg can't detect where an arbitrary agent loads [skills](/guide/skills) from — so you tell it. A custom agent's detail pane has a skills card with two independent declarations:
+Codeg can't detect where an arbitrary agent loads [skills](/guide/skills) from — so you tell it. The **MCP & tools** tab of a custom agent has two independent declarations:
 
 - **Skills (shared .agents/skills)** — the cross-agent convention that OpenCode, Gemini, Cline, Codex, Pi, Cursor, TRAE CLI and Command Code already read (`~/.agents/skills` plus a project-local `.agents/skills`). Ticking it declares that the agent reads the shared store — *"skills linked there are visible to every agent that reads it"*.
 - **Dedicated skills directory** — an **absolute** path the agent loads skills from, its own store. `~` expands to your home directory; the field has its own **Save changes** button, so a half-typed path never round-trips.
@@ -135,13 +135,13 @@ Whether it can *lead* a delegation is up to the agent: the delegate tool arrives
 
 Some agents reject any `mcpServers` entry outright and fail session creation when they get one — which used to mean they simply **could not be connected to from Codeg at all**, since the companion was injected for every custom agent.
 
-The **MCP support** switch on a custom agent's settings page (and in the add/edit form) is the answer. It's **on by default**, so nothing about an agent you already added changes. Turn it off and Codeg starts that agent's sessions without the companion attached, and it connects — at the cost of everything the companion carries: no delegation, no live feedback, no ask-a-question, no session lookup, and no creating automations or to-dos from the conversation. The change applies to the **next connection**, not the one in flight.
+The **MCP support** switch on a custom agent's **MCP & tools** tab (and in the add/edit form) is the answer. It's **on by default**, so nothing about an agent you already added changes. Turn it off and Codeg starts that agent's sessions without the companion attached, and it connects — at the cost of everything the companion carries: no delegation, no live feedback, no ask-a-question, no session lookup, and no creating automations or to-dos from the conversation. The change applies to the **next connection**, not the one in flight.
 
 You shouldn't have to guess when you need it. A `session/new` that fails on an agent that was handed MCP servers now reports itself as exactly that — the agent's own message, plus a pointer to this switch — rather than as a generic connection failure.
 
 ## Run a built-in's CLI under another name {#run-a-built-in-s-cli-under-another-name}
 
-A custom agent can be a second copy of an agent Codeg already has, with another configuration. If all you want is a second sign-in or other variables, add an [account](/guide/accounts) to the built-in agent instead. Codeg recognizes such a copy by the **command it launches** — `cursor-agent`, `agy`, `grok`, `kiro-cli`, `traecli` and the other built-in CLIs that speak ACP — whatever you've named it. Since **0.56.0** it also applies the launch settings Codeg understands for that CLI; before, they reached the process as plain variables it ignored.
+A custom agent can be a second copy of an agent Codeg already has, with another configuration. If all you want is a second sign-in or other variables, add a [connection](/guide/connections) to the built-in agent instead. Codeg recognizes such a copy by the **command it launches** — `cursor-agent`, `agy`, `grok`, `kiro-cli`, `traecli` and the other built-in CLIs that speak ACP — whatever you've named it. Since **0.56.0** it also applies the launch settings Codeg understands for that CLI; before, they reached the process as plain variables it ignored.
 
 A custom agent's page has no controls for them, so set them in its **Environment Variables** or in the `env` of its distribution:
 
@@ -157,9 +157,9 @@ For Grok, the mode a session starts in follows the sandbox and permission settin
 
 ## Edit or remove an agent
 
-Two cards sit at the bottom of a custom agent's detail pane (a **Custom** badge in its header tells you which agents have them).
+Both are in the **⋯** menu of a custom agent, in the list and in its settings. A **Custom** badge tells you which agents those are.
 
-**Edit agent** reopens the manual form, prefilled from the stored definition — *"Edit name, icon, distribution and skills. The agent ID can't be changed."* The id is locked because it *is* the identity: conversations reference `custom:<id>`, so changing it would create a new agent and orphan the old one's history.
+**Edit agent** reopens the manual form, prefilled from the stored definition — *"Edit name, icon, launch settings and skills. The agent ID can't be changed."* The id is locked because it *is* the identity: conversations reference `custom:<id>`, so changing it would create a new agent and orphan the old one's history.
 
 **Remove agent** — *"Deletes the agent definition; existing conversations keep their history."* The agent can no longer be launched. The confirmation offers only **Cancel** and **Remove agent**, and removing never touches the recorded transcripts: past conversations stay readable, they just can't be resumed.
 

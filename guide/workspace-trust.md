@@ -60,11 +60,11 @@ Hooks, MCP servers and Pi extensions are programs that run with your permissions
 | **Codex** | `~/.codex/config.toml` |
 | **Pi** | `~/.pi/agent/trust.json` |
 
-An [added account](/guide/accounts) with its own folder keeps its answers there, so each account asks once. Codex accounts that share history also share these answers.
+An account you [added in Codeg](/guide/connections#add-a-connection) has a folder of its own and keeps its answers there, so each one asks once. Codex accounts that share history also share these answers.
 
 ## See and revoke saved trust {#revoke}
 
-Open the agent in **Settings → Agents** and go to **Trust records**. It lists, for each account, the folders, hooks, MCP servers and external imports you've agreed to — in Codeg or in the terminal. **Revoke** makes the agent forget one of them, and it asks again the next time it needs an answer. Sessions that are already running aren't affected.
+Open the agent in **Settings → Agents** and go to its **Trust** tab. It lists, for each account, the folders, hooks, MCP servers and external imports you've agreed to — in Codeg or in the terminal. **Revoke** makes the agent forget one of them, and it asks again the next time it needs an answer. Sessions that are already running aren't affected.
 
 ## When nobody is there to ask
 
@@ -78,10 +78,10 @@ If a run needs a project's hooks or servers, open a conversation in that folder 
 
 ## Other agents
 
-**Cursor** has a trust question of its own; answer it with **Trust folder** when its line above the composer asks. The other agents keep no trust records, and their page in **Settings → Agents** says so.
+**Cursor** has a trust question of its own; answer it with **Trust folder** when its line above the composer asks. The other agents keep no trust records, so they have no **Trust** tab.
 
 ## Next steps
 
 - [**Privacy & Security**](/reference/privacy#code-a-repository-can-run-on-your-machine) — what else a repository can run on your machine.
-- [**Accounts**](/guide/accounts) — several sign-ins for one agent, each with its own answers.
+- [**Connections**](/guide/connections) — several sign-ins for one agent, each with its own answers.
 - [**Per-Agent Setup**](/guide/agent-setup) — sandbox and approval settings, agent by agent.
