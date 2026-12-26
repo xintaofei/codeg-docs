@@ -75,7 +75,7 @@ Codeg looks in this order and takes the first copy that runs, is new enough and 
 4. **Version and package managers** — nvm, fnm, volta, mise, asdf, pnpm, bun, yarn, Nix and npm's global folder.
 5. **Codeg's own copy**, if you've installed one.
 
-To see which kind is in use, **Mine** or **Codeg's**, open the agent in **Settings → Agents** and click its version and status at the top. **Diagnose**, in the same panel, lists every copy found, with its version and why it was used or skipped.
+To see which kind is in use, **Mine** or **Codeg's**, open the agent in **Settings → Agents** and go to its **Installation** tab. **Diagnose**, on the same tab, lists every copy found, with its version and why it was used or skipped.
 
 To decide it yourself, use the buttons there:
 
