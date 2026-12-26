@@ -278,7 +278,7 @@ Codex 的子智能体步骤会以时间线行的形式展开，并链接到子�
 - **更安静的通知**（0.42.0）：**仅顶层会话**会让委派子会话的完成和错误不再发到聊天渠道和 Webhook，Webhook 载荷也会写明对话和智能体。→ [聊天渠道](/zh/guide/chat-channels#approve-and-follow-along)
 - **关闭标签页后后台工作仍会继续**（0.42.1）：关闭或切换窗格、刷新网页，都不会再停止后台命令、Remote Control 或正在运行的子智能体。
 
-此外还有：Claude Code 的思考摘要开关和 Fable 5.2、行内 `$…$` 数学公式、桌面版按路径粘贴复制的文件、ZCode 的 Coding Plan API Key 与 `/rename`、OpenCode 按百分比设置的压缩预留、最大 64 MB 的工作区背景，以及会加载你的 profile 的 PowerShell 终端。详见 [0.41.2](https://github.com/spacering-net/codeg/releases/tag/v0.41.2) 到 [0.42.3](https://github.com/spacering-net/codeg/releases/tag/v0.42.3) 的发布说明。
+此外还有：Claude Code 的思考摘要开关和 Fable 5.2、行内 `$…$` 数学公式、桌面版按路径粘贴复制的文件、ZCode 的 Coding Plan API 密钥与 `/rename`、OpenCode 按百分比设置的压缩预留、最大 64 MB 的工作区背景，以及会加载你的 profile 的 PowerShell 终端。详见 [0.41.2](https://github.com/spacering-net/codeg/releases/tag/v0.41.2) 到 [0.42.3](https://github.com/spacering-net/codeg/releases/tag/v0.42.3) 的发布说明。
 
 ### 从 0.40 或更早版本升级 {#whats-new-in-0-41-1}
 

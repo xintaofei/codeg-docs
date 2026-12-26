@@ -33,7 +33,7 @@ Codeg 看不出有没有登录时，照样会列出来，并写着*没能确认�
 | **官方订阅**，已登录 | 以账号命名的接入方式，和终端共用 |
 | **官方订阅**，从没登录过 | 没有接入方式，想用这个智能体时再添加 |
 | **自定义接口** | 用那个地址的接入方式，和终端共用，因为 Codeg 一直把它写在智能体自己的文件里 |
-| 填过、但只有 Codeg 知道的密钥，例如 Gemini API key | 存成[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，并有一个用它的接入方式 |
+| 填过、但只有 Codeg 知道的密钥，例如 Gemini API 密钥 | 存成[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，并有一个用它的接入方式 |
 | 智能体自家的密钥，例如 Cursor、Kiro | 一个 API 密钥接入方式 |
 | **模型供应商** | 用这个供应商的接入方式 |
 | 建了但没有智能体在用的模型供应商 | 仍在**模型供应商**里，添加接入方式时可以选 |
@@ -80,7 +80,7 @@ Codeg 看不出有没有登录时，照样会列出来，并写着*没能确认�
 | **OpenClaw**、**MiniMax Code**、**ZCode** | 一个 | 在智能体自己的设置里配 |
 | 自定义智能体 | 一个，即它自己的设置 | |
 
-能用哪些模型供应商，取决于供应商支持的消息格式。Codeg 只列出对得上的 → [各智能体需要的格式](/zh/guide/authentication#save-and-reuse-a-model-provider)。
+能用哪些模型供应商，取决于供应商支持的接口格式。Codeg 只列出对得上的 → [各智能体需要的格式](/zh/guide/authentication#save-and-reuse-a-model-provider)。
 
 ### 多个账号共用历史 {#shared-history}
 

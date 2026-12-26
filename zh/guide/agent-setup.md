@@ -253,7 +253,7 @@ Kimi Code 的供应商写在它自己的设置里，**添加接入方式**会打
 
 **有两种运行方式：**
 
-- **API Key**——从 Kimi 接受的六种供应商形态中选一个（**Kimi / Moonshot**、**OpenAI**（Chat Completions 或 Responses 两种形态）、**Anthropic**、**Google Gemini**，或使用你的 GCP 凭据、完全不需要密钥的 **Google Vertex AI**），再在需要时填一个基础 URL。Moonshot 的两个区域——`api.moonshot.ai` 与 `api.moonshot.cn`——只有一次点击之隔。
+- **API 密钥**——从 Kimi 接受的六种供应商形态中选一个（**Kimi / Moonshot**、**OpenAI**（Chat Completions 或 Responses 两种形态）、**Anthropic**、**Google Gemini**，或使用你的 GCP 凭据、完全不需要密钥的 **Google Vertex AI**），再在需要时填一个基础 URL。Moonshot 的两个区域——`api.moonshot.ai` 与 `api.moonshot.cn`——只有一次点击之隔。
 - **用 Kimi 账号登录**——**登录 Kimi Code 账号**会在终端里运行 `kimi login`，Codeg 自己什么都不存。
 
 **模型**——写入 `config.toml` 的模型 id，外加**最大上下文长度**。第二个字段看起来可选，其实不是：Kimi 的 schema 要求它，缺了它 Kimi 会丢弃整个模型配置块，于是每一次提问的回复都是空的。它默认为 **262144**。**测试并获取模型**会用你的密钥发起调用并报告它实际能访问到什么，于是一个拼写错误会当场显示为*该模型不在列表中*，而不是在对话进行到一半时变成*模型未找到*。Kimi Code 2.10.1 及以后的版本只会把图片发给声明了图片输入、或 Kimi 认得名字的模型；自 **0.56.0** 起，Codeg 会在它写入的模型上声明这一点，所以如果你的密钥是更早配置的，而 Kimi 说看不到你的图片，请把这个表单再保存一次。
@@ -426,7 +426,7 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 | ------ | ------------- |
 | **登录 Google Antigravity 账号** | 你的 Google 账号，任意 Antigravity 套餐均可：免费版、付费版，或 **Gemini Enterprise** 企业方案（登录后由 CLI 让你选择）。CLI 会复用它缓存的登录 |
 | **Gemini API 密钥** | 一个 Gemini Developer API 密钥，以 `GEMINI_API_KEY` 传入 |
-| **Gemini Enterprise Agent Platform** | 即原先的 Vertex AI。要么填一个 **Google API Key**，要么用项目和区域配合应用默认凭据（`gcloud auth application-default login`） |
+| **Gemini Enterprise Agent Platform** | 即原先的 Vertex AI。要么填一个 **Google API 密钥**，要么用项目和区域配合应用默认凭据（`gcloud auth application-default login`） |
 
 后两种合在 **Gemini API 密钥或 Agent Platform** 里。自 **0.55.0** 起，**Gemini Enterprise** 不再是单独的一种方式：它是登录后选择的一个方案，并自带项目。
 
