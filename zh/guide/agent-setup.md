@@ -1,17 +1,19 @@
 ---
 title: 各智能体配置
-description: 逐个介绍 Codeg 驱动的每个智能体有哪些独特之处——它如何登录、它的设置页上有哪些开关、有哪些值得提前知道的脾性——从 Claude Code、Codex 到 Kiro、ZCode、TRAE CLI、Command Code 和 MiniMax Code。
+description: 逐个介绍 Codeg 驱动的每个智能体有哪些独特之处——它如何登录、它的设置里有哪些开关、有哪些值得提前知道的脾性——从 Claude Code、Codex 到 Kiro、ZCode、TRAE CLI、Command Code 和 MiniMax Code。
 ---
 
 # 各智能体配置
 
-每个智能体在**设置 → 智能体**里都有同一套通用控件——启用开关、预检、环境变量、智能体有全局指令文件时的[系统级提示词](/zh/guide/agents#system-instructions)、[账号](/zh/guide/accounts)，以及智能体有原始配置时**高级**里的原始配置编辑器——这些在[使用智能体](/zh/guide/agents)里介绍。除此之外，每个智能体的页面还带着只属于它的东西：它怎么登录、它的 CLI 认得哪些开关，以及在依赖它之前值得知道的脾性。本页按智能体列表的顺序，一个一个地讲。
+每个智能体在**设置 → 智能体**里都有同一套通用控件——启用开关、预检、环境变量、智能体有全局指令文件时的[系统级提示词](/zh/guide/agents#system-instructions)、[接入方式](/zh/guide/connections)，以及智能体有原始配置时**高级**里的原始配置编辑器——这些在[使用智能体](/zh/guide/agents)里介绍。除此之外，每个智能体还有只属于它的东西：它怎么登录、它的 CLI 认得哪些开关，以及在依赖它之前值得知道的脾性。本页按智能体列表的顺序，一个一个地讲。
 
 名单本身——每个智能体由谁出品、跑在什么之上、把会话存在哪里——见[支持的智能体](/zh/guide/supported-agents)；它们共用的登录方式见[认证与模型](/zh/guide/authentication)。
 
 ## Claude Code {#claude-code}
 
-Anthropic 的编程智能体。Codeg 直接运行 `claude` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用同一个 `~/.claude` 文件夹，所以你已有的登录会直接沿用。它的页面里可以用**官网订阅**、**自定义接口**或已保存的[模型提供商](/zh/guide/authentication#save-and-reuse-a-model-provider)让它登录。选择后两种之一时，会有一个**让 Claude 列出网关的 Claude 模型**开关：打开后，Claude Code 会向那个 API 地址查询它的模型，并保留 ID 中含有 *claude* 或 *anthropic* 的那些；它默认关闭，原理是设置 `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`。
+Anthropic 的编程智能体。Codeg 直接运行 `claude` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用同一个 `~/.claude` 文件夹，所以你已有的登录会直接沿用。它可以用 Claude 账号运行，也可以用支持 **Anthropic Messages** 的[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)。→ [添加接入方式](/zh/guide/connections#add-a-connection)
+
+用 API 密钥时，**默认值**标签里的**让 Claude 列出网关的 Claude 模型**会让 Claude Code 向那个地址查询它的模型，并保留 ID 中含有 *claude* 或 *anthropic* 的那些；它默认关闭，原理是设置 `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`。每一档各用哪个模型，在接入方式的**模型对应表**里设置；智能体用自己的设置运行时，则在**默认值**标签的**自己设置的模型**里设置。
 
 Claude Code 有两项对话之外的能力在 Codeg 里也用得上：它会[建议你的下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)——代价是大多数回合之后多发一次请求——而[远程控制](/zh/guide/conversations#continue-on-your-phone-—-remote-control)让你把会话带到手机上继续。
 
@@ -19,7 +21,7 @@ Claude Code 有两项对话之外的能力在 Codeg 里也用得上：它会[建
 
 **新会话以 Auto 起步。** 自 **0.42.1**（Claude Code 2.1.318）起，你没有设置 `permissions.defaultMode` 的会话会以 Claude Code 的 **Auto** 模式起步，而不再是 **Default**（Claude Code 自己把它叫作 *Manual*）——除非该模型无法运行 Auto，这时它会以 Default 起步。在 Auto 下，工作目录内的写入无需询问直接进行，Claude Code 要审查的命令由它自己的分类器判定，而不是弹出[权限卡片](/zh/guide/conversations#activity-timeline)。Codeg 不会覆盖它：你在 composer 里选过的模式优先生效，其次是你的 `permissions.defaultMode`，最后才是 Auto。自 **0.48.0** 起，在某个对话里选的模式会跟着这个对话走，重新连接后依然保留；新对话则以你上一次在一个全新的 Claude Code 对话里、发出第一条消息之前所选的模式起步。在已经开始的对话里切换模式，不会改变这个默认值。如果 API 网关无法完成分类检查，Auto 会弹出权限卡片，并将拒绝作为主要按钮。Claude Code 的 `disableAutoMode` 设置会把 Auto 从列表中移除。
 
-**显示 Claude 的思考摘要。** **新会话默认值**里有一个开关，可以显示 Claude 推理过程的摘要；否则 Claude Code 不显示推理内容。它不额外消耗 token。它默认关闭，原理是设置 `CLAUDE_CODE_THINKING_DISPLAY=summarized`，因此在**保存更改**之后，对新开或重新打开的会话生效。
+**显示 Claude 的思考摘要。** **默认值**标签里有一个开关，可以显示 Claude 推理过程的摘要；否则 Claude Code 不显示推理内容。它不额外消耗 token。它默认关闭，原理是设置 `CLAUDE_CODE_THINKING_DISPLAY=summarized`，因此对之后新开或重新打开的会话生效。
 
 **Fable 5.2。** 自 **0.42.2**（Claude Code 2.1.321）起，*Fable* 指的是 Fable 5.2。通过 API 网关时，你保存过的 Fable 5.1 选择会移到 Fable 那一行，而不是退回默认模型。如果你用 claude.ai 登录、而它仍列出 Fable 5.1，所选的就会留在 5.1。→ [认证与模型](/zh/guide/authentication)
 
@@ -29,7 +31,7 @@ Claude Code 有两项对话之外的能力在 Codeg 里也用得上：它会[建
 
 ### 归属标识与遥测 {#claude-code-attribution-and-telemetry}
 
-Claude Code 页面的**高级**部分带有两个开关，Codeg 特意让它们与 Claude Code 自身的默认值相反：
+Claude Code 的**默认值**标签里有两个开关，Codeg 特意让它们与 Claude Code 自身的默认值相反：
 
 - **向接口发送归属/计费标识**——**关闭**，因此 Codeg 不会添加该标识性请求头。
 - **禁用遥测或多余的网络请求**——**开启**，因此非必要流量保持关闭。
@@ -38,34 +40,34 @@ Codeg 会明确写入这两项，而不是任其隐含，因此页面上显示�
 
 ### 提示词缓存时长 {#claude-code-cache-mode}
 
-Claude Code 的**新会话默认值**里有一项**缓存模式**——无论你用哪种方式登录都会显示——用来设置 Claude Code 的提示词缓存保留多久。Claude 默认是五分钟；每个开关把其中一部分工作改为一小时：
+同一个标签里还有两个开关，设置 Claude Code 的提示词缓存保留多久，用哪种接入方式都适用。Claude 默认是五分钟；每个开关把其中一部分工作改为一小时：
 
 - **主智能体使用 1 小时缓存**——写入 `"promptCacheTtl": "1h"`。
 - **子智能体使用 1 小时缓存**——写入 `"subagentPromptCacheTtl": "1h"`，覆盖 Claude Code 的子智能体、工作流和后台辅助任务。
 
-取舍在于：一小时的缓存在较长的停顿之后依然有效，但写入它的费用高于写入五分钟的缓存。两者默认都**关闭**。它们是 Claude Code 自己的 `~/.claude/settings.json` 里的顶层键，而不是环境变量；关闭某个开关会删除对应的键，回到 Claude 的默认值。Codeg 总是写入这个默认路径：如果你用 `CLAUDE_CONFIG_DIR` 挪动了 Claude Code 的主目录，请自己在那个主目录的 `settings.json` 里设置这些键。只有当键的值恰好是 `"1h"` 时，开关才显示为打开；它跟随**高级**里的**原生 JSON 配置**，所以在那里的修改也会改变开关的状态；那段 JSON 无效时，两个开关都不可用。用**保存更改**保存。→ [Token 用量](/zh/guide/token-usage)
+取舍在于：一小时的缓存在较长的停顿之后依然有效，但写入它的费用高于写入五分钟的缓存。两者默认都**关闭**。它们是 Claude Code 自己的 `~/.claude/settings.json` 里的顶层键，而不是环境变量；关闭某个开关会删除对应的键，回到 Claude 的默认值。Codeg 总是写入这个默认路径：如果你用 `CLAUDE_CONFIG_DIR` 挪动了 Claude Code 的主目录，请自己在那个主目录的 `settings.json` 里设置这些键。只有当键的值恰好是 `"1h"` 时，开关才显示为打开；它跟随**高级**里的**原生 JSON 配置**，所以在那里的修改也会改变开关的状态；那段 JSON 无效时，两个开关都不可用。→ [Token 用量](/zh/guide/token-usage)
 
 ## Codex {#codex}
 
-OpenAI 的编程智能体。Codeg 直接运行 `codex` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用你自己的 `~/.codex`。可以在它的页面上点击**登录**，也可以在**模型供应商**中选择**官网订阅**并点击**使用 ChatGPT 登录**，它会显示一个代码和一个链接，供你在浏览器里批准。→ [用订阅登录](/zh/guide/authentication#sign-in-with-a-subscription)
+OpenAI 的编程智能体。Codeg 直接运行 `codex` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用你自己的 `~/.codex`。它可以用 ChatGPT 账号运行，也可以用支持 **OpenAI Responses** 的[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)。几个账号可以[共用一份历史](/zh/guide/connections#shared-history)。→ [在 Codeg 里登录](/zh/guide/authentication#sign-in-from-codeg)
 
 ### 模型管理 {#codex-model-management}
 
-**模型**区域集中管理列表来源、已选模型、自定义条目和刷新状态。选择 **Codex 内置**以使用已安装 Codex 的目录，或选择**来自供应商**以使用端点返回的列表。绑定了已保存的模型提供商时，请到该提供商的设置中修改来源。→ [获取供应商模型](/zh/guide/authentication#fetch-models-from-your-provider)
+Codex 的每个接入方式各有自己的模型列表：打开那个接入方式，点**模型对应表**旁的**编辑**。Codex 用自己的设置运行时，这份列表在**默认值**标签里。列表来源、已选模型、自定义条目和刷新状态都在这里。选择 **Codex 内置**以使用已安装 Codex 的目录，或选择**从供应商获取**以使用供应商自己的列表。→ [获取供应商模型](/zh/guide/authentication#fetch-models-from-your-provider)
 
 勾选要让 Codex 提供的模型，并用星标设置默认项。自定义条目可以克隆原生 GPT 模型，也可选择 **OpenAI 兼容**模板，连接只接受普通 Responses 请求的网关。该模板会关闭 code-mode 工具、原生多智能体、responses-lite 和自定义 apply-patch 工具。
 
-供应商列表自动刷新失败时，会保留上次可用的列表。**Codex 正在使用**状态会显示已应用的列表，**立即刷新**可重试。请先应用模型选择并保存设置，再重新连接会话。
+供应商列表自动刷新失败时，会保留上次可用的列表。**Codex 正在使用**状态会显示已应用的列表，**立即刷新**可重试。请先保存列表，再重新连接会话。
 
-自 **0.55.0**（Codex 0.177）起，Codex 的内置目录默认使用 **GPT-6.3 Astra**；此前的默认模型 GPT-6.2 Sol 以及 GPT-6.2 Astra 仍在列表中。自 **0.48.0** 起，composer 的模型列表会在每个报告了推理强度范围的模型旁边显示该范围，除非所有模型显示的范围都一样——GPT-5.5 最高到 *Xhigh*，Luna 系列到 *Max*，GPT-6.3 Astra 在 *Ultra* 之上还有一档 *Persistent*，其余的到 *Ultra*。Codex 内置的 **Vertex AI** 供应商（`gcp`）保持原样：绑定供应商或切换**启用 WebSocket** 开关都不会写入 `[model_providers.gcp]` 表——Codex 在这张表里只接受少数几个键。
+自 **0.55.0**（Codex 0.177）起，Codex 的内置目录默认使用 **GPT-6.3 Astra**；此前的默认模型 GPT-6.2 Sol 以及 GPT-6.2 Astra 仍在列表中。自 **0.48.0** 起，composer 的模型列表会在每个报告了推理强度范围的模型旁边显示该范围，除非所有模型显示的范围都一样——GPT-5.5 最高到 *Xhigh*，Luna 系列到 *Max*，GPT-6.3 Astra 在 *Ultra* 之上还有一档 *Persistent*，其余的到 *Ultra*。Codex 内置的 **Vertex AI** 供应商（`gcp`）保持原样：使用供应商或切换**启用 WebSocket** 开关都不会写入 `[model_providers.gcp]` 表——Codex 在这张表里只接受少数几个键。
 
-**对话固定在它的供应商上。** Codex 会把每个对话绑定到它开始时所用的模型供应商。在**官网订阅**和自定义接口之间切换会改变这个供应商，因此自 **0.42.2** 起，重新打开一个在另一个供应商上开始的对话时，会显示一条提示，而不是悄悄开启一个空会话：切回那个供应商并重新加载，或者开始一个新对话。提示的最后是 Codex 自己给出的那句话，其中点明了两个供应商。Codex 0.170 改了这句拒绝的措辞，自 **0.47.0** 起 Codeg 也能识别新的说法。
+**在账号和 API 密钥之间换。** Codex 自己会把每个会话绑定到它开始时所用的供应商。对话从账号换到 API 密钥，或从一家供应商换到另一家时，Codeg 会开一个新的 Codex 会话，并把整段对话带过去。在两个账号之间换，通常会接着同一个会话。→ [会带上什么](/zh/guide/connections#what-goes-along)
 
 **保存的模式不再被允许时。** 如果管理策略后来移除了对话之前所用的模式，它会以 **Default** 打开；**Default** 也不被允许时，则用第一个允许的模式。
 
 ### 沙箱与审批 {#codex-sandbox-and-approvals}
 
-Codex 的**新会话默认值**中有一个**沙箱与审批**分组——对应两个问题：它能触及多少，以及何时停下来询问：
+Codex 的**默认值**标签里有一个**沙箱与审批**分组——对应两个问题：它能触及多少，以及何时停下来询问：
 
 - **审批策略**——可选**按需询问**、**从不询问**或**精细控制**。精细控制分别设置 shell 提权、策略规则、技能脚本、权限请求和 MCP 提示，关闭的类别会自动拒绝。已退役的 **Untrusted（仅信任只读）** 必须改为其他值后才能启动 Codex。
 - **沙箱模式**——它能写入什么：**只读**、**可写工作区**或**完全放开（无沙箱）**。可写工作区还会增加**额外可写目录**（绝对路径，每行一个），以及用于**网络访问**、是否排除 **TMPDIR** 和 **/tmp** 的开关——默认全部关闭。
@@ -102,15 +104,15 @@ composer 提供的是 Codex 自己的四个预设，沿用 Codex 给它们的名
 当前 Codex 已不再接受 `approval_policy = "untrusted"`，保留该值会使 Codeg、Codex CLI 和 IDE 会话都无法启动。请选择其他策略并保存。需要禁止编辑文件时，请使用**只读**沙箱模式。
 :::
 
-Codex 的页面上还有这些选项：
+Codex 还有这些选项：
 
 - **默认模式下允许提问**，位于 **MCP 与工具**。Codex 只在 *Plan* 模式下才允许调用它的 `request_user_input` 工具，所以在普通的一轮里，它的提问会被直接拒绝，**你根本不会收到任何提问卡片**——智能体问了、被告知工具不可用，然后继续靠猜。打开这个开关，它在普通轮次里也能向你发问。它会把 `[features].default_mode_request_user_input` 写进你的 `~/.codex/config.toml` —— 与 Codex 自己的 `codex features enable` 所设置的是同一个键，而这个标志在上游仍处于开发中。功能标志在线程创建时解析，因此它**在你下一个会话中才生效**，而不是当前已打开的这个。这个开关管的是那个会阻塞的工具。自 **0.42.2**（Codex 0.166）起，GPT-6 模型还可以在任何模式下**不停下来**提问：问题照常显示在卡片上，Codex 则继续工作，你的回答会被引导进当前回合，而回合结束时仍未回答的问题会被关闭。
-- **屏蔽开发中功能警告**，位于**高级**。当上面这类开发中的功能标志处于开启状态时，Codex 每次连接都会显示一条 *Under-development features enabled* 提示。自 **0.49.0** 起，这个开关可以把它隐藏：它在 `~/.codex/config.toml` 的顶层写入 `suppress_unstable_features_warning = true`；关闭它会移除这个键。这个开关只改动页面中那份文件副本里的这一个键，但**保存更改**会保存整个页面，所以这次保存仍可能整理 Codeg 管理的键，比如去掉一个只包含 Codeg 自己的键、且未被使用的 `[model_providers.codeg]` 表。它默认关闭；写在 `[profiles.<name>]` 表下的同名键不会反映在开关上。已打开的会话不会被标记为需要重启。
-- **默认模型。** 优先使用你在模型列表中设置的默认项，或提供商的模型字段。未配置默认项、会话也从未选过模型时，才会使用 Codex 自己的默认模型；如果供应商不支持它，请显式选择该供应商提供的模型。
+- **屏蔽开发中功能警告**，位于**高级**。当上面这类开发中的功能标志处于开启状态时，Codex 每次连接都会显示一条 *Under-development features enabled* 提示。自 **0.49.0** 起，这个开关可以把它隐藏：它在 `~/.codex/config.toml` 的顶层写入 `suppress_unstable_features_warning = true`；关闭它会移除这个键。它默认关闭；写在 `[profiles.<name>]` 表下的同名键不会反映在开关上。已打开的会话不会被标记为需要重启。
+- **默认模型。** 优先使用接入方式自己的默认模型，其次是它的模型列表里设的默认项。两者都没有时，用 Codex 自己的默认模型；如果供应商不提供它，请明确选一个供应商有的模型。
 
 Codex 的速度则在 composer 的智能体设置里选择：模型有更快的档位时，会出现一项 **Speed**——*Standard*、*Fast*，以及模型提供时的 *Ultrafast*。更快的档位消耗额度也更快。你保存过的 Fast 选择会沿用过来。
 
-**WebSocket** 开关仅在可配置的自定义供应商上显示，且需要端点支持 Responses over WebSocket；**官网订阅**和内置供应商不显示此开关。
+**默认值**标签里的**启用 WebSocket**，只适合地址支持 Responses over WebSocket 的供应商，否则回合可能会失败。
 
 ### 命令与计划 {#codex-commands}
 
@@ -137,11 +139,11 @@ Codex 的 `/` 菜单会列出下面这些命令，后面是你的技能，以 `$
 
 ## Gemini {#gemini}
 
-Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAuth）**，并先在终端里运行一次 `gemini` 完成 Google 的登录；也可以用**自定义接口**或已保存的[模型提供商](/zh/guide/authentication#save-and-reuse-a-model-provider)。它的会话存放在 `~/.gemini` 下，`GEMINI_CLI_HOME` 可以把它挪走——它指的是 `.gemini` *上一级*的目录，和 Antigravity 的 `GEMINI_HOME` 不是同一种约定。→ [每个智能体把会话保存在何处](/zh/guide/supported-agents#where-each-agent-keeps-its-sessions)
+Google 官方的 Gemini CLI，通过 `npx` 运行。它可以用 Google 账号、支持 **Gemini** 格式的[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，或者 **Vertex AI** 运行；Vertex AI 在**添加接入方式**里设置，可以用应用默认凭据、服务账号文件或 API 密钥。它的会话存放在 `~/.gemini` 下，`GEMINI_CLI_HOME` 可以把它挪走——它指的是 `.gemini` *上一级*的目录，和 Antigravity 的 `GEMINI_HOME` 不是同一种约定。→ [每个智能体把会话保存在何处](/zh/guide/supported-agents#where-each-agent-keeps-its-sessions)
 
 ## OpenClaw {#openclaw}
 
-一个由你自己托管的个人 AI 助手，通过 `npx` 运行。它**拒绝通过 ACP 交给它的 MCP 服务器**，所以你的 MCP 服务器一个也到不了 OpenClaw 会话，它也无法发起[委派](/zh/guide/multi-agent)——不过别的智能体可以把任务委派*给*它。它的会话存储 `~/.openclaw/agents/` 不能挪位置。
+一个由你自己托管的个人 AI 助手，通过 `npx` 运行。它**拒绝通过 ACP 交给它的 MCP 服务器**，所以你的 MCP 服务器一个也到不了 OpenClaw 会话，它也无法发起[委派](/zh/guide/multi-agent)——不过别的智能体可以把任务委派*给*它。它的会话存储 `~/.openclaw/agents/` 不能挪位置。它按你在 OpenClaw 里的设置运行；**添加接入方式**里的 **OpenClaw Gateway** 可以让它连到指定的网关，要填地址、令牌和 Session Key。
 
 ## OpenCode {#opencode}
 
@@ -149,15 +151,17 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。选择 **Google 登录（OAu
 
 OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
 
-### 提供商与模型 {#opencode-providers-and-models}
+### 供应商与模型 {#opencode-providers-and-models}
 
-OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**自定义提供商**。API 密钥保存在 OpenCode 自己的凭证库中。需要 OAuth 的提供商请在终端运行 `opencode auth login` 登录。**获取模型**会列出自定义端点的模型，你可以从可用选项中选择主模型和小模型。自 **0.42.0** 起，这两个列表不再包含你未启用的提供商，以及 OpenCode 2 标记为 `disabled` 的模型；composer 的模型选择器仍会列出 OpenCode 报告的全部模型。
+OpenCode 可以用你的任何一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行：**添加接入方式** → **使用 API 密钥**。它也有自己的供应商。已经在 OpenCode 里连上的，同样可以添加成接入方式，这样 Codeg 就能换到它。
 
-编辑器采用 OpenCode 2 的 `providers` 配置，会保留 `opencode.jsonc` 或 `opencode.json` 中的注释、格式和其他字段。没有可视化控件的字段仍可通过原生 JSON 编辑器修改。
+OpenCode 自己的供应商，从**添加接入方式**里打开设置：它目录里有的用**连接 Provider**，自己的端点用**自定义 Provider**。API 密钥保存在 OpenCode 自己的凭证库中。需要 OAuth 的，请在终端运行 `opencode auth login` 登录。**获取模型**会列出自定义端点的模型。主模型和小模型在**默认值**标签里选。自 **0.42.0** 起，这两个列表不再包含你未启用的供应商，以及 OpenCode 2 标记为 `disabled` 的模型；composer 的模型选择器仍会列出 OpenCode 报告的全部模型。
+
+Codeg 采用 OpenCode 2 的 `providers` 配置，会保留 `opencode.jsonc` 或 `opencode.json` 中的注释、格式和其他字段。文件本身可以在**高级**里编辑。
 
 ### 不写 JSON 也能设权限 {#opencode-permissions-without-the-json}
 
-**权限**卡片编辑 OpenCode 2 按顺序排列的 `permissions` 数组。每条规则包含 `action`、`resource`，以及取值为 `allow`、`ask` 或 `deny` 的 `effect`：
+**MCP 与工具**标签里的**权限**，编辑 OpenCode 2 按顺序排列的 `permissions` 数组。每条规则包含 `action`、`resource`，以及取值为 `allow`、`ask` 或 `deny` 的 `effect`：
 
 - **自动接受所有权限**会用一条全部允许的规则替换逐工具规则，并清除可能继续弹出请求的智能体覆盖项和旧工具开关。策略中的硬性拒绝仍然有效。
 - **全局默认**设置 `*` 规则，作用于没有更具体覆盖项的操作。**未设置**会沿用 OpenCode 自己的策略。
@@ -170,9 +174,9 @@ OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**�
 
 ### 插件与运行行为 {#opencode-plugins-and-behavior}
 
-请使用兼容 **OpenCode 2** 的插件。插件管理器接受 npm 包和本地目录，写入 `plugins` 列表；OpenCode 会在下次启动会话时安装包插件。旧 `plugin` 列表中的条目会标记为 **OpenCode 1 列表**，下次添加或移除插件时移入 `plugins`。
+请使用兼容 **OpenCode 2** 的插件。**MCP 与工具**标签里的插件管理器接受 npm 包和本地目录，写入 `plugins` 列表；OpenCode 会在下次启动会话时安装包插件。旧 `plugin` 列表中的条目会标记为 **OpenCode 1 列表**，下次添加或移除插件时移入 `plugins`。
 
-行为与压缩控件也已使用 OpenCode 2 的设置。自 **0.41.4** 起，**预留 token** 字段（自动压缩前留出的空间，即 `compaction.buffer`）除了 token 数之外，还可以填上下文窗口的百分比，从 `1%` 到 `99%`（例如 `20%`）；留空时，OpenCode 会保留窗口的 15% 空闲，且至少 16,000 个 token。自 **0.46.0**（OpenCode 2.3.1 或更高版本）起，**后台压缩**写入 `compaction.background`。不设置时它是**开启**的，和 OpenCode 本身一致：摘要会在后台预先生成，即使从未用上的摘要也会消耗 token，所以想省下这些 token 就把它关掉。面板会指出 OpenCode 已忽略的旧设置——旧的 `experimental.background_compaction` 也在其中——并提供**移除**来清除它们。单纯保存会保留它们：点击**移除**，或者改动**后台压缩**（这会去掉那个旧键），然后点**保存 OpenCode 配置**；**会话分享**已不再生效。**不支持 SSE MCP 服务器**：如果服务器提供 streamable HTTP，请改用该方式，否则不要为它分配 OpenCode。→ [MCP 服务器](/zh/guide/mcp#choose-which-agents-get-a-server)
+**默认值**标签里的行为与压缩控件，用的也是 OpenCode 2 的设置。自 **0.41.4** 起，**预留 token** 字段（自动压缩前留出的空间，即 `compaction.buffer`）除了 token 数之外，还可以填上下文窗口的百分比，从 `1%` 到 `99%`（例如 `20%`）；留空时，OpenCode 会保留窗口的 15% 空闲，且至少 16,000 个 token。自 **0.46.0**（OpenCode 2.3.1 或更高版本）起，**后台压缩**写入 `compaction.background`。不设置时它是**开启**的，和 OpenCode 本身一致：摘要会在后台预先生成，即使从未用上的摘要也会消耗 token，所以想省下这些 token 就把它关掉。面板会指出 OpenCode 已忽略的旧设置——旧的 `experimental.background_compaction` 也在其中——并提供**移除**来清除它们。在你点**移除**之前它们会一直保留；改动**后台压缩**也会去掉对应的旧键。**会话分享**已不再生效。**不支持 SSE MCP 服务器**：如果服务器提供 streamable HTTP，请改用该方式，否则不要为它分配 OpenCode。→ [MCP 服务器](/zh/guide/mcp#choose-which-agents-get-a-server)
 
 会话支持表单提问、脚本执行和后台子智能体进度。历史记录可读取 OpenCode 2 的压缩记录、命令退出码、媒体附件和委派链接，同时委派多个任务也能正确关联；自 **0.42.3** 起，超时或被终止的命令不再显示为成功。
 
@@ -190,7 +194,7 @@ OpenCode 目录中的提供商使用**连接提供商**；自建端点使用**�
 
 ## Cline {#cline}
 
-一个自主编程智能体 CLI，通过 `npx` 运行。
+一个自主编程智能体 CLI，通过 `npx` 运行。**添加接入方式**会打开它的供应商表单：可以用 Cline 登录，也可以用自己的供应商和密钥。两者都由 Cline 保存在 `~/.cline/data/` 下。
 
 ::: warning macOS 27 上的 Cline
 macOS 27 会在启动时直接杀掉 Cline **3.0.65 及更早版本**，因为这些构建带着损坏的签名——CLI 一启动就退出，会话在开始后一秒之内就会死掉。在 Apple Silicon 上，从 **3.0.66** 起的构建都能通过签名检查，Codeg 在 **0.37.0** 中内置的 **3.0.73** 也在其中；如果你的版本更旧，请在设置 → 智能体中按**升级**。3.0.66 到 3.0.77（Codeg 自 **0.57.0** 起推荐的版本）的 **Intel** 构建仍然通不过严格检查，而 macOS 27 是否会拦下它，目前还没有测试过。
@@ -206,7 +210,7 @@ Cline 已宣布 **Cline credits** 和 **ClinePass** 将于 2027 年 1 月 15 日
 
 ## Hermes {#hermes}
 
-Nous Research 的自我进化智能体，自己管理着一整套模型提供商。
+Nous Research 的自我进化智能体，自己管理着一整套模型供应商。
 
 ::: info Hermes 在 0.24 改用 npm
 Hermes 原本是这里唯一的 Python 条目，通过 `uv` 安装。上游停用了那条渠道——PyPI 停在 **0.19.0**——因此 Codeg 的托管安装改成了一个固定在经过审计的确切版本上的 npm 包：它的安装步骤会检出官方的 Hermes 发布版，并在包内部引导出**一套隔离的 Python 环境**——自 **0.35.0** 起是 Python 3.14，升级时会重建这套环境。你依然不需要管理任何 Python 环境，只是这套环境不再位于你机器上的 `uv` 里了。配置与凭据仍然原样留在 `~/.hermes`。
@@ -214,17 +218,17 @@ Hermes 原本是这里唯一的 Python 条目，通过 `uv` 安装。上游停�
 有两个实际影响：托管安装在下载时会遵循 **`HTTP_PROXY` / `HTTPS_PROXY`**；而如果你有一份用**官方安装程序**装的 Hermes，那一份依然比托管的那份优先——它会自我更新，所以 Codeg 让位给它，而不是把它盖住。Codeg 先找应用的 `PATH`，再找 `~/.local/bin`，最后才是 npm 自己的目录，所以在那个 `PATH` 上排在前面的另一个 `hermes` 仍然优先。`~/.local/bin` 这一步是 **0.35.0** 新加的：安装程序会把 Hermes 放在那里，而桌面应用的 `PATH` 里常常没有这个目录，Codeg 以前不从终端启动时就会漏掉这一份。
 :::
 
-### 选择一个提供商 {#hermes-pick-a-provider}
+### 选择供应商 {#hermes-pick-a-provider}
 
-Hermes 是一个特例——它管理着自己旗下的一批模型提供商，因此它没有单个密钥，而是有自己的配置面板，带一个**供应商**下拉菜单，按三种方式分组：
+Hermes 是一个特例：它自己管理着一批模型供应商。**添加接入方式**会打开它们的表单，里面的**供应商**列表分成三组：
 
-- **API 密钥**提供商——输入你的密钥（如果该提供商需要，还有一个基础 URL）以及一个模型名称。密钥会保存到 Hermes 自己的 `~/.hermes/.env` 中。
-- **OAuth** 提供商（Nous、OpenAI Codex、Gemini、GitHub Copilot 等）——无需输入密钥；点击**运行 Hermes 设置**，Hermes 会在终端中为你完成认证。
+- **API 密钥**供应商——输入你的密钥（如果该供应商需要，还有一个基础 URL）以及一个模型名称。密钥会保存到 Hermes 自己的 `~/.hermes/.env` 中。
+- **OAuth** 供应商（Nous、OpenAI Codex、Gemini、GitHub Copilot 等）——无需输入密钥；点击**运行 Hermes 设置**，Hermes 会在终端中为你完成认证。
 - **AWS**（Bedrock）——使用你环境中现有的 AWS 凭据。
 
-对于面板未涵盖的任何内容，**打开配置文件夹**会显示 `~/.hermes`，而一个高级部分让你直接编辑 Hermes 的 `config.yaml`。
+表单里没有的内容，可以用**打开 ~/.hermes** 打开那个文件夹，也可以在**高级**标签里直接编辑 Hermes 的 `config.yaml`。
 
-在对话中，Hermes 现在支持按供应商分组选择模型，并提供模式选择器；自 **0.42.0** 起，旁边还多了一个**推理强度**设置——通过官方安装程序自行更新的 Hermes 也有。重新打开会话时会恢复这些选择。自 **0.42.1**（Hermes 0.23）起，在回合进行中选择的模型从下一条消息开始生效。使用 Codeg 自己的提供商配置时，Hermes 0.23 对模型的命名方式不同，所以你按旧名称保存的模型不会被重新应用——会话会以配置的模型起步；请再选一次。
+在对话中，Hermes 现在支持按供应商分组选择模型，并提供模式选择器；自 **0.42.0** 起，旁边还多了一个**推理强度**设置——通过官方安装程序自行更新的 Hermes 也有。重新打开会话时会恢复这些选择。自 **0.42.1**（Hermes 0.23）起，在回合进行中选择的模型从下一条消息开始生效。使用 Codeg 自己的供应商配置时，Hermes 0.23 对模型的命名方式不同，所以你按旧名称保存的模型不会被重新应用——会话会以配置的模型起步；请再选一次。
 
 **它自己的 MCP 服务器恢复正常了。** Codeg 在 **0.57.0** 换用的 Hermes **1.0.8** 修复了之前版本的一个问题：在一个同时接收 Codeg 下发服务器的会话里——也就是任何挂接了 [codeg-mcp](/zh/guide/multi-agent) 的会话——对 Hermes 自己 `config.yaml` 中服务器的每次调用都会失败，包括你在[驾驭工程 → MCP](/zh/guide/mcp) 里分配给 Hermes 的那些。如果你用的是官方安装程序装的旧版 Hermes，请更新它。
 
@@ -235,7 +239,7 @@ Hermes 是一个特例——它管理着自己旗下的一批模型提供商，�
 
 ## CodeBuddy {#codebuddy}
 
-腾讯云的 AI 编程助手，通过 `npx` 运行。在终端里运行一次 `codebuddy` 完成登录，Codeg 就会自动识别那次登录。
+腾讯云的 AI 编程助手，通过 `npx` 运行。可以从 Codeg 登录，它会在终端里运行 `codebuddy`；也可以用它自己的 **API 密钥**，需要时再选区域（国际版、中国版或 iOA）、填服务地址。
 
 在 CodeBuddy 自己的终端里、用 **2.168.2** 开启的对话，会把每一步都交给同一个 REPL 工具执行，所以它在 Codeg 里每一步都显示为一张 **REPL** 卡片；在 Codeg 里开启的对话不受影响。自 **0.36.0** 起，重新打开的对话会按你输入时的样子显示斜杠命令，而不是它展开后的提示词。自 **0.41.2** 起，停止 CodeBuddy 不会再丢掉下一条排队的消息：Codeg 会先短暂地暂缓发送它，因为 CodeBuddy 会忽略停止后紧接着到达的提示词。自 **0.44.0**（CodeBuddy 2.184.0）起，Codeg 会去掉 CodeBuddy 给它读取的每个文件附加的行范围提示，因此无论实时还是在历史记录里，预览和行号都保持正确；而自 **0.49.0** 起，在 CodeBuddy 2.186.0 或更高版本上，它的上下文压缩会显示为常规的压缩分隔线，实时和历史记录中都是如此。执行 `/new` 或 `/clear` 之后，CodeBuddy 不再接收那个会话的消息；自 **0.59.0** 起，Codeg 会随之断开连接，点**重新连接**即可继续这个对话。→ [活动时间线](/zh/guide/conversations#activity-timeline)
 
@@ -243,25 +247,25 @@ Hermes 是一个特例——它管理着自己旗下的一批模型提供商，�
 
 月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.59.0** 起 Codeg 推荐 Kimi Code **2.11.0**，它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)，要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
 
-### 提供商、模型与推理 {#kimi-code-provider-model-and-reasoning}
+### 供应商、模型与推理 {#kimi-code-provider-model-and-reasoning}
 
-Kimi Code 是另一个拥有专属面板的智能体，该面板在 **0.23** 中被重做过。原因在于这个 CLI 的一个怪癖：`kimi acp` 只接受**已存储的登录令牌**，从不接受在启动时递给它的密钥。所以 API 密钥没法简单地透传过去——Codeg 会往 `~/.kimi-code/config.toml` 里写入一个**受管提供商**，并埋下一个本地的门禁令牌，好让会话能够开启。推理依然跑在你自己的密钥上；那个令牌只负责开门。
+Kimi Code 的供应商写在它自己的设置里，**添加接入方式**会打开对应的表单。原因在于这个 CLI 的一个怪癖：`kimi acp` 只接受**已存储的登录令牌**，从不接受在启动时递给它的密钥。所以 API 密钥没法简单地透传过去——Codeg 会往 `~/.kimi-code/config.toml` 里写入一个**受管供应商**，并埋下一个本地的门禁令牌，好让会话能够开启。推理依然跑在你自己的密钥上；那个令牌只负责开门。
 
-**凭据**——两条互斥的路径：
+**有两种运行方式：**
 
-- **API Key**——从 Kimi 接受的六种提供商形态中选一个（**Kimi / Moonshot**、**OpenAI**（Chat Completions 或 Responses 两种形态）、**Anthropic**、**Google Gemini**，或使用你的 GCP 凭据、完全不需要密钥的 **Google Vertex AI**），再在需要时填一个基础 URL。Moonshot 的两个区域——`api.moonshot.ai` 与 `api.moonshot.cn`——只有一次点击之隔。
-- **Kimi 账号登录（订阅）**——在终端里运行 `kimi login`，Codeg 会复用那次登录，自己什么都不存。用这种方式保存会移除 Codeg 的 API 密钥门禁令牌。
+- **API Key**——从 Kimi 接受的六种供应商形态中选一个（**Kimi / Moonshot**、**OpenAI**（Chat Completions 或 Responses 两种形态）、**Anthropic**、**Google Gemini**，或使用你的 GCP 凭据、完全不需要密钥的 **Google Vertex AI**），再在需要时填一个基础 URL。Moonshot 的两个区域——`api.moonshot.ai` 与 `api.moonshot.cn`——只有一次点击之隔。
+- **用 Kimi 账号登录**——**登录 Kimi Code 账号**会在终端里运行 `kimi login`，Codeg 自己什么都不存。
 
-**模型**——写入 `config.toml` 的模型 id，外加**最大上下文长度**。第二个字段看起来可选，其实不是：Kimi 的 schema 要求它，缺了它 Kimi 会丢弃整个模型配置块，于是每一次提问的回复都是空的。它默认为 **262144**。**测试并获取模型**会用你的密钥发起调用并报告它实际能访问到什么，于是一个拼写错误会当场显示为*该模型不在列表中*，而不是在对话进行到一半时变成*模型未找到*。Kimi Code 2.10.1 及以后的版本只会把图片发给声明了图片输入、或 Kimi 认得名字的模型；自 **0.56.0** 起，Codeg 会在它写入的模型上声明这一点，所以如果你的密钥是更早配置的，而 Kimi 说看不到你的图片，请把这个面板再保存一次。
+**模型**——写入 `config.toml` 的模型 id，外加**最大上下文长度**。第二个字段看起来可选，其实不是：Kimi 的 schema 要求它，缺了它 Kimi 会丢弃整个模型配置块，于是每一次提问的回复都是空的。它默认为 **262144**。**测试并获取模型**会用你的密钥发起调用并报告它实际能访问到什么，于是一个拼写错误会当场显示为*该模型不在列表中*，而不是在对话进行到一半时变成*模型未找到*。Kimi Code 2.10.1 及以后的版本只会把图片发给声明了图片输入、或 Kimi 认得名字的模型；自 **0.56.0** 起，Codeg 会在它写入的模型上声明这一点，所以如果你的密钥是更早配置的，而 Kimi 说看不到你的图片，请把这个表单再保存一次。
 
-**推理**——只有当模型声明了推理能力时，Kimi 才会在 composer 中提供**思考**选择器，所以这一节负责替它声明一个。**可选档位**会成为该选择器的选项，并被原样转发给提供商，因此请挑选你的模型接受的那些；一个都不选，composer 就退回到一个朴素的关 / 开切换。你可以设定一个**默认档位**（或者交给 Kimi 自己决定）；对于总是会推理的模型，还可以把*关*这一项整个去掉。更改在新会话中生效。
+**推理**——只有当模型声明了推理能力时，Kimi 才会在 composer 中提供**思考**选择器，所以表单的这一部分负责替它声明一个。**可选档位**会成为该选择器的选项，并被原样转发给供应商，因此请挑选你的模型接受的那些；一个都不选，composer 就退回到一个朴素的关 / 开切换。你可以设定一个**默认档位**（或者交给 Kimi 自己决定）；对于总是会推理的模型，还可以把*关*这一项整个去掉。更改在新会话中生效。
 
-**高级**中有**凭据写入位置**——内联的 `api_key` 还是提供商的 env 子表——以及一个 `config.toml` 的原始编辑器，它会原样覆盖整个文件，替换掉上面那些结构化字段所设置的一切。
+**凭据写入位置**决定密钥写成内联的 `api_key`，还是写进供应商的 env 子表。**高级**标签里有一个 `config.toml` 的原始编辑器，它会原样覆盖整个文件，包括表单写进去的内容。
 
 **历史读起来和实时时一样。** 自 **0.35.2** 起，在 Kimi Code **2.2.0** 上，重新打开的对话会按你发送时的样子显示你的提示词：附件显示为徽章和缩略图，而不是原始的 `<resource>` 文本；你调用的技能或命令显示为 `/name args`；在 Kimi 自行发起的回合里，也不会再有一段内部提示词顶替你的消息。标题会略去附件文本，用文件名指代被提及的文件，最长 100 个字符，也不会再在两个版本之间来回切换。
 
 ::: warning 残留的环境变量会压过配置
-`kimi acp` 读取 `KIMI_MODEL_*` 这一族变量——`KIMI_MODEL_BASE_URL`、`KIMI_MODEL_API_KEY`、`KIMI_MODEL_NAME`——而且是*先于* `config.toml` 读取的，因此智能体[环境变量](/zh/guide/agents#configure-an-agent)中残留的一个，就会悄悄覆盖掉这个面板写入的一切。只要还有任何一个存在，面板就会提醒你，而保存操作会清除它们——于是你看到的就是真正生效的。
+`kimi acp` 读取 `KIMI_MODEL_*` 这一族变量——`KIMI_MODEL_BASE_URL`、`KIMI_MODEL_API_KEY`、`KIMI_MODEL_NAME`——而且是*先于* `config.toml` 读取的，因此智能体[环境变量](/zh/guide/agents#configure-an-agent)中残留的一个，就会悄悄覆盖掉这个表单写入的一切。只要还有任何一个存在，表单就会提醒你，而保存操作会清除它们——于是你看到的就是真正生效的。
 :::
 
 **计划、文件与 MCP 登录。** 自 **0.41.2** 起，Kimi Code 的计划模式不会再在第一次工具调用时就结束回合；自 **0.43.0**（Kimi Code 2.6.0）起，批准、驳回计划或要求修改计划，也不会再显示为工具调用失败。自 **0.41.4** 起，它通过 Codeg 可以读取最大 16 MiB 的文本文件，而大多数其他智能体每次读取的上限是 2 MiB。等待你授权的 MCP 服务器会显示它的重连状态，并且自 **0.43.0** 起还会显示需要在浏览器中打开的链接。另外，自 **0.42.1** 起，保存它的 MCP 服务器时会保留 Kimi 自己的 `environment_id` 和 `deferred` 字段。
@@ -276,7 +280,7 @@ Kimi Code 会话正在被其他客户端使用时，Codeg 会提示会话被占�
 
 ## Pi {#pi}
 
-一个可自我扩展的编程智能体。Codeg 直接运行 `pi` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用你自己的 `~/.pi/agent`。可以在它的页面上点击**登录**，使用 Pi 自带的登录方式，也可以在 **Pi 配置**中设置提供方和 API Key。Codeg 会为 Pi 加上自己的工具，因此 Pi 和其他智能体一样，可以发起[委派](/zh/guide/multi-agent)、用卡片向你提问，也能处理[待办任务](/zh/guide/tasks)。
+一个可自我扩展的编程智能体。Codeg 直接运行 `pi` CLI——你自己的那份，或 Codeg 安装的一份 → [Codeg 使用哪一份](/zh/guide/supported-agents#own-cli)——使用你自己的 `~/.pi/agent`。它可以用 Pi 自带的登录、你的任何一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，或者你在 Pi 里自己设置的供应商运行；最后一种的表单从**添加接入方式**里打开。Codeg 会为 Pi 加上自己的工具，因此 Pi 和其他智能体一样，可以发起[委派](/zh/guide/multi-agent)、用卡片向你提问，也能处理[待办任务](/zh/guide/tasks)。
 
 模型选择器遵循 Pi 的 **`enabledModels`** 设置，只列出允许使用的模型。Pi 的 MCP 服务器写在 Pi 自己的文件里：`~/.pi/agent/mcp.json` 或项目的 **`.pi/mcp.json`**；项目里的服务器要在你信任该文件夹之后，Pi 才会启动。Pi 的选择题只提供它列出的选项，没有**其他**。
 
@@ -297,48 +301,48 @@ Pi 工作时发出的命令，会等到轮到它自己的回合再执行。
 
 ### 项目信任 {#pi-project-trust}
 
-仓库自带的 `.pi/` 文件——设置、技能、提示词，以及 **`.pi/extensions`，那是一些在 Pi 启动时以你的权限运行的 JavaScript 模块**——只有在你信任该文件夹时 Pi 才会加载。当你在带有这些文件、而你还没做过决定的文件夹里打开 Pi 会话时，会先出现一张卡片询问，选项与 Pi 自己的相同。回答保存在 Pi 自己的信任文件里，对其中的每个文件夹都有效，你在终端里运行 `pi` 时同样适用。Pi 页面上的**信任记录**会列出你的决定，每行都带一个**撤销**。→ [工作区信任](/zh/guide/workspace-trust#pi)
+仓库自带的 `.pi/` 文件——设置、技能、提示词，以及 **`.pi/extensions`，那是一些在 Pi 启动时以你的权限运行的 JavaScript 模块**——只有在你信任该文件夹时 Pi 才会加载。当你在带有这些文件、而你还没做过决定的文件夹里打开 Pi 会话时，会先出现一张卡片询问，选项与 Pi 自己的相同。回答保存在 Pi 自己的信任文件里，对其中的每个文件夹都有效，你在终端里运行 `pi` 时同样适用。**信任**标签会列出你的决定，每行都带一个**撤销**。→ [工作区信任](/zh/guide/workspace-trust#pi)
 
 ### 自定义供应商上的思考强度 {#pi-reasoning-on-a-custom-provider}
 
 只有当一个模型**声明**了自己会思考时，pi 才会为它发送思考强度——而一个未声明的模型，它的每一档都会被压到 *Off*，这就是以前在自定义供应商上一碰 composer 的思考强度选择器它就弹回去的原因。
 
-pi 页面上的**推理**卡片就是你做这个声明的地方：一个开关、**pi 接受的档位**（以标签形式呈现）——自 **0.32.3** 起**最高**一档加入后共有七个——以及折叠起来的、每一档实际发出去的值，一个期望收到 `LOW`/`HIGH` 的端点需要的正是这个。这个列表不能自由填写，因为 pi 的也不能；七个之外的名称 Pi 会拒绝。默认档位的下拉框只会收窄到你实际开放出来的那些档。
+Pi 自己的供应商表单里，**推理**就是你做这个声明的地方：一个开关、**pi 接受的档位**（以标签形式呈现）——自 **0.32.3** 起**最高**一档加入后共有七个——以及折叠起来的、每一档实际发出去的值，一个期望收到 `LOW`/`HIGH` 的端点需要的正是这个。这个列表不能自由填写，因为 pi 的也不能；七个之外的名称 Pi 会拒绝。默认档位的下拉框只会收窄到你实际开放出来的那些档。
 
 自 **0.31.0** 起，pi 模型的**上下文窗口**改为读取 pi 自己的 `models.json`，按（供应商，模型 id）解析，并遵循 pi 对未声明窗口的已列出模型采用 128K 的默认值。于是自建或中转的模型会在上下文环里显示真实的百分比，而不是一串裸 Token 数、或者一个 pi 并未实际采用的窗口值。
 
 ### 每个模型能思考到哪一档，以及它需要怎样的 Pi {#pi-thinking-levels-and-version}
 
-自 **0.32.3** 起，pi 的思考强度可以一直开到**最高**——但仅限提供这一档的模型：最上面的两档 *xhigh* 和 *max*，只对明确列出了它们的模型存在。所以 composer 的思考强度选择器列出的，是**当前模型**真正具备的档位；而 pi 的设置页会在你选定的档位下方说明 pi 会如何对待所选模型——*"提供：关闭 · 低 · …"*，或者以琥珀色提示该模型**不提供**你选的档位，pi 会改用它具备的最接近的一档运行：先取高一档，没有再取低一档。提供你所选档位的模型仍会按该档运行。
+自 **0.32.3** 起，pi 的思考强度可以一直开到**最高**——但仅限提供这一档的模型：最上面的两档 *xhigh* 和 *max*，只对明确列出了它们的模型存在。所以 composer 的思考强度选择器列出的，是**当前模型**真正具备的档位；而那个表单会在你选定的档位下方说明 pi 会如何对待所选模型——*"提供：关闭 · 低 · …"*，或者以琥珀色提示该模型**不提供**你选的档位，pi 会改用它具备的最接近的一档运行：先取高一档，没有再取低一档。提供你所选档位的模型仍会按该档运行。
 
 还有两项要求：
 
 - **Pi 1.5.1 或更高版本**，这是 Codeg 能运行的最早版本。更旧的 Pi 会在它的页面上显示为版本过旧，并给出解决它的按钮。
-- **在哪里都指向同一处的文件夹。** **运行时**里的**配置目录**必须是绝对路径或位于 `~/` 之下。相对路径在每个工作区里都会指向不同的地方，所以它会被当场拒绝，改好之前什么都不会保存。
+- **在哪里都指向同一处的文件夹。** **高级**标签里的**配置目录**必须是绝对路径或位于 `~/` 之下。相对路径在每个工作区里都会指向不同的地方，所以改好之前不会被接受。
 
 ## Grok {#grok}
 
-xAI 的编程智能体，通过 `npx` 运行。它的面板有一个**认证方式**选择器——**官网订阅**（`grok login`）、**XAI API 密钥**或**自定义接口** → [用订阅登录](/zh/guide/authentication#sign-in-with-a-subscription)——而且和大多数智能体不同，它在面板里还保留着自己的一个**推理级别**下拉框，从低一直到**最高**，写入 Grok 自己的配置。
+xAI 的编程智能体，通过 `npx` 运行。它可以用 SuperGrok 或 X Premium+ 账号（`grok login`）、xAI 的 API 密钥，或者**自己地址上的模型**运行；最后一种会写进 Grok 的 `config.toml`，并成为它的默认模型。→ [使用 API 密钥](/zh/guide/authentication#connect-with-an-api-key) 和大多数智能体不同，它在**默认值**标签里还有自己的一个**推理级别**下拉框，从低一直到**最高**，写入 Grok 自己的配置。
 
-从 **0.39.0** 起，可在**自定义模型**卡片中声明它支持的**推理强度**，composer 会提供对应选择。Codeg 也能识别官方安装器放在 `~/.grok/bin` 中的 Grok，Windows 上同样有效。自 **0.42.1** 起，**升级**会真正把 Grok 切换到新版本——以前旧的构建会继续运行——而**卸载**之后 Grok 不会再显示为已安装；Codeg 自己通过 npm 安装时留在 `~/.grok/bin` 的副本，也不会被当成原生安装。自 **0.42.2** 起，Grok 的后台子智能体在启动它们的回合结束后，仍会继续显示进度；自 **0.46.0**（Grok 1.0.88 或更高版本）起，重新打开一个对话时，即使它的模型已从 Grok 的配置中删除，对话也会停留在这个模型上，composer 显示的也是这个模型，而不是列表中的第一个。
+从 **0.39.0** 起，自己地址上的模型可以声明它支持的**推理级别**，composer 会提供对应选择。Codeg 也能识别官方安装器放在 `~/.grok/bin` 中的 Grok，Windows 上同样有效。自 **0.42.1** 起，**升级**会真正把 Grok 切换到新版本——以前旧的构建会继续运行——而**卸载**之后 Grok 不会再显示为已安装；Codeg 自己通过 npm 安装时留在 `~/.grok/bin` 的副本，也不会被当成原生安装。自 **0.42.2** 起，Grok 的后台子智能体在启动它们的回合结束后，仍会继续显示进度；自 **0.46.0**（Grok 1.0.88 或更高版本）起，重新打开一个对话时，即使它的模型已从 Grok 的配置中删除，对话也会停留在这个模型上，composer 显示的也是这个模型，而不是列表中的第一个。
 
 ## Cursor {#cursor}
 
-Anysphere 的编程智能体，以原生二进制文件的形式下载，自带 Node 运行时。它的**认证方式**要么是**官网订阅**——Codeg 会给出需要运行的 `cursor-agent login` 命令——要么是用于无人值守机器的 **Cursor API 密钥**，两者都写入与 CLI 共享的 `~/.cursor/cli-config.json`。→ [用订阅登录](/zh/guide/authentication#sign-in-with-a-subscription)
+Anysphere 的编程智能体，以原生二进制文件的形式下载，自带 Node 运行时。它可以用 Cursor 账号运行，点**登录**会打开浏览器；没有界面的机器可以用 **Cursor API 密钥**。→ [使用 API 密钥](/zh/guide/authentication#connect-with-an-api-key)
 
-自 **0.51.0** 起，无论用哪种方式，只要该方式已在这个面板里保存，Codeg 还会清除从它启动时的环境里继承来的 `GROK_BUILD_API_KEY`：Cursor 的 CLI 从 2026.11.30 起会先于 `CURSOR_API_KEY` 读取这个变量，于是一个为别的用途留在那里的密钥，会悄悄顶替你的订阅或已保存的密钥。如果你确实想让 Cursor 使用它，请在 Cursor 自己的**环境变量**里设置。
+自 **0.51.0** 起，Codeg 还会清除从它启动时的环境里继承来的 `GROK_BUILD_API_KEY`：Cursor 的 CLI 从 2026.11.30 起会先于 `CURSOR_API_KEY` 读取这个变量，于是一个为别的用途留在那里的密钥，会悄悄顶替你的订阅或已保存的密钥。如果你确实想让 Cursor 使用它，请在 Cursor 自己的**环境变量**里设置。
 
 **先信任文件夹，Cursor 才会打开它。** 自 **0.55.0**（Cursor 2026.12.14 及更高版本）起，Cursor 不会在没人信任过的文件夹里打开会话。Codeg 会弹出一条写明该文件夹的通知，带有**信任此文件夹**按钮：点击后，Codeg 会像 Cursor 自己的提示那样记下信任，然后重新连接。如果你的消息没有发出，请重新发送。信任后，Cursor 会加载该文件夹自带的 `.cursor` 配置——规则、MCP 服务器、CLI 设置——所以请只信任内容可靠的文件夹。位于已信任文件夹之内的文件夹也算受信任，但信任主目录并不会覆盖其中的内容；在**全部放行 Run Everything** 模式下，Cursor 会跳过此检查。
 
 ::: warning Cursor：那盏不作数的绿灯
 `cursor-agent status` 只凭**有没有** token 就报告自己已登录，从不读它的有效期——而协议侧对一个五分钟内就要过期的 token 会拒绝开新会话，CLI 又没有刷新凭据的授权方式。于是一份过期的登录会一直显示**已登录**，而每一条提示都失败。
 
-自 **0.31.2** 起，Codeg 会拿凭据去 Cursor 那边实际校验一次，并如实汇报：存着的登录用不了时显示**已登录（凭据未通过校验）**（通常是会话过期，重新登录即可；CLI 自己没法刷新浏览器登录），如果用的是密钥方式，同一个状态会指出这是一把**被拒绝的 API 密钥**（已吊销、已过期或敲错了）。Codeg 给出的那条登录命令在**服务器**上同样能用——那里没有浏览器可开，所以它前面带了 `NO_OPEN_BROWSER=1`，让 `cursor-agent` 改为打印一个 URL 给你在自己机器上打开；唯一的例外是 Windows 主机，那个 POSIX 前缀在那儿跑不了。无人值守的服务器，请改用 API 密钥方式。
+自 **0.31.2** 起，Codeg 会拿凭据去 Cursor 那边实际校验一次，并如实汇报：存着的登录用不了时显示**已登录（凭据未通过校验）**（通常是会话过期，重新登录即可；CLI 自己没法刷新浏览器登录），如果用的是密钥方式，同一个状态会指出这是一把**被拒绝的 API 密钥**（已吊销、已过期或敲错了）。在**服务器**上没有浏览器可开，`cursor-agent` 会改为打印一个 URL，让你在自己的机器上打开。无人值守的服务器，请用 API 密钥。
 :::
 
 ### 族系加旋钮，而不是两百个 id {#cursor-families-and-knobs-not-two-hundred-ids}
 
-Cursor 的目录是一个*组合*一个 id —— 大约两百个 —— 于是要够到某个思考档位或者 Fast 标志，就得背下 `claude-opus-5-thinking-max-fast` 这样一串字符串。从 **0.30.0** 起，Cursor 设置页上的模型选择器——它决定一个会话从哪个模型起步——把这份目录按**族系**归并，并把那些差异作为旋钮摆在族系名旁边：**思考**、**思考强度**和 **Fast 快速模式**，每一个只在该族系确实在这一维上有变化时才出现。
+Cursor 的目录是一个*组合*一个 id —— 大约两百个 —— 于是要够到某个思考档位或者 Fast 标志，就得背下 `claude-opus-5-thinking-max-fast` 这样一串字符串。从 **0.30.0** 起，Cursor **默认值**标签里的**默认模型**——它决定一个会话从哪个模型起步——把这份目录按**族系**归并，并把那些差异作为旋钮摆在族系名旁边：**思考**、**思考强度**和 **Fast 快速模式**，每一个只在该族系确实在这一维上有变化时才出现。
 
 没有任何东西是被拼出来的。交回去的每一个值都是 Cursor 自己的 CLI 报上来的，因为那套后缀语法确实有歧义 —— Cursor 还带着 `claude-4.5-opus-high` 这类历史别名，它的*名字*本身就以一个看起来像强度的词收尾。要一个并不存在的组合，它会向最近的同族收敛，并守住你刚刚动过的那一维。会话跑起来之后，Cursor 会自己报出同样这些旋钮——上下文大小也在其中——作为 composer 智能体设置按钮里各自独立的设置项。
 
@@ -356,22 +360,15 @@ DeepSeek 自己的编程 harness。Codeg 通过社区的 `deepseek-acp` 桥接�
 
 ### 端点与密钥 {#deepseek-harness-endpoint-and-key}
 
-面板的第一张卡片 **DeepSeek Harness 配置**，放着适配器当作普通环境变量来读的那两项设置。用**保存 DeepSeek 配置**保存；保存只作用于之后新开的会话，不影响正在运行的会话。
+最简单的是**添加接入方式** → **使用 API 密钥** → **DeepSeek**，填 DeepSeek 的密钥。其他[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)只要提供 **Anthropic Messages** 也能用：自 **0.45.0** 起，harness 使用 DeepSeek 的 Anthropic 兼容 API，所以只提供 OpenAI Chat Completions 的地址用不了。
 
-- **API 端点**——留空即使用 DeepSeek 的官方端点 `https://api.deepseek.com/anthropic`，除非 Codeg 自身启动时的环境里设置了 `DEEPSEEK_BASE_URL`，此时智能体会继承它。自 **0.45.0** 起，harness 使用 DeepSeek 的 **Anthropic 兼容 Messages API**，把请求发往 `<endpoint>/v1/messages`，并带上 `x-api-key` 请求头，因此自定义端点必须提供这套 API；你在 0.45.0 之前配置的 OpenAI 风格 Chat Completions 网关已经无法使用。它要求一个完整的 `http(s)` URL，且不带查询串，并以 `DEEPSEEK_BASE_URL` 传入。
-- **API 密钥**——以 `DEEPSEEK_API_KEY` 传给智能体。
+如果你在终端里用 `deepseek-acp --setup` 设置过，或者环境里有 `DEEPSEEK_API_KEY`，它已经在列表里了，就是和终端共用的那一个。你在 Codeg 里添加的密钥，选了就用它，不管终端那边存着什么。
 
-自 **0.50.1** 起，只要你保存过[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，这张卡片的**连接方式**就会提供**自定义接口**——也就是上面这两个字段——或**模型供应商**：在**选择模型供应商**下挑一个带 **Anthropic Messages** 端点的供应商，改用它的 URL 和 key。
-
-模型和思考强度**不在**这里。适配器把两者都作为普通的会话选项通告出来，因此它们位于 [composer](/zh/guide/conversations#start-a-session-—-the-composer) 中，归属于一段对话而不是这个智能体。启动时的默认模型是该智能体原始[环境变量](/zh/guide/agents#configure-an-agent)里的 `DEEPSEEK_ACP_MODEL`——刻意不放进这个面板，这样这里的一次保存就永远不会覆盖掉你正在那边编辑的那一行模型配置。这个面板真正决定的，是 composer 提供*哪些*模型——见[下文](#deepseek-harness-models)。
-
-::: tip 终端登录的优先级高于 API 密钥一栏
-DeepSeek Harness 也可以在终端里用 `deepseek-acp --setup` 登录，那会把密钥存进 `~/.dsh/.credentials.yaml`。自 **0.45.0** 起，这个存下的密钥优先于 **API 密钥**一栏——与早先版本正好相反。所以如果你是那样登录的，就**让 API 密钥这一栏留空**；要更换密钥，请在那里重新登录。
-:::
+模型和思考强度**不在**这里。适配器把两者都作为普通的会话选项通告出来，因此它们位于 [composer](/zh/guide/conversations#start-a-session-—-the-composer) 中，归属于一段对话而不是这个智能体。会话起步用哪个模型，在**默认值**标签里设置；composer 提供*哪些*模型也在那里设置，见[下文](#deepseek-harness-models)。
 
 ### 选择它提供的模型 {#deepseek-harness-models}
 
-第一张卡片下方还有两张卡片，决定 composer 的模型列表。两者都作用于保存之后新开的会话，它们的**保存**按钮位于卡片内部，而不是固定在面板底部。两者都通过 Codeg 自身启动时所带的 `DSH_HOME` 找到 `~/.dsh`：只在 DeepSeek 的**环境变量**里设置的 `DSH_HOME` 会挪动 harness，却不会挪动这两张卡片，于是它们会去编辑一个智能体已经不再读取的存储。
+**默认值**标签里有两张卡片，决定 composer 的模型列表。两者都作用于保存之后新开的会话。两者都通过 Codeg 自身启动时所带的 `DSH_HOME` 找到 `~/.dsh`：只在 DeepSeek 的**环境变量**里设置的 `DSH_HOME` 会挪动 harness，却不会挪动这两张卡片，于是它们会去编辑一个智能体已经不再读取的存储。
 
 **模型列表**编辑 harness 自己的模型目录。在你保存一份之前，一个**代理默认**徽章标示着 harness 的内置模型——`deepseek-flash`（*DeepSeek-V4.1-Flash*）和 `deepseek-v4-pro`。每一行有**模型 id**、**显示名称**和**上下文窗口**，**更多**下面还有**描述**、**最大输出 token**、**接受图片**以及图片限制。用**添加模型**和**删除模型**调整，然后点**保存模型列表**；保存的列表会整个取代内置模型，之后的 harness 版本也不会再自行改动它。**使用代理默认**会回到内置模型。当只剩一个模型、导致根本没有模型选择器时，以及新会话起步所用的模型不在列表里时，卡片都会发出警告——把它加进来，或者设置 `DEEPSEEK_ACP_MODEL`。它保存在 `~/.dsh`（`$DSH_HOME`）下 harness 的设置里。在 0.45.0 到 0.48.0 期间，由于固定的 harness 版本会忽略它的目录，这张卡片曾被隐藏，自 **0.48.1** 起重新出现。
 
@@ -392,13 +389,13 @@ DeepSeek Harness 也可以在终端里用 `deepseek-acp --setup` 登录，那会
 
 ### 登录，或者给无头机器一个令牌 {#qoder-sign-in-or-hand-a-token-to-a-headless-box}
 
-Qoder 的面板开头是一行**账号**状态，说明你是否已登录，以及 Qoder 自己记录的认证方式。登录走的是 Qoder 自家的浏览器流程——面板会给出可以直接粘进终端的那条 **`qoder login`** 命令，并且写的是 Codeg 所管理的那一份的**完整路径**，因为那一份位于 Codeg 的缓存里而不在你的 `PATH` 上，光敲 `qoder login` 只会得到「命令未找到」。跑完它，再点刷新。
+登录走的是 Qoder 自家的浏览器流程：点**登录**，Codeg 会在终端里用它管理的那一份运行 `qoder login`。那一份位于 Codeg 的缓存里，不在你的 `PATH` 上，所以在你自己的终端里直接敲 `qoder login`，可能只会得到「命令未找到」。
 
 **始终是 CLI。** 在 macOS 和 Linux 上，`qoder` 命令可能是 **Qoder IDE**——Linux 的软件包把它链接到 IDE，macOS 上它是 IDE 的 shell 命令——因此在 0.51.1 之前，打开 Codeg 或它的设置可能会打开 IDE 的窗口。自 **0.51.1** 起，Codeg 在这两个系统上运行 **`qodercli`**——Qoder 自己的 `qoder` 命令启动的就是这个 CLI——在它以前查找 `qoder` 的位置查找它，另外也会在官方安装器的 `~/.qoder/bin/qodercli/` 中查找。Windows 上不变。
 
-对于打不开浏览器的机器——服务器、容器——则有一个**个人访问令牌**字段，以 `QODER_PERSONAL_ACCESS_TOKEN` 传入。留空即使用账户登录。
+打不开浏览器的机器——服务器、容器——改用**使用 API 密钥**添加接入方式，粘贴**个人访问令牌**。它以 `QODER_PERSONAL_ACCESS_TOKEN` 传入。
 
-Qoder 读取的其他一切都在**同一个文件**里，`$QODER_CONFIG_DIR/settings.json`（默认 `~/.qoder`），与 `qoder` CLI 共用——而**高级：原始 settings.json** 会原样编辑它。这是刻意的：把整个文件写回去，也是**删除**一个键的唯一方式，而逐字段的编辑器表达不了这件事。
+Qoder 读取的其他一切都在**同一个文件**里，`$QODER_CONFIG_DIR/settings.json`（默认 `~/.qoder`），与 `qoder` CLI 共用——而**高级**标签会原样编辑它。这是刻意的：把整个文件写回去，也是**删除**一个键的唯一方式，而逐字段的编辑器表达不了这件事。
 
 模型和思考强度不在这里。Qoder 通过 ACP 上报它们，所以由 composer 自己的选择器按会话掌管——而且自 **0.35.2** 起，对话详情显示的是你最后切换到的那个模型，而不是对话开始时用的那个。→ [认证与模型](/zh/guide/authentication)
 
@@ -423,34 +420,36 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 
 ### 登录 {#antigravity-sign-in}
 
-登录由 CLI 自己管理，缓存在你的系统钥匙串或它自己的文件里。面板上的**认证方式**只决定 `agy acp` 如何认证——Codeg 不再写入 Antigravity 的设置文件，而是把 CLI 自己的 `settings.json` 作为只读参考显示出来：
+登录由 CLI 自己管理，缓存在你的系统钥匙串或它自己的文件里。除了[模型供应商](#antigravity-model-provider)，**添加接入方式**还提供这几种：
 
 | 方式 | 需要什么 |
 | ------ | ------------- |
-| **使用 Google 账号登录** | 你的 Google 账号，任意 Antigravity 套餐均可：免费版、付费版，或 **Gemini Enterprise** 企业方案（登录后由 CLI 让你选择）。CLI 会复用它缓存的登录 |
-| **Gemini API Key** | 一个 Gemini Developer API 密钥，以 `GEMINI_API_KEY` 传入 |
+| **登录 Google Antigravity 账号** | 你的 Google 账号，任意 Antigravity 套餐均可：免费版、付费版，或 **Gemini Enterprise** 企业方案（登录后由 CLI 让你选择）。CLI 会复用它缓存的登录 |
+| **Gemini API 密钥** | 一个 Gemini Developer API 密钥，以 `GEMINI_API_KEY` 传入 |
 | **Gemini Enterprise Agent Platform** | 即原先的 Vertex AI。要么填一个 **Google API Key**，要么用项目和区域配合应用默认凭据（`gcloud auth application-default login`） |
 
-自 **0.55.0** 起，**Gemini Enterprise** 不再是单独的一种方式。原来设为它的面板现在显示**使用 Google 账号登录**，下次保存时会去掉它保留的项目和区域，因为方案自带项目。
+后两种合在 **Gemini API 密钥或 Agent Platform** 里。自 **0.55.0** 起，**Gemini Enterprise** 不再是单独的一种方式：它是登录后选择的一个方案，并自带项目。
 
-如果某种方式所需的条件没填齐就保存，面板会说明缺了什么。你所选方式用不到的凭据会在启动时被清除，所以留在你 shell 里的 `GEMINI_API_KEY` 无法接管一个设为 Google 登录的会话。
+你所选方式用不到的凭据会在启动时被清除，所以留在你 shell 里的 `GEMINI_API_KEY` 无法接管一个用 Google 账号运行的会话。
 
-- **本机没有浏览器？** 在**在没有浏览器的机器上登录**下，**获取登录链接**会运行 CLI 自己的登录流程，并显示它打印出的 Google 链接。在任意设备上打开它——手机、笔记本都行——授权后把**授权码**（或跳转后的完整地址）粘回来，再点**完成登录**；你有五分钟时间。请先保存面板：登录用的是已保存的设置。它登录的是个人 Google 账号；要用 Gemini Enterprise 方案，请在那台机器的终端里运行 `agy login --no-browser`，并在那里选择方案。
-- **登录了错误的账号？** Antigravity 会静默复用它缓存的账号，所以重新登录换不了账号。**退出登录**会先结束正在运行的 Antigravity 会话，再清除凭据；重新登录即可选择其他账号。
+- **本机没有浏览器？** CLI 会打印一个 Google 链接。在任意设备上打开它——手机、笔记本都行——授权后把**授权码**粘回来。
+- **登录了错误的账号？** 可以把另一个账号[添加](/zh/guide/connections#add-a-connection)成第二个接入方式，也可以打开现有的那个，点**退出登录**，再重新登录。
 
 ### 使用模型供应商 {#antigravity-model-provider}
 
-自 **0.50.1** 起，Antigravity 可以使用[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，不必再登录 Google 账号。保存过供应商之后，面板的**模型来源**会提供 **Google 登录或 Google API key** 和**模型供应商**两项；在**选择模型供应商**下挑一个即可。它需要一个 **OpenAI Chat Completions** 或 **Gemini** 端点；供应商两者都有时，用**消息格式**选其一，默认是 OpenAI Chat Completions——Gemini 格式下 Antigravity 会带上 Vertex 风格的 `labels` 字段，多数 Gemini 兼容网关会拒绝。之后会话的模型列表和每个回合都发到那个端点，供应商的 key 以 Bearer 令牌发送，不会传任何 Google 凭据。你的 Google 设置会保留，切回来时重新生效。
+自 **0.50.1** 起，Antigravity 可以使用[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，不必再登录 Google 账号：**添加接入方式** → **使用 API 密钥**。它需要一个 **OpenAI Chat Completions** 或 **Gemini** 端点；供应商两者都有时，在接入方式的详情里用**接口格式**选其一，默认是 OpenAI Chat Completions——Gemini 格式下 Antigravity 会带上 Vertex 风格的 `labels` 字段，多数 Gemini 兼容网关会拒绝。之后会话的模型列表和每个回合都发到那个端点，供应商的 key 以 Bearer 令牌发送，不会传任何 Google 凭据。
 
-**推理级别。** 网关列出的都是不带级别的模型 id，而 Antigravity 只对以级别变体列出的模型提供推理级别。所以**推理级别**卡片会列出供应商的模型（用**添加**补充任意模型），让你为每个模型勾选它支持的级别——**低**、**中**、**高**、**超高**、**最高**——以及它的**默认**级别。只要有一个模型勾了级别，会话就用这里的列表替换网关返回的列表，输入框也会提供这些级别。对于 Codeg 没有验证过的模型，卡片会提醒：Antigravity 可能把它发成 *id-high* 这样带级别的 id，而不是 id 加级别，网关可能不认。
+**推理级别。** 网关列出的都是不带级别的模型 id，而 Antigravity 只对以级别变体列出的模型提供推理级别。所以接入方式的**模型对应表**会列出供应商的模型（用**添加**补充任意模型），让你为每个模型勾选它支持的级别——**低**、**中**、**高**、**超高**、**最高**——以及它的**默认**级别。只要有一个模型勾了级别，会话就用这里的列表替换网关返回的列表，输入框也会提供这些级别。对于 Codeg 没有验证过的模型，会有一条提醒：Antigravity 可能把它发成 *id-high* 这样带级别的 id，而不是 id 加级别，网关可能不认。
 
 ### 权限、沙箱与遥测 {#antigravity-permissions-sandbox-and-telemetry}
 
-三项启动设置，都对新会话生效：
+**默认值**标签里有三项启动设置，都对新会话生效：
 
 - **权限模式**——**遵循会话模式（默认）**把审批交给输入框的会话模式（CLI 上报的 *default*、*accept-edits*、*auto*、*plan*）和你的权限规则。**Turbo** 以 `agy acp --dangerously-skip-permissions` 启动：所有工具权限请求都自动批准、不再询问，但显式 deny 规则与系统黑名单仍然生效。
 - **终端沙箱**（默认关）——以 `--sandbox` 启动，智能体执行的终端命令受 CLI 沙箱限制。
 - **禁用遥测**（默认关）——以 `--disable-telemetry` 启动，CLI 不再上报使用遥测。
+
+同一个标签里的**使用 AI 积分**，让 Antigravity 在个人套餐的额度用完后，接着用你账号里已有的积分。这会消耗积分，对你终端里的 `agy` 也生效。
 
 ### 在会话中 {#antigravity-in-a-session}
 
@@ -472,12 +471,10 @@ Google 的智能体优先编程工具。自 **0.50.0** 起，Codeg 以 **Antigra
 
 Amazon 的 Kiro 智能体，**0.36.0** 新增。Codeg 不负责安装它：你用 [Kiro 自己的安装程序](https://kiro.dev/docs/getting-started/installation/)装好 `kiro-cli`，Codeg 会在你的 `PATH` 上或 `~/.local/bin` 里找到它，并启动 Kiro 自己的 ACP 服务器 `kiro-cli acp`。它的徽章写着**官方安装**，版本行显示你手上的版本——找不到时则显示*本机未找到*，并附一个**安装指南**链接。**升级**运行的是 Kiro 自己的更新程序 `kiro-cli update --non-interactive`，所以被更新的正是你终端里用的那一份；已经在运行的会话会继续用原来的构建，直到重新连接。这里没有自定义安装，也不会提供未经审查的最新版本。
 
-**登录**是 Kiro 自己的事：在终端里运行一次 `kiro-cli login`，Codeg 的会话就会复用这次登录。对于打不开浏览器的服务器或容器，在面板的**配置管理**卡片上填写 **API Key（可选）**；它以 `KIRO_API_KEY` 传入，并保存在 Codeg 的数据库里。同一张卡片上还有**权限模式**：
+**登录**是 Kiro 自己的事：点**登录**会在终端里运行 `kiro-cli login`，你自己登录过的也算。打不开浏览器的服务器或容器，可以[使用 API 密钥](/zh/guide/authentication#connect-with-an-api-key)；它以 `KIRO_API_KEY` 传入，并保存在 Codeg 的数据库里。**默认值**标签里有**权限模式**：
 
 - **运行工具前询问（默认）**——每个需要批准的工具调用都会先交给你，shell 命令和文件写入都在其中；只读工具不经询问直接运行。
 - **信任所有工具（--trust-all-tools）**——会话带着这个参数启动，什么都不会再问。它对新会话生效；已经打开的会话会出现*重连以应用*横条。
-
-无论选哪一种，都用**保存 Kiro 配置**保存。
 
 **在对话里**，Kiro 用它自己的方式报告模型、agent 和推理设置，所以 Codeg 根据它报告的内容拼出这些设置项：**Model**、**Agent**——`kiro_default`、`kiro_planner`、`kiro_guide`，以及你放在 `~/.kiro/agents` 里的任何 agent——还有在模型支持时才出现的 **Thinking** 和 **Reasoning effort**。它们的名称在任何界面语言下都保持英文。`/` 菜单先列出 Kiro 自己的命令，再列出它的技能、它的 `.kiro/prompts` 和它的 MCP 提示词；与内置命令同名的提示词，或名字以 `$` 开头的提示词，都会被略去，因为 Kiro 会去运行别的东西。
 
@@ -499,7 +496,7 @@ Z.ai 的 ZCode，**0.36.0** 新增，通过一个社区 ACP 桥接器接入—�
 
 **查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`（自 **0.51.1** 起，为所有用户安装的 ZCode 还会找 `%ProgramFiles%\ZCode\resources\glm\zcode.cjs`，然后是 Windows 卸载注册表里记录的位置），macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，自 **0.50.0** 起还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22.16 或以上（**0.55.0** 之前为 22）、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
 
-**登录、模型和凭据**都留在 ZCode 里，面板上也没有配置卡片——只有环境变量编辑器，外加一段说明这一点的提示。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型提供商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。自 **0.50.0**（桥接器 0.96.4）起，在 ZCode 内部失败的回合会以失败结束，而不再看起来像正常完成。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
+**登录、模型和凭据**都留在 ZCode 里，不用在 Codeg 里设置。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型供应商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。自 **0.50.0**（桥接器 0.96.4）起，在 ZCode 内部失败的回合会以失败结束，而不再看起来像正常完成。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
 
 **在对话里**，模式、模型和思考设置都以桥接器报告的为准。新会话在 ZCode 确认它的模式之前不会发送任何内容——确认的是你上次选的模式（如果这个会话提供它），否则是 *build*——如果 60 秒内没有确认，会话会直接失败，而不是把你的消息发出去。权限请求使用 Codeg 的普通卡片。在网络或网关上失败的请求最多会重试五次；如果仍然失败，回合会结束并说明原因，你可以在同一个对话里重新发送（0.41.3）。自 **0.41.4** 起，`/rename` 也会在 Codeg 里重命名对话——除非你自己已经改过名——而自 **0.42.3** 起，较早的对话在重新打开时会找回它们保存的标题。自 **0.57.0**（桥接器 0.118.3）起，以错误码退出的命令会显示为失败的卡片，什么都没搜到的 `grep` 也算在内。只有在桥接器自己的全局设置中启用沙箱时，它才会写入 `.zcode/acp/sandbox.json`；Codeg 默认不会启用它。
 
@@ -513,13 +510,13 @@ Z.ai 的 ZCode，**0.36.0** 新增，通过一个社区 ACP 桥接器接入—�
 
 字节跳动的 TRAE CLI 2.0，**0.37.0** 新增，仅向 TRAE 企业版旗舰版套餐的客户开放。和 Kiro CLI 一样，Codeg 不负责安装它：你用 [TRAE 自己的安装程序](https://docs.trae.cn/cli_get-started-with-trae-cli-2)装好 `traecli`，Codeg 会在你的 `PATH` 上（Windows 安装程序就把它放在那里）或 `~/.local/bin` 里找到它，并启动 `traecli acp serve`。徽章写着**官方安装**，**升级**运行 `traecli update`，如果你本来就是最新版也会告诉你；这里同样没有自定义安装，也不会提供未经审查的最新版本。
 
-它的**配置管理**卡片：
+有两种运行方式：
 
-- **登录**——`traecli login` 命令，带一个复制按钮。在终端里运行一次，用企业 SSO 登录；Codeg 的会话会复用这次登录。
-- **个人访问令牌（可选）**——用于打不开浏览器的服务器或 Docker 部署。TRAE CLI 自己不会读取这个令牌，所以 Codeg 会在每次启动会话时用它登录；设在 Codeg 自身环境里的 `TRAECLI_PERSONAL_ACCESS_TOKEN` 效果相同。如果这次登录失败，Codeg 仍会尝试用 `traecli login` 留下的登录状态打开会话，前提是那份登录仍然有效。
-- **企业 API 地址（可选）**——仅当你的组织在自有域名上部署 TRAE 时才需要；以 `TRAECLI_HOST` 传入。
+- **登录**会在终端里运行 `traecli login`，用企业 SSO 登录。你自己登录过的也算。
+- **使用 API 密钥**填的是**个人访问令牌**，用于打不开浏览器的服务器或 Docker 部署。TRAE CLI 自己不会读取这个令牌，所以 Codeg 会在每次启动会话时用它登录；设在 Codeg 自身环境里的 `TRAECLI_PERSONAL_ACCESS_TOKEN` 效果相同。如果这次登录失败，Codeg 仍会尝试用 `traecli login` 留下的登录状态打开会话，前提是那份登录仍然有效。
+  如果你的组织在自有域名上部署 TRAE，把它的地址和令牌一起填上；它以 `TRAECLI_HOST` 传入。
 
-用**保存 TRAE CLI 配置**保存。模型、模式和推理强度不在这张卡片上：它们由 TRAE CLI 报告，所以在 composer 的智能体设置按钮里。
+模型、模式和推理强度不在设置里：它们由 TRAE CLI 报告，所以在 composer 的智能体设置按钮里。
 
 **Max Mode。** 自 **0.56.0** 起，对于有长上下文版本的模型，composer 的智能体设置里会多出一个 **Max mode** 开关，把窗口从 200K 换成 1M token。如果长上下文版本不支持你选的推理强度，会改用它支持的最接近的一档。TRAE CLI 0.225.0 及以后的版本自带上下文窗口设置，会取而代之；你保存过的 Max mode 选择会沿用到那里。
 
@@ -529,12 +526,12 @@ TRAE CLI 自己完成文件读写和命令执行。它的 **MCP 服务器**写�
 
 Command Code 的终端编程智能体，**0.37.0** 新增。它是一个普通的 npm 智能体——在设置 → 智能体里点**安装**就能装好，需要 **Node.js 22** 或更高版本——你自己用 `npm i -g command-code` 装的那一份也会被识别。Codeg 总是以 `command-code` 启动它，从不使用它的短名 `cmd`，因为在 Windows 上那是系统 shell。
 
-它的**配置管理**卡片：
+有两种运行方式：
 
-- **登录**——`command-code login` 命令，带一个复制按钮。在终端里运行一次；Codeg 的会话会复用这次登录。
-- **API 密钥（可选）**——用于打不开浏览器的机器。它以 `COMMAND_CODE_API_KEY` 传入，**优先于**那次登录，所以想用登录就把它留空。设在 Codeg 自身环境里的密钥同样有效。
+- **登录**会在终端里运行 `command-code login`。你自己登录过的也算。
+- **使用 API 密钥**用于打不开浏览器的机器。它以 `COMMAND_CODE_API_KEY` 传入。设在 Codeg 自身环境里的密钥同样有效。
 
-用**保存 Command Code 配置**保存。模型、模式和推理强度来自 Command Code，位于 composer 的智能体设置按钮里——而那里的模型列表是 **Command Code 自己的模型目录**：你自己添加到 Command Code 的模型在 Codeg 里选不到。它的提问会以权限卡片的形式到达，每个答案对应一个选项。
+模型、模式和推理强度来自 Command Code，位于 composer 的智能体设置按钮里——而那里的模型列表是 **Command Code 自己的模型目录**：你自己添加到 Command Code 的模型在 Codeg 里选不到。它的提问会以权限卡片的形式到达，每个答案对应一个选项。
 
 它的 **MCP 服务器**写入 `~/.commandcode/mcp.json`——不支持 SSE——技能写入 `~/.commandcode/skills`。它的历史由 Codeg 自己记录，所以 Command Code 自己终端里的会话暂时还无法导入；Command Code 也没有声明支持分叉，所以不会出现*从此处分叉*。到目前为止它只在 macOS 上测试过。
 
@@ -563,6 +560,7 @@ Codeg 会记录在这里启动的对话，**不导入 MiniMax Code 原生历史*
 ## 后续步骤 {#next-steps}
 
 - [**支持的智能体**](/zh/guide/supported-agents)——完整名单、每个智能体跑在什么之上，以及各自把会话存在哪里。
-- [**认证与模型**](/zh/guide/authentication)——各智能体共用的登录方式、模型提供商，以及如何选择模型。
+- [**接入方式**](/zh/guide/connections)——智能体用什么运行，以及用完时怎么办。
+- [**认证与模型**](/zh/guide/authentication)——登录、API 密钥、模型供应商，以及如何选择模型。
 - [**使用智能体**](/zh/guide/agents)——启用一个智能体、运行它的预检，并开启一个会话。
 - [**自定义智能体**](/zh/guide/custom-agents)——注册一个不在名单上的 ACP 智能体。
