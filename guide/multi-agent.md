@@ -66,7 +66,7 @@ Two neighbouring settings are worth knowing before you build a team:
 The full control surface — including the completed-result cache — is documented in [Settings → Collaboration](/reference/settings/collaboration#multi-agent-collaboration).
 
 ::: warning Workers have to be ready
-A sub-agent is a real session of a real agent, so the target must be **enabled, installed, and signed in** — just like one you'd start yourself. Delegate to an agent that isn't ready and that hand-off comes back as *spawn failed*; the lead keeps going without it. [Working with Agents](/guide/agents) and [Authentication & Models](/guide/authentication) cover getting each one ready.
+A sub-agent is a real session of a real agent, so the target must be **enabled, installed, and have a [connection](/guide/connections) it can use** — just like one you'd start yourself. An agent without one isn't offered to the lead. Delegate to an agent that isn't ready and that hand-off comes back as *spawn failed*; the lead keeps going without it. [Working with Agents](/guide/agents) and [Authentication & Models](/guide/authentication) cover getting each one ready.
 :::
 
 ### The service, from the status bar
@@ -343,6 +343,7 @@ Doing this a lot? Bottle step 4 as a skill (above) and it becomes a one-command 
 
 - **`@` is the reliable trigger.** Prose works, a mention works better — Codeg tells the lead that naming an agent *is* an instruction to delegate to it.
 - **Enabling delegation reaches an agent the next time it starts.** Not just blank conversations — any conversation gains it once its agent reconnects. Only a conversation that's connected *right now* keeps the old tool set, and that's the most common reason a mention seems to be ignored.
+- **A worker may run on another connection than the lead.** It goes by the agent's rule for [sub-agents and background work](/guide/connections#rules): as a new conversation would, unless you change it. When the lead is the same agent and you picked its connection by hand, the worker follows. **Agent defaults** can fix one.
 - **One level deep by default.** Raise **Maximum delegation depth** if you want sub-agents that delegate in turn.
 - **Sub-agents share your folder.** A worker runs in the lead's working directory unless the lead gives it another — it doesn't get its own git worktree automatically. For true isolation, run parallel work in [worktrees](/guide/git#work-in-parallel-with-worktrees), as [to-dos](/guide/tasks) (where every task gets one), or as headless [Automations](/guide/automations).
 - **Each hand-off is one shot.** A worker gets one task and returns one result; there's no resuming it for a follow-up. Ask again and you get a fresh session.

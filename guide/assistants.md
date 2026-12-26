@@ -267,6 +267,7 @@ Before 0.49.0, **Assistants** were delegation presets on a tab under **Settings 
 
 ## Good to know {#good-to-know}
 
+- **They run on their agents' [connections](/guide/connections).** The brain and the agent for its work each go by the agent's rules, unless you fix a **Connection**. When all have run out, your messages and the work they hand out wait and go on at the reset.
 - **Preferences are account-wide.** One set for every assistant, stored with the primary. Each assistant's own switches are on its page.
 - **What they read reaches a provider.** The brain's prompts, the briefs' material, a check's text, and forge comments and failing check output (marked as untrusted) go to the agents you picked, and through them to their model providers.
 - **Delegating to one doesn't wake it.** An `@`-mention runs only its work setup; the assistant learns of it in its nightly tidy-up.
