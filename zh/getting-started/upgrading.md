@@ -32,11 +32,12 @@ description: 了解 Codeg 0.60.0 及 0.43.0 以来各版本的新功能、兼容
 
 ## Claude Code、Codex 和 Pi 不再需要适配器 {#native-agents}
 
-Codeg 以前通过单独的 npm 包运行这三个智能体：`claude-agent-acp`、`codex-acp` 和 `pi-acp`。现在它直接运行它们自己的 CLI。如果你从使用这些包的版本升级，不需要重新设置任何东西：
+Codeg 以前通过单独的 npm 包运行这三个智能体：`claude-agent-acp`、`codex-acp` 和 `pi-acp`。现在它直接运行它们自己的 CLI。同一次更新还把智能体能用的东西，包括登录、API 密钥和自定义地址，都收进了一个[接入方式](/zh/guide/connections)列表。从旧版本升级，不需要重新设置任何东西：
 
 - **对话、登录和设置都会保留。** 对话照常打开，每个智能体继续使用自己的文件夹。
+- **智能体原来用什么，现在还用什么。** 登录的订阅、自定义接口、模型供应商、密钥，各自变成一个接入方式，用法不变；第一次打开智能体的页面时，会说明一次它们去了哪里。→ [从旧版升级](/zh/guide/connections#coming-from-an-older-version)
 - **使用你自己的 `claude`、`codex` 或 `pi`**，只要它在这台电脑上，而且版本够新：Claude Code 2.1.280、Codex 0.166.0 或 Pi 1.5.1 及以上。否则智能体会显示它需要什么，并给出安装或更新的按钮。由 Codeg 安装的副本会自动更新。→ [Codeg 使用哪一份](/zh/guide/supported-agents#which-copy)
-- **你设置过的程序路径会保留。** 智能体环境变量里的 `CLAUDE_CODE_EXECUTABLE`、`CODEX_PATH` 和 `PI_ACP_PI_COMMAND` 会变成它页面上选定的程序。如果那个程序已经不在这台电脑上，Codeg 会自己查找。
+- **你设置过的程序路径会保留。** 智能体环境变量里的 `CLAUDE_CODE_EXECUTABLE`、`CODEX_PATH` 和 `PI_ACP_PI_COMMAND` 会变成它的设置里选定的程序。如果那个程序已经不在这台电脑上，Codeg 会自己查找。
 - **保存的选择会转换过来。** Codex 的模式有了新名称——*Workspace access* 现在是 **Default**，*Auto review* 现在是 **Auto-review**——你在对话、待办任务、自动化和个人助手里选过的会一并转换。来自旧版本的备份或同步的配置也一样。→ [Codex 的模式](/zh/guide/agent-setup#codex-modes)
 - **可能会询问你是否信任文件夹**：智能体第一次打开某个文件夹、而它还没有相应的回答时。→ [工作区信任](/zh/guide/workspace-trust)
 - **如果你一直在用的智能体无法启动了**，工作区里会提示*有智能体需要处理*。**查看**会显示是哪一个，并给出它需要的按钮。想随时打开同一个页面，选择**欢迎与初始设置**。→ [当智能体需要处理时](/zh/guide/agents#needs-attention)
@@ -44,7 +45,7 @@ Codeg 以前通过单独的 npm 包运行这三个智能体：`claude-agent-acp`
 
 你自己全局安装的适配器包不会被改动。Codeg 不再使用它们，除非你设置了[自定义智能体](/zh/guide/custom-agents)来运行其中之一，因此可以卸载。
 
-这次更新会改动数据库，所以如果你可能想退回旧版本，请先[复制数据目录](#before-you-update)。
+这次更新会改动数据库，所以如果你可能想退回旧版本，请先[复制数据目录](#before-you-update)。转换过的设置，Codeg 也会留一份副本，放在数据目录的 `before-sources/` 里，其中有 API 密钥。确认一切正常后，可以把它们删掉。
 
 ## 0.60.0 有哪些变化 {#whats-new-in-0-60-0}
 

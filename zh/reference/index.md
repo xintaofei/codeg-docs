@@ -21,7 +21,7 @@ Codeg 将每一项偏好都汇集到同一个**设置**窗口中（其侧边栏�
 | **常规** | 默认终端、命令输出颜色、渲染、@ 提及面板、关闭按钮行为、桌面通知、任务栏 / Dock 提醒与提示音 | [常规](/zh/reference/settings/general) |
 | **协作** | 智能体之间的委派 —— 它的通用开关和各智能体默认值 —— 以及每个智能体拿到的会话内工具 | [协作](/zh/reference/settings/collaboration) |
 | **智能体** | 智能体 CLI —— 连接、配置、运行预检，以及[注册你自己的](/zh/guide/custom-agents) | [指南 → 使用智能体](/zh/guide/agents)、[各智能体配置](/zh/guide/agent-setup) |
-| **模型供应商** | 智能体使用的 API 提供商凭据 | [指南 → 认证与模型](/zh/guide/authentication) |
+| **模型供应商** | 智能体可以共用的地址和 API 密钥 | [指南 → 认证与模型](/zh/guide/authentication#save-and-reuse-a-model-provider) |
 | **快捷消息** | 供 composer 使用的可复用消息片段 | [快捷消息](/zh/reference/settings/quick-messages) |
 | **浏览器操作** | 内置浏览器 —— 链接在哪里打开、站点规则、智能体在页面上能看到和做什么 | [浏览器操作](/zh/reference/settings/browser) |
 | **电脑操作** | 让智能体查看并操作你共享的桌面窗口 —— 驱动、macOS 权限、永不共享名单、如何停止 | [电脑操作](/zh/reference/settings/computer-use) |

@@ -184,7 +184,8 @@ The desktop app stores the same kind of data in the same place, under an `app.co
 - **`logs/`** — rotating daily log files (see [Logging](#logging)).
 - **`acp-transcripts/`** — the history Codeg records itself, for [custom agents](/guide/custom-agents#where-its-history-lives) and for ZCode, TRAE CLI and Command Code, one folder per agent.
 - **`agent-runtimes/`** — the copies of [Claude Code, Codex and Pi](/guide/supported-agents#own-cli) that Codeg installs, one folder per version.
-- **`agent-homes/`** — the folders of [accounts](/guide/accounts) you've added, unless you chose another place for one. They hold those accounts' sign-ins.
+- **`agent-homes/`** — the folders of accounts you've [added in Codeg](/guide/connections#add-a-connection), unless you chose another place for one. They hold those accounts' sign-ins. Not in the backup.
+- **`before-sources/`** and **`before-terminal/`** — copies of agents' settings from before Codeg changed them: during the upgrade to [connections](/guide/connections#coming-from-an-older-version), and each time you chose [Use in the terminal too](/guide/connections#terminal). They can contain API keys. Codeg never deletes them; you can.
 - **`mcp/`** — Codeg's own record of the [MCP servers](/guide/mcp) it hands ZCode and MiniMax Code.
 - **`cache/harness/`** — since **0.46.0**, what the [SRN Harness](/guide/harness) catalog sent, kept for display and for the update check. Not in the backup.
 - **`personal-agent/`** and **`personal-agent-bots/`** — since **0.49.0**, the working directories of your [personal assistants](/guide/assistants): persona, rules and memory, under git — the primary assistant's first, one folder per work assistant in the second, unless you moved one.

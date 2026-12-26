@@ -104,11 +104,11 @@ Your settings, carried between machines — through a file, or through your own 
 
 | Included | Not included |
 | -------- | ------------ |
-| Model providers, **with their API keys** | Conversations and history |
-| Agent settings — each agent's environment variables among them | Uploaded files and images |
+| Model providers, **with their API keys**, and the [connections](/guide/connections) that use them | Conversations and history |
+| Agent settings — each agent's environment variables, and the order and rules of its connections, among them | Uploaded files and images |
 | Custom agents | Workspace projects and paths |
 | [Assistants](/guide/assistants), since **0.36.0** — since **0.49.0** your work assistants, without the primary assistant, their brains or their memory | MCP servers, which each CLI owns |
-| Quick messages and task templates | Login credentials and tokens |
+| Quick messages and task templates | Login credentials and tokens, the agents' own sign-ins among them |
 | App preferences — language, close-button behaviour, log level, the delegation settings and agent defaults, most in-conversation tool switches, chat-channel defaults | The background image itself — each machine keeps its own |
 | **Appearance**, since **0.45.0** — light, dark or System, theme colour, zoom, the three font selections and the editor and terminal font sizes, ligatures and word wrap, the workspace background's display settings, custom colours and custom CSS, island spacing since **0.57.0**, chat animations and chat width | |
 
@@ -136,7 +136,7 @@ When that happens, automatic upload stops and an amber **Automatic upload is pau
 
 **Sync now** that runs into such a snapshot goes straight to the same confirmation. The check is per profile and per server: a warning recorded for another server, folder or profile doesn't show while the settings point elsewhere. Two machines uploading within the same moment can still both go through, and the later one wins.
 
-**Applying** a file or a remote copy **adds and updates, and never deletes** — an entry the snapshot doesn't mention is left as it is. An incoming assistant whose name another one here already has is renamed *Name (2)*, and one whose working directory is already set up here keeps its own persona — the import counts the ones whose persona differed from the incoming one. One whose directory isn't set up yet takes the incoming persona. **Appearance** applies at once in the window that ran the import, restore or undo, and other windows of the same app or browser follow; language and the provider list take effect after restarting Codeg. A snapshot in a format newer than this Codeg reads is refused before anything is written — a newer Codeg writing the same format is fine — and one from an older Codeg simply leaves alone what it doesn't carry. **0.50.1 moved to format 2**, for [model providers organised by API format](/guide/authentication#save-and-reuse-a-model-provider): it still imports older snapshots, converting each provider and binding the way the upgrade does — a provider with the same name and key as one here that already serves more formats only updates its own format's endpoint and adds its models — but 0.50.0 and earlier refuse what it writes, so update every machine that shares a snapshot.
+**Applying** a file or a remote copy **adds and updates, and never deletes** — an entry the snapshot doesn't mention is left as it is. An incoming assistant whose name another one here already has is renamed *Name (2)*, and one whose working directory is already set up here keeps its own persona — the import counts the ones whose persona differed from the incoming one. One whose directory isn't set up yet takes the incoming persona. **Appearance** applies at once in the window that ran the import, restore or undo, and other windows of the same app or browser follow; language and the provider list take effect after restarting Codeg. A snapshot in a format newer than this Codeg reads is refused before anything is written — a newer Codeg writing the same format is fine — and one from an older Codeg simply leaves alone what it doesn't carry. **Format 3** came with [connections](/guide/connections). Codeg still imports older snapshots, converting them the way the upgrade does, but a Codeg from before connections refuses format 3, so update every machine that shares a snapshot.
 
 **On `codeg-server`, appearance belongs to each browser.** The server's copy — the one an export or upload carries — is the appearance a browser last *changed*, as last saved to the server; just opening Codeg in a new browser doesn't replace it. An import or a restore applies the appearance to the browser you ran it from, not to everyone else's.
 
@@ -150,9 +150,11 @@ A portable snapshot of this machine's whole Codeg install — *"Packs this machi
 
 Export writes a single `.codegbak` archive of your **database and uploads**. Since **0.54.0**, it also includes installed extensions, their settings and saved data. On desktop, extension secrets stay in the OS keyring. [Extension data and backups](/guide/extensions#data-secrets-and-backups)
 
+Your [connections](/guide/connections) are part of the database: their API keys, order and rules are in the backup. The agents' sign-ins aren't, so after a restore on another computer you sign in again. A conversation that was waiting for a usage limit asks again how to go on.
+
 Choose whether to include conversation content and encrypt the archive.
 
-- **Include conversation content** *(off by default)* — *"Also archive agent CLI transcripts (Claude, Codex, Gemini, …). Increases size."* Off, the backup is your Codeg data alone; on, it also pulls in the underlying agent CLIs' own transcript files. Since **0.35.0** that includes Codex's session index, where every Codex conversation's **name** lives — a backup made before it lacks the index, so a Codex conversation restored from one can come back named after its first prompt.
+- **Include conversation content** *(off by default)* — *"Also archive agent CLI transcripts (Claude, Codex, Gemini, …). Connections with a separate folder aren't included. Increases size."* Off, the backup is your Codeg data alone; on, it also pulls in the underlying agent CLIs' own transcript files. Since **0.35.0** that includes Codex's session index, where every Codex conversation's **name** lives — a backup made before it lacks the index, so a Codex conversation restored from one can come back named after its first prompt.
 - **Passphrase** *(optional)* — encrypt the archive. Leave it empty and Codeg warns, in amber, that *"this backup will contain secrets (API keys, tokens) in plaintext"* — because it does; store it somewhere safe. Set one and the opposite caution applies: *"if you lose it, the backup cannot be recovered."*
 
 **Export backup** builds it — the desktop app saves a file, a browser session downloads one.

@@ -184,7 +184,8 @@ SpaceRing 会把浏览器送回 `https://<你的主机>/auth/srn/callback`，查
 - **`logs/`**——按天轮转的日志文件（参见[日志](#logging)）。
 - **`acp-transcripts/`**——Codeg 为[自定义智能体](/zh/guide/custom-agents#where-its-history-lives)以及 ZCode、TRAE CLI 和 Command Code 自行记录的历史，每个智能体一个文件夹。
 - **`agent-runtimes/`**——Codeg 安装的 [Claude Code、Codex 和 Pi](/zh/guide/supported-agents#own-cli)，每个版本一个文件夹。
-- **`agent-homes/`**——你添加的[账号](/zh/guide/accounts)的文件夹，除非你为某个账号另选了位置。其中保存着这些账号的登录。
+- **`agent-homes/`**——你[在 Codeg 里添加](/zh/guide/connections#add-a-connection)的账号的文件夹，除非你为某个账号另选了位置。其中保存着这些账号的登录。不在备份中。
+- **`before-sources/`** 和 **`before-terminal/`**——Codeg 改动智能体的设置之前留下的副本：前者来自升级到[接入方式](/zh/guide/connections#coming-from-an-older-version)的时候，后者来自每次点[让终端也用它](/zh/guide/connections#terminal)的时候。里面可能有 API 密钥。Codeg 不会删除它们，你可以自己删。
 - **`mcp/`**——Codeg 自己记录的、它交给 ZCode 和 MiniMax Code 的那些 [MCP 服务器](/zh/guide/mcp)。
 - **`cache/harness/`**——自 **0.46.0** 起，[SRN Harness](/zh/guide/harness) 目录发来的内容，留作显示和更新检查之用。不在备份中。
 - **`personal-agent/`** 和 **`personal-agent-bots/`**——自 **0.49.0** 起，你的[个人助手](/zh/guide/assistants)的工作目录：人设、规则和记忆，置于 git 管理之下——前者是主助手的，后者每个工作助手一个文件夹，除非你把某个挪走了。

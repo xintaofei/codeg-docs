@@ -74,7 +74,7 @@ The first time you open Codeg, its **welcome** page takes you from a fresh insta
 
 1. **Set up an agent.** Codeg looks for the agents on your computer and lists what each still needs, with a button for it — **Install**, **Sign in**. One that's ready is enough. → [Set up your agents the first time](/guide/agents#first-run)
 2. **Bring in your history**, if you like: the sessions your agents have already saved on this computer. → [Conversation Aggregation](/guide/aggregation)
-3. **Start a session.** Open a project folder, choose your agent and model in the composer, and send your first prompt. An API key or a custom endpoint instead of a subscription goes on the agent's page in **Settings → Agents**. → [Authentication & Models](/guide/authentication)
+3. **Start a session.** Open a project folder, choose your agent and model in the composer, and send your first prompt. To use an API key instead of a subscription, open the agent in **Settings → Agents** and click **Add connection**. → [Connections](/guide/connections)
 
 **Welcome and setup** in the workspace opens this page again later.
 

@@ -90,7 +90,7 @@ Codeg 并不重新实现 Claude Code、Codex、Gemini 等等 —— 它**驱动�
 
 Codeg 将其状态保存在**本地机器**上。它的[数据目录](/zh/getting-started/configuration#where-codeg-stores-its-data) —— 即平台自己的数据目录，例如 macOS 上桌面应用的 `~/Library/Application Support/app.codeg`，或服务器上的 `CODEG_DATA_DIR` —— 存放 **SQLite 数据库**（对话、设置、账户元数据），以及**上传**和[**日志**](/zh/reference/settings/logs)目录。你的[**技能**](/zh/guide/skills)存放在 **`~/.codeg/`** 之下，这个目录会随 `CODEG_HOME` 移动 —— 而一旦设置了 `CODEG_HOME`，上传和日志也会随它一起搬过去。[驾驭工程](/zh/guide/harness)有几样东西不管 `CODEG_HOME` 怎么设，都放在你主目录自己的 `~/.codeg` 里：它在编辑智能体的 MCP 配置文件之前保存的副本（`~/.codeg/mcp/backups`，里面可能带着这些文件所含的令牌），以及自 **0.48.0** 起它安装的插件（`~/.codeg/plugins`）。机密是刻意的例外：在桌面端，Codeg 保存的账号和渠道令牌会进入**操作系统密钥环**，而非上述任何文件 —— 这一拆分在[版本控制](/zh/reference/settings/version-control)以及[数据与同步](/zh/reference/settings/system#backup-restore)中都有描述。Codeg 自己记录的智能体历史 —— 它为自定义智能体以及 ZCode、TRAE CLI、Command Code 和 MiniMax Code 写下的 `acp-transcripts` —— 也存放在数据目录中，除非设置了 `CODEG_HOME`，那样它会一起挪过去。自 **0.49.0** 起，数据目录里还存放着每个[个人助手](/zh/guide/assistants)的工作目录，除非你为它另选了文件夹——它的记忆、人设、规则和日志，都是一个本地 git 仓库里的普通文件（`personal-agent`，工作助手则在 `personal-agent-bots/` 下）。
 
-中间没有 Codeg 云。桌面应用和你运行的服务器都将一切保留在它们运行所在的机器上，中继只转发加密数据而不存储；离开的是智能体自身对你所配置的模型提供商的调用、[驾驭工程](/zh/guide/harness)向 SRN Harness 目录发出的匿名请求，以及你自己打开的、或你的智能体自身的设置打开的东西 —— Claude Code 的远程控制、用于配置同步的 WebDAV 服务器、一次 SRN 登录、一个盯着你 pull request 的个人助手。[隐私与安全](/zh/reference/privacy)介绍了这在实践中意味着什么。
+中间没有 Codeg 云。桌面应用和你运行的服务器都将一切保留在它们运行所在的机器上，中继只转发加密数据而不存储；离开的是智能体自身对你所配置的模型供应商的调用、[驾驭工程](/zh/guide/harness)向 SRN Harness 目录发出的匿名请求，以及你自己打开的、或你的智能体自身的设置打开的东西 —— Claude Code 的远程控制、用于配置同步的 WebDAV 服务器、一次 SRN 登录、一个盯着你 pull request 的个人助手。[隐私与安全](/zh/reference/privacy)介绍了这在实践中意味着什么。
 
 ## 值得了解 {#good-to-know}
 
@@ -108,4 +108,4 @@ Codeg 将其状态保存在**本地机器**上。它的[数据目录](/zh/gettin
 - [使用多个智能体](/zh/guide/multi-agent) —— `codeg-mcp` 所实现的委派功能。
 - [协作](/zh/reference/settings/collaboration) —— 决定每个智能体接收哪些 `codeg-mcp` 工具的开关。
 - [电脑操作](/zh/guide/computer-use) —— `codeg-computer-helper` 为你做了什么。
-- [隐私与安全](/zh/reference/privacy) —— 哪些内容留在本地，哪些离开去往模型提供商。
+- [隐私与安全](/zh/reference/privacy) —— 哪些内容留在本地，哪些离开去往模型供应商。

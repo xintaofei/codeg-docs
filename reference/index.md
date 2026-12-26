@@ -21,7 +21,7 @@ Codeg gathers every preference into one **Settings** window (its sidebar is head
 | **General** | Default terminal, command-output colour, rendering, the @ mention panel, what the close button does, desktop notifications, taskbar & Dock alerts, and sounds | [General](/reference/settings/general) |
 | **Collaboration** | Delegation between agents — its general switches and per-agent defaults — and the in-conversation tools each agent is given | [Collaboration](/reference/settings/collaboration) |
 | **Agents** | The agent CLIs — connect, configure, run preflight, and [register your own](/guide/custom-agents) | [Guide → Working with Agents](/guide/agents), [Per-Agent Setup](/guide/agent-setup) |
-| **Model Providers** | API provider credentials for agents | [Guide → Authentication & Models](/guide/authentication) |
+| **Model Providers** | Addresses and API keys that agents can share | [Guide → Authentication & Models](/guide/authentication#save-and-reuse-a-model-provider) |
 | **Quick Messages** | Reusable message snippets for the composer | [Quick Messages](/reference/settings/quick-messages) |
 | **Browser Use** | The built-in browser — where links open, site rules, what agents may see and do on a page | [Browser Use](/reference/settings/browser) |
 | **Computer Use** | Letting agents see and operate the desktop windows you share — the driver, macOS permissions, the never-share list, how to stop | [Computer Use](/reference/settings/computer-use) |

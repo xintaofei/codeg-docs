@@ -68,7 +68,7 @@ if (($userPath -split ";") -notcontains $cliBin) {
 ## 首次运行 {#first-run}
 
 1. **启动 Codeg**——桌面应用或 `codeg-server`，版本为 0.38.0 或更高。[系统设置](/zh/reference/settings/system#command-line-access)中的**命令行访问**默认开启。
-2. **安装智能体并完成认证。** 使用[设置 → 智能体](/zh/guide/agents)和智能体的[登录设置](/zh/guide/authentication)；对于 Codeg 可以安装的智能体，也可以运行 `codeg-cli agents install SLUG`。
+2. **安装智能体，并给它一个接入方式。** 在[设置 → 智能体](/zh/guide/agents)里登录，或者填 [API 密钥](/zh/guide/authentication)，看智能体支持哪种。Codeg 可以安装的智能体，也可以用 `codeg-cli agents install SLUG` 安装。
 3. **在终端进入项目目录**，检查连接并运行提示词：
 
    ```bash
@@ -153,7 +153,7 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 
 | 运行选项 | 用途 |
 | ---------- | ------- |
-| `-a`／`--agent SLUG`、`-A`／`--assistant NAME\|ID` | 选择智能体或助手；可重复指定以[并行运行](#run-several-agents)。 |
+| `-a`／`--agent SLUG`、`-A`／`--assistant NAME\|ID` | 选择智能体或助手；可重复指定以[并行运行](#run-several-agents)。`codex@work` 指定智能体的某个[接入方式](/zh/guide/connections)，`codex@own` 指和终端共用的那一个。 |
 | `-w`／`--workspace DIR`（`--cd`、`-C`） | 工作目录；使用 `--url` 时必填。 |
 | `--max-parallel N` | 最多同时运行 N 个目标，默认为 4，其余排队。 |
 | `-m VALUE`、`--model VALUE` | 选择智能体提供的模型。 |
@@ -172,6 +172,8 @@ codeg-cli [GLOBAL OPTIONS] [run] [RUN OPTIONS] [PROMPT]
 | `--worktree[=NAME]` | 在新的 git worktree 中运行，使用 `cli/…` 分支。需要 git 2.33 或更高版本。 |
 
 模型、思考强度、模式和 `-c` 的值会在**发送提示词之前**按智能体公布的选项校验。不可用、被拒绝、被改写或未执行的选择，以及设置请求超时，都会使运行以退出码 2 结束。如果智能体接受了值但未确认，运行可以继续：未确认的模型、思考强度和模式会标记在 **`launch.unconfirmed`** 中，其他 `-c` 选项则产生警告提示。成功退出本身并不代表每项选择都已得到确认。这些选择只影响本次运行，不会修改 Codeg 保存的默认值。
+
+**额度用完时。** `-a` 里没有指定接入方式时，运行按[智能体的规则](/zh/guide/connections#rules)来。如果全都用完了，而 Codeg 知道最早哪一个会恢复，运行就会等着，并在 stderr 里说明；`--timeout` 或 Ctrl-C 可以结束等待。没有可等的，就以 `no_connection` 失败。
 
 ## 权限与提问 {#permissions-and-questions}
 
@@ -414,9 +416,10 @@ CI 任务也可以通过 `--url`／`--token-file`，或 `CODEG_URL`／`CODEG_TOK
 
 | 错误代码 | 检查方法 |
 | ---------- | ------------- |
-| `token_missing`、`unauthorized` | 使用服务器的 `CODEG_TOKEN`，而不是智能体服务商的 API key。检查 `--token-file` 或 CLI 的 `CODEG_TOKEN`。 |
+| `token_missing`、`unauthorized` | 使用服务器的 `CODEG_TOKEN`，而不是模型供应商的 API 密钥。检查 `--token-file` 或 CLI 的 `CODEG_TOKEN`。 |
 | `workspace_required`、`workspace_not_found` | 使用 `--url` 时，让 `-w` 指向**服务器上**实际存在的绝对目录。 |
 | `unknown_agent`、`no_agent`、`agent_not_installed` | 运行 `codeg-cli agents`，用 `-a` 选择列出的名称，并在运行 Codeg 的机器上安装智能体。 |
+| `no_connection` | 给智能体添加或启用一个[接入方式](/zh/guide/connections)；错误消息会说明缺什么。 |
 | `invalid_value`、`option_unavailable` | 使用该智能体提供的模型、思考强度、模式或会话选项；适用时错误消息会列出可选值。 |
 | `runtime_lost` | Codeg 已连续 30 秒没有响应，智能体可能仍在运行。重新连上同一个 Codeg，并在结果仍保留时用 `result RUN` 收集。 |
 | `data_dir_in_use` | 连接已在使用该数据目录的 Codeg，或为 `--standalone` 指定独立目录。 |

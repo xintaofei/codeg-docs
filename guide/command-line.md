@@ -68,7 +68,7 @@ An in-place update **from 0.37.0** does not install `codeg-cli`: that release's 
 ## First run {#first-run}
 
 1. **Start Codeg** — the desktop app or `codeg-server`, version 0.38.0 or later. **Command-line access** is on by default under [System settings](/reference/settings/system#command-line-access).
-2. **Install and authenticate an agent.** Use [Settings → Agents](/guide/agents) and the agent's [sign-in settings](/guide/authentication), or `codeg-cli agents install SLUG` for an agent Codeg can install.
+2. **Install an agent and give it a connection.** Use [Settings → Agents](/guide/agents): a sign-in or an [API key](/guide/authentication), whichever the agent takes. `codeg-cli agents install SLUG` installs an agent too, if Codeg can.
 3. **Open your project in a terminal**, check the connection, and run a prompt:
 
    ```bash
@@ -153,7 +153,7 @@ These apply to runs and subcommands:
 
 | Run option | Purpose |
 | ---------- | ------- |
-| `-a` / `--agent SLUG`, `-A` / `--assistant NAME\|ID` | Choose an agent or assistant; repeat for [parallel runs](#run-several-agents). |
+| `-a` / `--agent SLUG`, `-A` / `--assistant NAME\|ID` | Choose an agent or assistant; repeat for [parallel runs](#run-several-agents). `codex@work` names one of the agent's [connections](/guide/connections), `codex@own` the one it shares with the terminal. |
 | `-w` / `--workspace DIR` (`--cd`, `-C`) | Working directory; required with `--url`. |
 | `--max-parallel N` | Run up to N targets at once; defaults to 4, with the rest queued. |
 | `-m VALUE`, `--model VALUE` | Select a model the agent offers. |
@@ -172,6 +172,8 @@ These apply to runs and subcommands:
 | `--worktree[=NAME]` | Run in a new git worktree on a `cli/…` branch. Requires git 2.33 or later. |
 
 Model, effort, mode, and `-c` values are checked against the agent's advertised choices **before the prompt is sent**. An unavailable, refused, rewritten, or unapplied choice, or a setter that times out, ends the run with exit code 2. If the agent accepts a value without confirming it, the run can proceed: unconfirmed model, effort, and mode selections are flagged in **`launch.unconfirmed`**; other `-c` options produce a warning notice. A successful exit alone does not prove every selection was confirmed. These choices apply to this run and leave Codeg's saved defaults alone.
+
+**When the usage limit is reached.** Without a connection in `-a`, a run goes by [the agent's rules](/guide/connections#rules). If all of them have run out and Codeg knows when the first is back, the run waits and says so on stderr; `--timeout` or Ctrl-C ends the wait. With nothing to wait for, it fails with `no_connection`.
 
 ## Permissions and questions {#permissions-and-questions}
 
@@ -417,6 +419,7 @@ For scripts, branch on the stable `error.code` rather than matching its message:
 | `token_missing`, `unauthorized` | Use the server's `CODEG_TOKEN`, not an agent provider's API key. Check `--token-file` or the CLI's `CODEG_TOKEN`. |
 | `workspace_required`, `workspace_not_found` | With `--url`, give `-w` an absolute directory that exists **on the server**. |
 | `unknown_agent`, `no_agent`, `agent_not_installed` | Run `codeg-cli agents`, choose its slug with `-a`, and install the agent where Codeg runs. |
+| `no_connection` | Give the agent a [connection](/guide/connections), or turn one on; the message says what's missing. |
 | `invalid_value`, `option_unavailable` | Use a model, effort, mode, or session option that this agent offers; the error lists choices where available. |
 | `runtime_lost` | Codeg stopped answering for 30 seconds; the agent may still be running. Reconnect to the same Codeg and use `result RUN` while the result is retained. |
 | `data_dir_in_use` | Connect to the Codeg already using that data directory, or give `--standalone` its own directory. |

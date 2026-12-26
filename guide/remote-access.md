@@ -76,7 +76,7 @@ For daily use on a phone, the [mobile app](/guide/mobile) is the easier choice.
 
 ## Get notified {#notifications}
 
-A paired device can get a push notification when a turn finishes, an agent asks for permission or has a question, or something fails, even with Codeg closed. Set it up on that device, under **Settings → General → Push to this device**: turn it on, choose the events, and press **Send a test push**. **Hide notification contents** leaves out the conversation title and the agent.
+A paired device can get a push notification when a turn finishes, an agent asks for permission or has a question, a [connection](/guide/connections#when-one-runs-out) runs out and Codeg asks how to go on, or something fails, even with Codeg closed. Set it up on that device, under **Settings → General → Push to this device**: turn it on, choose the events, and press **Send a test push**. **Hide notification contents** leaves out the conversation title and the agent.
 
 A finished turn or an error is pushed for conversations you drive yourself, not for automations, board tasks, assistants or delegated work. A device that's showing Codeg at that moment isn't notified.
 
