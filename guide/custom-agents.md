@@ -32,7 +32,7 @@ The **Manual** tab is for anything the registry doesn't carry: an agent you're b
 | ----- | ------------- |
 | **Registry ID** | The agent's identity — used as its wire name (`custom:<id>`), its transcript folder, and its binary-cache key. Up to 64 characters of letters, digits, `-`, `_`, and `.`; it can't begin with a `.` or reuse a built-in agent's name (`codex`, `gemini`, `claude_code`, …) |
 | **Display name** | What you'll see in the picker and the status bar |
-| **Version** | A label, shown in the version status row |
+| **Version** | A label, shown on the agent's **Version** tab |
 | **Distribution (JSON)** | How to launch it — [see below](#the-distribution-json) |
 | **Launch via** | Which channel to use, when the JSON publishes more than one |
 | **Icon** *(optional)* | An image under **256 KB**, *"stored with the agent, so it works offline. Without one, a colored initial is used."* |
