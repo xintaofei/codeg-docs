@@ -49,7 +49,7 @@ Each row is one connection: its name, whether it can be used, and what's left of
 
 Below the list, Codeg says what follows from your settings: what a new conversation would start on now, and what happens once that is used up.
 
-**Shared with the terminal** marks the connection that uses the agent's own settings: its sign-in, its config files, or an environment variable. Codeg passes nothing to the agent here, so it runs just as it does when you start it yourself. Change the account or the address there, with a tool such as cc-switch or by hand, and Codeg follows with your next message. A line in the conversation tells you.
+**Shared with the terminal** marks the connection that uses the agent's own settings: its sign-in, its config files, or an environment variable. Codeg passes nothing to the agent here, so it runs just as it does when you start it yourself. It goes by the account, address or key Codeg finds there, and by **Same as terminal** where none can be told. Change the account or the address there, with a tool such as cc-switch or by hand, and Codeg follows with your next message. A line in the conversation tells you.
 
 ## Add a connection {#add-a-connection}
 
@@ -78,7 +78,7 @@ After you add a second one, Codeg asks **May it be used automatically when the o
 | **CodeBuddy**, **Command Code**, **TRAE CLI** | One | The agent's own key |
 | **Cline**, **Hermes**, **Kimi Code** | Yes | Set up in the agent itself |
 | **OpenClaw**, **MiniMax Code**, **ZCode** | One | Set up in the agent itself |
-| Custom agents | One: the agent's own settings | |
+| Custom agents | One: **Same as terminal** | |
 
 Which model providers fit depends on the message format they speak. Codeg offers only the ones that do → [Which format each agent needs](/guide/authentication#save-and-reuse-a-model-provider).
 

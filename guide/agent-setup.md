@@ -53,7 +53,7 @@ OpenAI's coding agent. Codeg runs the `codex` CLI itself — yours, or a copy Co
 
 ### Model management {#codex-model-management}
 
-Each connection of Codex has its own model list: open it and click **Edit** beside **Models**. For Codex's own settings it's on the **Defaults** tab. There you find the list source, selected models, custom entries and refresh status. Choose **Codex built-in** to use the installed Codex catalog, or **From the provider** for the provider's own list. → [Fetch models from your provider](/guide/authentication#fetch-models-from-your-provider)
+Each connection of Codex has its own model list: open it and click **Edit** beside **Models**. For the one it shares with the terminal it's on the **Defaults** tab. There you find the list source, selected models, custom entries and refresh status. Choose **Codex built-in** to use the installed Codex catalog, or **From the provider** for the provider's own list. → [Fetch models from your provider](/guide/authentication#fetch-models-from-your-provider)
 
 Choose which models Codex should expose and use the star to set a default. Custom entries can clone a native GPT model or use an **OpenAI-compatible** template for a gateway that accepts plain Responses requests. That template disables code-mode tools, native multi-agent, responses-lite and the custom apply-patch tool.
 

@@ -53,7 +53,7 @@ OpenAI 的编程智能体。Codeg 直接运行 `codex` CLI——你自己的那�
 
 ### 模型管理 {#codex-model-management}
 
-Codex 的每个接入方式各有自己的模型列表：打开那个接入方式，点**模型对应表**旁的**编辑**。Codex 用自己的设置运行时，这份列表在**默认值**标签里。列表来源、已选模型、自定义条目和刷新状态都在这里。选择 **Codex 内置**以使用已安装 Codex 的目录，或选择**从供应商获取**以使用供应商自己的列表。→ [获取供应商模型](/zh/guide/authentication#fetch-models-from-your-provider)
+Codex 的每个接入方式各有自己的模型列表：打开那个接入方式，点**模型对应表**旁的**编辑**。和终端共用的那一个，这份列表在**默认值**标签里。列表来源、已选模型、自定义条目和刷新状态都在这里。选择 **Codex 内置**以使用已安装 Codex 的目录，或选择**从供应商获取**以使用供应商自己的列表。→ [获取供应商模型](/zh/guide/authentication#fetch-models-from-your-provider)
 
 勾选要让 Codex 提供的模型，并用星标设置默认项。自定义条目可以克隆原生 GPT 模型，也可选择 **OpenAI 兼容**模板，连接只接受普通 Responses 请求的网关。该模板会关闭 code-mode 工具、原生多智能体、responses-lite 和自定义 apply-patch 工具。
 
