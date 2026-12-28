@@ -62,7 +62,7 @@ Codeg 的界面运行在 **WebKitGTK** 运行时（`libwebkit2gtk-4.1`）之上�
 ## 桌面系统要求 {#desktop-system-requirements}
 
 - 一个 64 位桌面操作系统：**macOS**（Apple Silicon 或 Intel）、**Windows 10/11**，或带有 WebKitGTK 的现代 **Linux** 发行版。
-- 要*驱动*智能体，你至少需要一个智能体 CLI。Codeg 会找到你已有的，也可以在欢迎页面或**设置 → 智能体**中为你安装其他大多数。它自己安装的 **Claude Code**、**Codex** 和 **Pi** 不需要别的东西；通过 `npx` 运行的智能体则需要在你的 `PATH` 中有 **Node.js**。另有两个——**Kiro CLI** 和 **TRAE CLI**——要用各自厂商的官方安装程序来安装，Codeg 再从那里找到它们。参见[支持的智能体](/zh/guide/supported-agents)。
+- 要*驱动*智能体，你至少需要一个智能体 CLI。Codeg 会找到你已有的，也可以在欢迎页面或**设置 → 智能体**中为你安装其他大多数。它自己安装的 **Claude Code**、**Codex**、**Pi** 和 **OpenCode** 不需要别的东西；通过 `npx` 运行的智能体则需要在你的 `PATH` 中有 **Node.js**。另有四个——**Kiro CLI**、**ZCode**、**TRAE CLI** 和 **MiniMax Code**——要用各自厂商的官方安装程序来安装，Codeg 再从那里找到它们。参见[支持的智能体](/zh/guide/supported-agents)。
 
 ::: tip 多智能体委派开箱即用
 桌面应用捆绑了 `codeg-mcp` 伴生程序，因此[多智能体协作](/zh/guide/multi-agent)可立即使用——无需额外设置。

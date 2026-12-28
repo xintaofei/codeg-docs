@@ -62,7 +62,7 @@ Codeg's UI runs on a **WebKitGTK** runtime (`libwebkit2gtk-4.1`). The `.deb` / `
 ## Desktop system requirements
 
 - A 64-bit desktop OS: **macOS** (Apple Silicon or Intel), **Windows 10/11**, or a modern **Linux** distribution with WebKitGTK.
-- To *drive* agents you need at least one agent CLI. Codeg finds the ones you already have and can install most of the others for you, on its welcome page or in **Settings → Agents**. Its own copies of **Claude Code**, **Codex** and **Pi** need nothing else; agents that run through `npx` expect **Node.js** on your `PATH`. Two, **Kiro CLI** and **TRAE CLI**, you install with their vendors' own installers, and Codeg picks them up from there. See [Supported Agents](/guide/supported-agents).
+- To *drive* agents you need at least one agent CLI. Codeg finds the ones you already have and can install most of the others for you, on its welcome page or in **Settings → Agents**. Its own copies of **Claude Code**, **Codex**, **Pi** and **OpenCode** need nothing else; agents that run through `npx` expect **Node.js** on your `PATH`. Four, **Kiro CLI**, **ZCode**, **TRAE CLI** and **MiniMax Code**, you install with their vendors' own installers, and Codeg picks them up from there. See [Supported Agents](/guide/supported-agents).
 
 ::: tip Multi-agent delegation works out of the box
 The desktop app bundles the `codeg-mcp` companion, so [multi-agent collaboration](/guide/multi-agent) is available immediately — no extra setup.

@@ -1,11 +1,11 @@
 ---
 title: Custom Agents
-description: Register any ACP-compatible coding agent beyond Codeg's built-in twenty — pick one from the public ACP registry or paste its distribution JSON, and Codeg installs it, records its history, and treats it like every other agent.
+description: Register any ACP-compatible coding agent beyond Codeg's built-in twenty-one — pick one from the public ACP registry or paste its distribution JSON, and Codeg installs it, records its history, and treats it like every other agent.
 ---
 
 # Custom Agents
 
-Codeg ships with [twenty agents](/guide/supported-agents) it has adapted by hand — each one got a slot in the agent list and, wherever Codeg can read them, a parser for its session files. But the **Agent Client Protocol** is an open standard, and plenty of agents speak it without ever having crossed Codeg's path. Since **0.22**, you can add those yourself.
+Codeg ships with [twenty-one agents](/guide/supported-agents) it has adapted by hand — each one got a slot in the agent list and, wherever Codeg can read them, a parser for its session files. But the **Agent Client Protocol** is an open standard, and plenty of agents speak it without ever having crossed Codeg's path. Since **0.22**, you can add those yourself.
 
 A custom agent isn't a second-class citizen. Once registered it appears in the agent list, the composer picker, the status bar, conversation search, and the delegation targets — everywhere a built-in appears. Codeg installs it, runs a preflight check on it, and, because such an agent usually keeps no history Codeg could read, **records the transcript itself** so its conversations show up in the workspace like everyone else's.
 
@@ -104,7 +104,7 @@ If the agent can't run here at all, its settings say why in place: *"This agent 
 
 ## Where its history lives
 
-Most built-in agents keep their own session files, and Codeg [reads them natively](/guide/aggregation). An arbitrary ACP agent usually keeps nothing usable — so Codeg writes the history itself, the same way it does for four built-ins whose own stores it doesn't read yet: ZCode, TRAE CLI, Command Code and MiniMax Code.
+Most built-in agents keep their own session files, and Codeg [reads them natively](/guide/aggregation). An arbitrary ACP agent usually keeps nothing usable — so Codeg writes the history itself, the same way it does for three built-ins whose own stores it doesn't read yet: TRAE CLI, Command Code and MiniMax Code.
 
 Each session gets an **append-only JSONL transcript** under `acp-transcripts/<registry-id>/`, recording the prompts sent and the updates received, straight from the protocol — since **0.35.0** that includes what you [insert into a running turn](/guide/conversations#talk-to-an-agent-mid-turn) and the turns an agent starts on its own, after a background job say, so those survive a reload too. That folder sits in Codeg's data directory — the desktop app and `codeg-server` both point `CODEG_DATA_DIR` there — and `CODEG_HOME`, when you set it, takes precedence, which is what you'll want on a server. → [Configuration](/getting-started/configuration#where-codeg-stores-its-data) Codeg then projects that back into conversations exactly the way it projects a built-in agent's native store: the sessions appear in the Conversations list, open with their full transcript, and turn up in [import](/guide/aggregation). A session you opened but never prompted isn't listed, and a session the agent no longer remembers is chained onto its successor so it isn't shown twice.
 
@@ -165,7 +165,7 @@ Both are in the **⋯** menu of a custom agent, in the list and in its settings.
 
 ## Good to know
 
-- **A built-in can take over a custom agent.** When a release adds a built-in that you'd already registered from the ACP registry, it depends on the id. **Kiro CLI** registered as `kiro-cli` became the built-in on the upgrade to **0.36.0**, with its conversations, tabs, folder defaults, automations, to-do settings, delegation defaults, tags and composer picks carried across. A **ZCode**, **TRAE CLI** or **Command Code** you'd registered yourself stays a separate custom agent with its own history — nothing is migrated, and the built-ins use registry ids of their own (`codeg-zcode-acp`, `codeg-trae-cli`, `codeg-command-code`) that a custom definition can't take.
+- **A built-in can take over a custom agent.** When a release adds a built-in that you'd already registered from the ACP registry, it depends on the id. **Kiro CLI** registered as `kiro-cli` became the built-in on the upgrade to **0.36.0**, with its conversations, tabs, folder defaults, automations, to-do settings, delegation defaults, tags and composer picks carried across. A **ZCode**, **TRAE CLI**, **Command Code** or **GitHub Copilot** you'd registered yourself stays a separate custom agent with its own history — nothing is migrated, and the built-ins use registry ids of their own (`codeg-trae-cli` or `codeg-command-code`, say) that a custom definition can't take. Where you'd set up the Copilot CLI yourself, the built-in one starts switched off.
 - **The id is forever.** Pick it deliberately: it names the wire type, the transcript folder, and the binary cache entry. Everything else — name, icon, version, distribution, skills — is editable.
 - **Disabled means invisible.** The enable toggle works the same as for a built-in, and since 0.22 it reaches further: a disabled agent is dropped from the delegate tool's target list, not just from the composer picker.
 - **Icons are stored, not linked.** The registry's mark is inlined into the definition when you add it, so the agent list renders offline. A monochrome SVG is masked to follow your theme rather than rendered as-is.
@@ -175,7 +175,7 @@ Both are in the **⋯** menu of a custom agent, in the list and in its settings.
 
 ## Next steps
 
-- [**Supported Agents**](/guide/supported-agents) — the twenty agents Codeg adapts by hand, and what each one needs.
+- [**Supported Agents**](/guide/supported-agents) — the twenty-one agents Codeg adapts by hand, and what each one needs.
 - [**Working with Agents**](/guide/agents) — enabling, preflight, configuration, and starting a session, all of which apply here too.
 - [**Skills**](/guide/skills) — what the shared store and the skills matrices actually do.
 - [**Multi-Agent Collaboration**](/guide/multi-agent) — put your new agent on a team.

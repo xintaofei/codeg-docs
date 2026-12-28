@@ -32,7 +32,9 @@ description: 使用 codeg-server 或 Docker 在 Linux 或 macOS 服务器上以�
 docker run -d -p 3080:3080 -v codeg-data:/data -v codeg-home:/root ghcr.io/spacering-net/codeg:latest
 ```
 
-这就是一次完整的安装：该镜像捆绑了 Web 界面、`git` 和 `ssh`，以自带的监督进程作为 PID 1 运行，并把所有内容保存在两个卷里：`codeg-data` 存 Codeg 自己的数据，`codeg-home` 存各智能体的登录、设置和会话记录（`~/.claude`、`~/.codex` 等）。首次启动时，它会生成一个随机访问令牌并写入日志——用 `docker logs` 读取它，或者设置你自己的令牌并挂载一个项目目录以处理本地仓库：
+这就是一次完整的安装：该镜像捆绑了 Web 界面、`git` 和 `ssh`，以自带的监督进程作为 PID 1 运行，并把所有内容保存在两个卷里：`codeg-data` 存 Codeg 自己的数据和它安装的智能体，`codeg-home` 存各智能体的登录、设置和会话记录（`~/.claude`、`~/.codex` 等）。首次启动时，它会生成一个随机访问令牌并写入日志——用 `docker logs` 读取它，或者设置你自己的令牌并挂载一个项目目录以处理本地仓库：
+
+通过 npm 安装的智能体，以及你在容器里用 `npm install -g` 安装的其他东西，也都放在数据卷里（`/data/npm-global`），换了新容器依然还在。
 
 ```bash
 docker run -d -p 3080:3080 \

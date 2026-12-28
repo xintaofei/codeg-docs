@@ -44,7 +44,7 @@ Codeg 驱动**二十一个编程智能体**，一旦其中一个开始运行，�
 - **捆绑二进制文件。** **Cursor**，以及自 **0.50.2** 起的 **Google Antigravity**，是原生二进制文件，Codeg 会为你确切的平台下载它们——无需安装其他任何东西。Cursor 的下载体积更大，因为它自带 Node 运行时和工具，所以它同样不需要你的机器上有 Node.js。对 Antigravity 来说，下载的是 Google 自己发布的 Antigravity CLI，覆盖 macOS、Linux 和 Windows 的 x64 与 ARM64，并用 Codeg 内置的 SHA-256 摘要校验；你用 Google 安装程序装的 `agy` 仍然会被使用，但仅限于 Codeg 自己还没有一份的时候。→ [Google Antigravity](/zh/guide/agent-setup#google-antigravity)
 - **自行安装。** **Kiro CLI**、**ZCode**、**TRAE CLI** 和 **MiniMax Code** 由你从厂商那里安装，Codeg 直接运行 `kiro-cli`、ZCode 应用里的程序、`traecli` 或 `mcode`，不再安装或固定另一份。Kiro 与 TRAE 从 `PATH` 或 `~/.local/bin` 查找，**升级**运行各自的更新器。ZCode 会自己更新。MiniMax 还会检查安装程序目录，更新仍由官方安装程序完成。Antigravity 只在 **0.50.0** 和 **0.50.1** 走过这条路，夹在 Codeg 下载 Google 独立 ACP 服务器的时期与自 0.50.2 起直接下载 Antigravity CLI 本身之间。→ [MiniMax Code 配置](/zh/guide/agent-setup#minimax-code)
 
-最新的几个还很年轻：到目前为止，ZCode 只在 Windows 上测试过，TRAE CLI 和 Command Code 只在 macOS 上测试过——不过 Codeg 在其他平台上并不会拒绝它们中的任何一个。每个智能体各自的特别之处——从 macOS 27 上的 Cline 到 Antigravity 的免浏览器登录——见[各智能体配置](/zh/guide/agent-setup)。
+到目前为止，TRAE CLI 和 Command Code 只在 macOS 上测试过；Codeg 在其他平台上并不会拒绝它们。每个智能体各自的特别之处——从 macOS 27 上的 Cline 到 Antigravity 的免浏览器登录——见[各智能体配置](/zh/guide/agent-setup)。
 
 ::: info 版本固定可以停在最新版之前，也可以再解开
 「Codeg 固定一个已知可用的版本」偶尔意味着*不是最新的那一个*。**Kimi Code** 曾被压在 0.36.1 上整整三个版本：从 0.37 到 0.38，它会拒绝任何带着 stdio MCP 服务器的 ACP 会话，而对 Kimi 来说那总是包含 Codeg 自己的伴生服务器 —— 于是[多智能体委派](/zh/guide/multi-agent)**以及**你添加的每一个 MCP 服务器都跟着一起倒下。0.39.0 恢复了对 stdio 的处理，所以这个固定**已经解开**，Kimi Code 重新跟上了当前版本。

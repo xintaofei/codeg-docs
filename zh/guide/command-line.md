@@ -243,7 +243,7 @@ jq '{subtype, result, permission_denials, link}' review.json
 }
 ```
 
-**`launch.requested`** 和 **`launch.effective`** 记录请求的模型、思考强度、模式及其实际生效值。若存在 **`launch.unconfirmed`**，它会标记智能体接受但未确认的选择。失败时，`error` 包含稳定的 **`code`**、可读的 **`message`**，以及适用时的 **`next_steps`**。
+**`launch.requested`** 和 **`launch.effective`** 记录请求的模型、思考强度、模式及其实际生效值。若存在 **`launch.unconfirmed`**，它会标记智能体接受但未确认的选择。失败时，`error` 包含稳定的 **`code`**、可读的 **`message`**，以及适用时的 **`next_steps`**。回合失败时，不管智能体在此之前做了多少，代码都是 `turn_failed`：`message` 说明原因，`result` 保留智能体已经回复的内容，命令以 1 退出。
 
 在 JSON 格式中，参数解析后的失败也会输出结果对象，即使没有连上 Codeg。如果尚未创建对话，`conversation_id` 和 `link` 为 `null`；`run_id` 也可能为 `null`。CLI 无法解析的参数只会向 stderr 输出消息，并退出 2。
 
@@ -399,7 +399,7 @@ CI 任务也可以通过 `--url`／`--token-file`，或 `CODEG_URL`／`CODEG_TOK
 | 退出码 | 含义 |
 | ---- | ------- |
 | **0** | 智能体回合成功完成。 |
-| **1** | 执行失败，包括智能体不可用或输出文件无法写入。 |
+| **1** | 回合或执行失败，包括智能体不可用或输出文件无法写入。 |
 | **2** | 参数、工作目录、智能体、助手、schema 或会话选项无效。 |
 | **3** | 超时，运行已取消。 |
 | **4** | Codeg 无法连接、验证或访问；API 不兼容；或保留的结果已失效。 |

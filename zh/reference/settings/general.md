@@ -84,7 +84,7 @@ description: 常规设置界面 —— 新终端与智能体命令行使用哪�
 - **只做一次。** 如果 Codeg 在这期间又崩溃了，这些对话就只显示**继续**按钮。
 - **其他的不管。** [待办](/zh/guide/tasks)、[自动化](/zh/guide/automations)和[助手](/zh/guide/assistants)有各自恢复工作的方式。
 
-这个开关属于运行 Codeg 的那台电脑，[配置同步](/zh/reference/settings/system#backup-restore)不会把它带到别的电脑。
+这个开关属于运行 Codeg 的那台电脑，[配置同步](/zh/reference/settings/system#configuration-sync)不会把它带到别的电脑。
 
 ## 桌面通知 {#desktop-notifications}
 

@@ -115,7 +115,7 @@ spacering.net 上的条目页面有一个 **Open in Codeg** 按钮。在桌面�
 
 在选择**以插件装**之前，有几件事值得了解：
 
-- **这是装进智能体自己配置里的用户级安装。** Claude Code 和 Codex 通过它们自己的插件命令，从 Codeg 维护的一个本地插件市场（`codeg-harness`）安装；OpenCode 则是把插件目录加进其全局 `opencode.json`/`opencode.jsonc` 的 `plugins` 列表。所以在 Codeg 之外使用那个 CLI 时，插件同样会加载——请在插件分区里管理它，而不要手动删除。
+- **这是装进智能体自己配置里的用户级安装。** Claude Code 和 Codex 通过它们自己的插件命令，从 Codeg 维护的一个本地插件市场（`codeg-harness`）安装；OpenCode 则是把插件目录加进其全局 `opencode.json`/`opencode.jsonc` 的 `plugins` 列表。所以在 Codeg 之外使用那个 CLI 时，插件同样会加载——请在插件分区里管理它，而不要手动删除。打开着的 Claude Code 对话如果空闲，会立即用上改动；正忙的，重新打开后用上。
 - **Codex 会要求你信任钩子。** 如果插件的钩子要在 Codex 里运行，就需要在 Codex 本身里信任它们。Codeg 从不替你信任钩子；插件分区里的**钩子信任**读取的是 Codex 自己的答复。
 - **superpowers 插件会接管专家技能。** [专家技能包](/zh/guide/skills#enable-a-curated-skill-pack)取材自 superpowers。为一个已启用专家技能的智能体安装这个插件，它就会接管这些技能的链接；卸载插件，或把那个智能体设为**不装**，就会把它们交还回去。
 

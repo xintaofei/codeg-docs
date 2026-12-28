@@ -115,7 +115,7 @@ Press **Install**. If one agent fails partway, the agents already done are undon
 
 A few things worth knowing before you choose **As a plugin**:
 
-- **It's a user-wide install in the agent's own config.** Claude Code and Codex get it through their own plugin commands from a local marketplace Codeg keeps (`codeg-harness`); OpenCode gets the plugin's folder added to the `plugins` list of its global `opencode.json`/`opencode.jsonc`. So it loads in that CLI outside Codeg as well — manage it from the Plugins section rather than removing it by hand.
+- **It's a user-wide install in the agent's own config.** Claude Code and Codex get it through their own plugin commands from a local marketplace Codeg keeps (`codeg-harness`); OpenCode gets the plugin's folder added to the `plugins` list of its global `opencode.json`/`opencode.jsonc`. So it loads in that CLI outside Codeg as well — manage it from the Plugins section rather than removing it by hand. An open Claude Code conversation takes the change over at once if it's idle; a busy one does when you reopen it.
 - **Codex asks you to trust hooks.** A plugin whose hooks run in Codex needs them trusted in Codex itself. Codeg never trusts a hook for you; **Hook trust** in the Plugins section reads Codex's own answer.
 - **The superpowers plugin takes over Experts.** The [Experts pack](/guide/skills#enable-a-curated-skill-pack) is drawn from superpowers. Install that plugin for an agent that has Experts skills enabled and it takes over their links; uninstalling the plugin, or setting the agent to **Don't install**, gives them back.
 

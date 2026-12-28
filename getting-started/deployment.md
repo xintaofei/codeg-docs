@@ -32,7 +32,9 @@ The fastest durable deployment is one command:
 docker run -d -p 3080:3080 -v codeg-data:/data -v codeg-home:/root ghcr.io/spacering-net/codeg:latest
 ```
 
-That's a complete install: the image bundles the web UI, `git`, and `ssh`, runs under its own supervisor as PID 1, and keeps everything in two volumes: `codeg-data` for Codeg itself, and `codeg-home` for the agents' sign-ins, settings and sessions (`~/.claude`, `~/.codex` and the like). On first start it generates a random access token and writes it to the logs — read it with `docker logs`, or set your own and mount a project directory to work on local repos:
+That's a complete install: the image bundles the web UI, `git`, and `ssh`, runs under its own supervisor as PID 1, and keeps everything in two volumes: `codeg-data` for Codeg itself and the agents it installs, and `codeg-home` for the agents' sign-ins, settings and sessions (`~/.claude`, `~/.codex` and the like). On first start it generates a random access token and writes it to the logs — read it with `docker logs`, or set your own and mount a project directory to work on local repos:
+
+Agents that come through npm, and anything else you install with `npm install -g` in the container, go into the data volume as well (`/data/npm-global`), so they're still there in the next container.
 
 ```bash
 docker run -d -p 3080:3080 \

@@ -182,8 +182,8 @@ The desktop app stores the same kind of data in the same place, under an `app.co
 - **`uploads/`** — files uploaded as attachments in a browser or a remote-workspace window.
 - **`pets/`** — desktop-pet assets.
 - **`logs/`** — rotating daily log files (see [Logging](#logging)).
-- **`acp-transcripts/`** — the history Codeg records itself, for [custom agents](/guide/custom-agents#where-its-history-lives) and for ZCode, TRAE CLI and Command Code, one folder per agent.
-- **`agent-runtimes/`** — the copies of [Claude Code, Codex and Pi](/guide/supported-agents#own-cli) that Codeg installs, one folder per version.
+- **`acp-transcripts/`** — the history Codeg records itself, for [custom agents](/guide/custom-agents#where-its-history-lives) and for TRAE CLI, Command Code and MiniMax Code, one folder per agent.
+- **`agent-runtimes/`** — the copies of [Claude Code, Codex, Pi and OpenCode](/guide/supported-agents#own-cli) that Codeg installs, one folder per version.
 - **`agent-homes/`** — the folders of accounts you've [added in Codeg](/guide/connections#add-a-connection), unless you chose another place for one. They hold those accounts' sign-ins. Not in the backup.
 - **`before-sources/`** and **`before-terminal/`** — copies of agents' settings from before Codeg changed them: during the upgrade to [connections](/guide/connections#coming-from-an-older-version), and each time you chose [Use in the terminal too](/guide/connections#terminal) or changed a model provider the terminal was using as well. They can contain API keys. Codeg never deletes them; you can.
 - **`mcp/`** — Codeg's own record of the [MCP servers](/guide/mcp) it hands ZCode and MiniMax Code.

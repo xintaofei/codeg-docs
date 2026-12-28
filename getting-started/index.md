@@ -65,7 +65,7 @@ Three ideas define the workspace.
 
 Codeg reads your agents' own session stores and pulls them into a single, searchable workspace. Your Claude Code, Codex, Gemini, and OpenCode histories stop living in separate directories and become one timeline you can browse, resume, and search — no matter which tool produced them.
 
-Twenty agents plug in today, each with its own models, strengths, and session format:
+Twenty-one agents plug in today, each with its own models, strengths, and session format:
 
 <AgentRoster />
 

@@ -84,7 +84,7 @@ Off by default. Turn it on and, when Codeg starts again after an update, a crash
 - **Only once.** If Codeg crashes again on the way, those conversations just offer **Continue**.
 - **Not the rest.** [To-dos](/guide/tasks), [automations](/guide/automations) and [assistants](/guide/assistants) have their own ways to pick work up again.
 
-The switch belongs to the computer Codeg runs on. [Configuration sync](/reference/settings/system#backup-restore) doesn't carry it to another one.
+The switch belongs to the computer Codeg runs on. [Configuration sync](/reference/settings/system#configuration-sync) doesn't carry it to another one.
 
 ## Desktop notifications
 

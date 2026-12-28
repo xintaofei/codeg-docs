@@ -116,12 +116,13 @@ Each agent's file, by default — apart from Cursor's and OpenClaw's fixed paths
 | **Kiro CLI** | `~/.kiro/settings/mcp.json` |
 | **TRAE CLI** | `~/.trae/traecli.toml` |
 | **Command Code** | `~/.commandcode/mcp.json` |
+| **GitHub Copilot** | `~/.copilot/mcp-config.json` |
 | **DeepSeek Harness** | `~/.dsh/mcp.json` (`DSH_HOME`) — Codeg's own record, since the agent reads no file of its own |
 | **ZCode**, **MiniMax Code** | `mcp/zcode.json` and `mcp/minimax_code.json` in Codeg's [data directory](/getting-started/configuration#where-codeg-stores-its-data) — Codeg's own records; MiniMax Code's native configuration is left untouched |
 | **OpenClaw** | `~/.openclaw/openclaw.json` — listed only |
 | **Pi** | `mcp.json` in Pi's agent directory (`~/.pi/agent`) — listed only |
 
-That's **eighteen** agents Codeg writes to. **OpenClaw** and **Pi** are listed so you can see their servers, but Codeg doesn't change their files (*Codeg only lists this agent's servers*); Pi reads that file itself, so edit it there; Codeg sends neither agent any of your servers. For **Claude Code** and **CodeBuddy**, Codeg also adds or removes the server's `<name>@local` switch in their `settings.json`, which both CLIs need to load a user-scope server; the review lists it as a *Plugin switch*. → [How agents differ](/guide/supported-agents#how-agents-differ)
+That's **nineteen** agents Codeg writes to. **OpenClaw** and **Pi** are listed so you can see their servers, but Codeg doesn't change their files (*Codeg only lists this agent's servers*); Pi reads that file itself, so edit it there; Codeg sends neither agent any of your servers. For **Claude Code** and **CodeBuddy**, Codeg also adds or removes the server's `<name>@local` switch in their `settings.json`, which both CLIs need to load a user-scope server; the review lists it as a *Plugin switch*. → [How agents differ](/guide/supported-agents#how-agents-differ)
 
 **How a server reaches a session.** The **Agents** view says it for each agent under **Sessions**. For **Claude Code**, **Codex**, **Gemini**, **CodeBuddy**, **DeepSeek Harness**, **ZCode** and **MiniMax Code**, Codeg sends the servers that are on when a session starts; every other agent reads its file itself when it starts. Codeg sends none that the agent's own flag turns off, none named `codeg-mcp`, and none whose transport the agent can't run.
 

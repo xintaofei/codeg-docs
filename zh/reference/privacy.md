@@ -48,8 +48,8 @@ Codeg 出于少数几个原因访问网络，每一个都能追溯到你做过�
 - **个人助手**，一旦你设置好了一个——见[下文](#personal-assistants)。
 - **壁纸市场和宠物市场**，如果你浏览它们。[工作区背景](/zh/reference/settings/appearance)的市场会搜索 wallhaven.cc，并从那里下载你选中的壁纸；[桌面宠物](/zh/reference/settings/appearance)的市场则从 codex-pets.net 列出并下载宠物。
 - **安装智能体。** 添加一个智能体 CLI 会从其常规的分发源下载它——npm、ACP 注册表的归档，或者对 Google Antigravity 而言，自 0.50.2 起是 Google 自己在 GitHub 上的发布（`github.com/google-antigravity/antigravity-cli`），并用 Codeg 为推荐版本内置的摘要进行校验。Codeg 自己安装的 **Claude Code** 来自 Anthropic（`downloads.claude.ai`），**Codex** 来自 OpenAI（`releases.openai.com`，或它的 GitHub 发布），**Pi** 来自它的 GitHub 发布（`github.com/earendil-works/pi`），使用前都会校验。这些副本正在使用时，Codeg 会在启动约两分钟后以及此后每六小时向同一来源查询新版本，并自动下载 → [更新、更换或移除](/zh/guide/supported-agents#update-cli)。
-- **检查智能体的新版本。** 每次你在设置 → 智能体里打开某个智能体的页面，Codeg 都会查询一次它的最新版本——npx 智能体查 npm 注册表，下载的二进制查 ACP 注册表，Antigravity 查 GitHub 的最新发布 API，Claude Code、Codex 和 Pi 查各自厂商的发布信息——以便提供[升级到未经审查的最新版本](/zh/guide/supported-agents#unreviewed-latest)。
-- **可用版本清单。** 每隔几小时，Codeg 会从它的 GitHub 发布下载一个小文件，里面写明哪些版本的 Claude Code、Codex 和 Pi 能与它配合使用。不会发送任何关于你或你的智能体的信息。
+- **检查智能体的新版本。** 每次你在设置 → 智能体里打开某个智能体的页面，Codeg 都会查询一次它的最新版本——npx 智能体查 npm 注册表，下载的二进制查 ACP 注册表，Antigravity 查 GitHub 的最新发布 API，Claude Code、Codex、Pi 和 OpenCode 查各自厂商的发布信息——以便提供[升级到未经审查的最新版本](/zh/guide/supported-agents#unreviewed-latest)。
+- **可用版本清单。** 每隔几小时，Codeg 会从它的 GitHub 发布下载一个小文件，里面写明哪些版本的 Claude Code、Codex、Pi 和 OpenCode 能与它配合使用。不会发送任何关于你或你的智能体的信息。
 - **电脑操作驱动。** [电脑操作](/zh/guide/computer-use)第一次需要它时——或者你按下**安装**时——Codeg 会从 Cua 项目的 GitHub releases 下载 cua-driver，下载的正是它钉住的那唯一一个版本。
 - **语音输入**，如果你使用它的话。选择本机识别时，会从 Hugging Face 或其镜像 hf-mirror.com 下载语音模型，之后录音只留在运行 Codeg 的电脑上。使用云端供应商时，录音会发送给该供应商；开启润色时，识别出的文字会发送给你选择的智能体。→ [语音输入](/zh/reference/settings/voice)
 - **聊天频道**，如果你连接了任何频道 —— 这些集成会与你所关联的消息服务通信。

@@ -116,12 +116,13 @@ DevTools 服务器驱动的是**另一个** Chrome，Codeg 管不到。你会拿
 | **Kiro CLI** | `~/.kiro/settings/mcp.json` |
 | **TRAE CLI** | `~/.trae/traecli.toml` |
 | **Command Code** | `~/.commandcode/mcp.json` |
+| **GitHub Copilot** | `~/.copilot/mcp-config.json` |
 | **DeepSeek Harness** | `~/.dsh/mcp.json`（`DSH_HOME`）——Codeg 自己的记录，因为该智能体不读取任何属于自己的文件 |
 | **ZCode**、**MiniMax Code** | Codeg [数据目录](/zh/getting-started/configuration#where-codeg-stores-its-data)中的 `mcp/zcode.json` 和 `mcp/minimax_code.json`——Codeg 自己的记录；MiniMax Code 的原生配置不会被改动 |
 | **OpenClaw** | `~/.openclaw/openclaw.json`——仅列出 |
 | **Pi** | Pi 智能体目录（`~/.pi/agent`）中的 `mcp.json`——仅列出 |
 
-Codeg 会写入的智能体共有**十八个**。**OpenClaw** 和 **Pi** 被列出来，是为了让你看到它们的服务器，但 Codeg 不会修改它们的文件（*Codeg 只列出这个智能体的服务。*）；那个文件由 Pi 自己读取，请直接在其中修改；Codeg 不会向这两个智能体发送你的任何服务器。对于 **Claude Code** 和 **CodeBuddy**，Codeg 还会在它们的 `settings.json` 里添加或移除这个服务器的 `<name>@local` 开关，两个 CLI 都需要它才能加载用户级服务器；预览会把它列为*插件开关*。→ [智能体之间有何不同](/zh/guide/supported-agents#how-agents-differ)
+Codeg 会写入的智能体共有**十九个**。**OpenClaw** 和 **Pi** 被列出来，是为了让你看到它们的服务器，但 Codeg 不会修改它们的文件（*Codeg 只列出这个智能体的服务。*）；那个文件由 Pi 自己读取，请直接在其中修改；Codeg 不会向这两个智能体发送你的任何服务器。对于 **Claude Code** 和 **CodeBuddy**，Codeg 还会在它们的 `settings.json` 里添加或移除这个服务器的 `<name>@local` 开关，两个 CLI 都需要它才能加载用户级服务器；预览会把它列为*插件开关*。→ [智能体之间有何不同](/zh/guide/supported-agents#how-agents-differ)
 
 **服务器如何到达会话。** **智能体**视图会在每个智能体的**会话**下说明这一点。对于 **Claude Code**、**Codex**、**Gemini**、**CodeBuddy**、**DeepSeek Harness**、**ZCode** 和 **MiniMax Code**，Codeg 会在会话开始时发送已启用的服务器；其他每个智能体都在启动时自己读取文件。Codeg 不会发送被智能体自己的标志关闭的服务器，不会发送名为 `codeg-mcp` 的服务器，也不会发送智能体无法运行其传输方式的服务器。
 

@@ -30,22 +30,25 @@ Coming from **before 0.51.0**? That release also [clears the assistants' work re
 Nothing brings the cleared records back except a copy of the data directory made before 0.51.0 first started.
 :::
 
-## Claude Code, Codex and Pi without adapters {#native-agents}
+## Agents run their own programs {#native-agents}
 
-Codeg used to run these three through separate npm packages: `claude-agent-acp`, `codex-acp` and `pi-acp`. It now runs their own CLIs. The same update gathers everything an agent can run on, its sign-ins, API keys and endpoints, in one list of [connections](/guide/connections). If you're coming from an older version, there's nothing to set up again:
+Codeg used to run Claude Code, Codex and Pi through separate npm packages (`claude-agent-acp`, `codex-acp` and `pi-acp`), and ZCode through a community bridge. It now runs the programs of their vendors, and OpenCode's as well. The same update gathers everything an agent can run on, its sign-ins, API keys and endpoints, in one list of [connections](/guide/connections). If you're coming from an older version, there's nothing to set up again:
 
 - **Your conversations, sign-ins and settings stay.** Conversations open as before, and each agent keeps using its own folder.
 - **What your agents ran on carries over.** Each becomes a connection: the subscription you're signed in to, a custom endpoint, a model provider, a key. The agent uses the same one as before, and its page says once what became of it. → [Where everything went](/guide/connections#coming-from-an-older-version)
-- **Your own `claude`, `codex` or `pi` is used** when it's on this computer and recent enough: Claude Code 2.1.280, Codex 0.166.0 or Pi 1.5.1 and later. Otherwise the agent shows what it needs, with a button to install or update it. A copy that Codeg installs keeps itself up to date. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
+- **Your own `claude`, `codex`, `pi` or `opencode` is used** when it's on this computer and recent enough: Claude Code 2.1.280, Codex 0.166.0, Pi 1.5.1 or OpenCode 2.6.6 and later. Otherwise the agent shows what it needs, with a button to install or update it. An OpenCode that Codeg had downloaded stays in use if it's recent enough. A copy that Codeg installs keeps itself up to date. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
+- **ZCode needs your ZCode app, version 4.2.1 or later.** The app updates itself. The bridge isn't used any more; conversations that went through it open as before and go on. → [ZCode](/guide/agent-setup#zcode)
 - **Program paths you had set are kept.** `CLAUDE_CODE_EXECUTABLE`, `CODEX_PATH` and `PI_ACP_PI_COMMAND` in an agent's environment variables become the program chosen in its settings. If that program is no longer on this computer, Codeg looks for one by itself.
 - **Saved choices are converted.** Codex's modes have new names — *Workspace access* is **Default**, *Auto review* is **Auto-review** — and what you had picked moves over, in conversations, to-dos, automations and assistants. The same goes for a backup or a synced configuration from an older version. → [Codex's modes](/guide/agent-setup#codex-modes)
 - **You may be asked to trust a folder** the first time an agent opens it, if it has no answer for that folder yet. → [Workspace Trust](/guide/workspace-trust)
 - **If an agent you were using can't start any more,** the workspace says *Some agents need attention*. **View** shows which one and has the button it needs. **Welcome and setup** opens the same page whenever you want it. → [When an agent needs attention](/guide/agents#needs-attention)
 - **Agents you don't have and never used are turned off**, once, so your list is shorter. Turn on any of them again in **Settings → Agents**.
 
-Adapter packages you installed globally yourself aren't touched. Nothing in Codeg uses them any more, except a [custom agent](/guide/custom-agents) you set up to run one, so you can uninstall them.
+Adapter packages you installed globally yourself, the ZCode bridge included, aren't touched. Nothing in Codeg uses them any more, except a [custom agent](/guide/custom-agents) you set up to run one, so you can uninstall them.
 
 This update changes the database, so [copy your data directory first](#before-you-update) if you may want to go back. Codeg also keeps copies of the settings it converted, in `before-sources/` in the data directory. They contain API keys. Once everything works, you can delete them.
+
+If Codeg also runs on a server or on other computers, update it there too. Until then you won't find what's new here on them, such as [switching a conversation to another agent](/guide/conversations#switch-agent).
 
 ## What's new in 0.60.0 {#whats-new-in-0-60-0}
 

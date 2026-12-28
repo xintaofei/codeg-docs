@@ -182,8 +182,8 @@ SpaceRing 会把浏览器送回 `https://<你的主机>/auth/srn/callback`，查
 - **`uploads/`**——在浏览器或远程工作区窗口里作为附件上传的文件。
 - **`pets/`**——桌面宠物资源。
 - **`logs/`**——按天轮转的日志文件（参见[日志](#logging)）。
-- **`acp-transcripts/`**——Codeg 为[自定义智能体](/zh/guide/custom-agents#where-its-history-lives)以及 ZCode、TRAE CLI 和 Command Code 自行记录的历史，每个智能体一个文件夹。
-- **`agent-runtimes/`**——Codeg 安装的 [Claude Code、Codex 和 Pi](/zh/guide/supported-agents#own-cli)，每个版本一个文件夹。
+- **`acp-transcripts/`**——Codeg 为[自定义智能体](/zh/guide/custom-agents#where-its-history-lives)以及 TRAE CLI、Command Code 和 MiniMax Code 自行记录的历史，每个智能体一个文件夹。
+- **`agent-runtimes/`**——Codeg 安装的 [Claude Code、Codex、Pi 和 OpenCode](/zh/guide/supported-agents#own-cli)，每个版本一个文件夹。
 - **`agent-homes/`**——你[在 Codeg 里添加](/zh/guide/connections#add-a-connection)的账号的文件夹，除非你为某个账号另选了位置。其中保存着这些账号的登录。不在备份中。
 - **`before-sources/`** 和 **`before-terminal/`**——Codeg 改动智能体的设置之前留下的副本：前者来自升级到[接入方式](/zh/guide/connections#coming-from-an-older-version)的时候，后者来自每次点[让终端也用它](/zh/guide/connections#terminal)，或者修改终端也在用的模型供应商的时候。里面可能有 API 密钥。Codeg 不会删除它们，你可以自己删。
 - **`mcp/`**——Codeg 自己记录的、它交给 ZCode 和 MiniMax Code 的那些 [MCP 服务器](/zh/guide/mcp)。
