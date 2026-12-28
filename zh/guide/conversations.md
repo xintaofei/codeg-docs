@@ -65,9 +65,9 @@ Codeg 没有全局的"自动批准一切"开关。智能体的行动自由度取
 
 ### 让智能体建议下一条提示词 {#let-claude-code-suggest-the-next-prompt}
 
-**Claude Code** 和 **DeepSeek Harness** 会猜你接下来要问什么。两轮之间，空着的输入框会以灰色显示这个猜测，后面跟着*空格填入*。按一下**空格**就会把它填进去而不发送，于是你可以改一改，也可以原样发出；按 **Tab** 效果相同，手机键盘上的空格也可以。（在 **0.57.0** 之前，提示里写的是 Tab，发送按钮旁还有一个灯泡按钮，点一下就能填入。）输入其他任何内容它就会隐去，新的一轮开始它就作废；第一轮不会给出，回合运行期间不会，你在编辑一条排队消息时也不会。重新打开的对话，要等它的下一轮之后才会给出第一条建议。
+**Claude Code**、**Codex** 和 **DeepSeek Harness** 会猜你接下来要问什么。两轮之间，空着的输入框会以灰色显示这个猜测，后面跟着*空格填入*。按一下**空格**就会把它填进去而不发送，于是你可以改一改，也可以原样发出；按 **Tab** 效果相同，手机键盘上的空格也可以。（在 **0.57.0** 之前，提示里写的是 Tab，发送按钮旁还有一个灯泡按钮，点一下就能填入。）输入其他任何内容它就会隐去，新的一轮开始它就作废；第一轮不会给出，回合运行期间不会，你在编辑一条排队消息时也不会。重新打开的对话，要等它的下一轮之后才会给出第一条建议。
 
-这个猜测的代价是**大多数回合之后多一次请求**。Claude Code 会把对话再发给同一个模型一次，这次请求设计成大部分从提示词缓存中读取，但它仍然计入你的用量——而且由于它从不进入对话记录，[Token 用量](/zh/guide/token-usage)无法把它算进去。DeepSeek Harness 同样会在正常结束的回合之后多发一次模型调用。自动化、聊天频道机器人，以及自 **0.38.0** 起的 `codeg-cli` 运行，都不会请求。Codeg 自己没有关闭它的开关。对 Claude Code，它自己的 `promptSuggestionEnabled: false` 设置，或在它的[环境变量](/zh/guide/agents#configure-an-agent)里设置 `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false`，都能让它停下；对 DeepSeek Harness，则是 `DEEPSEEK_ACP_PROMPT_SUGGESTIONS=false`。
+这个猜测的代价是**大多数回合之后多一次请求**。Claude Code 会把对话再发给同一个模型一次，这次请求设计成大部分从提示词缓存中读取，但它仍然计入你的用量——而且由于它从不进入对话记录，[Token 用量](/zh/guide/token-usage)无法把它算进去。Codex 和 DeepSeek Harness 同样会在正常结束的回合之后多发一次模型调用。自动化、聊天频道机器人，以及自 **0.38.0** 起的 `codeg-cli` 运行，都不会请求。Codeg 自己没有关闭它的开关。对 Claude Code，它自己的 `promptSuggestionEnabled: false` 设置，或在它的[环境变量](/zh/guide/agents#configure-an-agent)里设置 `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false`，都能让它停下；对 DeepSeek Harness，则是 `DEEPSEEK_ACP_PROMPT_SUGGESTIONS=false`。
 
 ## 跟随进展——对话 {#follow-along-—-the-conversation}
 
