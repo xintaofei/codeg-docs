@@ -75,6 +75,17 @@ The old behaviour was one hardcoded rule — hide to tray if there's a tray, exi
 
 **Tray capability wins over the preference.** On a system with no usable tray the close button always exits, whatever is stored, and the picker is visibly disabled with that reason — hiding the main window where nothing can restore it would strand the tray-less webviews, the [desktop pet](/reference/settings/appearance) among them. Local desktop windows only: a window attached to a remote workspace would be configuring a close button on someone else's machine, so the section isn't shown there.
 
+## Continue conversations after a restart {#after-restart}
+
+Off by default. Turn it on and, when Codeg starts again after an update, a crash or a restart of the computer, the agents that were working go on where they stopped. This uses your accounts as usual. Off, each of these conversations offers **Continue** when you open it. → [Continue after Codeg was closed](/guide/conversations#cut-off-turn)
+
+- **Which ones.** Conversations whose turn was cut off, one waiting for your approval included, and those whose agent had a sub-agent or a workflow in the background. The cut has to be less than a day old, and nobody may have gone on with the conversation since, in Codeg or in a terminal.
+- **How.** One after another rather than all at once, each on the [connection](/guide/connections) it had. The agent first checks what has already taken effect, and asks again for an approval it was waiting for.
+- **Only once.** If Codeg crashes again on the way, those conversations just offer **Continue**.
+- **Not the rest.** [To-dos](/guide/tasks), [automations](/guide/automations) and [assistants](/guide/assistants) have their own ways to pick work up again.
+
+The switch belongs to the computer Codeg runs on. [Configuration sync](/reference/settings/system#backup-restore) doesn't carry it to another one.
+
 ## Desktop notifications
 
 Codeg raises an **OS notification** when an agent wants you. It's one of three ways this screen can call you back, and the three sit together on purpose: a banner from the system, the window's own [taskbar button or Dock icon](#taskbar-and-dock-alerts), and a [sound](#notification-sounds).

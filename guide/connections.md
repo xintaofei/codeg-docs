@@ -74,10 +74,14 @@ After you add a second one, Codeg asks **May it be used automatically when the o
 | **Claude Code**, **Codex**, **Gemini**, **Google Antigravity**, **DeepSeek Harness** | Yes | Model providers |
 | **Pi** | Yes | Model providers, and Pi's own providers |
 | **OpenCode** | — | Model providers, and OpenCode's own providers |
-| **Cursor**, **Grok**, **Kiro CLI**, **Qoder** | Yes | The agent's own key |
+| **Kimi Code**, **Cline** | Yes | Model providers, or a provider in the agent's own settings |
+| **Grok** | Yes | Model providers, or a key from xAI |
+| **GitHub Copilot** | One | Model providers |
+| **ZCode** | One: the app's own sign-in or Coding Plan | Model providers |
+| **Cursor**, **Kiro CLI**, **Qoder** | Yes | The agent's own key |
 | **CodeBuddy**, **Command Code**, **TRAE CLI** | One | The agent's own key |
-| **Cline**, **Hermes**, **Kimi Code** | Yes | Set up in the agent itself |
-| **OpenClaw**, **MiniMax Code**, **ZCode** | One | Set up in the agent itself |
+| **Hermes** | Yes | Set up in the agent itself |
+| **OpenClaw**, **MiniMax Code** | One | Set up in the agent itself |
 | Custom agents | One: **Same as terminal** | |
 
 Which model providers fit depends on the message format they speak. Codeg offers only the ones that do → [Which format each agent needs](/guide/authentication#save-and-reuse-a-model-provider).
@@ -149,10 +153,13 @@ What you see in Codeg always stays complete. What the agent still knows depends 
 | **Continues the same session** | The agent goes on as if nothing had happened | **Claude Code**, **OpenCode** and **Pi**, always. **Codex** with the same key, and usually between two accounts. Other agents when both connections use the same folder, as an API key does |
 | **Takes the whole conversation along** | A new session that has all messages and results, but not the agent's earlier thinking | **Codex** between an account and an API key, or two providers |
 | **Takes only the latest messages along** | A new session that starts with the recent part. The agent may not know early details | Other agents between two accounts, and conversations too long for the new model |
+| **Continues its earlier session, told what happened since** | The session the conversation was in before goes on, and gets to know what was said meanwhile | Going back to an agent or connection this conversation has been on |
 
 Commands and sub-agents running in the background belong to the old session. If you pick another connection while some are running, Codeg asks whether to **stop and switch**.
 
 A line in the conversation marks each switch.
+
+The conversation can go to another **agent** as well, from the composer's settings button. → [Switch to another agent](/guide/conversations#switch-agent)
 
 ## When one runs out {#when-one-runs-out}
 
@@ -160,7 +167,7 @@ If Codeg is set to ask, the conversation stops and shows a card:
 
 - **Switch to … and continue** goes on with the same task on the next connection. The button names it, and the model if that changes.
 - **Continue by itself at …** waits for the reset and then goes on. You can close Codeg or let the computer sleep: it goes on once Codeg runs again. Until then you can **Cancel**, or use another connection instead.
-- **Other** has the remaining connections, **Add connection** and **Don't continue**.
+- **Other** has the remaining connections, **Another agent**, **Add connection** and **Don't continue**. If the agent has nothing else to go on with, **Continue with another agent** is a button of its own.
 
 Two checkboxes save you from answering again. **Do the same for the other conversations stopped here** settles them all at once; it counts only those that can go on the same way. **Always do this from now on** saves your answer as the rule for this agent.
 

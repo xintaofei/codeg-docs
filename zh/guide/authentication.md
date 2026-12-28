@@ -45,10 +45,10 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 - **Pi**——Pi 自己的登录，在其中选择供应商。→ [Pi](/zh/guide/agent-setup#pi)
 - **Cursor**——`cursor-agent login`，会打开一个浏览器窗口。自 **0.31.2** 起，Codeg 还会检查存着的登录是否仍然可用，而不是只听 CLI 的说法。→ [Cursor](/zh/guide/agent-setup#cursor)
 - **Grok**——SuperGrok 或 X Premium+，通过 `grok login` 登录。
-- **Kimi Code**、**CodeBuddy**、**Qoder**、**Kiro CLI**、**TRAE CLI**（用你的企业 SSO）、**Command Code**、**Cline** 和 **OpenCode**——窗口的终端里已经运行好智能体自己的登录命令。
+- **Kimi Code**、**CodeBuddy**、**Qoder**、**Kiro CLI**、**TRAE CLI**（用你的企业 SSO）、**Command Code**、**Cline**、**GitHub Copilot** 和 **OpenCode**——窗口的终端里已经运行好智能体自己的登录命令。
 - **DeepSeek Harness**、**Hermes** 和 **OpenClaw**——在同样的终端里运行智能体自己的设置向导。
 - **MiniMax Code**——在后端机器上运行 `mcode login`，全球账户使用 `mcode login --region global`。自带密钥的供应商在 MiniMax Code 里设置，不需要登录 MiniMax。→ [MiniMax Code](/zh/guide/agent-setup#minimax-code)
-- **ZCode**——在官方 ZCode 里登录即可；Codeg 运行的桥接器会复用那次登录，Codeg 不复制任何东西。GLM Coding Plan 账户可以正常使用；自 **0.41.2** 起，Coding Plan **API 密钥**也可以，它保存在桌面应用里，或通过桥接器的 `setup` 命令交给桥接器。**Start Plan** 模型需要只有桌面应用才能完成的验证码，所以 Codeg **0.42.3** 之前的桥接器会拒绝它们。→ [ZCode](/zh/guide/agent-setup#zcode)
+- **ZCode**——在 ZCode 应用里登录，或在那里保存 Coding Plan **API 密钥**；Codeg 直接使用应用里已有的，不复制任何东西。→ [ZCode](/zh/guide/agent-setup#zcode)
 
 集成终端（**⌘J**）就在手边，供你自己运行那些登录命令。
 
@@ -62,14 +62,14 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 4. 其他智能体也要用，就在**也用于**里勾上。
 5. 点**测试**，再点**添加**。有的服务不支持这样测试，照样可以添加。
 
-地址和密钥会存成一个模型供应商，所以不管多少个智能体用，都只填一次。**Claude Code、Codex、Gemini、Google Antigravity、DeepSeek Harness、OpenCode 和 Pi** 都可以这样用。
+地址和密钥会存成一个模型供应商，所以不管多少个智能体用，都只填一次。**Claude Code、Codex、Gemini、Google Antigravity、DeepSeek Harness、OpenCode、Pi、Kimi Code、Cline、Grok、GitHub Copilot 和 ZCode** 都可以这样用。Kimi Code、Cline、Grok 和 GitHub Copilot 必须选一个模型，它们不会自己向供应商要。
 
 **只认自家密钥的智能体**，填的是它自家的密钥，以及配套的几项：
 
 | 智能体 | 密钥 | 配套的设置 |
 | ----- | --- | ------------ |
 | **Cursor** | 来自 Cursor 控制台。这是 *Cursor 账号*的密钥，`cursor-agent` 只与 Cursor 自己的服务通信 | — |
-| **Grok** | 来自 xAI 控制台 | 服务地址，需要换地址时填 |
+| **Grok**（使用 xAI 自己的服务时） | 来自 xAI 控制台 | 服务地址，需要换地址时填 |
 | **Kiro CLI**、**Command Code** | 你在那里的账号的 API 密钥 | — |
 | **Qoder** | 个人访问令牌 | — |
 | **CodeBuddy** | 你在那里的账号的 API 密钥 | 区域（海外版、中国版或 iOA）和服务地址 |
@@ -77,7 +77,7 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 
 服务器和容器上没法用浏览器登录，适合用这种方式。
 
-**Cline、Hermes 和 Kimi Code** 的供应商写在它们自己的设置里，从**添加接入方式**就能打开对应的表单。**Grok** 还可以运行你自己地址上的模型。→ [各智能体配置](/zh/guide/agent-setup)
+**Hermes** 的供应商写在它自己的设置里，从**添加接入方式**就能打开对应的表单。**Cline**、**Kimi Code** 和 **Grok** 也有这样的表单，适合终端里也要用的供应商。→ [各智能体配置](/zh/guide/agent-setup)
 
 ## 保存并复用模型供应商 {#save-and-reuse-a-model-provider}
 
@@ -85,14 +85,14 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 
 | 格式 | 能使用它的智能体 |
 | ------ | ---------------------- |
-| **Anthropic Messages** | Claude Code、DeepSeek Harness、OpenCode、Pi |
-| **OpenAI Chat Completions** | Google Antigravity、OpenCode、Pi |
-| **OpenAI Responses** | Codex、OpenCode、Pi |
-| **Gemini** | Gemini、Google Antigravity、OpenCode、Pi |
+| **Anthropic Messages** | Claude Code、DeepSeek Harness、OpenCode、Pi、Kimi Code、Cline、Grok、GitHub Copilot、ZCode |
+| **OpenAI Chat Completions** | Google Antigravity、OpenCode、Pi、Kimi Code、Cline、Grok、GitHub Copilot、ZCode |
+| **OpenAI Responses** | Codex、OpenCode、Pi、Cline、Grok、GitHub Copilot、ZCode |
+| **Gemini** | Gemini、Google Antigravity、OpenCode、Pi、Cline |
 
 **在这里新建：**
 
-1. 点**新建**，选**供应商**：15 项常用服务里的一个——Anthropic、OpenAI、Google Gemini、DeepSeek、OpenRouter，以及 Kimi、智谱 GLM / Z.ai、阿里通义千问、MiniMax 和硅基流动的国内与海外站点——其他地址选**自定义**。选了常用服务，名称、地址和计费方式都会填好，点**获取 API 密钥** 可以打开那家服务的密钥页面。
+1. 点**新建**，选**供应商**：30 多项常用服务里的一个——包括 Anthropic、OpenAI、Google Gemini、xAI、Mistral、DeepSeek、OpenRouter、Groq、Together AI 和 Fireworks AI，Kimi、智谱 GLM / Z.ai、阿里通义千问、MiniMax 和硅基流动的国内与海外站点，火山方舟、小米 MiMo 和 ModelScope，其中几家的 **Coding Plan**，以及你自己电脑上的 **Ollama** 和 **LM Studio**——其他地址选**自定义**。选了常用服务，名称、地址和计费方式都会填好，点**获取 API 密钥** 可以打开那家服务的密钥页面。
 2. 填写**名称**和 **API 密钥**。一个密钥覆盖整个供应商。自己搭的服务不需要密钥时，勾选**这个服务不需要密钥**。
 3. 自定义的，在 **API 端点**下为它支持的每种**接口格式**各填一个 **Base URL**，至少一个。每一行都会注明哪些智能体能用它。
 4. 需要的话列出它的**模型**，手动输入或从供应商获取。之后给它选模型时，就能从中挑选。
@@ -145,7 +145,7 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 
 智能体的凭据都保存在运行 Codeg 的电脑上，不会有任何内容上传到 Codeg：
 
-- **智能体自己的文件。** 登录保存在智能体自己的工具存放它的地方：`~/.codex/auth.json`、`~/.hermes/.env`、`~/.grok/auth.json`、Kiro 的 `~/.kiro`、TRAE CLI 的 `~/.trae`、Command Code 的 `~/.commandcode/auth.json` 等等。写在智能体自己设置里的密钥也是如此。你另外添加的账号有自己的文件夹，登录就存在那里。ZCode 的登录状态则留在 ZCode 应用内部，交给其桥接器 `setup` 命令的密钥保存在 `~/.zcode/v2/acp-accounts.json` 中。
+- **智能体自己的文件。** 登录保存在智能体自己的工具存放它的地方：`~/.codex/auth.json`、`~/.hermes/.env`、`~/.grok/auth.json`、Kiro 的 `~/.kiro`、TRAE CLI 的 `~/.trae`、Command Code 的 `~/.commandcode/auth.json` 等等。写在智能体自己设置里的密钥也是如此。你另外添加的账号有自己的文件夹，登录就存在那里。ZCode 的登录状态则留在 ZCode 应用内部。
 - **Codeg 的本地数据库。** 你在 Codeg 里填写的密钥——模型供应商的，以及 Cursor、Kiro 等智能体自家的——由 Codeg 存储在本地，在智能体启动时传给它。只有你点了[**让终端也用它**](/zh/guide/connections#terminal)，才会写进智能体自己的文件。和智能体自己的文件一样，它们没有加密，界面上只显示末尾几位也不算保护，所以请把对这台电脑的访问权限视为安全边界。
 
 这与 **git 账户**令牌是分开的，后者*确实*保存在你的系统密钥环中。→ [git 账户](/zh/guide/git#git-accounts)

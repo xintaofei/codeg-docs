@@ -11,16 +11,16 @@ This page covers the essentials — setting agents up, making sure they're ready
 
 ## How agents work
 
-Each agent is a separate command-line program. When you start a session, Codeg launches that program as a background process and shows what it does in the workspace. **Claude Code**, **Codex** and **Pi** run through their own CLIs; the others speak the **Agent Client Protocol (ACP)**, an open standard for driving coding agents. Either way you get the same workspace, whichever one you pick.
+Each agent is a separate command-line program. When you start a session, Codeg launches that program as a background process and shows what it does in the workspace. **Claude Code**, **Codex**, **Pi**, **OpenCode** and **ZCode** run through their vendors' own programs; the others speak the **Agent Client Protocol (ACP)**, an open standard for driving coding agents. Either way you get the same workspace, whichever one you pick.
 
-Codeg supports **twenty agents** out of the box, delivered four ways:
+Codeg supports **twenty-one agents** out of the box, delivered four ways:
 
-- **Claude Code**, **Codex** and **Pi** use the `claude`, `codex` or `pi` you already have, or a copy Codeg installs. → [Which copy Codeg uses](/guide/supported-agents#own-cli)
+- **Claude Code**, **Codex**, **Pi** and **OpenCode** use the `claude`, `codex`, `pi` or `opencode` you already have, or a copy Codeg installs. → [Which copy Codeg uses](/guide/supported-agents#own-cli)
 - Most others run through **npx** (an npm package), so they need Node.js on your machine. Codeg installs and updates them for you.
-- **OpenCode**, **Cursor** and **Google Antigravity** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either). A copy you installed yourself — an Antigravity `agy`, say — is used while Codeg has no copy of its own.
-- **Kiro CLI**, **TRAE CLI** and **MiniMax Code** use your vendor-installed CLI. Kiro and TRAE offer their native updater through **Upgrade**; MiniMax installation and updates stay with its official installer. → [MiniMax Code](/guide/agent-setup#minimax-code)
+- **Cursor** and **Google Antigravity** are native **binaries** Codeg downloads for your platform (Cursor bundles its own runtime, so it needs no Node.js either). A copy you installed yourself — an Antigravity `agy`, say — is used while Codeg has no copy of its own.
+- **Kiro CLI**, **ZCode**, **TRAE CLI** and **MiniMax Code** use the copy you installed from the vendor. Kiro and TRAE offer their native updater through **Upgrade**; ZCode's app updates itself, and MiniMax stays with its official installer. → [ZCode](/guide/agent-setup#zcode), [MiniMax Code](/guide/agent-setup#minimax-code)
 
-Because ACP is an open protocol, the twenty aren't a limit: you can **register any other ACP-compatible agent** yourself, from the protocol's public registry or from its distribution JSON, and Codeg drives it the same way. → [Custom Agents](/guide/custom-agents)
+Because ACP is an open protocol, the twenty-one aren't a limit: you can **register any other ACP-compatible agent** yourself, from the protocol's public registry or from its distribution JSON, and Codeg drives it the same way. → [Custom Agents](/guide/custom-agents)
 
 Two things are tracked separately for each agent: whether it's **enabled** (allowed to appear in Codeg) and whether it's **installed** (actually present on your machine). They're independent — you can enable an agent before installing it, and Codeg will help you install it when the time comes.
 
@@ -29,7 +29,7 @@ Two things are tracked separately for each agent: whether it's **enabled** (allo
 The first time you open Codeg, a **Welcome** page takes you from an empty app to your first conversation. It goes one step at a time, with the steps listed along the top and the buttons to go on or back at the bottom:
 
 1. **Welcome to Codeg.** Pick your language and click **Get started**.
-2. **Set up your agents.** Codeg looks for the agents on this computer and shows a row for each: **Claude Code**, **Codex**, **Pi**, **OpenCode** and **Gemini** first, then any others it found, with the rest folded under **More agents**. A row that isn't ready says what it still needs and has a button for exactly that — **Install**, **Sign in**, **Install Node.js** and so on. One that's already signed in or has a key in the terminal needs nothing. **Set up all** does this for **Claude Code**, **Codex** and **Pi** in one go: they install side by side and sign in one after another. **Re-detect** looks again. Once one agent is ready, **Continue** takes you on.
+2. **Set up your agents.** Codeg looks for the agents on this computer and shows a row for each: **Claude Code**, **Codex**, **Pi**, **OpenCode** and **Gemini** first, then any others it found, with the rest folded under **More agents**. A row that isn't ready says what it still needs and has a button for exactly that — **Install**, **Sign in**, **Install Node.js** and so on. One that's already signed in or has a key in the terminal needs nothing. **Set up all** does this for **Claude Code**, **Codex**, **Pi** and **OpenCode** in one go: they install side by side and sign in one after another. **Re-detect** looks again. Once one agent is ready, **Continue** takes you on.
 3. **Bring in your history** (optional). **Find my projects** reads the history your agents already keep and lets you choose which folders and conversations to bring in; **Skip** leaves it for later. → [Conversation Aggregation](/guide/aggregation)
 4. **You're all set.** Codeg tells you which agent new conversations start with. Pick a project folder if you like, and **Start** opens a conversation in it; without one it opens the workspace.
 
@@ -37,7 +37,7 @@ Codeg remembers where you were if you close the window halfway. You can leave at
 
 ## Enable an agent
 
-Agents are managed in **Settings → Agents**. The list shows each agent you use with its version — and **Upgrade to …** under it when there's a newer one — and the [connection](/guide/connections) it runs on with what's left of it. An agent that's all right says nothing else. Agents that are off or not installed are folded under **Not in use**. Click an agent to open its settings in a panel on the right; on a phone they're a page of their own. **Upgrade all** in the top-right corner upgrades every agent in use that has a newer version, one after another. It goes on when you close the window. A CLI you installed yourself stays yours to update. The switch in an agent's row turns it on or off, and the row's **⋯** menu has the rest: detect it again, move it to the top, uninstall it. On a new install, Codeg turns on the agents it finds on your computer and leaves the others off; turn on any other when you want it. An **Add custom agent** button in the top-right corner is how you extend the list beyond the built-in twenty. → [Custom Agents](/guide/custom-agents)
+Agents are managed in **Settings → Agents**. The list shows each agent you use with its version — and **Upgrade to …** under it when there's a newer one — and the [connection](/guide/connections) it runs on with what's left of it. An agent that's all right says nothing else. Agents that are off or not installed are folded under **Not in use**. Click an agent to open its settings in a panel on the right; on a phone they're a page of their own. **Upgrade all** in the top-right corner upgrades every agent in use that has a newer version, one after another. It goes on when you close the window. A CLI you installed yourself stays yours to update. The switch in an agent's row turns it on or off, and the row's **⋯** menu has the rest: detect it again, move it to the top, uninstall it. On a new install, Codeg turns on the agents it finds on your computer and leaves the others off; turn on any other when you want it. An **Add custom agent** button in the top-right corner is how you extend the list beyond the built-in twenty-one. → [Custom Agents](/guide/custom-agents)
 
 Only **enabled** agents appear in the composer's agent picker. Disable the ones you'll never touch to keep that list short; if you ever disable everything, the composer just prompts you to *Open Agents settings* and turn one back on. The switch reaches past the picker, too: an agent you've switched off is also dropped from the targets another agent can [delegate](/guide/multi-agent) to.
 
@@ -49,7 +49,7 @@ When an agent can't start, the list says why, with the button that fixes it: nex
 
 | What it says | What to do |
 | ------------ | ---------- |
-| **Not installed** | **Install**. For Claude Code, Codex and Pi you can also **Choose an installed binary…** |
+| **Not installed** | **Install**. For Claude Code, Codex, Pi and OpenCode you can also **Choose an installed binary…** |
 | **Install failed** | **Retry**, or **Copy log** to see why |
 | **Not connected** | **Connect**: sign in, or use an API key → [Connections](/guide/connections#first-steps) |
 | **Needs sign-in** | **Sign in**, right there → [Sign in from Codeg](/guide/authentication#sign-in-from-codeg) |
@@ -61,7 +61,7 @@ When an agent can't start, the list says why, with the button that fixes it: nex
 | **Its shared folder needs a repair** | **Repair shared folder** → [Connections](/guide/connections#repair) |
 | **Turned off** | **Turn on** |
 
-**Downloads** show how far they are, and the **Installation log** on the agent's **Version** tab has every line of an install or upgrade; it stays when it's over. If the connection breaks, Codeg tries again and goes on where it stopped; **Cancel install** stops the install of Claude Code, Codex or Pi. **Use Codeg's copy** switches to it once it's installed, so if the download fails or you cancel it, the agent keeps the program it had. Installing an agent that wasn't there also turns it on.
+**Downloads** show how far they are, and the **Installation log** on the agent's **Version** tab has every line of an install or upgrade; it stays when it's over. If the connection breaks, Codeg tries again and goes on where it stopped; **Cancel install** stops the install of Claude Code, Codex, Pi or OpenCode. **Use Codeg's copy** switches to it once it's installed, so if the download fails or you cancel it, the agent keeps the program it had. Installing an agent that wasn't there also turns it on.
 
 An agent that's **Ready** can still carry a note: *Update available*, *Update to … held back*, *Rolled back from … to …*, or *Sign-in expires …* in the last three days before a sign-in runs out. None of them stops you. Neither does *couldn't confirm the sign-in*: some agents can't say whether they're signed in, so Codeg lets you start and find out. And if a sign-in is refused in the middle of a session, the agent changes to **Needs sign-in** by itself.
 
@@ -73,18 +73,16 @@ Behind that status is a **preflight check** that Codeg runs on each agent — a 
 
 What it checks depends on how the agent is delivered:
 
-- **Claude Code**, **Codex** and **Pi** — that Codeg finds a copy that runs and is new enough. **Diagnose** lists every copy it found, with why each one was used or skipped. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
+- **Claude Code**, **Codex**, **Pi** and **OpenCode** — that Codeg finds a copy that runs and is new enough. **Diagnose** lists every copy it found, with why each one was used or skipped. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
 - **npx agents** — that **Node.js** and **npm** are installed and new enough (each agent sets a minimum Node version).
-- **OpenCode**, **Cursor** and **Google Antigravity** — that the platform is supported and the binary is downloaded. OpenCode must be **2.0 or later**; it installs its declared plugins when a session starts. With only a copy you installed yourself the check passes too — for Antigravity it reads *Using the system-installed agy*.
+- **Cursor** and **Google Antigravity** — that the platform is supported and the binary is downloaded. With only a copy you installed yourself the check passes too — for Antigravity it reads *Using the system-installed agy*.
 - **Kiro CLI** and **TRAE CLI** — one row: that the CLI is on your `PATH` or in `~/.local/bin`. The version row then reads *Official install; Upgrade runs its own updater.*, or *Not found on this machine* with an **Install guide** link.
 - **MiniMax Code** — that `mcode` is on the backend's `PATH` or in its official installer directory. Missing installations link to the **Install guide**; updates stay with MiniMax's installer.
-- **ZCode** — that its bridge is installed, and an **Official ZCode runtime** row that finds your ZCode and a Node.js 22.16 or later able to load `node:sqlite`, in place of the usual Node rows.
+- **ZCode** — that your ZCode app is there and is **4.2.1** or later, along with a Node.js **22.16** or later to run it on.
 
 Every failing check comes with a **fix button** right beside it — *Install Node.js*, for example — and the version row offers **Install**, **Upgrade**, or **Uninstall** as needed, plus **Custom install** for a version of your choosing where the agent supports one — Kiro CLI and TRAE CLI offer only **Upgrade**, or **Install guide** while they're missing. When the agent's newest release is ahead of the one Codeg recommends, an amber **Upgrade to unreviewed latest …** joins them. → [Supported Agents](/guide/supported-agents#unreviewed-latest) Changed something outside Codeg? **Re-detect**, on the **Version** tab and in the agent's **⋯** menu, re-runs the preflight, and **Re-detect all** above the list does it for every agent.
 
-**Installed an agent's CLI yourself?** Codeg counts that. Where it has no managed install of its own, it probes your system for the command — an `npx` package via `npm list -g`, a binary on your `PATH`, or the plain `--version` convention — and reports the real version instead of *Not installed*. Since **0.35.0** an `npx` agent's command is also looked for in **`~/.local/bin`**, after your `PATH` and before npm's own folder, which is where official installers such as Hermes's put it and where a desktop app launched from the dock wouldn't otherwise look. A self-installed **OpenCode 2.x** connects too; **1.x is no longer supported**. Since a session already preferred whatever was on your `PATH`, this just means the version row agrees with what actually runs. Claude Code, Codex and Pi look in more places still. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
-
-**ZCode is the exception**: what Codeg installs for it is a bridge, and your own ZCode is needed on top. An **Adapter** row on its **Version** tab names the package Codeg runs, asks you to install and sign in to the official ZCode first, and has a **Learn more** link. → [ZCode](/guide/agent-setup#zcode)
+**Installed an agent's CLI yourself?** Codeg counts that. Where it has no managed install of its own, it probes your system for the command — an `npx` package via `npm list -g`, a binary on your `PATH`, or the plain `--version` convention — and reports the real version instead of *Not installed*. Since **0.35.0** an `npx` agent's command is also looked for in **`~/.local/bin`**, after your `PATH` and before npm's own folder, which is where official installers such as Hermes's put it and where a desktop app launched from the dock wouldn't otherwise look. Since a session already preferred whatever was on your `PATH`, this just means the version row agrees with what actually runs. Claude Code, Codex, Pi and OpenCode look in more places still. → [Which copy Codeg uses](/guide/supported-agents#which-copy)
 
 ::: tip The checks are about the plumbing, not the login
 They confirm the runtime, version and install. Whether you're signed in is on the **Connections** tab. → [Authentication & Models](/guide/authentication)
@@ -144,6 +142,7 @@ Since **0.42.0**, the page of an agent that keeps a **global instructions file**
 | TRAE CLI | `~/.trae/AGENTS.override.md` if it has content, else `~/.trae/AGENTS.md` |
 | Command Code | `~/.commandcode/AGENTS.md` |
 | ZCode | `~/.zcode/AGENTS.md` |
+| GitHub Copilot | `~/.copilot/copilot-instructions.md` |
 
 Hermes, Cursor, MiniMax Code, OpenClaw and custom agents don't have this tab. Where an agent lets an environment variable move its home — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `OPENCODE_CONFIG_DIR` and the like — the tab follows the variable as Codeg itself was started with it; setting it only in the agent's own **Environment Variables** doesn't change which file it shows. With a server or a remote workspace, the file is on the machine Codeg's backend runs on.
 
@@ -162,7 +161,7 @@ Some of what the composer offers is a *request*, not a command — the agent ans
 
 Codeg normally serves an agent's file reads, file writes and terminal commands itself, over the protocol. That's convenient — but it means those operations run in **Codeg's** process, outside whatever sandbox the agent applies to *itself*. An agent configured to deny reads of `**/.env` can't enforce it against a read it delegated: its own audit log records the profile as applied, with no violation, because nothing it controls ever saw the access.
 
-A switch under **MCP & tools** on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules. (Claude Code, Codex and Pi always do their own; for them the switch only withholds Codeg's delegation and extension tools, which would run outside the agent's sandbox.)
+A switch under **MCP & tools** on each agent's page — **Let the agent handle files and commands** — hands all three back. Codeg then advertises neither channel and refuses both if called anyway, and the agent does its own I/O under its own rules. (Claude Code, Codex, Pi, OpenCode and ZCode always do their own; for them the switch only withholds Codeg's delegation and extension tools, which would run outside the agent's sandbox.)
 
 It's **off by default**, and the reason is on the switch: *File and terminal operations use the agent's own permissions. codeg adds no sandbox and disables delegation. Enable only with an agent sandbox configured.* Most agents ship none, so for most of them this trades a working file channel for nothing.
 
@@ -172,7 +171,7 @@ Turning it on drops the **delegation** tools for that agent, because `delegate_t
 
 ## Start a session
 
-Start a new conversation and click the composer's [**Agent settings** button](/guide/conversations#start-a-session-—-the-composer), next to Send: it carries the current agent's icon. Since **0.58.0** your enabled agents run down the left side of the panel it opens, in your Settings → Agents order; they used to be a row above the message box. Click one and Codeg connects to it, while the panel stays open and shows that agent's settings: the **model**, the **mode** and its other options. An amber dot marks an agent that isn't installed. When the one you picked can't start, a line above the message box says why — *Needs sign-in*, say — with the button that fixes it and **Set up**, which opens the welcome page at that agent. If the agent has more than one connection, the one in use is shown below the message box, on the right, and you can pick another there. → [Choose one in a conversation](/guide/connections#choose) The settings come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. Your choice of agent locks in once you send the first message — a conversation stays with the agent that started it, and from then on the list only shows which one that is. The first time an agent works in a folder it may ask whether you trust it. → [Workspace Trust](/guide/workspace-trust)
+Start a new conversation and click the composer's [**Agent settings** button](/guide/conversations#start-a-session-—-the-composer), next to Send: it carries the current agent's icon. Since **0.58.0** your enabled agents run down the left side of the panel it opens, in your Settings → Agents order; they used to be a row above the message box. Click one and Codeg connects to it, while the panel stays open and shows that agent's settings: the **model**, the **mode** and its other options. An amber dot marks an agent that isn't installed. When the one you picked can't start, a line above the message box says why — *Needs sign-in*, say — with the button that fixes it and **Set up**, which opens the welcome page at that agent. If the agent has more than one connection, the one in use is shown below the message box, on the right, and you can pick another there. → [Choose one in a conversation](/guide/connections#choose) The settings come from the **agent itself**, not Codeg, so what's on offer depends on which agent you're running. You aren't tied to your first choice: pick another agent in the same list later, and it takes the conversation over with your next message. → [Switch to another agent](/guide/conversations#switch-agent) The first time an agent works in a folder it may ask whether you trust it. → [Workspace Trust](/guide/workspace-trust)
 
 **Which agent by default?** Codeg picks in this order:
 
