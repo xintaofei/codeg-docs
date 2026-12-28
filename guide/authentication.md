@@ -48,7 +48,7 @@ It's the agent's own sign-in. The first one is kept where the agent keeps it, so
 - **Kimi Code**, **CodeBuddy**, **Qoder**, **Kiro CLI**, **TRAE CLI** (your enterprise SSO), **Command Code**, **Cline**, **GitHub Copilot** and **OpenCode** — the agent's own login command, already running in the window's terminal.
 - **DeepSeek Harness**, **Hermes** and **OpenClaw** — the agent's own setup, in the same terminal.
 - **MiniMax Code** — run `mcode login`, or `mcode login --region global` for a global account, on the backend machine. Providers with a key of your own are set up in MiniMax Code itself and need no MiniMax login. → [MiniMax Code](/guide/agent-setup#minimax-code)
-- **ZCode** — sign in to the ZCode app, or save a Coding Plan **API key** there; Codeg uses what the app has and copies nothing. → [ZCode](/guide/agent-setup#zcode)
+- **ZCode** — sign in to the ZCode app, or save a Coding Plan **API key** there; Codeg uses what the app has and copies nothing. For a Z.ai account the window can also run ZCode's own `zcode login`; for a BigModel account, sign in in the app or run `zcode login bigmodel`. → [ZCode](/guide/agent-setup#zcode)
 
 The integrated terminal (**⌘J**) is right there for the logins you run yourself.
 
@@ -62,7 +62,7 @@ Prefer to pay per API call, or go through a relay that speaks an OpenAI, Anthrop
 4. Tick other agents under **Also use it for** if they should have it too.
 5. Click **Test**, then **Add**. Some services can't be tested this way; you can add them anyway.
 
-The address and key are saved as a model provider, so you enter them once, however many agents use them. This works for **Claude Code, Codex, Gemini, Google Antigravity, DeepSeek Harness, OpenCode, Pi, Kimi Code, Cline, Grok, GitHub Copilot and ZCode**. Kimi Code, Cline, Grok and GitHub Copilot need a model chosen: they don't ask the provider for one.
+The address and key are saved as a model provider, so you enter them once, however many agents use them. This works for **Claude Code, Codex, Gemini, Google Antigravity, DeepSeek Harness, OpenCode, Pi, Kimi Code, Cline, Grok, GitHub Copilot and ZCode**. Kimi Code, Cline, Grok, GitHub Copilot and ZCode need a model chosen: they don't ask the provider for one.
 
 **Agents that take only their own maker's key** ask for that key, and for what goes with it:
 
@@ -145,7 +145,7 @@ Which models you can pick comes from the **agent**, not Codeg. Once an agent con
 
 Codeg keeps agent credentials on the computer it runs on — nothing is uploaded to Codeg:
 
-- **The agent's own files.** A sign-in stays where the agent's own tool keeps it: `~/.codex/auth.json`, `~/.hermes/.env`, `~/.grok/auth.json`, Kiro's `~/.kiro`, TRAE CLI's `~/.trae`, Command Code's `~/.commandcode/auth.json`, and so on. The same goes for keys in the agent's own settings. An account you've added has a folder of its own and keeps them there instead. ZCode's sign-in stays inside the ZCode app.
+- **The agent's own files.** A sign-in stays where the agent's own tool keeps it: `~/.codex/auth.json`, `~/.hermes/.env`, `~/.grok/auth.json`, Kiro's `~/.kiro`, TRAE CLI's `~/.trae`, Command Code's `~/.commandcode/auth.json`, and so on. The same goes for keys in the agent's own settings. An account you've added has a folder of its own and keeps them there instead. ZCode's sign-in stays where the ZCode app or `zcode login` keeps it.
 - **Codeg's local database.** Keys you type into Codeg — those of your model providers, and an agent's own key for Cursor, Kiro and the like — are stored locally by Codeg and passed to the agent when it launches. They're written into an agent's own files only when you ask for it, with [**Use in the terminal too**](/guide/connections#terminal). Like the agents' files, they aren't encrypted at rest, and showing only the end of a key is no protection — so treat access to your machine as the boundary.
 
 This is separate from **git account** tokens, which *are* kept in your OS keyring. → [git accounts](/guide/git#git-accounts)

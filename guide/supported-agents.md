@@ -164,7 +164,7 @@ Here's where "each agent's native store" actually lives:
 | **Qoder** | `~/.qoder/projects/` | JSONL | `QODER_CONFIG_DIR` |
 | **Google Antigravity** | `~/.gemini/antigravity-cli/conversations/` (before 0.50.0, `antigravity-acp/conversations/`) | SQLite (one file per session) | `GEMINI_HOME` |
 | **Kiro CLI** | `~/.kiro/sessions/cli/` | JSONL event log plus a JSON metadata file per session | `KIRO_HOME` |
-| **ZCode** | `~/.zcode/cli/db/db.sqlite` | SQLite | `ZCODE_DATA_BASE_DIR` |
+| **ZCode** | `~/.zcode/cli/db/db.sqlite` | SQLite | — |
 | **GitHub Copilot** | `~/.copilot/session-state/` | JSONL (one folder per session) | `COPILOT_HOME` |
 
 **OpenCode 2** also honors `OPENCODE_DB`: an absolute path selects that database, and a relative name is resolved under its data directory. `:memory:` has no on-disk history to import. Codeg follows the same setting when opening saved sessions.

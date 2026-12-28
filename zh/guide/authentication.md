@@ -48,7 +48,7 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 - **Kimi Code**、**CodeBuddy**、**Qoder**、**Kiro CLI**、**TRAE CLI**（用你的企业 SSO）、**Command Code**、**Cline**、**GitHub Copilot** 和 **OpenCode**——窗口的终端里已经运行好智能体自己的登录命令。
 - **DeepSeek Harness**、**Hermes** 和 **OpenClaw**——在同样的终端里运行智能体自己的设置向导。
 - **MiniMax Code**——在后端机器上运行 `mcode login`，全球账户使用 `mcode login --region global`。自带密钥的供应商在 MiniMax Code 里设置，不需要登录 MiniMax。→ [MiniMax Code](/zh/guide/agent-setup#minimax-code)
-- **ZCode**——在 ZCode 应用里登录，或在那里保存 Coding Plan **API 密钥**；Codeg 直接使用应用里已有的，不复制任何东西。→ [ZCode](/zh/guide/agent-setup#zcode)
+- **ZCode**——在 ZCode 应用里登录，或在那里保存 Coding Plan **API 密钥**；Codeg 直接使用应用里已有的，不复制任何东西。Z.ai 账号也可以在这个窗口里运行 ZCode 自己的 `zcode login`；BigModel 账号请在应用里登录，或运行 `zcode login bigmodel`。→ [ZCode](/zh/guide/agent-setup#zcode)
 
 集成终端（**⌘J**）就在手边，供你自己运行那些登录命令。
 
@@ -62,7 +62,7 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 4. 其他智能体也要用，就在**也用于**里勾上。
 5. 点**测试**，再点**添加**。有的服务不支持这样测试，照样可以添加。
 
-地址和密钥会存成一个模型供应商，所以不管多少个智能体用，都只填一次。**Claude Code、Codex、Gemini、Google Antigravity、DeepSeek Harness、OpenCode、Pi、Kimi Code、Cline、Grok、GitHub Copilot 和 ZCode** 都可以这样用。Kimi Code、Cline、Grok 和 GitHub Copilot 必须选一个模型，它们不会自己向供应商要。
+地址和密钥会存成一个模型供应商，所以不管多少个智能体用，都只填一次。**Claude Code、Codex、Gemini、Google Antigravity、DeepSeek Harness、OpenCode、Pi、Kimi Code、Cline、Grok、GitHub Copilot 和 ZCode** 都可以这样用。Kimi Code、Cline、Grok、GitHub Copilot 和 ZCode 必须选一个模型，它们不会自己向供应商要。
 
 **只认自家密钥的智能体**，填的是它自家的密钥，以及配套的几项：
 
@@ -145,7 +145,7 @@ Codeg 自己不带任何模型。每个智能体都用自己的凭据——你�
 
 智能体的凭据都保存在运行 Codeg 的电脑上，不会有任何内容上传到 Codeg：
 
-- **智能体自己的文件。** 登录保存在智能体自己的工具存放它的地方：`~/.codex/auth.json`、`~/.hermes/.env`、`~/.grok/auth.json`、Kiro 的 `~/.kiro`、TRAE CLI 的 `~/.trae`、Command Code 的 `~/.commandcode/auth.json` 等等。写在智能体自己设置里的密钥也是如此。你另外添加的账号有自己的文件夹，登录就存在那里。ZCode 的登录状态则留在 ZCode 应用内部。
+- **智能体自己的文件。** 登录保存在智能体自己的工具存放它的地方：`~/.codex/auth.json`、`~/.hermes/.env`、`~/.grok/auth.json`、Kiro 的 `~/.kiro`、TRAE CLI 的 `~/.trae`、Command Code 的 `~/.commandcode/auth.json` 等等。写在智能体自己设置里的密钥也是如此。你另外添加的账号有自己的文件夹，登录就存在那里。ZCode 的登录留在 ZCode 应用或 `zcode login` 存放它的地方。
 - **Codeg 的本地数据库。** 你在 Codeg 里填写的密钥——模型供应商的，以及 Cursor、Kiro 等智能体自家的——由 Codeg 存储在本地，在智能体启动时传给它。只有你点了[**让终端也用它**](/zh/guide/connections#terminal)，才会写进智能体自己的文件。和智能体自己的文件一样，它们没有加密，界面上只显示末尾几位也不算保护，所以请把对这台电脑的访问权限视为安全边界。
 
 这与 **git 账户**令牌是分开的，后者*确实*保存在你的系统密钥环中。→ [git 账户](/zh/guide/git#git-accounts)

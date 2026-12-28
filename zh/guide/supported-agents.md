@@ -164,7 +164,7 @@ Codeg 以前通过社区桥接器 `zcode-acp-server` 接入它。现在不再需
 | **Qoder** | `~/.qoder/projects/` | JSONL | `QODER_CONFIG_DIR` |
 | **Google Antigravity** | `~/.gemini/antigravity-cli/conversations/`（0.50.0 之前为 `antigravity-acp/conversations/`） | SQLite（每个会话一个文件） | `GEMINI_HOME` |
 | **Kiro CLI** | `~/.kiro/sessions/cli/` | JSONL 事件日志，外加每个会话一个 JSON 元数据文件 | `KIRO_HOME` |
-| **ZCode** | `~/.zcode/cli/db/db.sqlite` | SQLite | `ZCODE_DATA_BASE_DIR` |
+| **ZCode** | `~/.zcode/cli/db/db.sqlite` | SQLite | — |
 | **GitHub Copilot** | `~/.copilot/session-state/` | JSONL（每个会话一个文件夹） | `COPILOT_HOME` |
 
 **OpenCode 2** 还支持 `OPENCODE_DB`：绝对路径直接指定数据库，相对名称则基于其数据目录解析。`:memory:` 不会留下可导入的磁盘历史。Codeg 读取已保存会话时会使用同一设置。
