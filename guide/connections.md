@@ -152,7 +152,7 @@ What you see in Codeg always stays complete. What the agent still knows depends 
 | ----------- | ------------- | ---- |
 | **Continues the same session** | The agent goes on as if nothing had happened | **Claude Code**, **OpenCode** and **Pi**, always. **Codex** with the same key, and usually between two accounts. Other agents when both connections use the same folder, as an API key does |
 | **Takes the whole conversation along** | A new session that has all messages and results, but not the agent's earlier thinking | **Codex** between an account and an API key, or two providers |
-| **Takes only the latest messages along** | A new session that starts with the recent part. Most agents can look up the earlier part when they need it | Other agents between two accounts, and conversations too long for the new model |
+| **Takes only the latest messages along** | A new session that starts with the recent part. Most agents can look up the earlier part when they need it | Other agents between two accounts, conversations too long for the new model, and [another agent](/guide/conversations#switch-agent), whichever it is |
 | **Continues its earlier session, told what happened since** | The session the conversation was in before goes on, and gets to know what was said meanwhile | Going back to an agent or connection this conversation has been on |
 
 Commands and sub-agents running in the background belong to the old session. If you pick another connection while some are running, Codeg asks whether to **stop and switch**.
