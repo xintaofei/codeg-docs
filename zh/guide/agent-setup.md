@@ -1,6 +1,6 @@
 ---
 title: 各智能体配置
-description: 逐个介绍 Codeg 驱动的每个智能体有哪些独特之处——它如何登录、它的设置里有哪些开关、有哪些值得提前知道的脾性——从 Claude Code、Codex 到 Kiro、ZCode、TRAE CLI、Command Code 和 MiniMax Code。
+description: 逐个介绍 Codeg 驱动的每个智能体有哪些独特之处——它如何登录、它的设置里有哪些开关、有哪些值得提前知道的脾性——从 Claude Code、Codex 到 Kiro、ZCode、TRAE CLI、Command Code、MiniMax Code 和 GitHub Copilot。
 ---
 
 # 各智能体配置
@@ -26,6 +26,10 @@ Claude Code 有两项对话之外的能力在 Codeg 里也用得上：它会[建
 **Fable 5.2。** 自 **0.42.2**（Claude Code 2.1.321）起，*Fable* 指的是 Fable 5.2。通过 API 网关时，你保存过的 Fable 5.1 选择会移到 Fable 那一行，而不是退回默认模型。如果你用 claude.ai 登录、而它仍列出 Fable 5.1，所选的就会留在 5.1。→ [认证与模型](/zh/guide/authentication)
 
 **旁白、被拒的请求与 `/clear`。** Claude 在工具调用之间写下的说明会显示为普通的回复文本，实时和重新打开对话时都是如此。服务或网关返回的 HTTP 403 会显示为服务错误，而不会让你重新登录（登录被吊销时仍会要求你登录）。输入 `/clear`、`/reset` 或 `/new` 会被拒绝并说明原因，因为 Claude Code 会转到另一个会话里继续，而当前对话跟不过去：请改为在 Codeg 里新建一个对话。
+
+**`/plugin` 与 `/status`。** 两个命令都能直接在输入框里用。`/status` 显示版本、模型、文件夹、批准模式、账号、token 用量、上下文窗口和限额。`/plugin list` 列出你的插件，`/plugin list --available` 列出可以添加的。`/plugin install <插件>@<市场>` 添加一个，`update`、`enable`、`disable` 和 `uninstall` 加上插件名处理其余的事；`/plugin marketplace` 加 `list`、`add`、`update` 或 `remove` 管理插件的来源。`--scope user`、`project` 或 `local` 决定改动存在哪里。改动在当前对话里立即生效。其他操作请在终端里运行 `claude plugin`。
+
+**长对话会在你离开时压缩。** 一个达到 200,000 token 的对话闲置 54 分钟后，Claude Code 会赶在一小时的提示缓存过期之前为它生成摘要，这样你的下一条消息就不必重新为全部内容付费。没有用一小时缓存时不会这样做。要关掉它，请在 Claude Code 的设置里写入 `"idleCompaction": false`。
 
 **Codeg 以 root 身份运行时的 Bypass permissions 模式。** 在沙箱之外，Claude Code 不允许 root 使用这个模式。Codeg 以 root 身份运行时——例如在它的 Docker 镜像里——列表中没有这个模式，之前保存为这个模式的对话会以 **Default** 打开。如果容器或这台机器本身就是你的沙箱，请在 Claude Code 的环境变量或启动 Codeg 的环境里设置 `IS_SANDBOX=1`，然后重新打开对话。
 
@@ -147,15 +151,13 @@ Google 官方的 Gemini CLI，通过 `npx` 运行。它可以用 Google 账号�
 
 ## OpenCode {#opencode}
 
-自 **0.57.0** 起 Codeg 推荐 **OpenCode 2.6.6**，并要求 **2.0 及以上版本**。Codeg 会下载适用于当前平台的原生二进制文件，也可使用你已有的安装。打开会话前请升级已有的 1.x 版本，预检会将它标记为不受支持。
-
-OpenCode 2 可能会在它的插件仍在激活时拒绝一个会话。自 **0.47.0** 起，遇到这种情况 Codeg 会等待并重试，最长约 20 秒；如果 OpenCode 仍未就绪，连接会失败，而对话仍绑定在原来的会话上——等 OpenCode 就绪后，**重新连接**会再次尝试那个会话——不会被一个空会话替换掉。
+Codeg 直接运行 `opencode` 程序本身——你自己的那份，或由 Codeg 安装的一份 → [Codeg 用哪一份](/zh/guide/supported-agents#own-cli)——并沿用你已有的设置、登录和历史。它需要 **OpenCode 2.6.6 或更高版本**。更旧的版本会被标记为过旧，旁边有按钮可以升级它，或改用 Codeg 的那份。
 
 ### 供应商与模型 {#opencode-providers-and-models}
 
 OpenCode 可以用你的任何一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行：**添加接入方式** → **使用 API 密钥**。它也有自己的供应商。已经在 OpenCode 里连上的，同样可以添加成接入方式，这样 Codeg 就能换到它。
 
-OpenCode 自己的供应商，从**添加接入方式**里打开设置：它目录里有的用**连接 Provider**，自己的端点用**自定义 Provider**。API 密钥保存在 OpenCode 自己的凭证库中。需要 OAuth 的，请在终端运行 `opencode auth login` 登录。**获取模型**会列出自定义端点的模型。主模型和小模型在**默认值**标签里选。自 **0.42.0** 起，这两个列表不再包含你未启用的供应商，以及 OpenCode 2 标记为 `disabled` 的模型；composer 的模型选择器仍会列出 OpenCode 报告的全部模型。
+OpenCode 自己的供应商，从**添加接入方式**里打开设置：它目录里有的用**连接供应商**，自己的端点用**自定义供应商**。API 密钥保存在 OpenCode 自己的凭证库中。需要 OAuth 的，请在终端运行 `opencode auth login` 登录。**获取模型**会列出自定义端点的模型。主模型和小模型在**默认值**标签里选。自 **0.42.0** 起，这两个列表不再包含你未启用的供应商，以及 OpenCode 2 标记为 `disabled` 的模型；composer 的模型选择器仍会列出 OpenCode 报告的全部模型。
 
 Codeg 采用 OpenCode 2 的 `providers` 配置，会保留 `opencode.jsonc` 或 `opencode.json` 中的注释、格式和其他字段。文件本身可以在**高级**里编辑。
 
@@ -176,25 +178,22 @@ Codeg 采用 OpenCode 2 的 `providers` 配置，会保留 `opencode.jsonc` 或 
 
 请使用兼容 **OpenCode 2** 的插件。**MCP 与工具**标签里的插件管理器接受 npm 包和本地目录，写入 `plugins` 列表；OpenCode 会在下次启动会话时安装包插件。旧 `plugin` 列表中的条目会标记为 **OpenCode 1 列表**，下次添加或移除插件时移入 `plugins`。
 
-**默认值**标签里的行为与压缩控件，用的也是 OpenCode 2 的设置。自 **0.41.4** 起，**预留 token** 字段（自动压缩前留出的空间，即 `compaction.buffer`）除了 token 数之外，还可以填上下文窗口的百分比，从 `1%` 到 `99%`（例如 `20%`）；留空时，OpenCode 会保留窗口的 15% 空闲，且至少 16,000 个 token。自 **0.46.0**（OpenCode 2.3.1 或更高版本）起，**后台压缩**写入 `compaction.background`。不设置时它是**开启**的，和 OpenCode 本身一致：摘要会在后台预先生成，即使从未用上的摘要也会消耗 token，所以想省下这些 token 就把它关掉。面板会指出 OpenCode 已忽略的旧设置——旧的 `experimental.background_compaction` 也在其中——并提供**移除**来清除它们。在你点**移除**之前它们会一直保留；改动**后台压缩**也会去掉对应的旧键。**会话分享**已不再生效。**不支持 SSE MCP 服务器**：如果服务器提供 streamable HTTP，请改用该方式，否则不要为它分配 OpenCode。→ [MCP 服务器](/zh/guide/mcp#choose-which-agents-get-a-server)
+**默认值**标签里的行为与压缩控件，用的也是 OpenCode 2 的设置。**预留 token** 字段（自动压缩前留出的空间，即 `compaction.buffer`）除了 token 数之外，还可以填上下文窗口的百分比，从 `1%` 到 `99%`（例如 `20%`）；留空时，OpenCode 会保留窗口的 15% 空闲，且至少 16,000 个 token。**后台压缩**写入 `compaction.background`。不设置时它是**开启**的，和 OpenCode 本身一致：摘要会在后台预先生成，即使从未用上的摘要也会消耗 token，所以想省下这些 token 就把它关掉。面板会指出 OpenCode 已忽略的旧设置——旧的 `experimental.background_compaction` 也在其中——并提供**移除**来清除它们。在你点**移除**之前它们会一直保留；改动**后台压缩**也会去掉对应的旧键。**会话分享**已不再生效。**不支持 SSE MCP 服务器**：如果服务器提供 streamable HTTP，请改用该方式，否则不要为它分配 OpenCode。→ [MCP 服务器](/zh/guide/mcp#choose-which-agents-get-a-server)
 
-会话支持表单提问、脚本执行和后台子智能体进度。历史记录可读取 OpenCode 2 的压缩记录、命令退出码、媒体附件和委派链接，同时委派多个任务也能正确关联；自 **0.42.3** 起，超时或被终止的命令不再显示为成功。
+### 在对话里 {#opencode-in-a-conversation}
 
-自 **0.42.0** 起，**技能重新回到了 `/` 菜单**。OpenCode 2 不会通告它的技能，所以 Codeg 会到 OpenCode 加载技能的位置去找——`.claude/skills`、`.agents/skills`，以及 OpenCode 配置目录和每个 `.opencode` 文件夹里的 `skill` 或 `skills` 文件夹——范围包括你的主目录、会话所在文件夹及其上方的每一级文件夹。通过 OpenCode 配置中的 `skills` 路径设置的技能，或由插件注册的技能，不会列出。自 **0.52.0** 起（OpenCode 2.4.5），一个**就在 OpenCode 全局配置文件夹里**打开的会话——比如 `~/.config/opencode`——会像 OpenCode 自己那样，把这个文件夹里 `.claude`、`.agents` 和 `.opencode` 文件夹中的技能列为它项目的技能，而不列出它上方各级文件夹的技能；以前它只会列出你的全局技能。
+命令、脚本和子智能体运行时会显示进度。在后台继续的工作，回复结束后仍会显示进度，有了结果就会出现在对话里。
 
-**目标。** 自 **0.53.0** 配合 OpenCode 2.4.6 起，目标的状态变化会在实时对话和重新打开的历史中显示为卡片。用 `/goal pause`、`/goal resume` 或 `/goal clear` 暂停、继续或清除目标。目标各回合的逐步进展不会出现在对话里。
+- **工作时给它发消息。** 你的消息会进入正在运行的回合。→ [在智能体工作时插话](/zh/guide/conversations#talk-to-an-agent-mid-turn)
+- **往回退。** 可以从任意一条回复分叉，也可以编辑除第一条以外的任意消息。在 Git 仓库里，编辑时还能把文件一起还原，前提是**默认值**标签里的**文件系统快照**没有关掉。如果你在 OpenCode 自己的窗口里回退过同一个会话、之后还没在那里发过消息，Codeg 会告诉你，并且在你到那里做出决定之前不发送任何内容。→ [编辑并重发一条消息](/zh/guide/conversations#edit-and-resend)
+- **`/` 菜单**列出 OpenCode 在这个文件夹里提供的全部内容：它自带的命令、你写的命令，以及所有技能，包括插件里的和它配置中 `skills` 路径下的。`/compact` 会为对话生成摘要。
+- **目标。** `/goal` 加上目标，OpenCode 就会一直工作到达成为止；`/goal pause`、`/goal resume` 和 `/goal clear` 用来控制它。同一个文件夹里打开另一个对话时，OpenCode 会暂停目标；点**恢复**继续。→ [目标](/zh/guide/conversations#activity-timeline)
 
-::: warning OpenCode 暂未报告的内容
-`/init` 和 `/review` 会立即应答，运行期间不显示进度。如果其中一步需要审批，会话可能会卡住。后台命令的结果不会在到达时实时呈现：当对话底部出现**加载后台活动**按钮时，用它加载这些结果，或者重新打开对话。
-:::
-
-**Code Mode 与上下文用量。** 自 **0.54.0** 起，Codeg 会用 **OpenCode 2.5 及更新版本**提供的任务元数据，将后台图像和视频任务关联到发起它们的工具调用。对于 OpenCode 2.4.x 的 Code Mode 记录，则按脚本返回的 *Image job … started* 或 *Video job … started* 这一行匹配。脚本结束时，OpenCode 2.5 报告中断的调用会显示为**已中断**。Codeg 还会读取新版 models.dev 目录缓存，更准确地显示带服务档位的模型的上下文用量。
-
-**OpenCode 2.6 的变化。** 子智能体可以再启动自己的子智能体，默认最多两层；行为控件里的**子智能体层数**用来设置上限，设为 `1` 则不允许。另外，上下文窗口超过 432,000 token 的 Claude 模型现在按 432,000 运行，上下文圆环也以此为准，除非你的 OpenCode 配置为那个模型声明了窗口。
+**子智能体与上下文窗口。** 子智能体可以再启动自己的子智能体，默认最多两层；行为控件里的**子智能体层数**用来设置上限，设为 `1` 则不允许。另外，上下文窗口超过 432,000 token 的 Claude 模型按 432,000 运行，上下文圆环也以此为准，除非你的 OpenCode 配置为那个模型声明了窗口。
 
 ## Cline {#cline}
 
-一个自主编程智能体 CLI，通过 `npx` 运行。**添加接入方式**会打开它的供应商表单：可以用 Cline 登录，也可以用自己的供应商和密钥。两者都由 Cline 保存在 `~/.cline/data/` 下。
+一个自主编程智能体 CLI，通过 `npx` 运行。在**添加接入方式**里，**使用 API 密钥**让它用你的任意一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行；模型在那里选，你终端里的 Cline 保持不变。Cline 自己的表单也在那里，用来登录 Cline，或填写终端也要用的供应商。两者都由 Cline 保存在 `~/.cline/data/` 下。
 
 ::: warning macOS 27 上的 Cline
 macOS 27 会在启动时直接杀掉 Cline **3.0.65 及更早版本**，因为这些构建带着损坏的签名——CLI 一启动就退出，会话在开始后一秒之内就会死掉。在 Apple Silicon 上，从 **3.0.66** 起的构建都能通过签名检查，Codeg 在 **0.37.0** 中内置的 **3.0.73** 也在其中；如果你的版本更旧，请在设置 → 智能体中按**升级**。3.0.66 到 3.0.77（Codeg 自 **0.57.0** 起推荐的版本）的 **Intel** 构建仍然通不过严格检查，而 macOS 27 是否会拦下它，目前还没有测试过。
@@ -245,11 +244,13 @@ Hermes 是一个特例：它自己管理着一批模型供应商。**添加接�
 
 ## Kimi Code {#kimi-code}
 
-月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.59.0** 起 Codeg 推荐 Kimi Code **2.11.0**，它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)，要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
+月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.59.0** 起 Codeg 推荐 Kimi Code **2.11.0**，它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)；从 **2.12.0** 起还可以[编辑并重新发送消息](/zh/guide/conversations#edit-and-resend)。它要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
 
 ### 供应商、模型与推理 {#kimi-code-provider-model-and-reasoning}
 
-Kimi Code 的供应商写在它自己的设置里，**添加接入方式**会打开对应的表单。原因在于这个 CLI 的一个怪癖：`kimi acp` 只接受**已存储的登录令牌**，从不接受在启动时递给它的密钥。所以 API 密钥没法简单地透传过去——Codeg 会往 `~/.kimi-code/config.toml` 里写入一个**受管供应商**，并埋下一个本地的门禁令牌，好让会话能够开启。推理依然跑在你自己的密钥上；那个令牌只负责开门。
+在**添加接入方式**里，**使用 API 密钥**让 Kimi Code 用你的任意一个支持 **Anthropic Messages** 或 **OpenAI Chat Completions** 的[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行。模型在那里选，你终端里的 Kimi 保持不变。
+
+本节其余部分讲的是 Kimi 自己的表单，用来填写终端也要用的供应商。它的由来是这个 CLI 的一个怪癖：`kimi acp` 只接受**已存储的登录令牌**，从不接受在启动时递给它的密钥。所以 API 密钥没法简单地透传过去——Codeg 会往 `~/.kimi-code/config.toml` 里写入一个**受管供应商**，并埋下一个本地的门禁令牌，好让会话能够开启。推理依然跑在你自己的密钥上；那个令牌只负责开门。
 
 **有两种运行方式：**
 
@@ -322,9 +323,11 @@ Pi 自己的供应商表单里，**推理**就是你做这个声明的地方：�
 
 ## Grok {#grok}
 
-xAI 的编程智能体，通过 `npx` 运行。它可以用 SuperGrok 或 X Premium+ 账号（`grok login`）、xAI 的 API 密钥，或者**自己地址上的模型**运行；最后一种会写进 Grok 的 `config.toml`，并成为它的默认模型。→ [使用 API 密钥](/zh/guide/authentication#connect-with-an-api-key) 和大多数智能体不同，它在**默认值**标签里还有自己的一个**推理级别**下拉框，从低一直到**最高**，写入 Grok 自己的配置。
+xAI 的编程智能体，通过 `npx` 运行。它可以用 SuperGrok 或 X Premium+ 账号（`grok login`）、xAI 的 API 密钥、你的任意一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)，或者**自己地址上的模型**运行；最后一种会写进 Grok 的 `config.toml`，并成为它的默认模型，在终端里也一样。如果你的组织规定了 Grok 使用哪个服务，Codeg 不会让它改用别的。→ [使用 API 密钥](/zh/guide/authentication#connect-with-an-api-key) 和大多数智能体不同，它在**默认值**标签里还有自己的一个**推理级别**下拉框，从低一直到**最高**，写入 Grok 自己的配置。
 
 从 **0.39.0** 起，自己地址上的模型可以声明它支持的**推理级别**，composer 会提供对应选择。Codeg 也能识别官方安装器放在 `~/.grok/bin` 中的 Grok，Windows 上同样有效。自 **0.42.1** 起，**升级**会真正把 Grok 切换到新版本——以前旧的构建会继续运行——而**卸载**之后 Grok 不会再显示为已安装；Codeg 自己通过 npm 安装时留在 `~/.grok/bin` 的副本，也不会被当成原生安装。自 **0.42.2** 起，Grok 的后台子智能体在启动它们的回合结束后，仍会继续显示进度；自 **0.46.0**（Grok 1.0.88 或更高版本）起，重新打开一个对话时，即使它的模型已从 Grok 的配置中删除，对话也会停留在这个模型上，composer 显示的也是这个模型，而不是列表中的第一个。
+
+Grok 可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)，你也可以从它的任意一条回复分叉，并[编辑并重新发送消息](/zh/guide/conversations#edit-and-resend)。
 
 ## Cursor {#cursor}
 
@@ -492,19 +495,21 @@ Amazon 的 Kiro 智能体，**0.36.0** 新增。Codeg 不负责安装它：你�
 
 ## ZCode {#zcode}
 
-Z.ai 的 ZCode，**0.36.0** 新增，通过一个社区 ACP 桥接器接入——[为什么这样设计](/zh/guide/supported-agents#zcode)。它需要两样 Codeg 不负责安装的东西：已安装并登录（或配置了 Coding Plan 密钥，见下文）的**官方 ZCode**，以及能加载 `node:sqlite` 的 **Node.js 22.16** 或更高版本（不能用 Bun 代替）。在**设置 → 智能体**里，Codeg 只安装桥接器 `zcode-acp-server`，它的**升级**也只更新桥接器。
+Z.ai 的 ZCode。Codeg 运行的是**你自己的 ZCode 应用**里的程序——[它是怎么工作的](/zh/guide/supported-agents#zcode)。它需要两样 Codeg 不负责安装的东西：**官方 ZCode 4.2.1** 或更高版本，已登录或配置了 Coding Plan 密钥；以及能加载 `node:sqlite` 的 **Node.js 22.16** 或更高版本（不能用 Bun 代替）。ZCode 会自己更新。
 
-**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`（自 **0.51.1** 起，为所有用户安装的 ZCode 还会找 `%ProgramFiles%\ZCode\resources\glm\zcode.cjs`，然后是 Windows 卸载注册表里记录的位置），macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，自 **0.50.0** 起还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22.16 或以上（**0.55.0** 之前为 22）、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
+**查找 ZCode。** Codeg 先找桌面应用自己的入口——Windows 上是 `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs`（为所有用户安装的 ZCode 还会找 `%ProgramFiles%\ZCode\resources\glm\zcode.cjs`，然后是 Windows 卸载注册表里记录的位置），macOS 上在 `ZCode.app` 内部，Linux 上在 `/opt/ZCode` 或 `/usr/share/zcode` 下，还有 Arch 的 `zcode-bin` 包安装到的 `/usr/lib/zcode`——然后再找你 `PATH` 上的 `zcode`。至于 Node，它会逐个尝试能找到的每一个，先是你的 `PATH`，再是常见的版本管理器，并采用第一个版本在 22.16 或以上、且能加载 `node:sqlite` 的，所以排在你 `PATH` 前面的旧版 Node 不会挡住更新的那个。自动检测失败时，在 ZCode 的**环境变量**里设置 **`ZCODE_BIN`**（ZCode 的 `zcode.cjs` 入口）或 **`ZCODE_NODE`**——取值为绝对路径或你 `PATH` 上的命令名；相对路径会被拒绝，而你设的值会原样使用，不会被换成猜测的结果。预检里的 **Official ZCode runtime** 一行会显示找到了什么。
 
-**登录、模型和凭据**都留在 ZCode 里，不用在 Codeg 里设置。自 **0.41.2**（桥接器 0.78.0）起，**GLM Coding Plan API 密钥**也能用了：在 ZCode 桌面应用的模型供应商设置里添加它（**Use API key**），或者在终端里运行桥接器的 `setup` 命令（`zcode-acp setup --provider zai`，或 `--provider bigmodel`），给桥接器一个它自己的密钥，保存在 `~/.zcode/v2/acp-accounts.json` 中——运行时请使用与 Codeg 中 ZCode 环境相同的 `ZCODE_HOME`，之后重新连接。自 **0.43.0**（桥接器 0.84.2）起，桥接器能读取 ZCode **3.18** 及以后版本存储的加密凭据，所用的密钥由桌面应用保存在系统的凭据存储中；在这类安装上，旧版桥接器的每个回合都会失败。自 **0.50.0**（桥接器 0.96.4）起，在 ZCode 内部失败的回合会以失败结束，而不再看起来像正常完成。0.83.3（Codeg 0.42.3）之前的桥接器总是拒绝 **Start Plan** 模型，因为它们的请求需要只有桌面应用才能完成的验证码；0.83.3 则通过桌面应用的登录提供这些模型，但这一点尚未经过端到端验证。
+**用什么运行。** ZCode 使用它的应用里已经设置好的：你在那里的登录，或在它的模型供应商设置里添加的 **GLM Coding Plan API 密钥**（**Use API key**）。也可以让它用你的任意一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行：**添加接入方式** → **使用 API 密钥**，你的 ZCode 应用保持不变。在服务器上，应用的登录状态可能读不到，请使用密钥。
 
-**在对话里**，模式、模型和思考设置都以桥接器报告的为准。新会话在 ZCode 确认它的模式之前不会发送任何内容——确认的是你上次选的模式（如果这个会话提供它），否则是 *build*——如果 60 秒内没有确认，会话会直接失败，而不是把你的消息发出去。权限请求使用 Codeg 的普通卡片。在网络或网关上失败的请求最多会重试五次；如果仍然失败，回合会结束并说明原因，你可以在同一个对话里重新发送（0.41.3）。自 **0.41.4** 起，`/rename` 也会在 Codeg 里重命名对话——除非你自己已经改过名——而自 **0.42.3** 起，较早的对话在重新打开时会找回它们保存的标题。自 **0.57.0**（桥接器 0.118.3）起，以错误码退出的命令会显示为失败的卡片，什么都没搜到的 `grep` 也算在内。只有在桥接器自己的全局设置中启用沙箱时，它才会写入 `.zcode/acp/sandbox.json`；Codeg 默认不会启用它。
+**在对话里**，模型、思考程度和模式都是 ZCode 提供的那些。你可以[在它工作时发消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)、从任意一条回复分叉，也可以[编辑并重新发送消息](/zh/guide/conversations#edit-and-resend)，需要的话把文件一起还原。子智能体和后台命令会显示进度。`/goal` 加上目标，ZCode 就会一直做到达成为止；`/goal pause`、`/goal resume` 和 `/goal clear` 用来控制它，停止一个回合也会暂停目标。计划模式下不能设置目标。套餐额度用完时，对话会告诉你什么时候恢复。→ [用完的时候](/zh/guide/connections#when-one-runs-out)
 
-从 **0.39.0** 起，桥接器声明对应能力时，支持**图片和 PDF**。图片可粘贴、拖放或上传，接受 PNG、JPEG、WebP、GIF、BMP 和 SVG，每张上限 **10 MiB**。单条提示最多 **100 个内容块**，解码后总计 **50 MiB**。发送二进制附件前请暂停原生目标循环，其排队提示只接受文本。已完成回复的单轮用量和耗时也会在重开会话后保留，旧记录不会补填这些数据。
+**图片和 PDF** 可以粘贴、拖放或上传。
 
-**技能**：你为 ZCode 创建或启用的技能放在 `~/.zcode/skills`，ZCode 会先读它、再读共享的 `~/.agents/skills`；文件夹的技能放在该文件夹的 `.zcode/skills`。ZCode 在技能包和[驾驭工程](/zh/guide/harness)的**技能**分区里都占有一列，后者的**按智能体**视图还会列出 ZCode 从文件夹的 `.agents/skills` 加载的技能，以及在 Git 仓库里从每一级父文件夹（直到仓库根目录）的这两个文件夹加载的技能，并在它们原来的位置编辑。`ZCODE_HOME` 不会移动其中任何一个。桥接器的 `$` 菜单不包含文件夹的 `.zcode/skills` 和父文件夹里的技能——ZCode 仍然会加载它们——而且它读的是 `$ZCODE_HOME/skills` 而不是 `~/.zcode/skills`；改动技能后重新连接即可刷新菜单。
+**技能**：你为 ZCode 创建或启用的技能放在 `~/.zcode/skills`，ZCode 会先读它、再读共享的 `~/.agents/skills`；文件夹的技能放在该文件夹的 `.zcode/skills`。ZCode 在技能包和[驾驭工程](/zh/guide/harness)的**技能**分区里都占有一列，后者的**按智能体**视图还会列出 ZCode 从文件夹的 `.agents/skills` 加载的技能，以及在 Git 仓库里从每一级父文件夹（直到仓库根目录）的这两个文件夹加载的技能，并在它们原来的位置编辑。`ZCODE_HOME` 不会移动其中任何一个。
 
-**当前限制：** 从某条消息分叉、音频、HTTP 和 SSE 类型的 MCP 服务器——ZCode 只接受 **stdio** 服务器，Codeg 把它们记在自己的一份记录里，在会话开始时递过去——以及导入 ZCode 自己的历史：Codeg 只记录你在 Codeg 里运行的对话，别的一概没有。到目前为止它只在 Windows 上测试过；macOS 和 Linux 并不会被拒绝，只是还没测试。你之前作为[自定义智能体](/zh/guide/custom-agents)配置的 ZCode 仍是一个独立的智能体，有它自己的历史。
+**历史。** ZCode 应用和它终端里的对话可以[导入](/zh/guide/aggregation)。你在 Codeg 还使用社区桥接器时开始的对话仍然可以阅读，也能继续。你自己作为[自定义智能体](/zh/guide/custom-agents)配置的 ZCode 仍是一个独立的智能体，有它自己的历史。
+
+**MCP 服务器。** ZCode 只接受 **stdio** 服务器。Codeg 把它们记在自己的一份记录里，在会话开始时递过去。
 
 ## TRAE CLI {#trae-cli}
 
@@ -556,6 +561,21 @@ mcode login --region global
 模型、运行模式和权限选项由已安装的 `mcode` 通过 ACP 报告。自 **0.42.2** 起，它向你提出的问题会显示为可交互的提问卡片，并带有每个选项的说明，而不再是原始 JSON。图片支持取决于智能体声明的能力与所选模型。Codeg 会以会话覆盖项传入分配的 MCP 服务器和协作工具，支持[多智能体委派](/zh/guide/multi-agent)，并保留 MiniMax 原有的 MCP 与凭据文件。
 
 Codeg 会记录在这里启动的对话，**不导入 MiniMax Code 原生历史**。技能与 CLI 升级仍通过 MiniMax Code 自身管理，因此 Codeg 的技能包矩阵和技能编辑器暂不提供 MiniMax 一列。已有的自定义 `mcode` 注册项仍然独立保留。目前经过认证流程的端到端验证使用 macOS 上的本地测试供应商，未覆盖真实 MiniMax 账户、Windows 和 Linux。
+
+## GitHub Copilot {#github-copilot}
+
+GitHub 的编程智能体，即 Copilot CLI。它是一个普通的 npm 智能体：在设置 → 智能体里点**安装**即可，需要 **Node.js 20.6** 或更高版本。你自己用 `npm i -g @github/copilot` 安装的那份也能识别。在 Codeg 里它自带的更新是关掉的，新版本由设置 → 智能体里的**升级**带来。
+
+有两种运行方式：
+
+- **登录**会在终端里运行 `copilot login`，使用你的 Copilot 订阅。只有一个账号，与终端共用。
+- **使用 API 密钥**让它用你的任意一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行，只支持 Gemini 格式的除外。模型在那里选：Copilot 不会向供应商查询它有哪些模型。
+
+它的模式有 **Agent**、**Plan** 和 **Autopilot**。你可以[在回合进行中给它发消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)；它留在后台的工作完成后，它会自己接着做。分叉只能从它最新的回复开始，不能编辑消息。
+
+你在终端里的 Copilot 对话可以[导入](/zh/guide/aggregation)，连同 token 用量。它的 **MCP 服务器**在 `~/.copilot/mcp-config.json`，指令在 `~/.copilot/copilot-instructions.md`，技能在 `~/.copilot/skills`，都与你的终端共用。`COPILOT_HOME` 可以移动这个文件夹。
+
+如果你之前把 Copilot CLI 添加为[自定义智能体](/zh/guide/custom-agents)，那一个会保持不变，内置的这个一开始是关闭的。
 
 ## 后续步骤 {#next-steps}
 

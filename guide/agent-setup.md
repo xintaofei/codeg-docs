@@ -1,6 +1,6 @@
 ---
 title: Per-Agent Setup
-description: Agent by agent, what's particular to each one Codeg drives — how it signs in, the switches in its settings, and the quirks worth knowing — from Claude Code and Codex to Kiro, ZCode, TRAE CLI, Command Code and MiniMax Code.
+description: Agent by agent, what's particular to each one Codeg drives — how it signs in, the switches in its settings, and the quirks worth knowing — from Claude Code and Codex to Kiro, ZCode, TRAE CLI, Command Code, MiniMax Code and GitHub Copilot.
 ---
 
 # Per-Agent Setup
@@ -26,6 +26,10 @@ Two things Claude Code can do beyond a conversation work in Codeg too: it [sugge
 **Fable 5.2.** Since **0.42.2** (Claude Code 2.1.321), *Fable* means Fable 5.2. Through an API gateway, a Fable 5.1 pick you'd saved moves to the Fable row rather than falling back to the default model. With a claude.ai login that still lists Fable 5.1, the pick stays on 5.1. → [Authentication & Models](/guide/authentication)
 
 **Narration, refused requests and `/clear`.** The notes Claude writes between tool calls show as ordinary reply text, live and when you reopen the conversation. An HTTP 403 from the service or a gateway shows as a service error rather than a request to sign in again (a revoked login still asks you to). A typed `/clear`, `/reset` or `/new` is refused with an explanation, because Claude Code would go on in another session that this conversation can't follow: start a new conversation in Codeg instead.
+
+**`/plugin` and `/status`.** Both work from the message box. `/status` shows the version, model, folder, approval mode, account, token usage, context window and limits. `/plugin list` shows your plugins, and `/plugin list --available` those you can add. `/plugin install <plugin>@<marketplace>` adds one, and `update`, `enable`, `disable` and `uninstall` with its name do the rest; `/plugin marketplace` with `list`, `add`, `update` or `remove` manages where plugins come from. `--scope user`, `project` or `local` says where the change is saved. The conversation uses it right away. For anything else, run `claude plugin` in a terminal.
+
+**Long conversations are compacted while you're away.** When a conversation of 200,000 tokens or more has been left alone for 54 minutes, Claude Code summarizes it just before its one-hour prompt cache runs out, so your next message doesn't have to pay for all of it again. Without the one-hour cache it doesn't happen. To turn it off, set `"idleCompaction": false` in Claude Code's settings.
 
 **Bypass permissions, when Codeg runs as root.** Claude Code doesn't allow this mode as root outside a sandbox. Where Codeg runs as root — in its Docker image, for example — the mode isn't in the list, and a conversation that was saved with it opens in **Default**. If the container or machine is your sandbox, set `IS_SANDBOX=1` in Claude Code's environment variables or in the environment Codeg starts with, then reopen the conversation.
 
@@ -147,9 +151,7 @@ A personal AI assistant you self-host, run through `npx`. It **refuses MCP serve
 
 ## OpenCode
 
-Codeg recommends **OpenCode 2.6.6** since **0.57.0** and requires **2.0 or later**. It downloads a native binary for your platform or uses your own installation. Upgrade an existing 1.x copy before opening a conversation; preflight reports it as unsupported.
-
-OpenCode 2 can turn a session away while its plugins are still activating. Since **0.47.0** Codeg waits and retries for up to about 20 seconds when that happens; if OpenCode still isn't ready, the connection fails and the conversation stays bound to its original session — **Reconnect** tries that session again once OpenCode is ready — rather than being replaced by an empty one.
+Codeg runs the `opencode` program itself — yours, or a copy Codeg installs → [Which copy Codeg uses](/guide/supported-agents#own-cli) — with the settings, sign-ins and history you already have. It needs **OpenCode 2.6.6 or later**. An older copy is reported as too old, with buttons to update it or to use Codeg's.
 
 ### Providers and models {#opencode-providers-and-models}
 
@@ -176,25 +178,22 @@ Legacy 1.x `permission` and `tools` blocks are read, and the next visual edit co
 
 Use plugins built for **OpenCode 2**. The plugin manager, on the **MCP & tools** tab, accepts npm packages and local directories and writes the `plugins` list; OpenCode installs package plugins when the next session starts. Entries from the old `plugin` list are marked **OpenCode 1 list** and move to `plugins` on the next add or remove.
 
-The behavior and compaction controls, on the **Defaults** tab, also use OpenCode 2's settings. Since **0.41.4**, **Reserved tokens** — the room kept free before automatic compaction, `compaction.buffer` — takes a share of the context window, from `1%` to `99%` (such as `20%`), as well as a token count; left empty, OpenCode keeps 15% of the window free, at least 16,000 tokens. Since **0.46.0** (OpenCode 2.3.1 or later), **Background compaction** writes `compaction.background`. Left unset it's **on**, as in OpenCode itself: summaries are prepared in the background, and even the ones never used cost tokens, so turn it off to save them. Legacy settings that OpenCode ignores are identified in the panel — an old `experimental.background_compaction` among them — with **Remove** to clear them. They stay until you click **Remove** or change **Background compaction**, which drops the old key; **Sharing** is no longer effective. **SSE MCP servers are unsupported**: use streamable HTTP if the server offers it, or leave OpenCode out of that server's assignments. → [MCP Servers](/guide/mcp#choose-which-agents-get-a-server)
+The behavior and compaction controls, on the **Defaults** tab, also use OpenCode 2's settings. **Reserved tokens** — the room kept free before automatic compaction, `compaction.buffer` — takes a share of the context window, from `1%` to `99%` (such as `20%`), as well as a token count; left empty, OpenCode keeps 15% of the window free, at least 16,000 tokens. **Background compaction** writes `compaction.background`. Left unset it's **on**, as in OpenCode itself: summaries are prepared in the background, and even the ones never used cost tokens, so turn it off to save them. Legacy settings that OpenCode ignores are identified in the panel — an old `experimental.background_compaction` among them — with **Remove** to clear them. They stay until you click **Remove** or change **Background compaction**, which drops the old key; **Sharing** is no longer effective. **SSE MCP servers are unsupported**: use streamable HTTP if the server offers it, or leave OpenCode out of that server's assignments. → [MCP Servers](/guide/mcp#choose-which-agents-get-a-server)
 
-Conversations show form questions, scripts and background sub-agent progress. Saved history reads OpenCode 2's compaction records, command exit codes, media attachments and delegation links, including parallel delegations; since **0.42.3** a command that timed out or was terminated no longer reads as successful.
+### In a conversation {#opencode-in-a-conversation}
 
-**Skills are back in the `/` menu** since **0.42.0**. OpenCode 2 doesn't announce its skills, so Codeg finds them where OpenCode loads them from — `.claude/skills`, `.agents/skills`, and the `skill` or `skills` folder of OpenCode's config directory and of each `.opencode` folder — in your home folder and in the session's folder and every folder above it. Skills set by a `skills` path in OpenCode's config, or registered by a plugin, aren't listed. Since **0.52.0** (OpenCode 2.4.5) a session opened **in OpenCode's global config folder itself** — `~/.config/opencode`, say — lists the skills in that folder's `.claude`, `.agents` and `.opencode` folders as its project's, and none from the folders above it, as OpenCode does; before, it listed only your global skills.
+Commands, scripts and sub-agents show their progress as they work. What goes on in the background keeps doing so after the reply, and its result appears when it's there.
 
-**Goals.** Since **0.53.0** with OpenCode 2.4.6, goal status changes appear as cards in the live conversation and its reopened history. Use `/goal pause`, `/goal resume` or `/goal clear` to control the goal. Its individual rounds run without incremental activity in the conversation.
+- **Write to it while it works.** Your message goes into the running turn. → [Talk to an agent mid-turn](/guide/conversations#talk-to-an-agent-mid-turn)
+- **Go back.** You can fork from any reply, and edit any message but the first. In a Git repository the edit can put the files back too, as long as **Filesystem snapshots** on the **Defaults** tab isn't off. If you've gone back in the same session in OpenCode's own window and not written there since, Codeg says so and sends nothing until you've decided it there. → [Edit and resend a message](/guide/conversations#edit-and-resend)
+- **The `/` menu** lists what OpenCode has in this folder: its own commands, yours, and all skills, those of plugins and of a `skills` path in its config included. `/compact` summarizes the conversation.
+- **Goals.** `/goal` with an objective has OpenCode work until it's reached; `/goal pause`, `/goal resume` and `/goal clear` control it. OpenCode pauses the goal when another conversation opens in the same folder; click **Resume** to go on. → [Goals](/guide/conversations#activity-timeline)
 
-::: warning What OpenCode doesn't report yet
-`/init` and `/review` answer at once and run without progress updates. The session can stall if one of their steps needs approval. Results of background commands don't render as they arrive: load them with **Load background activity** when that button appears at the bottom of the conversation, or reopen the conversation.
-:::
-
-**Code Mode and context usage.** Since **0.54.0**, Codeg uses the job metadata from **OpenCode 2.5 and later** to link background image and video jobs to the tool calls that launched them. For OpenCode 2.4.x Code Mode records, it uses the *Image job … started* or *Video job … started* line the script returns. Codeg also displays pending calls that OpenCode 2.5 reports as **Interrupted** when a script ends and reads the current models.dev catalog cache to improve context reporting for models with service tiers.
-
-**What OpenCode 2.6 changes.** A sub-agent can start sub-agents of its own, two levels deep by default; **Sub-agent depth** in the behavior controls sets the limit, and `1` stops it. And a Claude model with a context window above 432,000 tokens now runs with 432,000, which is what the context ring measures against, unless your OpenCode config declares a window for that model.
+**Sub-agents and context windows.** A sub-agent can start sub-agents of its own, two levels deep by default; **Sub-agent depth** in the behavior controls sets the limit, and `1` stops it. And a Claude model with a context window above 432,000 tokens runs with 432,000, which is what the context ring measures against, unless your OpenCode config declares a window for that model.
 
 ## Cline
 
-An autonomous coding-agent CLI, run through `npx`. **Add connection** opens the form for its providers: signing in with Cline, or a provider and key of your own. Cline keeps both under `~/.cline/data/`.
+An autonomous coding-agent CLI, run through `npx`. Under **Add connection**, **Use an API key** runs it on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider); you choose the model there, and your terminal's Cline stays as it is. Cline's own form is there too, for signing in with Cline or for a provider your terminal should use as well. Cline keeps both under `~/.cline/data/`.
 
 ::: warning Cline on macOS 27
 macOS 27 kills Cline **3.0.65 and earlier** at launch, because those builds carry a broken signature — the CLI exits at once, and a session dies within a second of starting. On Apple Silicon, builds from **3.0.66** on pass the signature check, **3.0.73** — the version Codeg bundled in **0.37.0** — included; if yours is older, press **Upgrade** in Settings → Agents. The **Intel** build of 3.0.66 through 3.0.77 — the version Codeg recommends since **0.57.0** — still fails the strict check, and whether macOS 27 stops it has not been tested.
@@ -245,11 +244,13 @@ A conversation started in CodeBuddy's own terminal on **2.168.2** runs every ste
 
 ## Kimi Code
 
-Moonshot AI's CLI coding assistant, run through `npx`. Since **0.59.0** Codeg recommends Kimi Code **2.11.0**, which can take a message [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn) and requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
+Moonshot AI's CLI coding assistant, run through `npx`. Since **0.59.0** Codeg recommends Kimi Code **2.11.0**, which can take a message [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn); from **2.12.0** on you can also [edit and resend a message](/guide/conversations#edit-and-resend). It requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
 
 ### Provider, model, and reasoning {#kimi-code-provider-model-and-reasoning}
 
-Kimi Code keeps its provider in its own settings, and **Add connection** opens the form for it. The reason is a quirk of the CLI: `kimi acp` only accepts a **stored login token**, never a key handed to it at launch. So an API key can't simply be passed through — Codeg writes a **managed provider** into `~/.kimi-code/config.toml` and seeds a local gate token so sessions can open at all. Inference still runs on your key; the token only unlocks the door.
+Under **Add connection**, **Use an API key** runs Kimi Code on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider) that speaks **Anthropic Messages** or **OpenAI Chat Completions**. You choose the model there, and Kimi in your terminal stays as it is.
+
+The rest of this section is about Kimi's own form, for a provider your terminal should use as well. It exists because of a quirk of the CLI: `kimi acp` only accepts a **stored login token**, never a key handed to it at launch. So an API key can't simply be passed through — Codeg writes a **managed provider** into `~/.kimi-code/config.toml` and seeds a local gate token so sessions can open at all. Inference still runs on your key; the token only unlocks the door.
 
 **Two ways to run it:**
 
@@ -322,9 +323,11 @@ Two requirements go with it:
 
 ## Grok
 
-xAI's coding agent, run through `npx`. It runs on SuperGrok or X Premium+ accounts (`grok login`), on an API key from xAI, or on **A model on your own endpoint**, which is written to Grok's `config.toml` and becomes its default model. → [Use an API key](/guide/authentication#connect-with-an-api-key) Unlike most agents, it has a **reasoning effort** dropdown of its own on the **Defaults** tab, from low up to **Max**, written into Grok's own config.
+xAI's coding agent, run through `npx`. It runs on SuperGrok or X Premium+ accounts (`grok login`), on an API key from xAI, on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider), or on **A model on your own endpoint**, which is written to Grok's `config.toml` and becomes its default model, in your terminal too. If your organization has set which service Grok uses, Codeg doesn't run it on another one. → [Use an API key](/guide/authentication#connect-with-an-api-key) Unlike most agents, it has a **reasoning effort** dropdown of its own on the **Defaults** tab, from low up to **Max**, written into Grok's own config.
 
 Since **0.39.0**, a model on your own endpoint can declare its supported **reasoning-effort levels**, so those choices appear in the composer too. Codeg also detects a native Grok installation under `~/.grok/bin`, including on Windows. Since **0.42.1**, **Upgrade** really switches Grok to the new version — before, the old build kept running — and after **Uninstall** Grok no longer reads as installed; a copy that Codeg's own npm install left in `~/.grok/bin` isn't taken for a native one. Since **0.42.2** Grok's background sub-agents keep showing their progress after the turn that started them has ended, and since **0.46.0** (Grok 1.0.88 or later) a reopened conversation whose model you've since removed from Grok's config stays on it, and the composer shows that model rather than the first in the list.
+
+Grok takes a message [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn), and you can fork from any of its replies and [edit and resend a message](/guide/conversations#edit-and-resend).
 
 ## Cursor
 
@@ -492,19 +495,21 @@ A `KIRO_HOME` in Kiro's own Environment Variables moves where Codeg reads its hi
 
 ## ZCode
 
-Z.ai's ZCode, new in **0.36.0**, through a community ACP bridge — [why it's built that way](/guide/supported-agents#zcode). It needs two things Codeg doesn't install: the **official ZCode**, installed and signed in or given a Coding Plan key (below), and **Node.js 22.16** or later with `node:sqlite` (Bun won't do). From **Settings → Agents** Codeg installs only the bridge, `zcode-acp-server`, and its **Upgrade** updates only the bridge.
+Z.ai's ZCode. Codeg runs the program inside **your own ZCode app** — [how that works](/guide/supported-agents#zcode). You need two things Codeg doesn't install: the **official ZCode 4.2.1** or later, signed in or given a Coding Plan key, and **Node.js 22.16** or later with `node:sqlite` (Bun won't do). ZCode updates itself.
 
-**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows (since **0.51.1** also `%ProgramFiles%\ZCode\resources\glm\zcode.cjs` for a ZCode installed for all users, then wherever Windows' uninstall registry says it is), inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux, and since **0.50.0** `/usr/lib/zcode`, where Arch's `zcode-bin` package installs it — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22.16 or later — 22 before **0.55.0** — and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
+**Finding ZCode.** Codeg looks for the desktop app's own entry first — `%LOCALAPPDATA%\Programs\ZCode\resources\glm\zcode.cjs` on Windows (also `%ProgramFiles%\ZCode\resources\glm\zcode.cjs` for a ZCode installed for all users, then wherever Windows' uninstall registry says it is), inside `ZCode.app` on macOS, under `/opt/ZCode` or `/usr/share/zcode` on Linux, and `/usr/lib/zcode`, where Arch's `zcode-bin` package installs it — then for `zcode` on your `PATH`. For Node it tries each one it can find, your `PATH` and then the usual version managers, and takes the first that's 22.16 or later and loads `node:sqlite`, so an older Node at the front of your `PATH` doesn't hide a newer one. When detection fails, set **`ZCODE_BIN`** (ZCode's `zcode.cjs` entry) or **`ZCODE_NODE`** in ZCode's **Environment Variables** — an absolute path or a command name on your `PATH`; a relative path is refused, and a value you set is used as given rather than swapped for a guess. The **Official ZCode runtime** row in preflight shows what was found.
 
-**Signing in, models and credentials** stay in ZCode, so there's nothing to set up for them in Codeg. Since **0.41.2** (bridge 0.78.0) a **GLM Coding Plan API key** works too: add it in the ZCode desktop app's model provider settings (**Use API key**), or run the bridge's `setup` command in a terminal (`zcode-acp setup --provider zai`, or `--provider bigmodel`) to give the bridge a key of its own, kept in `~/.zcode/v2/acp-accounts.json` — run it with the same `ZCODE_HOME` as ZCode's environment in Codeg, and reconnect afterwards. Since **0.43.0** (bridge 0.84.2) the bridge reads the encrypted credentials ZCode **3.18** and later store, using the key the desktop app keeps in your system's credential store; with an older bridge, every turn on such an install failed. Since **0.50.0** (bridge 0.96.4) a turn that fails inside ZCode ends as failed instead of looking finished. Bridges before 0.83.3 (Codeg 0.42.3) always declined **Start Plan** models, whose requests need a captcha only the desktop app can solve; 0.83.3 offers them through the desktop app's sign-in, which hasn't been verified end to end.
+**What it runs on.** ZCode uses what's set up in its app: your sign-in there, or a **GLM Coding Plan API key** added in its model provider settings (**Use API key**). Or run it on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider): **Add connection** → **Use an API key**; your ZCode app stays as it is. On a server, where the app's sign-in may be out of reach, use a key.
 
-**In a conversation**, the mode, model and thinking settings are whatever the bridge reports. A new session sends nothing until ZCode has confirmed its mode — the one you last picked, if the session offers it, otherwise *build* — and if that doesn't happen within 60 seconds the session fails rather than sending your message. Permission requests use Codeg's ordinary cards. A request that fails on the network or the gateway is retried up to five times; if it still fails, the turn ends saying so and you can resend in the same conversation (0.41.3). Since **0.41.4**, `/rename` renames the conversation in Codeg too — unless you've renamed it yourself — and since **0.42.3** older conversations get their saved titles back when reopened. Since **0.57.0** (bridge 0.118.3) a command that exits with an error shows a failed card, and that includes a `grep` that found nothing. The bridge writes `.zcode/acp/sandbox.json` only when its own sandbox is enabled globally; Codeg does not enable it by default.
+**In a conversation**, the model, its thinking and the mode are those ZCode offers. You can [write to it while it works](/guide/conversations#talk-to-an-agent-mid-turn), fork from any reply, and [edit and resend a message](/guide/conversations#edit-and-resend), with the files put back if you like. Sub-agents and background commands show their progress. `/goal` with an objective has ZCode go on until it's reached; `/goal pause`, `/goal resume` and `/goal clear` control it, and stopping a turn pauses it too. A goal can't be set in plan mode. When a plan's limit is reached, the conversation says when it's over. → [When one runs out](/guide/connections#when-one-runs-out)
 
-**Images and PDFs** are supported since **0.39.0**, when the bridge advertises the corresponding capability. Paste, drop or upload images; PNG, JPEG, WebP, GIF, BMP and SVG are accepted, up to **10 MiB per image**. A prompt can contain up to **100 content blocks** and **50 MiB** of decoded content in total. Pause a native goal loop before sending binary attachments, because queued goal prompts accept only text. Completed replies also keep their per-turn token usage and time when reopened; older transcripts are not retroactively filled in.
+**Images and PDFs** can be pasted, dropped or uploaded.
 
-**Skills** you create or enable for ZCode go to `~/.zcode/skills`, which ZCode reads before the shared `~/.agents/skills`, and a folder's to its `.zcode/skills`; ZCode is a column in Skill Packs and in the **Skills** section of [Harness Engineering](/guide/harness), whose **By agent** view also lists the folder skills ZCode loads from a folder's `.agents/skills` and, inside a Git repository, from both folders of each parent up to the repository root, and edits each where it lies. `ZCODE_HOME` moves none of them. The bridge's `$` menu leaves out a folder's `.zcode/skills` and its parents' — ZCode still loads them — and reads `$ZCODE_HOME/skills` in place of `~/.zcode/skills`; reconnect after changing skills to refresh it.
+**Skills** you create or enable for ZCode go to `~/.zcode/skills`, which ZCode reads before the shared `~/.agents/skills`, and a folder's to its `.zcode/skills`; ZCode is a column in Skill Packs and in the **Skills** section of [Harness Engineering](/guide/harness), whose **By agent** view also lists the folder skills ZCode loads from a folder's `.agents/skills` and, inside a Git repository, from both folders of each parent up to the repository root, and edits each where it lies. `ZCODE_HOME` moves none of them.
 
-**Current limits:** forking from a message, audio, HTTP and SSE MCP servers — ZCode takes **stdio** servers only, which Codeg keeps in a record of its own and hands over when a session starts — and importing ZCode's own history: Codeg records the conversations you run in it, and nothing else. So far it has been tested on Windows only; macOS and Linux aren't refused, just untested. A ZCode you set up earlier as a [custom agent](/guide/custom-agents) stays a separate agent, with its own history.
+**History.** Conversations from the ZCode app and its terminal can be [imported](/guide/aggregation). Those you started in Codeg while it still used a community bridge stay readable, and go on. A ZCode you set up yourself as a [custom agent](/guide/custom-agents) stays a separate agent, with its own history.
+
+**MCP servers.** ZCode takes **stdio** servers only. Codeg keeps them in a record of its own and hands them over when a session starts.
 
 ## TRAE CLI
 
@@ -556,6 +561,21 @@ A bring-your-own-key provider already configured in MiniMax Code can be used wit
 Models, running modes and permission choices come from the installed `mcode` over ACP. Since **0.42.2** its questions to you appear as interactive question cards, with each option's description, instead of raw JSON. Image support depends on both the agent's advertised capabilities and the selected model. Codeg forwards assigned MCP servers and its collaboration tools as session overlays, supporting [multi-agent delegation](/guide/multi-agent) without changing MiniMax's native MCP or credential files.
 
 Codeg records conversations started here; it does **not import MiniMax Code's native history**. Skills and CLI upgrades remain managed through MiniMax Code itself, so there is no MiniMax column in Skill Packs or in Codeg's skill editor. Existing custom `mcode` registrations remain separate. Authenticated end-to-end validation so far used a local test provider on macOS; real MiniMax accounts, Windows and Linux were not covered.
+
+## GitHub Copilot {#github-copilot}
+
+GitHub's coding agent, the Copilot CLI. It's an ordinary npm agent: **Install** in Settings → Agents puts it in place, and it needs **Node.js 20.6** or later. A copy you installed yourself with `npm i -g @github/copilot` is picked up too. Its own updater stays off in Codeg; **Upgrade** in Settings → Agents brings the new versions.
+
+Two ways to run it:
+
+- **Sign in** runs `copilot login` in a terminal, for your Copilot subscription. It's one account, the same as in your terminal.
+- **Use an API key** runs it on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider), except one that only speaks Gemini. Choose a model there: Copilot doesn't ask the provider for its models.
+
+Its modes are **Agent**, **Plan** and **Autopilot**. You can write to it [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn), and when work it left in the background is done, it goes on by itself. Forking works from its latest reply, and editing a message isn't possible.
+
+Your Copilot conversations from the terminal can be [imported](/guide/aggregation), with their token usage. Its **MCP servers** are in `~/.copilot/mcp-config.json`, its instructions in `~/.copilot/copilot-instructions.md` and its skills in `~/.copilot/skills`, all shared with your terminal. `COPILOT_HOME` moves the folder.
+
+If you had added the Copilot CLI as a [custom agent](/guide/custom-agents) before, that one stays as it is, and the built-in one starts switched off.
 
 ## Next steps
 
