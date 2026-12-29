@@ -223,6 +223,7 @@ Click a connection to open it. Depending on its kind you'll find:
 **Turn off** keeps the connection but uses it nowhere. **Remove** takes it off the list. A dialog says beforehand what that means:
 
 - Conversations are kept. To go on with one, you pick another connection.
+- A key you entered for it is deleted.
 - The sign-in and settings of the terminal stay as they are. The connection doesn't come back by itself; to have it again, click **Add connection**, where it's at the top.
 - A model provider stays under **Model Providers**.
 - For an account you added, you can **sign out of the account too**. Its folder stays as long as another account shares it.
