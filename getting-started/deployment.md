@@ -125,6 +125,8 @@ CODEG_STATIC_DIR=/usr/local/share/codeg/web codeg-server --supervise
 
 The access token is printed to stderr on startup unless you set `CODEG_TOKEN` yourself.
 
+**On Fedora 45**, which comes with OpenSSL 4, the server also needs the OpenSSL 3 libraries: `sudo dnf install openssl3-libs`. Without them it stops with *libssl.so.3: cannot open shared object file*.
+
 ### Windows
 
 ```powershell

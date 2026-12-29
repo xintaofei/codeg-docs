@@ -125,6 +125,8 @@ CODEG_STATIC_DIR=/usr/local/share/codeg/web codeg-server --supervise
 
 除非你自行设置 `CODEG_TOKEN`，否则访问令牌会在启动时打印到 stderr。
 
+**Fedora 45** 自带的是 OpenSSL 4，服务器还需要 OpenSSL 3 的库：`sudo dnf install openssl3-libs`。缺少时，启动会报 *libssl.so.3: cannot open shared object file*。
+
 ### Windows {#windows}
 
 ```powershell
