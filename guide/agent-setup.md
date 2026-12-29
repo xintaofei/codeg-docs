@@ -65,7 +65,7 @@ Automatic provider refresh keeps the last working list if a request fails. The *
 
 Since **0.55.0** (Codex 0.177), Codex's built-in catalog defaults to **GPT-6.3 Astra**; GPT-6.2 Sol, the default before it, and GPT-6.2 Astra are still listed. Since **0.48.0** the composer's model list shows the reasoning-effort range beside each model that reports one, unless every model would show the same range — GPT-5.5 stops at *Xhigh*, the Luna models at *Max*, GPT-6.3 Astra goes one past *Ultra* to *Persistent*, the rest go up to *Ultra*. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: using a provider or flipping the **Enable WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
 
-**Between an account and an API key.** Codex itself ties each session to the provider it started on. When a conversation goes from an account to an API key, or from one provider to another, Codeg starts a new Codex session that has the whole conversation. Between two accounts the same session usually goes on. → [What goes along](/guide/connections#what-goes-along)
+**Between an account and an API key.** Codex itself ties each session to the provider it started on. A conversation that goes from an account to an API key, or from one provider to another, goes on in a new Codex session that's told the latest part; when it goes back, it's in the session it left there. Two accounts that share one history go on in the same session, until Codex has compacted it: only the account that did can read the result. → [What goes along](/guide/connections#what-goes-along)
 
 **When a saved mode is no longer allowed.** If an administrator's policy has since removed the mode a conversation was left in, it opens in **Default**, or in the first mode that is allowed.
 
@@ -568,7 +568,7 @@ GitHub's coding agent, the Copilot CLI. It's an ordinary npm agent: **Install** 
 
 Two ways to run it:
 
-- **Sign in** runs `copilot login` in a terminal, for your Copilot subscription. It's one account, the same as in your terminal.
+- **Sign in** runs `copilot login` in a terminal, for your Copilot subscription. You can add more accounts, each with a folder of its own. An added account doesn't take `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` from your environment, because Copilot would use that token instead of the account; `gh` in its sessions then uses its own sign-in.
 - **Use an API key** runs it on any of your [model providers](/guide/authentication#save-and-reuse-a-model-provider), except one that only speaks Gemini. Choose a model there: Copilot doesn't ask the provider for its models.
 
 Its modes are **Agent**, **Plan** and **Autopilot**. You can write to it [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn), and when work it left in the background is done, it goes on by itself. Forking works from its latest reply, and editing a message isn't possible.

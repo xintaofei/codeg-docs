@@ -76,10 +76,10 @@ After you add a second one, Codeg asks **May it be used automatically when the o
 | **OpenCode** | — | Model providers, and OpenCode's own providers |
 | **Kimi Code**, **Cline** | Yes | Model providers, or a provider in the agent's own settings |
 | **Grok** | Yes | Model providers, or a key from xAI |
-| **GitHub Copilot** | One | Model providers |
+| **GitHub Copilot** | Yes | Model providers |
 | **ZCode** | One: the app's own sign-in or Coding Plan | Model providers |
-| **Cursor**, **Kiro CLI**, **Qoder** | Yes | The agent's own key |
-| **CodeBuddy**, **Command Code**, **TRAE CLI** | One | The agent's own key |
+| **Kiro CLI**, **Qoder** | Yes | The agent's own key |
+| **Cursor**, **CodeBuddy**, **Command Code**, **TRAE CLI** | One | The agent's own key, as many as you like |
 | **Hermes** | Yes | Set up in the agent itself |
 | **OpenClaw**, **MiniMax Code** | One | Set up in the agent itself |
 | Custom agents | One: **Same as terminal** | |
@@ -146,14 +146,13 @@ If the other connection doesn't have the model you're using, Codeg asks once whi
 
 ### What goes along {#what-goes-along}
 
-What you see in Codeg always stays complete. What the agent still knows depends on the agent, and the menu says it before you choose:
+What you see in Codeg always stays complete. What the agent still knows follows one rule for every agent, and the menu says it before you choose:
 
 | In the menu | What it means | When |
 | ----------- | ------------- | ---- |
-| **Continues the same session** | The agent goes on as if nothing had happened | **Claude Code**, **OpenCode** and **Pi**, always. **Codex** with the same key, and usually between two accounts. Other agents when both connections use the same folder, as an API key does |
-| **Takes the whole conversation along** | A new session that has all messages and results, but not the agent's earlier thinking | **Codex** between an account and an API key, or two providers |
-| **Takes only the latest messages along** | A new session that starts with the recent part. Most agents can look up the earlier part when they need it | Other agents between two accounts, conversations too long for the new model, and [another agent](/guide/conversations#switch-agent), whichever it is |
-| **Continues its earlier session, told what happened since** | The session the conversation was in before goes on, and gets to know what was said meanwhile | Going back to an agent or connection this conversation has been on |
+| **Continues the same session** | The agent goes on as if nothing had happened | Both connections keep their sessions in the same folder. API keys, model providers and what you use in the terminal do, and so do accounts that [share one history](#shared-history). With **Codex** it also has to be the same provider |
+| **Continues its earlier session, told what happened since** | The session the conversation left there goes on, and gets to know what was said meanwhile | Going back to a connection or an agent this conversation has been on |
+| **Takes only the latest messages along** | A new session that's told what you asked for first, which files changed, what's still open in the plan, and the latest messages: about 20,000 tokens at most. Most agents can look up the rest when they need it | Everything else: the first time it goes to an account with a folder of its own, to another provider with **Codex**, or to [another agent](/guide/conversations#switch-agent) |
 
 Commands and sub-agents running in the background belong to the old session. If you pick another connection while some are running, Codeg asks whether to **stop and switch**.
 

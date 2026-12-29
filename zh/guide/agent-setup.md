@@ -65,7 +65,7 @@ Codex 的每个接入方式各有自己的模型列表：打开那个接入方�
 
 自 **0.55.0**（Codex 0.177）起，Codex 的内置目录默认使用 **GPT-6.3 Astra**；此前的默认模型 GPT-6.2 Sol 以及 GPT-6.2 Astra 仍在列表中。自 **0.48.0** 起，composer 的模型列表会在每个报告了推理强度范围的模型旁边显示该范围，除非所有模型显示的范围都一样——GPT-5.5 最高到 *Xhigh*，Luna 系列到 *Max*，GPT-6.3 Astra 在 *Ultra* 之上还有一档 *Persistent*，其余的到 *Ultra*。Codex 内置的 **Vertex AI** 供应商（`gcp`）保持原样：使用供应商或切换**启用 WebSocket** 开关都不会写入 `[model_providers.gcp]` 表——Codex 在这张表里只接受少数几个键。
 
-**在账号和 API 密钥之间换。** Codex 自己会把每个会话绑定到它开始时所用的供应商。对话从账号换到 API 密钥，或从一家供应商换到另一家时，Codeg 会开一个新的 Codex 会话，并把整段对话带过去。在两个账号之间换，通常会接着同一个会话。→ [换的时候带过去什么](/zh/guide/connections#what-goes-along)
+**在账号和 API 密钥之间换。** Codex 自己会把每个会话绑定到它开始时所用的供应商。对话从账号换到 API 密钥，或从一家供应商换到另一家时，会在一个新的 Codex 会话里继续，并带上最近的内容；换回来时，接着离开时的那个会话。共用历史的两个账号接着同一个会话，直到 Codex 压缩过它：压缩后的内容只有当时的账号能读。→ [换的时候带过去什么](/zh/guide/connections#what-goes-along)
 
 **保存的模式不再被允许时。** 如果管理策略后来移除了对话之前所用的模式，它会以 **Default** 打开；**Default** 也不被允许时，则用第一个允许的模式。
 
@@ -568,7 +568,7 @@ GitHub 的编程智能体，即 Copilot CLI。它是一个普通的 npm 智能�
 
 有两种运行方式：
 
-- **登录**会在终端里运行 `copilot login`，使用你的 Copilot 订阅。只有一个账号，与终端共用。
+- **登录**会在终端里运行 `copilot login`，使用你的 Copilot 订阅。可以再添加别的账号，每个账号有自己的文件夹。新加的账号不会读取你环境里的 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 和 `GITHUB_TOKEN`，否则 Copilot 会用那个令牌，而不是这个账号；它的会话里的 `gh` 用自己的登录。
 - **使用 API 密钥**让它用你的任意一个[模型供应商](/zh/guide/authentication#save-and-reuse-a-model-provider)运行，只支持 Gemini 格式的除外。模型在那里选：Copilot 不会向供应商查询它有哪些模型。
 
 它的模式有 **Agent**、**Plan** 和 **Autopilot**。你可以[在回合进行中给它发消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)；它留在后台的工作完成后，它会自己接着做。分叉只能从它最新的回复开始，不能编辑消息。
