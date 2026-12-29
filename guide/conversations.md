@@ -1,6 +1,6 @@
 ---
 title: Conversations
-description: The composer and the transcript — start a session, set the agent's model, mode and options from one button, mention files, agents and assistants, switch to another agent, follow a reply as it streams, fork from it, edit and resend a message, ask about a passage on the side, talk to an agent mid-turn, and recover when a turn fails, and find again what was said.
+description: The composer and the transcript — start a session, set the agent's model, mode and options from one button, mention files, agents and assistants, switch to another agent, follow a reply as it streams, fork from it, edit and resend a message, ask about a passage on the side, talk to an agent mid-turn, recover when a turn fails, and find again what was said.
 ---
 
 # Conversations
