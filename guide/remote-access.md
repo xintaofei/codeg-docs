@@ -39,7 +39,7 @@ Press **Add device** in Settings → Remote access, or in the status bar.
 
 On the **Any network · Scan to pair** tab:
 
-1. **Scan the QR code.** Use **Scan code** in the Codeg app, or the phone's camera to open it in the browser. For another computer, press **Copy link** and open the link there.
+1. **Scan the QR code.** Use **Scan code** in the Codeg app, or the phone's camera to open it in the browser. The page there also has **Open in the Codeg app**, if you'd rather go on in the app; it needs codeg-relay **0.1.7** or later. For another computer, press **Copy link** and open the link there.
 2. **Compare the six digits.** Both screens show a code.
 3. **If they match, click Allow** on the computer.
 
@@ -107,6 +107,7 @@ One thing to know about **browsers**: the page that does the encrypting is loade
 - **Pairing or sign-in fails right away.** Check the computer's clock: more than five minutes off is enough to break it, and the page warns you.
 - **The device says it's no longer accepted.** It was removed, or the [remote access identity](/reference/settings/remote-access#reset-the-identity) was reset. Add it again.
 - **Direct access works on the computer but not on the phone.** Check that it listens on **All interfaces**, that both are on the same network, and that the firewall lets the port through.
+- **The relay is slow or keeps dropping behind a proxy.** Since **0.61.0** relays can [bypass the network proxy](/reference/settings/remote-access#relay-proxy).
 
 ## Related
 

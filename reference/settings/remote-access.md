@@ -1,6 +1,6 @@
 ---
 title: Remote access
-description: The Remote access settings screen — the SpaceRing relay, self-hosted relays, direct access with its port and token, and the devices that can reach this computer.
+description: The Remote access settings screen — the SpaceRing relay, self-hosted relays, whether relays use the network proxy, direct access with its port and token, and the devices that can reach this computer.
 ---
 
 # Remote access
@@ -73,6 +73,10 @@ Every phone and browser that can reach this computer, with when it was last seen
 - A device unused for **90 days** is removed by itself. Only time when this computer is on counts.
 - Direct access holds up to **64** devices. Past that a new browser can still get in with the token, but isn't listed until you make room; the mobile app is refused.
 
+## Relays and the network proxy {#relay-proxy}
+
+New in **0.61.0**: **Advanced → Reach relays through the network proxy**. It's on by default, so relay connections use the proxy set in [System settings](/reference/settings/system), as before. Turn it off if the proxy slows the relay down or breaks the connection, and Codeg connects to relays directly. It applies to every relay, SpaceRing's and your own, and changing it reconnects them all.
+
 ## Reset the identity {#reset-the-identity}
 
 **Advanced → Reset identity** gives this computer a new identity for relays. Use it if you think the old one leaked. Every device paired through a relay is disconnected and has to pair again, and a phone with both routes loses both. Devices that only use direct access aren't affected.
@@ -87,7 +91,7 @@ It isn't shown in a remote-workspace window or when you came in through a relay.
 
 ## On a server {#on-a-server}
 
-In a browser that was added as a device, the actions that decide who gets in, such as switching relays, pairing, approving and resetting the identity, ask for the **access token** each time. It's used for that one action and not stored. Removing or renaming a device and deleting a relay don't ask.
+In a browser that was added as a device, the actions that decide who gets in, such as switching relays or their use of the proxy, pairing, approving and resetting the identity, ask for the **access token** each time. It's used for that one action and not stored. Removing or renaming a device and deleting a relay don't ask.
 
 For a server without anyone at a screen, set [`CODEG_RELAY_LINKS`](/getting-started/configuration#core-settings) to add self-hosted relays at startup.
 

@@ -192,7 +192,7 @@ Backup and restore operate on the data of the machine actually running Codeg. If
 - **Desktop and server update differently.** The desktop app auto-installs and relaunches; a server updates in place with a restart (and can roll back); an old remote server just links you to the release. Same panel, three behaviors.
 - **An unencrypted backup is plaintext secrets** — and so is every configuration export. API keys and tokens ride along in the clear unless you set a passphrase on a backup or switch on **Encrypt the snapshot** for WebDAV; an exported configuration file is never encrypted, so keep it somewhere trusted. How Codeg handles secrets generally is under [Privacy & Security](/reference/privacy).
 - **Roll back a restore** from the [pre-restore snapshots](#pre-restore-snapshots) list to recover the data that was replaced.
-- **Proxy settings** are shared with child processes that Codeg launches. Network routing inside those processes depends on the client they use. [Network Proxy](#network-proxy)
+- **Proxy settings** are shared with child processes that Codeg launches. Network routing inside those processes depends on the client they use. [Network Proxy](#network-proxy) Since **0.61.0**, [relay connections](/reference/settings/remote-access#relay-proxy) have a switch of their own to skip the proxy.
 
 ## Related
 

@@ -45,7 +45,7 @@ Update over it. On first start, 2.0 takes over the servers you had saved and the
 
 A phone has four tabs along the bottom and a button for a new conversation. A tablet puts the list and what you opened side by side, with the tabs on a rail when there's room.
 
-- **Sessions** — your conversations, with the ones that **need you** near the top, then those running, those with **new results**, and the rest by date. Pinned ones come first. Press and hold a row for its actions. The filter narrows the list to a project, to chats or to tags, and **Mark all read** clears the new results.
+- **Sessions** — your conversations, with the ones that **need you** near the top, then those running, those with **new results**, and the rest by date. Pinned ones come first. Press and hold a row for its actions. The filter narrows the list to a project, to chats or to tags, and **Mark all read** clears the new results. The search button finds conversations by their titles and, since Codeg **0.61.0**, by [what was said in them](/guide/conversations#find-what-was-said); a result opens at that message, and you can narrow the search to a project or an agent.
 - **Assistant** — your [personal assistants](/guide/assistants).
 - **Tasks** — tap the title to switch between your [to-dos](/guide/tasks), pull requests and issues.
 - **Settings** — the computer and its SpaceRing account, agents and models, preferences, and the pages the desktop keeps in its sidebar: the repository panel, automations, the canvas, Harness Engineering, token usage and subscription limits. Opening a folder, cloning a repository and Project Boot are here too. Every Settings screen is included except keyboard shortcuts.
@@ -53,6 +53,8 @@ A phone has four tabs along the bottom and a button for a new conversation. A ta
 ## Work in a conversation
 
 It's the same conversation as on the desktop, with the same composer, [agent settings](/guide/conversations) and cards. When an agent asks for permission, asks a question or presents a plan, the card appears above the message box, and in the app the phone vibrates.
+
+With Codeg **0.61.0** on the computer, the pickers of the message box, such as the agent settings, the folder and the branch, open from the bottom of the screen. Select text in a message, and **Quote** and **Ask** are in a bar below the messages.
 
 The panel button at the top right opens **Files & changes**: the session's details and plan, files, diffs, commits, the project's to-dos, issues and pull requests, and, last, a **terminal** in the conversation's folder. The **⋯** button renames, pins, exports or deletes the conversation.
 
@@ -63,6 +65,8 @@ In the terminal, use the **Copy** and **Paste** buttons.
 ## Notifications
 
 In the app, open **Settings → General** and turn on **Push to this device**. You can choose which events to hear about: a finished turn, a permission request, a question, or an error. Tapping a notification opens that conversation. → [What gets pushed](/guide/remote-access#notifications)
+
+When a conversation stops because its [connection](/guide/connections) can't go on, the notification says why: the usage limit is reached, there's no balance left, or you have to sign in again. This needs Codeg **0.61.0** on the computer and app version **2.4.0**; an older app only says that the agent is waiting for an answer.
 
 The contents are encrypted on your computer and opened on the phone, so neither Codeg's push service nor Apple or Google can read them. Turn on **Hide notification contents** to keep titles off the lock screen as well.
 

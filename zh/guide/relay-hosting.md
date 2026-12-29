@@ -60,7 +60,7 @@ docker compose -f docker-compose.relay.yml up -d --force-recreate codeg-relay
 每个[中继版本](https://github.com/spacering-net/codeg/releases?q=relay-v&expanded=true)都提供 x64 和 arm64 的可执行文件，需要 glibc 2.35 以上，例如 Ubuntu 22.04 或 Debian 12。
 
 ```bash
-V=0.1.5; ARCH=x64   # or arm64
+V=0.1.7; ARCH=x64   # or arm64
 base=https://github.com/spacering-net/codeg/releases/download/relay-v$V
 curl -fsSLO "$base/codeg-relay-linux-$ARCH.tar.gz"
 curl -fsSLO "$base/codeg-relay-linux-$ARCH.tar.gz.sha256"
@@ -115,7 +115,7 @@ relay.example.com {
 
 ## 日常维护 {#look-after-it}
 
-**更新。** 中继的版本与 Codeg 的版本相互独立。
+**更新。** 中继的版本与 Codeg 的版本相互独立。随 Codeg 0.61.0 发布的 **0.1.7** 在手机相机打开的页面上加了**在 Codeg App 中打开**，浏览器里的通知也会说明对话为什么停下。更旧的中继可以配 Codeg 0.61.0 使用，0.1.7 也可以配更旧的 Codeg。
 
 ```bash
 docker compose -f docker-compose.relay.yml pull

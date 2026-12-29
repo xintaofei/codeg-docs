@@ -60,7 +60,7 @@ A browser remembers the pairing per site, and your relay is one site. Pairing a 
 Each [relay release](https://github.com/spacering-net/codeg/releases?q=relay-v&expanded=true) has a binary for x64 and arm64. It needs glibc 2.35 or later, such as Ubuntu 22.04 or Debian 12.
 
 ```bash
-V=0.1.5; ARCH=x64   # or arm64
+V=0.1.7; ARCH=x64   # or arm64
 base=https://github.com/spacering-net/codeg/releases/download/relay-v$V
 curl -fsSLO "$base/codeg-relay-linux-$ARCH.tar.gz"
 curl -fsSLO "$base/codeg-relay-linux-$ARCH.tar.gz.sha256"
@@ -115,7 +115,7 @@ With nginx or another proxy: pass WebSocket upgrades, set a long read timeout (a
 
 ## Look after it
 
-**Update.** Relay releases are separate from Codeg's.
+**Update.** Relay releases are separate from Codeg's. **0.1.7**, out with Codeg 0.61.0, adds **Open in the Codeg app** to the page a phone's camera opens, and notifications in a browser say why a conversation stopped. Older relays work with Codeg 0.61.0 too, and 0.1.7 works with an older Codeg.
 
 ```bash
 docker compose -f docker-compose.relay.yml pull
