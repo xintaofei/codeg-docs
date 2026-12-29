@@ -1,6 +1,6 @@
 ---
 title: Conversations
-description: The composer and the transcript — start a session, set the agent's model, mode and options from one button, mention files, agents and assistants, switch to another agent, follow a reply as it streams, fork from it, edit and resend a message, ask about a passage on the side, talk to an agent mid-turn, and recover when a turn fails.
+description: The composer and the transcript — start a session, set the agent's model, mode and options from one button, mention files, agents and assistants, switch to another agent, follow a reply as it streams, fork from it, edit and resend a message, ask about a passage on the side, talk to an agent mid-turn, and recover when a turn fails, and find again what was said.
 ---
 
 # Conversations
@@ -34,7 +34,7 @@ Everything begins in the **composer**, the input at the bottom of the conversati
 
 ### Messages that weren't sent {#not-sent}
 
-A message that didn't reach the agent isn't lost. It's listed above the message box as **Not sent**, with the reason if there is one. **Send again** sends it as it is, **Put back in the message box** lets you change it first, and you can dismiss it.
+Since **0.61.0** a message that didn't reach the agent isn't lost. It's listed above the message box as **Not sent**, with the reason if there is one. **Send again** sends it as it is, **Put back in the message box** lets you change it first, and you can dismiss it.
 
 If the connection breaks while a message is on its way, Codeg finds out by itself what became of it. Until it knows, the message box says *Waiting for a connection to confirm your message.* A message that did arrive isn't listed, and **Send again** never sends one twice.
 
@@ -42,13 +42,13 @@ Messages you've queued are kept too. If you close the tab or the window, reload 
 
 ### Continue after Codeg was closed {#cut-off-turn}
 
-If you quit Codeg, or it crashes, while an agent is working, the conversation says *Codeg closed before this turn was finished.* when you open it again. If only background tasks were left running, it says how many. **Continue** asks the agent to check what has already taken effect and finish the rest. You can also just send your next message.
+Since **0.61.0**, if you quit Codeg, or it crashes, while an agent is working, the conversation says *Codeg closed before this turn was finished.* when you open it again. If only background tasks were left running, it says how many. **Continue** asks the agent to check what has already taken effect and finish the rest. You can also just send your next message.
 
 Codeg can do this for you: turn on **Continue conversations after a restart** in **Settings → General**. It's off by default, because the agents then use your accounts while you may not be there. → [Settings → General](/reference/settings/general#after-restart)
 
 ### Switch to another agent {#switch-agent}
 
-A conversation isn't tied to the agent it started with. Open the composer's **settings button** and pick another agent from the list on the left. The panel says *… takes over from your next message* and what goes along, and nothing happens until you send that message. Click the agent in use to take the pick back. If a turn is running, the new agent takes over once it's done. It works the same on the phone and on canvas cards.
+Since **0.61.0** a conversation isn't tied to the agent it started with. Open the composer's **settings button** and pick another agent from the list on the left. The panel says *… takes over from your next message* and what goes along, and nothing happens until you send that message. Click the agent in use to take the pick back. If a turn is running, the new agent takes over once it's done. It works the same on the phone and on canvas cards.
 
 - **What it knows.** *Takes only the latest messages along*: what you asked for first, which files changed, what of the plan is still open, and the latest messages, up to about 20,000 tokens. That keeps a long conversation from using up the new agent's allowance at once; most agents can look up older messages when they need them. An agent that was in this conversation before *Continues its earlier session, told what happened since*. Your files stay as they are.
 - **Its settings.** The model and effort are the ones this conversation last had with that agent, or else its usual ones. How freely it may act goes along and never gets wider. If Codeg can't tell what the new agent would do without asking, you're asked to pick a permission mode first.
@@ -229,6 +229,27 @@ The window is a display concern only. **Exporting still takes the whole transcri
 ::: tip A session that fails to load keeps what you can see
 If loading a conversation errors, the failure now docks as a small notice above the composer with **Reload** and **New session**, instead of replacing everything with a full-page error. The transcript you already had stays on screen and stays readable. Since **0.35.0** it also retries by itself — after 1, 2, 4, 8 and 16 seconds, then every 30 for as long as the view is on screen.
 :::
+
+## Find what was said {#find-what-was-said}
+
+Since **0.61.0** search looks inside your conversations, at your messages and the agents' answers, and not only at their titles.
+
+**In all of them: ⌘K** (**Ctrl+K** on Windows and Linux). The **Conversations** tab searches every folder; you can limit it to the folder you're in, or to one agent. Each result shows the line that matches, marked **You:**, **Agent:**, or **Task brief:** for a prompt Codeg wrote. Open it, and the conversation jumps to that message.
+
+- **Several words** must all appear in the same message or title. Put them in quotes, `"like this"`, to find the exact phrase.
+- **The order**: titles first, then what you wrote, then the agents' answers, each with the newest on top. The list stops at 50 results; add a word to narrow it down.
+
+**In the one you're reading: ⌘F** (**Ctrl+F**). A search bar opens at the top corner of the conversation. **Enter** and **Shift+Enter**, or the arrows, go to the next and the previous match, and **Esc** closes it. It covers the whole conversation, also the older part that isn't loaded yet. In a terminal, a file or a web page, the keys do what they always did there.
+
+**On the phone**, the search in the conversation list finds the same. → [Codeg on Your Phone](/guide/mobile#find-your-way-around)
+
+**What isn't searched**: the conversations of sub-agents, the output of tools, the agents' thinking, and what an agent says between two steps. Of each turn, the answer at its end counts.
+
+**Where it's kept.** Codeg keeps the text in its own database, on the computer it runs on, and sends it nowhere. A few seconds after a turn ends, it can be found. After the update to 0.61.0, Codeg reads the conversations you already have in the background; until that's done, the search says that results may be incomplete.
+
+Because the text is Codeg's own copy, you can still find what was said in a conversation whose record the agent has deleted since. The result then leads to the conversation, with the note *That message is no longer in this conversation.*
+
+It's on by default. To turn it off and delete the text, go to [Settings → General](/reference/settings/general#search-conversation-content).
 
 ## Continue on your phone — Remote Control
 

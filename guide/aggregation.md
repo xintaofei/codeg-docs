@@ -88,10 +88,10 @@ Since **0.41.1**, new imports skip a native Claude session already linked to a C
 Here's what makes aggregation more than a history viewer: **imported sessions are live.** Open one and it looks like any other conversation — the full transcript, read straight from the agent's own file. Type a prompt and the original agent reconnects to that very session, continuing with everything that came before as its context.
 
 - **The original agent handles it.** An imported Codex session resumes with Codex, a Claude Code session with Claude Code — Codeg hands each agent back its own session by id, so no context is lost in translation.
-- **History comes from disk.** Codeg re-reads the agent's transcript every time you open the session, so what you see is always the real thing, never a stale copy. That's also why import is quick: it records where each session lives, not a second copy of it.
+- **History comes from disk.** Codeg re-reads the agent's transcript every time you open the session, so what you see is always the real thing, never a stale copy. That's also why import is quick: it records where each session lives, not a second copy of it. The one thing Codeg keeps itself, since **0.61.0**, is the text for the [search](/guide/conversations#find-what-was-said): your messages and the agents' answers.
 - **When a session can't be reopened** — the agent has since expired or deleted it on its side — Codeg tells you and offers to **reload** or start a **new conversation** in its place, rather than leaving you stranded.
 
-Beyond starting in **Review**, imported conversations get no special treatment — they sit in your history sorted by recency, turn up in search (**⌘K**), and behave exactly like the ones you started in Codeg.
+Beyond starting in **Review**, imported conversations get no special treatment — they sit in your history sorted by recency, turn up in search (**⌘K**) with what was said in them, and behave exactly like the ones you started in Codeg.
 
 ## Reference a past session with @
 

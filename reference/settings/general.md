@@ -1,11 +1,11 @@
 ---
 title: General
-description: The General settings screen — the shell new terminals and agent command lines use, forced colour in command output, hardware-accelerated rendering, which tabs the @ mention panel shows, what the window's close button does, and desktop notifications, taskbar and Dock alerts, and notification sounds.
+description: The General settings screen — the shell new terminals and agent command lines use, forced colour in command output, hardware-accelerated rendering, which tabs the @ mention panel shows, whether search reads your conversations, what the window's close button does, and desktop notifications, taskbar and Dock alerts, and notification sounds.
 ---
 
 # General
 
-**Settings → General** is the app-behaviour screen: which shell new terminals open, how command output is coloured, how the window is drawn and what its close button does, which tabs the composer's **@** panel offers, and how Codeg gets your attention when an agent wants you.
+**Settings → General** is the app-behaviour screen: which shell new terminals open, how command output is coloured, how the window is drawn and what its close button does, which tabs the composer's **@** panel offers, whether search covers what your conversations say, and how Codeg gets your attention when an agent wants you.
 
 Everything here applies the moment you change it — rendering then asks for a restart, and a custom shell path waits for the **Save** button beside it.
 
@@ -63,6 +63,14 @@ Drag a row by its handle, or focus the handle and use **↑** / **↓**. The pan
 
 It applies to every composer with an **@** panel: a conversation's, the [to-do](/guide/tasks) editor and follow-up box, and the [automation](/guide/automations) editor. Skills and commands were never tabs here — they come from **/**, or **$** in Codex. Every change saves at once, reaches your other windows as you make it, and is kept per device.
 
+## Search conversation content {#search-conversation-content}
+
+New in **0.61.0**, and on by default: [search](/guide/conversations#find-what-was-said) covers your messages and the agents' answers, not just titles. While Codeg is still reading your conversations, for instance after the update, the row shows how far it is.
+
+Switched off, only titles are searched, and your [assistants](/guide/assistants) can't search what was said either. Codeg asks first, because **Turn off and clear** deletes the text it has kept. Switching it on again reads your conversations anew, but not those whose record the agent has deleted in the meantime: what was said in them can't be found any more.
+
+The text is in Codeg's database, on the computer Codeg runs on, and the switch belongs to that computer.
+
 ## Close Button Behavior
 
 What the main window's **✕** actually does, as a choice rather than a guess. Three values, added in **0.30.8**:
@@ -77,7 +85,7 @@ The old behaviour was one hardcoded rule — hide to tray if there's a tray, exi
 
 ## Continue conversations after a restart {#after-restart}
 
-Off by default. Turn it on and, when Codeg starts again after an update, a crash or a restart of the computer, the agents that were working go on where they stopped. This uses your accounts as usual. Off, each of these conversations offers **Continue** when you open it. → [Continue after Codeg was closed](/guide/conversations#cut-off-turn)
+New in **0.61.0**, off by default. Turn it on and, when Codeg starts again after an update, a crash or a restart of the computer, the agents that were working go on where they stopped. This uses your accounts as usual. Off, each of these conversations offers **Continue** when you open it. → [Continue after Codeg was closed](/guide/conversations#cut-off-turn)
 
 - **Which ones.** Conversations whose turn was cut off, one waiting for your approval included, and those whose agent had a sub-agent or a workflow in the background. The cut has to be less than a day old, and nobody may have gone on with the conversation since, in Codeg or in a terminal.
 - **How.** One after another rather than all at once, each on the [connection](/guide/connections) it had. The agent first checks what has already taken effect, and asks again for an approval it was waiting for.

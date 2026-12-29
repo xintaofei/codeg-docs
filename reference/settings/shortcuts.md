@@ -28,6 +28,7 @@ Click a row's shortcut button — it switches to **Press shortcut…** — then 
 | Action | Shortcut | What it does |
 | ------ | -------- | ------------ |
 | **Open Search** | ⌘K | Show or hide the conversation search panel |
+| **Find in Conversation** | ⌘F | Search the messages of the current conversation and move between matches; not in a terminal, a file or a web page. New in **0.61.0** |
 | **Toggle Left Sidebar** | ⌘B | Show or hide the conversation-list sidebar |
 | **Toggle Terminal** | ⌘J | Show or hide the bottom terminal panel |
 | **Toggle Right Panel** | ⌘E | Show or hide the auxiliary info panel |
