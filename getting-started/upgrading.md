@@ -1,18 +1,18 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.60.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.61.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-The latest is **Codeg 0.60.0**. Since 0.54.0, Codeg gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.61.0**. It lets a conversation [go on with another agent](/guide/conversations#switch-agent), gives each agent a list of [connections](/guide/connections) to run on, and [searches what was said](/guide/conversations#find-what-was-said). Since 0.54.0, Codeg also gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
 ::: warning Back up before you upgrade
 A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
 
 **If you may want to go back, quit Codeg and copy its complete data directory before the new version starts for the first time.** A `.codegbak` backup made after a database change can't be restored by a version from before it either.
 
-Since 0.39.0, these releases changed the database: **0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
+Since 0.39.0, these releases changed the database: **0.61.0, 0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
 
 Coming from **before 0.51.0**? That release also [clears the assistants' work records](#before-you-upgrade-to-0-51-0).
 :::
@@ -32,7 +32,7 @@ Nothing brings the cleared records back except a copy of the data directory made
 
 ## Agents run their own programs {#native-agents}
 
-Codeg used to run Claude Code, Codex and Pi through separate npm packages (`claude-agent-acp`, `codex-acp` and `pi-acp`), and ZCode through a community bridge. It now runs the programs of their vendors, and OpenCode's as well. The same update gathers everything an agent can run on, its sign-ins, API keys and endpoints, in one list of [connections](/guide/connections). If you're coming from an older version, there's nothing to set up again:
+Codeg used to run Claude Code, Codex and Pi through separate npm packages (`claude-agent-acp`, `codex-acp` and `pi-acp`), and ZCode through a community bridge. Since **0.61.0** it runs the programs of their vendors, and OpenCode's as well. The same update gathers everything an agent can run on, its sign-ins, API keys and endpoints, in one list of [connections](/guide/connections). If you're coming from an older version, there's nothing to set up again:
 
 - **Your conversations, sign-ins and settings stay.** Conversations open as before, and each agent keeps using its own folder.
 - **What your agents ran on carries over.** Each becomes a connection: the subscription you're signed in to, a custom endpoint, a model provider, a key. The agent uses the same one as before, and its page says once what became of it. → [Where everything went](/guide/connections#coming-from-an-older-version)
@@ -46,9 +46,32 @@ Codeg used to run Claude Code, Codex and Pi through separate npm packages (`clau
 
 Adapter packages you installed globally yourself, the ZCode bridge included, aren't touched. Nothing in Codeg uses them any more, except a [custom agent](/guide/custom-agents) you set up to run one, so you can uninstall them.
 
-This update changes the database, so [copy your data directory first](#before-you-update) if you may want to go back. Codeg also keeps copies of the settings it converted, in `before-sources/` in the data directory. They contain API keys. Once everything works, you can delete them.
+0.61.0 changes the database, and 0.60.0 can't open it afterwards. If you may want to go back, [copy your data directory first](#before-you-update). Codeg also keeps copies of the settings it converted, in `before-sources/` in the data directory. They contain API keys. Once everything works, you can delete them.
 
 If Codeg also runs on a server or on other computers, update it there too. Until then you won't find what's new here on them, such as [switching a conversation to another agent](/guide/conversations#switch-agent).
+
+## What's new in 0.61.0 {#whats-new-in-0-61-0}
+
+This release changes the database: 0.60.0 can't open it afterwards. [Copy your data directory first](#before-you-update) if you may want to go back.
+
+- **Switch to another agent in the middle of a conversation.** It takes over with your next message and knows what was said before. → [Switch to another agent](/guide/conversations#switch-agent)
+- **Several accounts and providers for one agent.** Pick one for each conversation, and choose what happens when one reaches its limit. → [Connections](/guide/connections)
+- **Find what was said.** Search every conversation with **⌘/Ctrl K**, or the open one with **⌘/Ctrl F**. → [Find what was said](/guide/conversations#find-what-was-said)
+- **Continue after Codeg was closed or crashed.** A reply that was cut off offers **Continue**, and a message that didn't go out stays above the message box. → [Continue after Codeg was closed](/guide/conversations#cut-off-turn)
+- **GitHub Copilot** is built in. → [GitHub Copilot](/guide/agent-setup#github-copilot)
+- **Claude Code, Codex, Pi, OpenCode and ZCode run through their own programs.** → [What that means for you](#native-agents)
+- **Upgrade agents together,** in **Settings → Agents** or from the status bar. → [Agents](/guide/agents)
+- **Themes from extensions** can dress the whole interface, and the pages of other extensions with it (extension API 1.7). → [Themes from extensions](/reference/settings/appearance#themes-from-extensions)
+- **Relays can use your network proxy or bypass it.** → [Relays and the network proxy](/reference/settings/remote-access#relay-proxy)
+- **A failed reply is told as failed.** Webhooks get `error` for it and `codeg-cli` reports `turn_failed`, so check scripts that wait for a finished turn. → [Chat channels](/guide/chat-channels), [Command line](/guide/command-line)
+- **Fixed:** accepting a side of a merge conflict no longer deletes the line next to it, files can be downloaded in Android browsers again, and conversations on iPhone and iPad no longer stop scrolling.
+- **Agents:** DeepSeek ACP 0.15.0, Antigravity 1.6.5, CodeBuddy 2.192.0, Cursor 2026.12.23, Grok 1.0.122, Hermes Agent 1.1.2, Kimi Code 2.11.1 and Qoder 1.2.7.
+
+::: tip Running your own relay?
+Update it to **0.1.7** for the **Open in the Codeg app** button, and so that browser notifications say why a conversation stopped. → [Host Your Own Relay](/guide/relay-hosting)
+:::
+
+[Full 0.61.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.61.0)
 
 ## What's new in 0.60.0 {#whats-new-in-0-60-0}
 

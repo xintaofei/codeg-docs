@@ -1,18 +1,18 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.60.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.61.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-最新版本是 **Codeg 0.60.0**。自 0.54.0 以来，Codeg 新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
+最新版本是 **Codeg 0.61.0**。对话可以[中途换一个智能体](/zh/guide/conversations#switch-agent)，每个智能体有了自己的[接入方式](/zh/guide/connections)列表，还可以[查找说过的话](/zh/guide/conversations#find-what-was-said)。自 0.54.0 以来，Codeg 还新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
 ::: warning 升级前请先备份
 如果新版本改动了数据库，重新安装旧版本并不能还原：旧版本无法使用改动后的数据启动。服务器的**回滚**按钮也一样。
 
 **如果之后可能要退回旧版，请在新版本第一次启动之前退出 Codeg，并复制完整的数据目录。** 数据库改动之后制作的 `.codegbak` 备份，改动之前的版本同样无法恢复。
 
-自 0.39.0 起，以下版本改动过数据库：**0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
+自 0.39.0 起，以下版本改动过数据库：**0.61.0、0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
 
 从 **0.51.0 之前**的版本升级？0.51.0 还会[清空助手的工作记录](#before-you-upgrade-to-0-51-0)。
 :::
@@ -32,7 +32,7 @@ description: 了解 Codeg 0.60.0 及 0.43.0 以来各版本的新功能、兼容
 
 ## 智能体直接运行自己的程序 {#native-agents}
 
-Codeg 以前通过单独的 npm 包（`claude-agent-acp`、`codex-acp` 和 `pi-acp`）运行 Claude Code、Codex 和 Pi，通过社区桥接器运行 ZCode。现在它直接运行各家厂商自己的程序，OpenCode 也是如此。同一次更新还把智能体能用的东西，包括登录、API 密钥和自定义地址，都收进了一个[接入方式](/zh/guide/connections)列表。从旧版本升级，不需要重新设置任何东西：
+Codeg 以前通过单独的 npm 包（`claude-agent-acp`、`codex-acp` 和 `pi-acp`）运行 Claude Code、Codex 和 Pi，通过社区桥接器运行 ZCode。从 **0.61.0** 起，它直接运行各家厂商自己的程序，OpenCode 也是如此。同一次更新还把智能体能用的东西，包括登录、API 密钥和自定义地址，都收进了一个[接入方式](/zh/guide/connections)列表。从旧版本升级，不需要重新设置任何东西：
 
 - **对话、登录和设置都会保留。** 对话照常打开，每个智能体继续使用自己的文件夹。
 - **智能体原来用什么，现在还用什么。** 登录的订阅、自定义接口、模型供应商、密钥，各自变成一个接入方式，用法不变；第一次打开智能体的页面时，会说明一次它们去了哪里。→ [从旧版升级](/zh/guide/connections#coming-from-an-older-version)
@@ -46,9 +46,32 @@ Codeg 以前通过单独的 npm 包（`claude-agent-acp`、`codex-acp` 和 `pi-a
 
 你自己全局安装的适配器包，包括 ZCode 的桥接器，不会被改动。Codeg 不再使用它们，除非你设置了[自定义智能体](/zh/guide/custom-agents)来运行其中之一，因此可以卸载。
 
-这次更新会改动数据库，所以如果你可能想退回旧版本，请先[复制数据目录](#before-you-update)。转换过的设置，Codeg 也会留一份副本，放在数据目录的 `before-sources/` 里，其中有 API 密钥。确认一切正常后，可以把它们删掉。
+0.61.0 会改动数据库，之后 0.60.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。转换过的设置，Codeg 也会留一份副本，放在数据目录的 `before-sources/` 里，其中有 API 密钥。确认一切正常后，可以把它们删掉。
 
 如果 Codeg 也运行在服务器或其他电脑上，请把那里的也一起更新。在那之前，它们没有这里介绍的新功能，例如[给对话换一个智能体](/zh/guide/conversations#switch-agent)。
+
+## 0.61.0 有哪些变化 {#whats-new-in-0-61-0}
+
+这个版本会改动数据库，之后 0.60.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。
+
+- **对话中途可以换一个智能体。** 它从你的下一条消息起接手，并且知道之前说过什么。→ [换一个智能体](/zh/guide/conversations#switch-agent)
+- **一个智能体可以有多个账号和供应商。** 每个对话可以选用不同的一个，额度用完时怎么办也由你决定。→ [接入方式](/zh/guide/connections)
+- **查找说过的话。** 按 **⌘/Ctrl K** 搜索所有对话，按 **⌘/Ctrl F** 在打开的对话里查找。→ [查找说过的话](/zh/guide/conversations#find-what-was-said)
+- **Codeg 关闭或崩溃后可以接着做。** 被打断的回复会显示**继续**按钮，没发出去的消息会留在输入框上方。→ [Codeg 关闭后接着做](/zh/guide/conversations#cut-off-turn)
+- **内置 GitHub Copilot。** → [GitHub Copilot](/zh/guide/agent-setup#github-copilot)
+- **Claude Code、Codex、Pi、OpenCode 和 ZCode 直接运行它们自己的程序。** → [对你有什么影响](#native-agents)
+- **智能体可以一次全部升级**，在**设置 → 智能体**里或从底部状态栏操作。→ [智能体](/zh/guide/agents)
+- **扩展主题**可以改变整个界面，其他扩展的页面也会一起变（扩展 API 1.7）。→ [扩展主题](/zh/reference/settings/appearance#themes-from-extensions)
+- **可以选择中继是否使用网络代理。** → [中继与网络代理](/zh/reference/settings/remote-access#relay-proxy)
+- **失败的回复会明确显示为失败。** Webhook 会收到 `error`，`codeg-cli` 会报告 `turn_failed`；如果有脚本在等回合完成，请检查一下。→ [聊天频道](/zh/guide/chat-channels)、[命令行](/zh/guide/command-line)
+- **修复：**处理合并冲突时，接受其中一方不再误删旁边的行；安卓浏览器又可以下载文件；iPhone 和 iPad 上的对话不再无法滚动。
+- **智能体：**DeepSeek ACP 0.15.0、Antigravity 1.6.5、CodeBuddy 2.192.0、Cursor 2026.12.23、Grok 1.0.122、Hermes Agent 1.1.2、Kimi Code 2.11.1 和 Qoder 1.2.7。
+
+::: tip 使用自建中继？
+请把它更新到 **0.1.7**：会多出**在 Codeg App 中打开**按钮，浏览器通知也会说明对话为什么停下。→ [自建中继](/zh/guide/relay-hosting)
+:::
+
+[0.61.0 完整发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.61.0)
 
 ## 0.60.0 有哪些变化 {#whats-new-in-0-60-0}
 
