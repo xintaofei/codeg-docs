@@ -137,7 +137,7 @@ Under the same tab, **Webhooks** relay the *same* enabled events to any URL you 
 
 The conversation fields arrived in **0.42.0**, so a receiver can tell which conversation and agent an event came from. `session_kind` is `session` or `sub_session`; for a sub-session, the two `parent_` fields name the conversation that delegated it, and `assistant_name` names the [assistant](/guide/assistants) it runs as, if any. The other new fields can be `null` when the event isn't tied to a conversation yet.
 
-A turn that fails sends `error`, with the reason in `fields`, and no `turn_complete`. Codeg used to send `turn_complete` for some of these, so check a receiver that relies on it.
+Since **0.61.0** a turn that fails sends `error`, with the reason in `fields`, and no `turn_complete`. Before, Codeg sent `turn_complete` for some of these, so check a receiver that relies on it.
 
 Unlike the chat bots, a webhook points *outward* — Codeg calls your URL — so if you run behind a firewall, that URL has to be reachable from the machine Codeg runs on.
 

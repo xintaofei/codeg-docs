@@ -7,7 +7,7 @@ description: What Claude Code, Codex and Pi ask before they run what a project f
 
 A project can bring settings for the agent that works in it: hooks that run commands, MCP servers to start, extensions, permission rules. That's handy in your own project and risky in one you've just cloned, because some of it runs as soon as the agent starts, before you've sent a message.
 
-So **Claude Code**, **Codex** and **Pi** each ask before they use what a new folder brings. In Codeg you get the same question as in their terminal, as a card in the conversation. Codeg makes no decision for you and keeps no list of its own: your answer is saved in the agent's own files, so a folder you trusted in the terminal is trusted in Codeg, and the other way round.
+So **Claude Code**, **Codex** and **Pi** each ask before they use what a new folder brings. Since **0.61.0** you get the same question in Codeg as in their terminal, as a card in the conversation. Codeg makes no decision for you and keeps no list of its own: your answer is saved in the agent's own files, so a folder you trusted in the terminal is trusted in Codeg, and the other way round.
 
 ## What you're asked
 

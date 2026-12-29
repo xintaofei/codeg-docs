@@ -243,7 +243,7 @@ A successful result includes these fields (other fields omitted):
 }
 ```
 
-**`launch.requested`** and **`launch.effective`** record the requested and effective model, effort, and mode. **`launch.unconfirmed`**, when present, marks selections the agent accepted without confirming. On failure, `error` holds a stable **`code`**, a readable **`message`**, and **`next_steps`** where available. A turn that failed, whatever the agent had done by then, has the code `turn_failed`: `message` says why, `result` keeps what the agent had replied, and the command exits with 1.
+**`launch.requested`** and **`launch.effective`** record the requested and effective model, effort, and mode. **`launch.unconfirmed`**, when present, marks selections the agent accepted without confirming. On failure, `error` holds a stable **`code`**, a readable **`message`**, and **`next_steps`** where available. Since **0.61.0** a turn that failed, whatever the agent had done by then, has the code `turn_failed`: `message` says why, `result` keeps what the agent had replied, and the command exits with 1.
 
 In JSON formats, failures after argument parsing also produce a result object, even if Codeg could not be reached. If no conversation was created, `conversation_id` and `link` are `null`; `run_id` can also be `null`. Arguments the CLI cannot parse produce only stderr and exit 2.
 

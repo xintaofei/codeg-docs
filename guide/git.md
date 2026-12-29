@@ -129,6 +129,8 @@ When a merge, rebase, or pull runs into conflicts, Codeg catches it and offers a
 
 Work through each conflict by accepting a side — **Accept Local** or **Accept Remote** on the hunk — or by typing the resolution straight into the Result pane; this is the one diff in Codeg you *can* edit. Header buttons apply a whole side, or every non-conflicting hunk, at once. When a file's clean, **Mark Resolved** and Codeg stages it and moves you to the next. Once every file is resolved, **Complete Merge** finishes the operation — or **Abort** unwinds the whole thing.
 
+**Files the tool won't open.** It merges UTF-8 text only. Since **0.61.0** a file in another encoding, such as GBK, is left as it is: Codeg says so instead of opening it, as it does for a binary file. Resolve that file in another editor and stage it with `git add`. The tool notices, and you can complete the merge.
+
 ## Work in parallel with worktrees
 
 A **git worktree** is a second working copy of the same repository, checked out on its own branch in its own directory. Codeg builds parallel development around them: instead of one agent at a time on one branch, you can have **several agents working at once**, each in its own worktree on its own branch — no stepping on each other's files, no half-finished changes bleeding between tasks.

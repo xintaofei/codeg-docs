@@ -137,7 +137,7 @@ description: 将 Telegram、Lark (Feishu) 或 WeChat 连接到 Codeg，从手机
 
 这些对话字段是在 **0.42.0** 加入的，接收方因此能分辨某个事件来自哪个对话、哪个智能体。`session_kind` 为 `session` 或 `sub_session`；对于子会话，两个 `parent_` 字段指明委派它的那个对话，`assistant_name` 则指明它所扮演的[助手](/zh/guide/assistants)（如果有的话）。事件尚未关联到对话时，其他新字段可能为 `null`。
 
-失败的回合会发送 `error`，原因在 `fields` 里，不再发送 `turn_complete`。以前 Codeg 对其中一部分发送的是 `turn_complete`，如果你的接收端依赖它，请检查一下。
+从 **0.61.0** 起，失败的回合会发送 `error`，原因在 `fields` 里，不再发送 `turn_complete`。以前 Codeg 对其中一部分发送的是 `turn_complete`，如果你的接收端依赖它，请检查一下。
 
 与聊天机器人不同，webhook 指向*外部*——由 Codeg 调用你的 URL——因此如果你在防火墙后运行，那个 URL 必须能从 Codeg 运行所在的机器上访问到。
 

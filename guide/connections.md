@@ -7,7 +7,7 @@ description: A connection is what an agent runs on — a signed-in account or an
 
 An agent needs something to run on: an account you've signed in to, or an API key. Codeg calls each of these a **connection**. An agent can have one or many — a work and a personal account, a subscription and a pay-as-you-go key — and you decide which is used first and what happens when it runs out.
 
-You find them in **Settings → Agents**: click an agent, and its **Connections** tab opens. On your phone they're in the same place under **Settings**. Every change there applies at once.
+They're new in **0.61.0**, under **Settings → Agents**: click an agent, and its **Connections** tab opens. On your phone they're in the same place under **Settings**. Every change there applies at once.
 
 With a single connection there's nothing to decide, and most of what this page describes doesn't show up.
 
@@ -49,7 +49,7 @@ Each row is one connection: its name, whether it can be used, and what's left of
 
 Below the list, Codeg says what follows from your settings: what a new conversation would start on now, and what happens once that is used up.
 
-**Shared with the terminal** marks the connection that uses the agent's own settings: its sign-in, its config files, or an environment variable. Codeg passes nothing to the agent here, so it runs just as it does when you start it yourself. It goes by the account, address or key Codeg finds there, and by **Same as terminal** where none can be told. Change the account or the address there, with a tool such as cc-switch or by hand, and Codeg follows with your next message. A line in the conversation tells you.
+**Shared with the terminal** marks the connection that uses the agent's own settings: its sign-in, its config files, or an environment variable. Codeg passes nothing to the agent here, so it runs just as it does when you start it yourself. It goes by the account, address or key Codeg finds there, and by **Same as terminal** where none can be told. Change the account or the address there, with a tool or by hand, and Codeg follows with your next message. A line in the conversation tells you.
 
 ## Add a connection {#add-a-connection}
 

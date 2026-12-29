@@ -110,6 +110,7 @@ Current Codex no longer accepts `approval_policy = "untrusted"`: it refuses to s
 
 Other options for Codex:
 
+- **How long a conversation may get**, on the **Defaults** tab since **0.61.0**. **1M context** lets a conversation grow longer before Codex compacts it; a model with a lower limit of its own keeps to that. **Auto-compact threshold** has Codex compact once a conversation holds that many tokens, and at 90% of the context window at the latest. Leave it empty to let Codex decide. Both go into `~/.codex/config.toml`, so they count in the terminal too.
 - **Allow questions in Default mode**, in **MCP & tools**. Codex will only call its `request_user_input` tool in *Plan* mode, so in an ordinary turn its question is refused outright and **no question card ever reaches you** — the agent asks, gets told the tool is unavailable, and carries on guessing. Turning this on lets it ask in ordinary turns too. It writes `[features].default_mode_request_user_input` into your `~/.codex/config.toml` — the same key Codex's own `codex features enable` would set, and the flag is still under development upstream. Feature flags resolve when a thread is created, so it **takes effect on your next session**, not the one you have open. The switch governs that blocking tool. Since **0.42.2** (Codex 0.166), GPT-6 models can also ask **without stopping**, in any mode: the question shows on the usual card while Codex keeps working, your answer is steered into the turn, and a question still open when the turn ends is closed.
 - **Suppress under-development warning**, in **Advanced**. While an under-development flag such as the one above is on, Codex shows an *Under-development features enabled* notice each time it connects. Since **0.49.0** this switch hides it, by writing `suppress_unstable_features_warning = true` at the top level of `~/.codex/config.toml`; turning it off removes the key. It's off by default, and the same key under a `[profiles.<name>]` table isn't reflected. Open sessions aren't marked for a restart.
 - **Default model.** A connection's own default model comes first, then the one set in its model list. With neither, Codex uses its own default; choose a model explicitly if your provider doesn't serve it.
@@ -564,7 +565,7 @@ Codeg records conversations started here; it does **not import MiniMax Code's na
 
 ## GitHub Copilot {#github-copilot}
 
-GitHub's coding agent, the Copilot CLI. It's an ordinary npm agent: **Install** in Settings → Agents puts it in place, and it needs **Node.js 20.6** or later. A copy you installed yourself with `npm i -g @github/copilot` is picked up too. Its own updater stays off in Codeg; **Upgrade** in Settings → Agents brings the new versions.
+GitHub's coding agent, the Copilot CLI, built in since **0.61.0**. It's an ordinary npm agent: **Install** in Settings → Agents puts it in place, and it needs **Node.js 20.6** or later. A copy you installed yourself with `npm i -g @github/copilot` is picked up too. Its own updater stays off in Codeg; **Upgrade** in Settings → Agents brings the new versions.
 
 Two ways to run it:
 

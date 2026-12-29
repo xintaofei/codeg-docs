@@ -243,7 +243,7 @@ jq '{subtype, result, permission_denials, link}' review.json
 }
 ```
 
-**`launch.requested`** 和 **`launch.effective`** 记录请求的模型、思考强度、模式及其实际生效值。若存在 **`launch.unconfirmed`**，它会标记智能体接受但未确认的选择。失败时，`error` 包含稳定的 **`code`**、可读的 **`message`**，以及适用时的 **`next_steps`**。回合失败时，不管智能体在此之前做了多少，代码都是 `turn_failed`：`message` 说明原因，`result` 保留智能体已经回复的内容，命令以 1 退出。
+**`launch.requested`** 和 **`launch.effective`** 记录请求的模型、思考强度、模式及其实际生效值。若存在 **`launch.unconfirmed`**，它会标记智能体接受但未确认的选择。失败时，`error` 包含稳定的 **`code`**、可读的 **`message`**，以及适用时的 **`next_steps`**。从 **0.61.0** 起，回合失败时，不管智能体在此之前做了多少，代码都是 `turn_failed`：`message` 说明原因，`result` 保留智能体已经回复的内容，命令以 1 退出。
 
 在 JSON 格式中，参数解析后的失败也会输出结果对象，即使没有连上 Codeg。如果尚未创建对话，`conversation_id` 和 `link` 为 `null`；`run_id` 也可能为 `null`。CLI 无法解析的参数只会向 stderr 输出消息，并退出 2。
 
