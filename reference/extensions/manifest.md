@@ -7,7 +7,7 @@ description: Every field of codeg-extension.json — the package layout, the top
 
 Every extension package has a `codeg-extension.json` at its root: the **manifest**. It says who the extension is, which Codeg it needs, what it contributes and what it may do. Codeg reads it when you preview an install, refuses a package whose manifest it doesn't fully understand, and turns its permissions into the list you agree to.
 
-Codeg publishes the manifest's JSON Schema, `manifest.schema.json` (draft 2020-12), with its extension contract; the SDK ships a copy under `schema/`. The tables below follow that schema. Every object in the manifest rejects fields it doesn't define, so a typo is an error, not a silently ignored key.
+Codeg publishes the manifest's JSON Schema, `manifest.schema.json` (draft 2020-12), with its extension contract; the SDK ships a copy under `schema/`. The tables below follow that schema. Every object in the manifest rejects fields it doesn't define, so a typo is an error, not a silently ignored key. A theme's [`decor`](/reference/extensions/theme-decor#left-out-or-refused) is the exception: there, what a Codeg doesn't know is left out with a warning.
 
 ## Package layout {#package-layout}
 
@@ -250,8 +250,9 @@ Interface themes.
 | `title` | localized text | yes | Name in the theme picker. |
 | `light` | object | no | Token values in light mode. |
 | `dark` | object | no | Token values in dark mode. |
+| `decor` | object | no | Since API 1.7 (Codeg 0.61.0): what the theme sets beyond colours, such as a scene behind the workspace and a look for each kind of component. See [Theme decor](/reference/extensions/theme-decor). An older Codeg refuses a manifest with this field, so set `codeg` to `>=0.61.0`. |
 
-A theme sets at least one value. The tokens are `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1` to `chart-5`, `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring` and `radius`. `radius` is a length such as `0.625rem`; every other token is a colour — `#rgb`, `#rrggbb`, `#rrggbbaa`, or `rgb()`, `hsl()` or `oklch()` holding only numbers, `%`, `deg`, spaces and `/` — at most 64 characters.
+A theme sets at least one value, or has a `decor`. The tokens are `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1` to `chart-5`, `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring` and `radius`. `radius` is a length such as `0.625rem`; every other token is a colour — `#rgb`, `#rrggbb`, `#rrggbbaa`, or `rgb()`, `hsl()` or `oklch()` holding only numbers, `%`, `deg`, spaces and `/` — at most 64 characters.
 
 ### `terminalThemes` {#contributes-terminalthemes}
 
@@ -326,7 +327,7 @@ Some host methods need no capability: `ui/*`, `storage/*`, `settings/get`, `secr
 
 Codeg checks a package against these rules when you preview it, and `codeg-cli extension validate` runs the same checks offline:
 
-- **What Codeg doesn't know, it refuses.** A newer `format` or `api`, or a contribution kind, capability, hook, event or platform key it doesn't know, refuses the install with *needs a newer Codeg*. Any unknown field is an error.
+- **What Codeg doesn't know, it refuses.** A newer `format` or `api`, or a contribution kind, capability, hook, event or platform key it doesn't know, refuses the install with *needs a newer Codeg*. Any unknown field is an error, except inside a theme's [`decor`](/reference/extensions/theme-decor#left-out-or-refused), where it's a warning.
 - **`format` and `api` are `1`, and `codeg`** must include the Codeg that installs it.
 - **Only an extension with `runtime`** can declare hooks, events, commands, tools, status bar items, a navigation badge, a declarative panel without an `entry`, or `settings.migrate`.
 - **Hooks and events need their capabilities**: `prompt.before` needs `hooks:prompt`, `turn.completed` needs `events:turn`, and so on. A `hooks:*` or `events:*` capability nothing uses is only a warning.
@@ -337,7 +338,7 @@ Codeg checks a package against these rules when you preview it, and `codeg-cli e
 - **Tools** have object schemas for `input` and `output`.
 - **MCP servers**: environment variable names are valid, each `${setting:<key>}` names a declared setting, and an `agents` list isn't empty.
 - **Agents**: valid ids within the 64-character limit, exact versions for `npx` and `uvx`, an archive URL, `sha256` and `cmd` for every `binary` platform, exactly one entry for `bundled`, and valid environment variable names.
-- **Themes** set at least one value, in the [allowed syntax](#contributes-themes); a `schedule` **automation template** has a valid five-field cron expression; **recommendations** are `<publisher>/<name>`.
+- **Themes** set at least one value, in the [allowed syntax](#contributes-themes), or have a `decor` that [follows its rules](/reference/extensions/theme-decor#left-out-or-refused); a `schedule` **automation template** has a valid five-field cron expression; **recommendations** are `<publisher>/<name>`.
 - **Files** the manifest names exist and are files (following links inside the package), and a `runtime.binary` has an executable for the backend's platform.
 - **The package** is valid as a tree — see [Package layout](#package-layout) — and, from the official center, within the [size limits](#size-limits).
 - **Text** in a locale Codeg doesn't know is only a warning.

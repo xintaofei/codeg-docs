@@ -1,6 +1,6 @@
 ---
 title: Appearance
-description: Customize Codeg’s themes, fonts, island spacing, background, chat animations, HTML previews, conversation width and desktop pets.
+description: Customize Codeg’s themes, those of extensions included, fonts, island spacing, background, chat animations, HTML previews, conversation width and desktop pets.
 ---
 
 # Appearance
@@ -18,6 +18,19 @@ The accent palette used for buttons, accents, and highlights. Twelve presets —
 **Neutral** *(default)* · Zinc · Slate · Stone · Gray · Red · Rose · Orange · Green · Blue · Yellow · Violet
 
 The choice recolors the whole app instantly. The first five — **Neutral** *(default)*, Zinc, Slate, Stone, and Gray — keep every surface gray; the seven **accent** colors (Red, Rose, Orange, Green, Blue, Yellow, Violet) go further, tinting panels, the sidebar, the canvas, and even the code-editor background with that hue. It's automatic — there's no separate toggle.
+
+### Themes from extensions {#themes-from-extensions}
+
+The themes your [extensions](/guide/extensions) bring are under **From extensions**, below the presets. Click one to use it; click a preset to go back. A theme can be for light mode, dark mode or both. Since **0.61.0** it can dress the whole interface, not just color it: with a scene behind the workspace and Settings, and its own look for buttons, menus, cards, the message box and the pages of other extensions.
+
+A theme with a scene adds two switches:
+
+- **Theme scene** — the picture in the background, and what the theme puts on the page of a new conversation. Off, only the look of buttons, menus and the message box stays. If you've set a [workspace background](#workspace-background), your picture takes the scene's place.
+- **Theme motion** — what falls and moves in the scene. Off, the scene is a still picture, as it also is when your system asks for less motion. [Chat animations](#chat-animations) have a switch of their own.
+
+In a narrow window and on the phone there's no scene, only the colors and the look of the controls.
+
+**Winter Fairytale** is the first theme of this kind: falling snow, northern lights and ice crystals, frost on the panels and ice on the buttons, in light and dark. Get it from **Harness Engineering → Extensions**, under [Discover](/guide/extensions#install-an-extension), then choose it here. Its terminal colors are chosen separately, under **Terminal colors** on this page.
 
 ## Custom Style
 
@@ -163,7 +176,7 @@ Summoning the on-screen companion needs the native desktop window, so **Summon**
 
 ## Good to know
 
-- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, island spacing, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
+- **Appearance is per device, and syncs.** Each browser profile keeps its own copy for each site address, and the windows sharing it follow one another's changes; the desktop app keeps one for its windows. Since **0.45.0** [configuration sync](/reference/settings/system#configuration-sync) carries light, dark or System, the theme color, zoom, fonts, the background's display settings, custom style, island spacing, chat animations and chat width to another machine when you import or restore there. What stays put: the background image file, a theme from an extension with its two switches, the terminal colors, [Chat HTML rendering](#chat-html-rendering) and the desktop pets.
 - **App language isn't here.** Interface language lives on the [System](/reference/settings/system) screen, not Appearance.
 - **Almost everything is instant.** No control here needs a reconnect or a restart; the only thing that waits on a button is the custom-CSS editor, which previews live and saves on **Apply**.
 - **Custom style travels with configuration sync.** Your color overrides and CSS live in the browser or app you set them in, like zoom, and since **0.45.0** an import or restore on another machine brings them along — re-checked there, as when they were saved. The suspend switch from [the escape hatches](#custom-style) doesn't travel: a safety catch belongs to the machine you pressed it on.

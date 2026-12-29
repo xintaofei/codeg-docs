@@ -158,7 +158,7 @@ Codeg 把协议发布为 JSON Schema `protocol.schema.json`，和[清单](/zh/re
 | `session.started` | `events:session` | `conversationId?`、`agent`、`folderId?`、`origin?`——智能体会话启动了 |
 | `session.closed` | `events:session` | `conversationId?`、`agent`、`folderId?`、`origin?`——智能体会话结束了 |
 | `session.error` | `events:session` | 同 `session.started`，另有 `message`、`code?` 和 `fatal`（会话是否因此结束） |
-| `turn.completed` | `events:turn` | `conversationId?`、`agent`、`folderId?`、`origin`（`prompt`、`agentInitiated` 或 `agentInitiatedSuperseded`）、`stopReason`（`end_turn`、`max_tokens`、`max_turn_requests`、`refusal`、`cancelled`，或 Codeg 的 `rejected`）、`usage?`（`inputTokens`、`outputTokens`、`cacheCreationTokens`、`cacheReadTokens`） |
+| `turn.completed` | `events:turn` | `conversationId?`、`agent`、`folderId?`、`origin`（`prompt`、`agentInitiated` 或 `agentInitiatedSuperseded`）、`stopReason`（`end_turn`、`max_tokens`、`max_turn_requests`、`refusal`、`cancelled`，或 Codeg 的 `rejected`），自 API 1.7 起还有 `failure?`（智能体说明了的失败原因——失败的回合，`stopReason` 也可能仍是 `end_turn`）、`usage?`（`inputTokens`、`outputTokens`、`cacheCreationTokens`、`cacheReadTokens`） |
 | `tool.called` | `events:tool` | `conversationId?`、`toolCallId`、`kind`、`title`、`status`、`locations`、`rawInput?`、`rawInputTruncated`——原始输入截到 16 KiB |
 | `tool.updated` | `events:tool` | `conversationId?`、`toolCallId`，以及变化了的 `title?`、`status?`、`locations?`、`rawInput?`，另有 `rawInputTruncated` |
 | `permission.requested` | `events:permission` | `conversationId?`、`folderId?`、`agent`、`requestId`、`toolCall`（原始输入截到 16 KiB）、`options` |

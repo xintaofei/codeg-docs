@@ -295,7 +295,8 @@ codeg.onContext((context) => onLaunch(context.launch))
 - **浅色或深色**：根据 `theme.mode` 设置 `dark` class 和 `color-scheme`；
 - **根字号**：根据 `theme.zoom`，即 Codeg 的缩放百分比（80–300），设为 `16px × zoom / 100`，这样 `rem` 尺寸会跟着 Codeg 的缩放变化。旧版 Codeg 不发送 `zoom`，这时页面保持自己的字号（默认 16px）。页面在那之后自己设置的字号，在 `zoom` 消失时不会被动；
 - **`data-ws-surface`**：Codeg 显示工作区背景时设在元素上，也就是变量里有 `--ws-surface-alpha`（面板的不透明度，0.3–1）的时候；关掉背景后会被移除。[UI 套件](#codeg-extension-ui)的样式会用到它：页面变为透明，让 Codeg 的面板和后面的图片透出来，卡片也变得和 Codeg 自己的面板一样半透明；弹出层、菜单和对话框仍保持不透明；
-- **界面字体**：根据 `theme.font`。沙箱 iframe 加载不了 Codeg 自带的字体，所以界面字体是其中之一（Inter、Geist……）时，Codeg 会把字体文件发过来：`theme.font` 是 `{ family, data }`，即 `--font-sans` 开头的字体族名（如 `Inter Variable`），以及该字体拉丁子集的 `data:font/woff2;base64,…` URL。它会以 `FontFace` 注册到页面的 document 里，每款字体一次，这样 `--font-sans` 就能用上。用户选的是系统字体或自己安装的字体时没有 `font`——面板里本来就有——旧版 Codeg 也不发送它。中日韩文字和 Codeg 一样落到系统字体。
+- **界面字体**：根据 `theme.font`。沙箱 iframe 加载不了 Codeg 自带的字体，所以界面字体是其中之一（Inter、Geist……）时，Codeg 会把字体文件发过来：`theme.font` 是 `{ family, data }`，即 `--font-sans` 开头的字体族名（如 `Inter Variable`），以及该字体拉丁子集的 `data:font/woff2;base64,…` URL。它会以 `FontFace` 注册到页面的 document 里，每款字体一次，这样 `--font-sans` 就能用上。用户选的是系统字体或自己安装的字体时没有 `font`——面板里本来就有——旧版 Codeg 也不发送它。中日韩文字和 Codeg 一样落到系统字体；
+- **扩展主题的样式**：根据 `theme.decor`，自 API 1.7（Codeg 0.61.0）和 SDK 1.7.0 起。选中的主题带有 [`decor`](/zh/reference/extensions/theme-decor) 时，它是当前模式下的一份样式表；`applyTheme` 会把它放进页面，并在根元素上设置 `data-theme-decor`；如果你传入的是别的元素，则不会这样做。[UI 套件](#codeg-extension-ui)的组件会自动用上这些样式。想让自己画的元素也有同样的样式，用 `data-decor-part` 标出它是 `button`、`field`、`menu`、`menuItem`、`card` 还是 `notice`。主题没有 `decor` 时不会有它，旧版 Codeg 也不发送它。
 
 ## `@spacering-net/codeg-extension/ui` {#codeg-extension-ui}
 

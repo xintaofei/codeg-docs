@@ -7,7 +7,7 @@ description: codeg-extension.json 的每个字段——包的目录结构、顶�
 
 每个扩展包的根目录下都有一个 `codeg-extension.json`，也就是**清单**。它说明扩展是谁、需要哪个版本的 Codeg、贡献什么、可以做什么。Codeg 在你预览安装时读取它，不能完全理解的清单一律拒装，并把其中的权限整理成你要同意的清单。
 
-Codeg 随扩展契约一起发布清单的 JSON Schema `manifest.schema.json`（draft 2020-12）；SDK 在 `schema/` 下附了一份。下面的表格以它为准。清单里的每个对象都拒绝它没定义的字段，所以拼错的键会报错，不会被悄悄忽略。
+Codeg 随扩展契约一起发布清单的 JSON Schema `manifest.schema.json`（draft 2020-12）；SDK 在 `schema/` 下附了一份。下面的表格以它为准。清单里的每个对象都拒绝它没定义的字段，所以拼错的键会报错，不会被悄悄忽略。主题的 [`decor`](/zh/reference/extensions/theme-decor#left-out-or-refused) 是个例外：里面有 Codeg 不认识的内容时，会跳过它并给出警告。
 
 ## 包的目录结构 {#package-layout}
 
@@ -250,8 +250,9 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 | `title` | 多语言文案 | 是 | 在主题选择里的名称。 |
 | `light` | object | 否 | 浅色模式下的 token 值。 |
 | `dark` | object | 否 | 深色模式下的 token 值。 |
+| `decor` | object | 否 | API 1.7（Codeg 0.61.0）起：主题在颜色之外设的内容，例如工作区背后的场景和每类组件的样式。见[主题装饰](/zh/reference/extensions/theme-decor)。旧版 Codeg 会拒绝带这个字段的清单，请把 `codeg` 设为 `>=0.61.0`。 |
 
-主题至少要设一个值。token 有 `background`、`foreground`、`card`、`card-foreground`、`popover`、`popover-foreground`、`primary`、`primary-foreground`、`secondary`、`secondary-foreground`、`muted`、`muted-foreground`、`accent`、`accent-foreground`、`destructive`、`border`、`input`、`ring`、`chart-1` 到 `chart-5`、`sidebar`、`sidebar-foreground`、`sidebar-primary`、`sidebar-primary-foreground`、`sidebar-accent`、`sidebar-accent-foreground`、`sidebar-border`、`sidebar-ring` 和 `radius`。`radius` 是长度，例如 `0.625rem`；其余 token 都是颜色——`#rgb`、`#rrggbb`、`#rrggbbaa`，或者只含数字、`%`、`deg`、空格和 `/` 的 `rgb()`、`hsl()`、`oklch()`——最多 64 个字符。
+主题至少要设一个值，或者带有 `decor`。token 有 `background`、`foreground`、`card`、`card-foreground`、`popover`、`popover-foreground`、`primary`、`primary-foreground`、`secondary`、`secondary-foreground`、`muted`、`muted-foreground`、`accent`、`accent-foreground`、`destructive`、`border`、`input`、`ring`、`chart-1` 到 `chart-5`、`sidebar`、`sidebar-foreground`、`sidebar-primary`、`sidebar-primary-foreground`、`sidebar-accent`、`sidebar-accent-foreground`、`sidebar-border`、`sidebar-ring` 和 `radius`。`radius` 是长度，例如 `0.625rem`；其余 token 都是颜色——`#rgb`、`#rrggbb`、`#rrggbbaa`，或者只含数字、`%`、`deg`、空格和 `/` 的 `rgb()`、`hsl()`、`oklch()`——最多 64 个字符。
 
 ### `terminalThemes` {#contributes-terminalthemes}
 
@@ -326,7 +327,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 
 预览时 Codeg 按这些规则检查包，`codeg-cli extension validate` 离线做同样的检查：
 
-- **不认识就拒装。**更新的 `format` 或 `api`，或者它不认识的贡献类型、capability、钩子、事件、平台键，都会拒装并提示*需要更新的 Codeg*。任何未知字段都是错误。
+- **不认识就拒装。**更新的 `format` 或 `api`，或者它不认识的贡献类型、capability、钩子、事件、平台键，都会拒装并提示*需要更新的 Codeg*。任何未知字段都是错误；只有主题的 [`decor`](/zh/reference/extensions/theme-decor#left-out-or-refused) 里的未知字段是警告。
 - **`format` 和 `api` 是 `1`，`codeg`** 必须包含安装它的那个 Codeg 的版本。
 - **只有带 `runtime` 的扩展**才能声明钩子、事件、命令、工具、状态栏项、导航徽章、没有 `entry` 的声明式面板，或 `settings.migrate`。
 - **钩子和事件需要对应的 capability**：`prompt.before` 需要 `hooks:prompt`，`turn.completed` 需要 `events:turn`，以此类推。声明了却没用上的 `hooks:*` 或 `events:*` capability 只是警告。
@@ -337,7 +338,7 @@ Codeg 把这个智能体命名为 `ext~<extension id>~<agent id>`——总长不
 - **工具**的 `input` 和 `output` 是对象 schema。
 - **MCP 服务器**：环境变量名合法，每个 `${setting:<key>}` 都指向已声明的设置，`agents` 列表不为空。
 - **智能体**：id 合法且总长在 64 个字符以内，`npx` 和 `uvx` 写确切版本，`binary` 的每个平台都有压缩包 URL、`sha256` 和 `cmd`，`bundled` 恰好一个入口，环境变量名合法。
-- **主题**至少设一个值，并符合[允许的写法](#contributes-themes)；`schedule` 的**自动化模板**有合法的五段 cron 表达式；**推荐**写成 `<publisher>/<name>`。
+- **主题**至少设一个值，并符合[允许的写法](#contributes-themes)，或者带有[符合规则](/zh/reference/extensions/theme-decor#left-out-or-refused)的 `decor`；`schedule` 的**自动化模板**有合法的五段 cron 表达式；**推荐**写成 `<publisher>/<name>`。
 - 清单引用的**文件**存在且是文件（会顺着包内的链接找），`runtime.binary` 有后端所在平台的可执行文件。
 - **包**作为一棵树是合法的——见[包的目录结构](#package-layout)——来自官方中心的，还要在[大小限制](#size-limits)之内。
 - Codeg 不认识的语言写的**文案**只是警告。

@@ -228,6 +228,7 @@ export default defineConfig({
                 { text: 'Your First Extension', link: '/reference/extensions/first-extension' },
                 { text: 'SDK', link: '/reference/extensions/sdk' },
                 { text: 'Manifest', link: '/reference/extensions/manifest' },
+                { text: 'Theme Decor', link: '/reference/extensions/theme-decor' },
                 { text: 'Process Protocol', link: '/reference/extensions/protocol' },
                 { text: 'Host API', link: '/reference/extensions/host-api' }
               ]
@@ -381,6 +382,7 @@ export default defineConfig({
                 { text: '写第一个扩展', link: '/zh/reference/extensions/first-extension' },
                 { text: 'SDK', link: '/zh/reference/extensions/sdk' },
                 { text: '清单', link: '/zh/reference/extensions/manifest' },
+                { text: '主题装饰', link: '/zh/reference/extensions/theme-decor' },
                 { text: '进程协议', link: '/zh/reference/extensions/protocol' },
                 { text: '宿主 API', link: '/zh/reference/extensions/host-api' }
               ]
