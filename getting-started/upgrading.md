@@ -1,18 +1,18 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.61.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.62.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-The latest is **Codeg 0.61.0**. It lets a conversation [go on with another agent](/guide/conversations#switch-agent), gives each agent a list of [connections](/guide/connections) to run on, and [searches what was said](/guide/conversations#find-what-was-said). Since 0.54.0, Codeg also gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.62.0**. It opens [questions and sub-agents beside the conversation](/guide/side-panel#beside-the-conversation) and lets you [change Codex's settings while it works](/guide/conversations#start-a-session-—-the-composer). 0.61.0 let a conversation [go on with another agent](/guide/conversations#switch-agent) and gave each agent a list of [connections](/guide/connections) to run on. Since 0.54.0, Codeg also gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
 ::: warning Back up before you upgrade
 A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
 
 **If you may want to go back, quit Codeg and copy its complete data directory before the new version starts for the first time.** A `.codegbak` backup made after a database change can't be restored by a version from before it either.
 
-Since 0.39.0, these releases changed the database: **0.61.0, 0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
+Since 0.39.0, these releases changed the database: **0.62.0, 0.61.0, 0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
 
 Coming from **before 0.51.0**? That release also [clears the assistants' work records](#before-you-upgrade-to-0-51-0).
 :::
@@ -49,6 +49,22 @@ Adapter packages you installed globally yourself, the ZCode bridge included, are
 0.61.0 changes the database, and 0.60.0 can't open it afterwards. If you may want to go back, [copy your data directory first](#before-you-update). Codeg also keeps copies of the settings it converted, in `before-sources/` in the data directory. They contain API keys. Once everything works, you can delete them.
 
 If Codeg also runs on a server or on other computers, update it there too. Until then you won't find what's new here on them, such as [switching a conversation to another agent](/guide/conversations#switch-agent).
+
+## What's new in 0.62.0 {#whats-new-in-0-62-0}
+
+This release changes the database: 0.61.0 can't open it afterwards. [Copy your data directory first](#before-you-update) if you may want to go back.
+
+- **Questions and sub-agents open beside the conversation**, in a panel you can resize, instead of on top of it. → [Read one beside the conversation](/guide/side-panel#beside-the-conversation)
+- **Change Codex's settings while it works.** What you pick applies once the turn ends, before your next message goes out. → [Conversations](/guide/conversations#start-a-session-—-the-composer)
+- **Turn off suggestions for your next message** for Codex and Claude Code, on the agent's **Defaults** tab. → [Let the agent suggest the next prompt](/guide/conversations#let-claude-code-suggest-the-next-prompt)
+- **Full file diffs switch between inline and side by side**, too. → [Work with files](/guide/side-panel#work-with-files-—-editor-diffs-and-previews)
+- **Custom agents:** choose which client capabilities Codeg tells one about, for instance when its questions are cancelled before you see them. → [What Codeg tells the agent it can do](/guide/custom-agents#client-capabilities)
+- **Agents that aren't installed can be turned off**, and start off. After the update, the built-in agents you have neither installed nor used are turned off once; turn on any of them again in **Settings → Agents**. → [Enable an agent](/guide/agents#enable-an-agent)
+- **On macOS, the system asks before an agent's tool controls another app.** → [When an agent's own tool controls an app](/guide/computer-use#apple-events)
+- **Fixed:** signing in to an added account of Codex, Antigravity, Cursor or Pi, questions that showed no card, notifications in Chrome on Android, and crashes of the Linux desktop during background computer use.
+- **Agents:** Kimi Code 2.12.0, whose questions come as one form and whose replies name the model, and Antigravity 1.6.6.
+
+[Full 0.62.0 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.62.0)
 
 ## What's new in 0.61.0 {#whats-new-in-0-61-0}
 

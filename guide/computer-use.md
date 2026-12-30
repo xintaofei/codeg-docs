@@ -168,6 +168,12 @@ cua-driver **0.36.0** (Codeg **0.37.0**) changed a few things by platform. On **
 
 On Linux an action runs only while your session is active and unlocked with the screen saver off, and on Wayland keys can't be sent to a window brought to the front. On every platform a locked screen pauses it: an action then is refused as *paused* until you're back.
 
+Since **0.62.0** background actions on Linux no longer crash the desktop or GTK apps under X11, and computer use works on the Cinnamon desktop.
+
+### When an agent's own tool controls an app {#apple-events}
+
+This page is about Codeg's computer use. An agent may also bring a tool of its own that controls other apps, such as Codex's. macOS counts what such a tool does as Codeg's doing, so since **0.62.0** the system asks once per app whether Codeg may control it; before, it refused without asking. You can change your answer in **System Settings → Privacy & Security → Automation**.
+
 ## Good to know
 
 - **Secret fields stay out of the tree.** In a window's accessibility tree, the value of a field the system marks as secret reads `[redacted]`, and an agent can't type into such a field or set it — entering a secret is yours to do. A screenshot is still a picture of the window, though: a secret shown on screen in plain text is in it.

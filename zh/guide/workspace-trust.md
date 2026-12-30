@@ -20,7 +20,7 @@ description: Claude Code、Codex 和 Pi 在运行项目文件夹自带的内容�
 - **Yes, I trust this folder** 会启动会话，并记住这个回答。在仓库里，这个回答对整个仓库有效，包括它的工作树。
 - **No, exit** 不会启动会话，也不保存任何内容。输入框上方的那一行随后会提供**重新询问**。
 
-对你的主目录，Claude Code 每次都会问，从不记住回答。
+对你的主目录，Claude Code 每次都会问，从不记住回答。如果它的 `~/.claude.json` 里已经写明信任主目录（`hasTrustDialogAccepted: true`），就以此为准、不再询问；从 **0.62.0** 起，在 Codeg 里也是这样。
 
 之后还可能有两个问题：
 

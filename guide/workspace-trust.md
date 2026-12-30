@@ -20,7 +20,7 @@ The card lists what the folder would run or change, such as the commands of its 
 - **Yes, I trust this folder** starts the session and is remembered. In a repository the answer covers all of it, including its worktrees.
 - **No, exit** doesn't start the session, and nothing is saved. The line above the composer then has **Ask again**.
 
-For your home folder, Claude Code asks every time and never remembers the answer.
+For your home folder, Claude Code asks every time and never remembers the answer. If its `~/.claude.json` already says the home folder is trusted (`hasTrustDialogAccepted: true`), that counts and nothing is asked, since **0.62.0** in Codeg too.
 
 Two more questions can follow:
 

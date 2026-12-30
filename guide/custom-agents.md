@@ -139,6 +139,25 @@ The **MCP support** switch on a custom agent's **MCP & tools** tab (and in the a
 
 You shouldn't have to guess when you need it. A `session/new` that fails on an agent that was handed MCP servers now reports itself as exactly that — the agent's own message, plus a pointer to this switch — rather than as a generic connection failure.
 
+## What Codeg tells the agent it can do {#client-capabilities}
+
+When it connects, Codeg tells an agent which optional parts of the protocol it supports, and an agent may hold back what it isn't told about. Since **0.62.0** a custom agent's **MCP & tools** tab, and the add/edit form, list six of them under **ACP client capabilities**:
+
+| Capability | What it's for |
+| --- | --- |
+| **Form questions** | The agent's questions come as a form you answer in the chat. Turn it on if questions are cancelled before you see them |
+| **Notices** | Warnings and retries come as notifications instead of as text in the reply |
+| **Compaction progress** | Shows when the agent compacts its context, and the summary it kept |
+| **On/off options** | The agent's session options may include switches, not only lists |
+| **Token usage** | Tokens are reported for each model call while the agent works |
+| **Suggested next message** | The agent suggests your next message after each turn, which may cost an extra model request |
+
+Each is **Automatic**, **On** or **Off**. Automatic goes by the agents Codeg knows and suits most of them; Factory Droid's questions, for one, work without changing anything. A change applies from the agent's next connection.
+
+## Sign in {#sign-in}
+
+Codeg has no sign-in to run for a custom agent. When one needs you to sign in, do it with the agent's own command in a terminal on the computer that runs Codeg. If it takes an API key, you can add that under **Advanced → Environment Variables** in its settings instead. Since **0.62.0** the message about it says so.
+
 ## Run a built-in's CLI under another name {#run-a-built-in-s-cli-under-another-name}
 
 A custom agent can be a second copy of an agent Codeg already has, with another configuration. If all you want is a second sign-in or other variables, add a [connection](/guide/connections) to the built-in agent instead. Codeg recognizes such a copy by the **command it launches** — `cursor-agent`, `agy`, `grok`, `kiro-cli`, `traecli` and the other built-in CLIs that speak ACP — whatever you've named it. Since **0.56.0** it also applies the launch settings Codeg understands for that CLI; before, they reached the process as plain variables it ignored.

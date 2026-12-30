@@ -245,7 +245,7 @@ A conversation started in CodeBuddy's own terminal on **2.168.2** runs every ste
 
 ## Kimi Code
 
-Moonshot AI's CLI coding assistant, run through `npx`. Since **0.59.0** Codeg recommends Kimi Code **2.11.0**, which can take a message [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn); from **2.12.0** on you can also [edit and resend a message](/guide/conversations#edit-and-resend). It requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
+Moonshot AI's CLI coding assistant, run through `npx`. Since **0.62.0** Codeg recommends Kimi Code **2.12.0**. It can take a message [in the middle of a turn](/guide/conversations#talk-to-an-agent-mid-turn) (from 2.11.0 on), and you can [edit and resend a message](/guide/conversations#edit-and-resend). Its questions come as one form with room for your own words, and each reply names the model that wrote it. It requires **Node.js 24.15.0 or later** on the machine running the agent. If your account is on **kimi.ai** rather than kimi.com, signing in needs `kimi login --region global`. Without the flag the CLI always targets kimi.com and a kimi.ai account has no way in — Codeg's login hint names it for you.
 
 ### Provider, model, and reasoning {#kimi-code-provider-model-and-reasoning}
 

@@ -1,18 +1,18 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.61.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.62.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-最新版本是 **Codeg 0.61.0**。对话可以[中途换一个智能体](/zh/guide/conversations#switch-agent)，每个智能体有了自己的[接入方式](/zh/guide/connections)列表，还可以[查找说过的话](/zh/guide/conversations#find-what-was-said)。自 0.54.0 以来，Codeg 还新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
+最新版本是 **Codeg 0.62.0**。提问和子智能体会[在对话旁边打开](/zh/guide/side-panel#beside-the-conversation)，Codex 工作时也可以[改它的设置](/zh/guide/conversations#start-a-session-—-the-composer)。从 0.61.0 起，对话可以[中途换一个智能体](/zh/guide/conversations#switch-agent)，每个智能体也有了自己的[接入方式](/zh/guide/connections)列表。自 0.54.0 以来，Codeg 还新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
 ::: warning 升级前请先备份
 如果新版本改动了数据库，重新安装旧版本并不能还原：旧版本无法使用改动后的数据启动。服务器的**回滚**按钮也一样。
 
 **如果之后可能要退回旧版，请在新版本第一次启动之前退出 Codeg，并复制完整的数据目录。** 数据库改动之后制作的 `.codegbak` 备份，改动之前的版本同样无法恢复。
 
-自 0.39.0 起，以下版本改动过数据库：**0.61.0、0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
+自 0.39.0 起，以下版本改动过数据库：**0.62.0、0.61.0、0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
 
 从 **0.51.0 之前**的版本升级？0.51.0 还会[清空助手的工作记录](#before-you-upgrade-to-0-51-0)。
 :::
@@ -49,6 +49,22 @@ Codeg 以前通过单独的 npm 包（`claude-agent-acp`、`codex-acp` 和 `pi-a
 0.61.0 会改动数据库，之后 0.60.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。转换过的设置，Codeg 也会留一份副本，放在数据目录的 `before-sources/` 里，其中有 API 密钥。确认一切正常后，可以把它们删掉。
 
 如果 Codeg 也运行在服务器或其他电脑上，请把那里的也一起更新。在那之前，它们没有这里介绍的新功能，例如[给对话换一个智能体](/zh/guide/conversations#switch-agent)。
+
+## 0.62.0 有哪些变化 {#whats-new-in-0-62-0}
+
+这个版本会改动数据库，之后 0.61.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。
+
+- **提问和子智能体在对话旁边打开**，放在可调大小的分栏里，不再挡住对话。→ [在对话旁边阅读](/zh/guide/side-panel#beside-the-conversation)
+- **Codex 工作时也可以改设置。** 选好的设置在本轮结束后、下一条消息发出前生效。→ [对话](/zh/guide/conversations#start-a-session-—-the-composer)
+- **可以关闭「建议下一条消息」**，在 Codex 和 Claude Code 的**默认值**标签里。→ [让智能体建议下一条提示词](/zh/guide/conversations#let-claude-code-suggest-the-next-prompt)
+- **完整文件差异**也可以在内联和并排之间切换。→ [处理文件](/zh/guide/side-panel#work-with-files-—-editor-diffs-and-previews)
+- **自定义智能体：**可以选择 Codeg 告诉它自己支持哪些功能，例如它的提问还没显示就被取消时。→ [Codeg 告诉智能体自己能做什么](/zh/guide/custom-agents#client-capabilities)
+- **没有安装的智能体也可以关闭**，并且默认就是关闭的。更新后，既没有安装也没有用过的内置智能体会被统一关闭一次；需要哪个，在**设置 → 智能体**里重新启用即可。→ [启用智能体](/zh/guide/agents#enable-an-agent)
+- **在 macOS 上，智能体的工具要控制其他应用时，系统会先询问你。** → [智能体自己的工具控制应用时](/zh/guide/computer-use#apple-events)
+- **修复：**Codex、Antigravity、Cursor 和 Pi 新增的账号无法登录，部分提问不显示卡片，安卓版 Chrome 收不到通知，以及在 Linux 上后台操作电脑时桌面崩溃。
+- **智能体：**Kimi Code 2.12.0（提问合成一张表单，回复会显示模型）和 Antigravity 1.6.6。
+
+[0.62.0 完整发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.62.0)
 
 ## 0.61.0 有哪些变化 {#whats-new-in-0-61-0}
 

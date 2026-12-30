@@ -245,7 +245,7 @@ Hermes 是一个特例：它自己管理着一批模型供应商。**添加接�
 
 ## Kimi Code {#kimi-code}
 
-月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.59.0** 起 Codeg 推荐 Kimi Code **2.11.0**，它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)；从 **2.12.0** 起还可以[编辑并重新发送消息](/zh/guide/conversations#edit-and-resend)。它要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
+月之暗面（Moonshot AI）的 CLI 编程助手，通过 `npx` 运行。自 **0.62.0** 起 Codeg 推荐 Kimi Code **2.12.0**：它可以[在回合进行中接收消息](/zh/guide/conversations#talk-to-an-agent-mid-turn)（2.11.0 起支持），也可以[编辑并重新发送消息](/zh/guide/conversations#edit-and-resend)；它的提问会合成一张表单，也可以用自己的话回答，每条回复都会显示由哪个模型给出。它要求运行智能体的机器安装 **Node.js 24.15.0 或更高版本**。如果你的账户在 **kimi.ai** 而不是 kimi.com，登录需要 `kimi login --region global`。少了这个参数，CLI 总是指向 kimi.com，kimi.ai 的账户根本进不去 —— Codeg 的登录提示会替你点名它。
 
 ### 供应商、模型与推理 {#kimi-code-provider-model-and-reasoning}
 
