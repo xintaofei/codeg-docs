@@ -177,7 +177,7 @@ Since **0.62.1**, **Claude Code**, **Codex** and **Pi** can take everything alon
 
 It's off unless you turn it on: the other connection reads the whole session again, which uses some of its limit. The menu says about how many tokens that is. If it can't be done after all, the conversation goes on with only the latest messages and says so.
 
-### Another agent
+### Another agent {#another-agent}
 
 The conversation can go to another **agent** as well, from the composer's settings button. → [Switch to another agent](/guide/conversations#switch-agent)
 
