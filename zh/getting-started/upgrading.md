@@ -1,18 +1,18 @@
 ---
 title: 升级 Codeg
-description: 了解 Codeg 0.62.0 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
+description: 了解 Codeg 0.62.1 及 0.43.0 以来各版本的新功能、兼容性说明、桌面版与服务器的更新方式，以及数据备份和恢复步骤。
 ---
 
 # 升级 Codeg
 
-最新版本是 **Codeg 0.62.0**。提问和子智能体会[在对话旁边打开](/zh/guide/side-panel#beside-the-conversation)，Codex 工作时也可以[改它的设置](/zh/guide/conversations#start-a-session-—-the-composer)。从 0.61.0 起，对话可以[中途换一个智能体](/zh/guide/conversations#switch-agent)，每个智能体也有了自己的[接入方式](/zh/guide/connections)列表。自 0.54.0 以来，Codeg 还新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
+最新版本是 **Codeg 0.62.1**。添加账号时可以[选择登录放在哪个文件夹](/zh/guide/connections#login-folder)，切换账号或供应商时可以[保留完整对话](/zh/guide/connections#keep-all)。从 0.62.0 起，提问和子智能体会[在对话旁边打开](/zh/guide/side-panel#beside-the-conversation)，Codex 工作时也可以[改它的设置](/zh/guide/conversations#start-a-session-—-the-composer)。从 0.61.0 起，对话可以[中途换一个智能体](/zh/guide/conversations#switch-agent)，每个智能体也有了自己的[接入方式](/zh/guide/connections)列表。自 0.54.0 以来，Codeg 还新增了[经加密中继的远程访问](/zh/guide/remote-access)、重新打造的[手机应用](/zh/guide/mobile)，以及工作区的岛屿布局。首次安装请看[下载与安装](/zh/getting-started/installation)。
 
 ::: warning 升级前请先备份
 如果新版本改动了数据库，重新安装旧版本并不能还原：旧版本无法使用改动后的数据启动。服务器的**回滚**按钮也一样。
 
 **如果之后可能要退回旧版，请在新版本第一次启动之前退出 Codeg，并复制完整的数据目录。** 数据库改动之后制作的 `.codegbak` 备份，改动之前的版本同样无法恢复。
 
-自 0.39.0 起，以下版本改动过数据库：**0.62.0、0.61.0、0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
+自 0.39.0 起，以下版本改动过数据库：**0.62.1、0.62.0、0.61.0、0.57.0、0.56.0、0.54.0、0.52.0、0.51.0、0.50.1、0.50.0、0.49.0、0.48.0、0.46.0、0.43.0、0.42.1、0.41.1、0.40.0** 和 **0.39.0**。要跨过其中任何一个退回去，都需要恢复升级到它之前的副本。
 
 从 **0.51.0 之前**的版本升级？0.51.0 还会[清空助手的工作记录](#before-you-upgrade-to-0-51-0)。
 :::
@@ -49,6 +49,19 @@ Codeg 以前通过单独的 npm 包（`claude-agent-acp`、`codex-acp` 和 `pi-a
 0.61.0 会改动数据库，之后 0.60.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。转换过的设置，Codeg 也会留一份副本，放在数据目录的 `before-sources/` 里，其中有 API 密钥。确认一切正常后，可以把它们删掉。
 
 如果 Codeg 也运行在服务器或其他电脑上，请把那里的也一起更新。在那之前，它们没有这里介绍的新功能，例如[给对话换一个智能体](/zh/guide/conversations#switch-agent)。
+
+## 0.62.1 有哪些变化 {#whats-new-in-0-62-1}
+
+这个版本会改动数据库，之后 0.62.0 无法再打开它。如果可能要退回旧版本，请先[复制数据目录](#before-you-update)。
+
+- **Codex 接着原来的会话继续**：在共用同一文件夹的账号或供应商之间切换时，不再只带最近的内容。→ [换的时候带过去什么](/zh/guide/connections#what-goes-along)
+- **保留完整对话**：Claude Code、Codex 和 Pi 换到有自己文件夹的账号或供应商时可以打开。→ [保留完整对话](/zh/guide/connections#keep-all)
+- **添加账号时可以选择登录放在哪个文件夹**，账号详情里也会显示。→ [登录放在哪里](/zh/guide/connections#login-folder)
+- **关掉窗口，登录也会继续**，Antigravity 可以直接在 Codeg 里登录；几乎所有内置智能体都能看出是否已登录。→ [从 Codeg 登录](/zh/guide/authentication#sign-in-from-codeg)
+- **Codex 的自动审查标在对应的步骤上**，不再把一条回复拆成几段。→ [Codex 的模式](/zh/guide/agent-setup#codex-modes)
+- **智能体：**Antigravity 1.6.7、Cursor 2026.12.29、Qoder 1.2.9，以及 Command Code 1.100.4，它[可能会在回复里加入广告](/zh/guide/agent-setup#command-code)。
+
+[0.62.1 完整发布说明](https://github.com/spacering-net/codeg/releases/tag/v0.62.1)
 
 ## 0.62.0 有哪些变化 {#whats-new-in-0-62-0}
 

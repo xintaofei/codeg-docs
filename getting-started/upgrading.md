@@ -1,18 +1,18 @@
 ---
 title: Upgrade Codeg
-description: What's new in Codeg 0.62.0 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
+description: What's new in Codeg 0.62.1 and the releases since 0.43.0, compatibility notes, desktop and server updates, and how to back up and restore your data.
 ---
 
 # Upgrade Codeg
 
-The latest is **Codeg 0.62.0**. It opens [questions and sub-agents beside the conversation](/guide/side-panel#beside-the-conversation) and lets you [change Codex's settings while it works](/guide/conversations#start-a-session-—-the-composer). 0.61.0 let a conversation [go on with another agent](/guide/conversations#switch-agent) and gave each agent a list of [connections](/guide/connections) to run on. Since 0.54.0, Codeg also gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
+The latest is **Codeg 0.62.1**. It lets you [choose the folder an added account signs in to](/guide/connections#login-folder) and [keep the whole conversation](/guide/connections#keep-all) when you switch accounts or providers. 0.62.0 opened [questions and sub-agents beside the conversation](/guide/side-panel#beside-the-conversation) and let you [change Codex's settings while it works](/guide/conversations#start-a-session-—-the-composer). 0.61.0 let a conversation [go on with another agent](/guide/conversations#switch-agent) and gave each agent a list of [connections](/guide/connections) to run on. Since 0.54.0, Codeg also gained [remote access through an encrypted relay](/guide/remote-access), a rebuilt [mobile app](/guide/mobile) and an islands layout for the workspace. For a first install, see [Download and install](/getting-started/installation).
 
 ::: warning Back up before you upgrade
 A release that changes the database can't be undone by reinstalling an older one: the older version won't start on the changed data. The server's **Roll back** button has the same limit.
 
 **If you may want to go back, quit Codeg and copy its complete data directory before the new version starts for the first time.** A `.codegbak` backup made after a database change can't be restored by a version from before it either.
 
-Since 0.39.0, these releases changed the database: **0.62.0, 0.61.0, 0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
+Since 0.39.0, these releases changed the database: **0.62.1, 0.62.0, 0.61.0, 0.57.0, 0.56.0, 0.54.0, 0.52.0, 0.51.0, 0.50.1, 0.50.0, 0.49.0, 0.48.0, 0.46.0, 0.43.0, 0.42.1, 0.41.1, 0.40.0** and **0.39.0**. To go back across one of them, restore the copy you made before it.
 
 Coming from **before 0.51.0**? That release also [clears the assistants' work records](#before-you-upgrade-to-0-51-0).
 :::
@@ -49,6 +49,19 @@ Adapter packages you installed globally yourself, the ZCode bridge included, are
 0.61.0 changes the database, and 0.60.0 can't open it afterwards. If you may want to go back, [copy your data directory first](#before-you-update). Codeg also keeps copies of the settings it converted, in `before-sources/` in the data directory. They contain API keys. Once everything works, you can delete them.
 
 If Codeg also runs on a server or on other computers, update it there too. Until then you won't find what's new here on them, such as [switching a conversation to another agent](/guide/conversations#switch-agent).
+
+## What's new in 0.62.1 {#whats-new-in-0-62-1}
+
+This release changes the database: 0.62.0 can't open it afterwards. [Copy your data directory first](#before-you-update) if you may want to go back.
+
+- **Codex goes on with the same session** when you switch between accounts or providers that share a folder, instead of taking only the latest messages along. → [What goes along](/guide/connections#what-goes-along)
+- **Keep the whole conversation** in Claude Code, Codex and Pi when the other account or provider has a folder of its own. → [Keep the whole conversation](/guide/connections#keep-all)
+- **Choose the folder an added account signs in to**, and see it in the account's details. → [Where a login goes](/guide/connections#login-folder)
+- **Sign-ins go on with their window closed**, and Antigravity signs in inside Codeg. Codeg can also tell for nearly every built-in agent whether you're signed in. → [Sign in from Codeg](/guide/authentication#sign-in-from-codeg)
+- **Codex's automatic reviews are marked on their step** and no longer break a reply into pieces. → [Codex's modes](/guide/agent-setup#codex-modes)
+- **Agents:** Antigravity 1.6.7, Cursor 2026.12.29, Qoder 1.2.9 and Command Code 1.100.4, which [may add ads to its replies](/guide/agent-setup#command-code).
+
+[Full 0.62.1 release notes](https://github.com/spacering-net/codeg/releases/tag/v0.62.1)
 
 ## What's new in 0.62.0 {#whats-new-in-0-62-0}
 

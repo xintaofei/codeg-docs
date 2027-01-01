@@ -65,7 +65,7 @@ Automatic provider refresh keeps the last working list if a request fails. The *
 
 Since **0.55.0** (Codex 0.177), Codex's built-in catalog defaults to **GPT-6.3 Astra**; GPT-6.2 Sol, the default before it, and GPT-6.2 Astra are still listed. Since **0.48.0** the composer's model list shows the reasoning-effort range beside each model that reports one, unless every model would show the same range — GPT-5.5 stops at *Xhigh*, the Luna models at *Max*, GPT-6.3 Astra goes one past *Ultra* to *Persistent*, the rest go up to *Ultra*. Codex's built-in **Vertex AI** provider (`gcp`) is left alone: using a provider or flipping the **Enable WebSocket** switch never writes into a `[model_providers.gcp]` table, which Codex accepts only a few keys in.
 
-**Between an account and an API key.** Codex itself ties each session to the provider it started on. A conversation that goes from an account to an API key, or from one provider to another, goes on in a new Codex session that's told the latest part; when it goes back, it's in the session it left there. Two accounts that share one history go on in the same session, until Codex has compacted it: only the account that did can read the result. → [What goes along](/guide/connections#what-goes-along)
+**Between an account and an API key.** Since **0.62.1** a conversation that goes from an account to an API key, or from one provider to another, goes on in the same Codex session, as long as both keep their sessions in the same folder. If the other side can't read it, which can happen once Codex has compacted it, the conversation goes on in a new session that's told the latest part; when it goes back, it's in the session it left there. → [What goes along](/guide/connections#what-goes-along)
 
 **When a saved mode is no longer allowed.** If an administrator's policy has since removed the mode a conversation was left in, it opens in **Default**, or in the first mode that is allowed.
 
@@ -90,6 +90,8 @@ The composer offers Codex's own four presets, under the names Codex gives them, 
 | **Full Access** | Anything — no sandbox | No one: nothing is asked |
 
 They used to have other names in Codeg: **Default** was *Workspace access*, and *Auto review* and *Approve for me* are **Auto-review** now. Modes saved in your conversations, to-dos, automations and assistants carry over by themselves.
+
+In **Auto-review**, each review is marked on the step it was about: *auto-approved* or *auto-review declined*. Point at the mark for the risk and the reason. Before **0.62.1** every review was a line of its own, which broke a reply into pieces.
 
 The mode a session **starts** in comes from your config:
 
@@ -528,7 +530,7 @@ Model, mode and reasoning effort aren't in the settings: TRAE CLI reports them, 
 
 TRAE CLI does its own file reads, writes and commands. Its **MCP servers** go to `~/.trae/traecli.toml`, under `[mcp_servers]` — no SSE — and its skills to `~/.trae/skills`, a folder the TRAE IDE shares. `TRAE_HOME` moves both. Set in TRAE CLI's own Environment Variables, it also moves the file [Harness Engineering](/guide/harness) → **MCP** reads and writes, since **0.46.0**; the **Skills** and **Skill Packs** sections follow only a `TRAE_HOME` in Codeg's own environment. Codeg records its history itself, so only the conversations you run in Codeg are there, and sessions from TRAE CLI's own terminal can't be imported yet. So far it has been tested on macOS only, and the Docker image doesn't include `traecli`.
 
-## Command Code
+## Command Code {#command-code}
 
 Command Code's terminal coding agent, new in **0.37.0**. It's an ordinary npm agent — **Install** in Settings → Agents puts it in place, and it needs **Node.js 22** or later — and a copy you installed yourself with `npm i -g command-code` is picked up too. Codeg always launches it as `command-code`, never by its short name `cmd`, which on Windows is the system shell.
 
@@ -540,6 +542,8 @@ Two ways to run it:
 Model, mode and effort come from Command Code and live on the composer's settings button — and the model list there is **Command Code's own catalog**: models you've added to Command Code yourself can't be picked in Codeg. Its questions arrive as permission cards, with one option per answer.
 
 Its **MCP servers** go to `~/.commandcode/mcp.json` — no SSE — and its skills to `~/.commandcode/skills`. Codeg records its history itself, so sessions from Command Code's own terminal can't be imported yet, and Command Code doesn't advertise forking, so *Fork from here* isn't offered. So far it has been tested on macOS only.
+
+**Ads in replies.** From version **1.100.4**, which Codeg **0.62.1** recommends, Command Code may send an ad after a reply. It comes from Command Code's own service, which has no setting to turn it off, and arrives as ordinary reply text, so Codeg can't tell it apart or leave it out.
 
 ## MiniMax Code {#minimax-code}
 

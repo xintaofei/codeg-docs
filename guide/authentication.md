@@ -31,11 +31,14 @@ Wherever an agent says it **needs sign-in** — in the list in **Settings → Ag
 | --- | --- | --- |
 | **Claude Code** | Your browser opens; finish there and the window updates by itself | Open the page on any device, sign in, and paste the code it shows |
 | **Codex** | The same | Open the page on any device and enter the code Codeg shows |
-| Other agents with a login of their own | A terminal inside the window runs the agent's own sign-in | The same terminal |
+| **Antigravity** (since **0.62.1**) | The same | Open the page on any device, sign in, and paste the code or the address it ends on |
+| Other agents with a login of their own | A terminal inside the window runs the agent's own sign-in. Where it prints a link or a code, Codeg shows them to open or copy | The same terminal |
 
-**Use a terminal instead** switches Claude Code to the terminal way. For Codex, **Use a code instead** gives you a code to enter on any device; the first time, turn on device code sign-in in ChatGPT's security settings. When you've finished in a terminal, click **I'm done** and Codeg checks. A sign-in that isn't finished within 15 minutes is given up; start it again whenever you like. Sessions already running on that account pick up the new sign-in once they're idle.
+**Use a terminal instead** switches Claude Code to the terminal way. For Codex, **Use a code instead** gives you a code to enter on any device; the first time, turn on device code sign-in in ChatGPT's security settings. When you've finished in a terminal, Codeg notices by itself for most agents; where it can't tell, it asks, and you click **I'm signed in**.
 
-It's the agent's own sign-in. The first one is kept where the agent keeps it, so it counts in your terminal as well. Another account you add gets a folder of its own and leaves the first alone.
+Since **0.62.1** you can close the window: the sign-in goes on, and you're told when it's done. **Cancel sign-in** ends it. One that isn't finished within 15 minutes is given up, and nothing half-added stays in your list; start it again whenever you like. Sessions already running on that account pick up the new sign-in once they're idle.
+
+It's the agent's own sign-in. The first one is kept where the agent keeps it, so it counts in your terminal as well. Another account you add leaves the first alone; you can choose [the folder it goes into](/guide/connections#login-folder).
 
 ### Agent by agent
 

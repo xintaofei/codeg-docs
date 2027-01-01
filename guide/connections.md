@@ -20,7 +20,7 @@ With a single connection there's nothing to decide, and most of what this page d
 | The agent is installed, but nothing is set up | *… has no connection yet*, with a button for each way to add one | Sign in, or use an API key |
 | The agent isn't installed | An **Install** button | Install it, then see above |
 
-If Codeg can't tell whether you're signed in, the connection is listed anyway with *Couldn't confirm the sign-in*. Just try it, or click **Check again**.
+If Codeg can't tell whether you're signed in, the connection is listed anyway with *Sign-in checked when used*. Just try it: you're told when it needs you to sign in. Since **0.62.1** Codeg can tell for nearly every built-in agent.
 
 "The terminal" on this page is the computer Codeg runs on. If you use Codeg in a browser, that's the server, not the device in front of you.
 
@@ -55,12 +55,23 @@ Below the list, Codeg says what follows from your settings: what a new conversat
 
 Click **Add connection**. What this computer already has comes first, such as an account you're signed in to in the terminal: one click adds it. Below are the other ways this agent offers:
 
-- **Sign in to another account.** A name is optional. Codeg opens the browser, gives you a link and a code, or opens a terminal, depending on the agent and on where you are → [Sign in from Codeg](/guide/authentication#sign-in-from-codeg). The new account gets a folder of its own, so the one you have isn't overwritten. If you stop halfway, nothing is left behind.
+- **Sign in to another account.** A name is optional. Codeg opens the browser, gives you a link and a code, or opens a terminal, depending on the agent and on where you are → [Sign in from Codeg](/guide/authentication#sign-in-from-codeg). You can choose [the folder it goes into](#login-folder); the accounts you have are never overwritten. If you cancel it, nothing is left behind.
 - **Use an API key.** Pick one of your model providers, or a service from the list, or **Custom** for an address of your own. Enter the key, choose a model, click **Test** and then **Add**. The key is saved as a [model provider](/guide/authentication#save-and-reuse-a-model-provider), and under **Also use it for** you can give it to your other agents in the same step. For agents that only take their maker's key, this asks for that key instead.
 - **Use one of the agent's own providers.** For OpenCode and Pi: anything you've connected in the agent itself.
 - **Something only this agent has**, such as Vertex AI for Gemini or the gateway of OpenClaw. It's set up in the agent's own settings.
 
 If the agent has nothing set up at all, your first sign-in goes into its own folder. You're then signed in in the terminal too.
+
+### Where a login goes {#login-folder}
+
+When an agent already has something set up, the window for another account shows a **Settings folder**. Since **0.62.1** you can click **Change** there:
+
+- **The agent's own folder** — the usual choice while it's free. Your terminal is then signed in to this account, too. If it has a login, a key or another provider already, Codeg says so and doesn't offer it.
+- **A new folder** — the usual choice otherwise, with settings and conversations of its own.
+- **With the history of …** — for Codex and Pi: a folder of its own that [shares the history](#shared-history) of an account you have.
+- **Another folder…** — enter its full path. What's already in it is kept, and no two connections can use the same one.
+
+This is decided when you add the account and can't be changed later. To see where an account lives, open it: **Settings folder** shows the path, with a button to copy it.
 
 After you add a second one, Codeg asks **May it be used automatically when the others can't be?**
 
@@ -88,12 +99,12 @@ Which model providers fit depends on the message format they speak. Codeg offers
 
 ### Several accounts, one history {#shared-history}
 
-An added account keeps its own settings and history. For **Codex** and **Pi**, **Advanced** → **Conversation history** can share the history with an account you already have. This is good for two subscriptions used for the same work.
+An added account keeps its own settings and history. For **Codex** and **Pi**, **With the history of …** under [**Settings folder**](#login-folder) shares the history with an account you already have. This is good for two subscriptions used for the same work.
 
 - **Codex** accounts then share conversations, `config.toml`, the `AGENTS` files, skills, plugins, prompts, rules, hooks and themes, along with folder trust and the sign-ins of MCP servers. The Codex sign-in, memories and logs stay separate.
 - **Pi** accounts share conversations only.
 
-Sharing isn't offered on Windows. Under **Advanced** you can also name the **Folder** the account lives in. A folder that already exists keeps what's in it.
+Sharing isn't offered on Windows.
 
 Files in your project apply to every connection: `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/` and `.pi/`. Claude Code also reads `.claude` folders above the project, so for a project inside your home folder, the skills in `~/.claude/skills` reach every account.
 
@@ -150,13 +161,23 @@ What you see in Codeg always stays complete. What the agent still knows follows 
 
 | In the menu | What it means | When |
 | ----------- | ------------- | ---- |
-| **Continues the same session** | The agent goes on as if nothing had happened | Both connections keep their sessions in the same folder. API keys, model providers and what you use in the terminal do, and so do accounts that [share one history](#shared-history). With **Codex** it also has to be the same provider |
+| **Continues the same session** | The agent goes on as if nothing had happened | Both connections keep their sessions in the same folder. API keys, model providers and what you use in the terminal do, and so do accounts that [share one history](#shared-history). Since **0.62.1** this goes for **Codex** across providers, too |
 | **Continues its earlier session, told what happened since** | The session the conversation left there goes on, and gets to know what was said meanwhile | Going back to a connection or an agent this conversation has been on |
-| **Takes only the latest messages along** | A new session that's told what you asked for first, which files changed, what's still open in the plan, and the latest messages: about 20,000 tokens at most. Most agents can look up the rest when they need it | Everything else: the first time it goes to an account with a folder of its own, to another provider with **Codex**, or to [another agent](/guide/conversations#switch-agent) |
+| **Takes only the latest messages along** | A new session that's told what you asked for first, which files changed, what's still open in the plan, and the latest messages: about 20,000 tokens at most. Most agents can look up the rest when they need it | Everything else: the first time it goes to an account with a folder of its own, unless you [keep the whole conversation](#keep-all), or to [another agent](/guide/conversations#switch-agent). The menu says why |
+
+Sometimes the other side turns out not to be able to read the session, for instance when Codex has compacted it with another provider. Your message is then answered in a new session that's told the latest, and a line in the conversation says so.
 
 Commands and sub-agents running in the background belong to the old session. If you pick another connection while some are running, Codeg asks whether to **stop and switch**.
 
 A line in the conversation marks each switch.
+
+### Keep the whole conversation {#keep-all}
+
+Since **0.62.1**, **Claude Code**, **Codex** and **Pi** can take everything along to a connection that keeps its sessions in another folder. Turn on **Keep the whole conversation** in the same menu before you pick it. Codeg copies the session's files to that folder, and the agent goes on there as if nothing had happened. When you go back, what was added since goes along too.
+
+It's off unless you turn it on: the other connection reads the whole session again, which uses some of its limit. The menu says about how many tokens that is. If it can't be done after all, the conversation goes on with only the latest messages and says so.
+
+### Another agent
 
 The conversation can go to another **agent** as well, from the composer's settings button. → [Switch to another agent](/guide/conversations#switch-agent)
 
@@ -214,11 +235,12 @@ Apart from this, Codeg changes the terminal's settings in one case: you change t
 Click a connection to open it. Depending on its kind you'll find:
 
 - **Name** and **Color**, and its sign-in: **Sign in again**, **Check again**, **Sign out**.
+- **Settings folder**: where its sign-in, settings and sessions are.
 - What's left of its limits, in detail.
 - **Model provider** and **Models**: which of the provider's models the agent uses for what.
 - **New conversations start with**, a default model for this connection, and **Without the same model, go on with** — the one used when a conversation is switched here by itself. **Don't switch to this one** rules that out.
 - **Save as a model provider**, for an address and key from the terminal, so that other agents can use them.
-- **Advanced**: folder, ID and **Environment variables**, one `NAME=value` per line, added to the agent's own.
+- **Advanced**: ID and **Environment variables**, one `NAME=value` per line, added to the agent's own.
 
 **Turn off** keeps the connection but uses it nowhere. **Remove** takes it off the list. A dialog says beforehand what that means:
 
